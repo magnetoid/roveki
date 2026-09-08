@@ -1,0 +1,1 @@
+ALTER TABLE "segments" ADD COLUMN "mode" text DEFAULT 'dynamic' NOT NULL;

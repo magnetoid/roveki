@@ -1,0 +1,363 @@
+/**
+ * Plugin registry (ADR 0014: modular / plugin-based architecture).
+ *
+ * The app is a small always-on core plus pluggable, non-core features. Each
+ * plugin can be toggled on/off from Super Admin → Plugins; when off, its feature
+ * (nav entry, pages, APIs, cron work) is hidden/blocked. Enabled state lives in
+ * the settings blob (settings.ts `plugins` map); this module holds the static
+ * metadata + resolution helpers. To add a plugin: append to PLUGINS and gate its
+ * surfaces with `isPluginEnabled(id)` / the nav `plugin` marker.
+ *
+ * `defaultEnabled`: brand-new features default OFF (opt-in). Features that were
+ * already shipped default ON so converting them to plugins doesn't remove them —
+ * they simply become toggleable.
+ */
+import { NextResponse } from "next/server";
+import {
+  pluginEnabledMap,
+  getStripeConfig,
+  getSuperConfig,
+  getLeadFinderConfig,
+  isPushConfigured,
+  isTwilioConfigured,
+  isChatConfigured,
+  publicAppUrl,
+  publicBaseUrl,
+} from "@/lib/settings";
+
+export interface PluginMeta {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  /** Config page (its own /admin/plugins/<id>, or an existing Settings page). */
+  configHref?: string;
+  /** The app feature this plugin powers. */
+  featureHref?: string;
+  /** Default on/off before an admin sets it explicitly. */
+  defaultEnabled: boolean;
+}
+
+export const PLUGINS = [
+  {
+    id: "stripe",
+    name: "Stripe",
+    category: "Payments",
+    description:
+      "Create, email and collect payment on customer invoices via Stripe. Powers the Invoices section.",
+    configHref: "/admin/plugins/stripe",
+    featureHref: "/invoices",
+    defaultEnabled: false,
+  },
+  {
+    id: "superpayments",
+    name: "Super Payments",
+    category: "Payments",
+    description:
+      "Generate Super Payments payment links on deals and collect payment (customers earn cashback). Marked paid via webhook.",
+    configHref: "/admin/plugins/superpayments",
+    featureHref: "/deals",
+    defaultEnabled: false,
+  },
+  {
+    id: "webpush",
+    name: "Web Push",
+    category: "Channels",
+    description:
+      "Browser push notifications (VAPID) captured from the website snippet, with broadcasts to customers. Powers Settings → Web Push.",
+    configHref: "/settings/push",
+    featureHref: "/settings/push",
+    defaultEnabled: true,
+  },
+  {
+    id: "tracking",
+    name: "Tracking & popups",
+    category: "Website",
+    description:
+      "On-site behaviour tracking + popup campaigns from the website snippet. Powers Settings → Tracking and the Website analytics.",
+    configHref: "/settings/tracking",
+    featureHref: "/analytics/website",
+    defaultEnabled: true,
+  },
+  {
+    id: "calls",
+    name: "Calls",
+    category: "Channels",
+    description:
+      "Click-to-call clients over Twilio Voice — your phone rings first, then the client is bridged in. Calls are recorded and transcribed to searchable text in Conversations.",
+    configHref: "/settings/connectors",
+    featureHref: "/inbox?channel=call",
+    defaultEnabled: false,
+  },
+  {
+    id: "livechat",
+    name: "Live chat",
+    category: "Channels",
+    description:
+      "Embeddable website chat widget — visitor conversations land in Conversations and link to their customer record. Turning this off hides the widget on your website.",
+    configHref: "/settings/chat",
+    featureHref: "/inbox?channel=chat",
+    defaultEnabled: true,
+  },
+  {
+    id: "leadfinder",
+    name: "Lead Finder",
+    category: "Sales",
+    description:
+      "Prospect for new business across the internet — search Google Maps/Places by trade + location, enrich with emails (website scan, Hunter.io, Companies House) and import as CRM contacts.",
+    configHref: "/admin/plugins/leadfinder",
+    featureHref: "/leads",
+    defaultEnabled: false,
+  },
+  {
+    id: "deals",
+    name: "Deals & pipeline",
+    category: "Sales",
+    description:
+      "Sales opportunities — the Deals list, kanban Pipeline and sales analytics (win rate, stage conversion).",
+    featureHref: "/deals",
+    defaultEnabled: true,
+  },
+  {
+    id: "commerce",
+    name: "Commerce analytics",
+    category: "Analytics",
+    description:
+      "E-commerce analytics computed from imported order data — Products and Cohorts.",
+    featureHref: "/products",
+    defaultEnabled: true,
+  },
+  {
+    id: "automation",
+    name: "Automation",
+    category: "Marketing",
+    description:
+      "In-app campaign automation — triggers + sequenced steps the cron walks per customer, with approval-first sends. Powers the Automation section.",
+    featureHref: "/automation",
+    defaultEnabled: true,
+  },
+  {
+    id: "campaigns",
+    name: "Campaigns",
+    category: "Marketing",
+    description:
+      "One-shot broadcasts to a segment over email, SMS or WhatsApp — scheduled or immediate, consent-checked per recipient at send time. Powers the Campaigns section.",
+    featureHref: "/campaigns",
+    defaultEnabled: false,
+  },
+  {
+    id: "landing-pages",
+    name: "Landing pages",
+    category: "Marketing",
+    description:
+      "Build landing pages with a drag-and-drop editor, publish them at a public URL, and capture leads straight into your contacts. Powers the Landing pages section.",
+    featureHref: "/landing-pages",
+    defaultEnabled: false,
+  },
+] as const satisfies readonly PluginMeta[];
+
+/** The registry's own ids, as a union — so the readiness map below cannot omit one. */
+export type PluginId = (typeof PLUGINS)[number]["id"];
+
+export function getPlugin(id: string): PluginMeta | undefined {
+  return PLUGINS.find((p) => p.id === id);
+}
+
+function resolveEnabled(map: Record<string, boolean>, p: PluginMeta): boolean {
+  return p.id in map ? map[p.id] : p.defaultEnabled;
+}
+
+export async function isPluginEnabled(id: string): Promise<boolean> {
+  const p = getPlugin(id);
+  if (!p) return false;
+  return resolveEnabled(await pluginEnabledMap(), p);
+}
+
+/**
+ * Route-handler guard: 403 JSON response when the plugin is off, else null.
+ * `const off = await guardPlugin("stripe"); if (off) return off;`
+ */
+export async function guardPlugin(id: string): Promise<NextResponse | null> {
+  if (await isPluginEnabled(id)) return null;
+  const name = getPlugin(id)?.name ?? id;
+  return NextResponse.json({ error: `The ${name} plugin is turned off.` }, { status: 403 });
+}
+
+/** Ids of all currently-enabled plugins — used to gate nav entries. */
+export async function enabledPluginIds(): Promise<string[]> {
+  const map = await pluginEnabledMap();
+  return PLUGINS.filter((p) => resolveEnabled(map, p)).map((p) => p.id);
+}
+
+export interface PluginView extends PluginMeta {
+  enabled: boolean;
+  configured: boolean;
+  /** Short status detail, e.g. "Live" / "Test mode" for Stripe. */
+  detail: string | null;
+}
+
+/** Everything the readiness checks below need, gathered once per page render. */
+interface ConfigSnapshot {
+  stripe: Awaited<ReturnType<typeof getStripeConfig>>;
+  superPayments: Awaited<ReturnType<typeof getSuperConfig>>;
+  leadFinder: Awaited<ReturnType<typeof getLeadFinderConfig>>;
+  push: boolean;
+  twilio: boolean;
+  /** The publishable site key — shared by live chat and the tracking snippet. */
+  siteKey: boolean;
+  /** Any of Resend / SMTP / the one-click Google mailbox. */
+  email: boolean;
+  /** White-label domain if set, else APP_URL; "" when neither is. */
+  publicBase: string;
+  appUrl: string;
+  /** The tracking snippet has actually reported from a browser. */
+  snippetSeen: boolean;
+}
+
+type Readiness =
+  /** Nothing to configure — the feature works the moment it is switched on. */
+  | { needs: "nothing"; because: string }
+  /** Needs credentials or a URL. `check` MUST be able to return false. */
+  | { needs: "config"; check: (s: ConfigSnapshot) => { configured: boolean; detail: string | null } };
+
+/**
+ * Campaigns and Automation both dispatch through `@/lib/messaging`, so they ask
+ * the same question: is there any channel that can actually deliver?
+ *
+ * Email must be the disjunction, not one leg of it — a workspace sending fine
+ * over Resend would badge "not configured" if this tested SMTP alone, and vice
+ * versa. `isEmailConfigured()` is the same disjunction `sendEmail()` itself
+ * branches on, so the badge and the send path cannot disagree.
+ */
+function sendReadiness(s: ConfigSnapshot) {
+  const channels = [s.email ? "Email" : null, s.twilio ? "SMS/WhatsApp" : null].filter(Boolean);
+  return { configured: channels.length > 0, detail: channels.length ? channels.join(" + ") : null };
+}
+
+/**
+ * READINESS PER PLUGIN — WHY THIS IS A KEYED MAP AND NOT A CHAIN OF `if`s.
+ *
+ * This started life as `let configured = true` with overrides for six of the
+ * twelve plugins. The other six therefore badged themselves configured
+ * unconditionally, and four of those six were not merely unconfigured but
+ * unusable: Campaigns and Automation claimed readiness with no way to send
+ * anything, Landing pages with no public URL to publish at, and Tracking with
+ * no site key — without which `/api/track` answers 503 and nothing is ever
+ * collected. A badge that cannot say "no" tells you nothing when it says "yes".
+ *
+ * Keyed by `PluginId`, so a plugin appended to PLUGINS without an entry here
+ * fails the typecheck instead of quietly inheriting a green badge. Plugins with
+ * genuinely nothing to configure must say so, and say why.
+ */
+const READINESS: Record<PluginId, Readiness> = {
+  stripe: {
+    needs: "config",
+    check: (s) => ({
+      configured: s.stripe.configured,
+      detail: s.stripe.mode ? (s.stripe.mode === "live" ? "Live" : "Test mode") : null,
+    }),
+  },
+  superpayments: {
+    needs: "config",
+    check: (s) => ({
+      configured: s.superPayments.configured,
+      detail: s.superPayments.mode ? (s.superPayments.mode === "live" ? "Live" : "Test mode") : null,
+    }),
+  },
+  webpush: {
+    needs: "config",
+    check: (s) => ({ configured: s.push, detail: s.push ? "VAPID keys set" : null }),
+  },
+  tracking: {
+    needs: "config",
+    // Same publishable key as live chat, so the two report together. Having the
+    // key is the configuration; whether the snippet is actually on the website
+    // is the thing an admin really wants to know, so it goes in the detail.
+    check: (s) => ({
+      configured: s.siteKey,
+      detail: !s.siteKey ? null : s.snippetSeen ? "Snippet live" : "Site key set — snippet not detected yet",
+    }),
+  },
+  calls: {
+    needs: "config",
+    // Calls need Twilio credentials AND a public URL for the voice webhooks.
+    check: (s) => ({
+      configured: s.twilio && Boolean(s.appUrl),
+      detail: s.twilio ? (s.appUrl ? "Twilio Voice" : "Needs APP_URL for webhooks") : null,
+    }),
+  },
+  livechat: {
+    needs: "config",
+    check: (s) => ({ configured: s.siteKey, detail: s.siteKey ? "Widget key set" : null }),
+  },
+  leadfinder: {
+    needs: "config",
+    check: (s) => ({
+      configured: s.leadFinder.configured,
+      detail: s.leadFinder.configured
+        ? [
+            "Google Places",
+            s.leadFinder.hunterApiKey ? "Hunter" : null,
+            s.leadFinder.companiesHouseApiKey ? "Companies House" : null,
+          ]
+            .filter(Boolean)
+            .join(" + ")
+        : null,
+    }),
+  },
+  deals: { needs: "nothing", because: "the pipeline is internal — no credentials, no external service" },
+  commerce: { needs: "nothing", because: "computed from order data that is already synced" },
+  automation: { needs: "config", check: sendReadiness },
+  campaigns: { needs: "config", check: sendReadiness },
+  "landing-pages": {
+    needs: "config",
+    // No per-plugin credential exists. The one real precondition is somewhere to
+    // publish: with no public base URL the page's own link degrades to "/p/slug",
+    // which is not a URL anyone can be sent.
+    check: (s) => ({
+      configured: Boolean(s.publicBase),
+      detail: s.publicBase ? `Publishing at ${s.publicBase.replace(/^https?:\/\//, "")}` : null,
+    }),
+  },
+};
+
+/** Full view for the Plugins admin page: metadata + enabled + configured + detail. */
+export async function listPluginViews(): Promise<PluginView[]> {
+  // Loaded here rather than at module scope: `@/lib/messaging` pulls in
+  // nodemailer, and this module is imported by every route guard in the app.
+  const [{ isEmailConfigured }, { hasTrackingSnippetTraffic }] = await Promise.all([
+    import("@/lib/messaging"),
+    import("@/lib/crm/tracking"),
+  ]);
+  const [map, stripe, superPayments, leadFinder, push, twilio, siteKey, email, publicBase, snippetSeen] =
+    await Promise.all([
+      pluginEnabledMap(),
+      getStripeConfig(),
+      getSuperConfig(),
+      getLeadFinderConfig(),
+      isPushConfigured(),
+      isTwilioConfigured(),
+      isChatConfigured(),
+      isEmailConfigured(),
+      publicBaseUrl(),
+      hasTrackingSnippetTraffic(),
+    ]);
+  const snap: ConfigSnapshot = {
+    stripe,
+    superPayments,
+    leadFinder,
+    push,
+    twilio,
+    siteKey,
+    email,
+    publicBase,
+    appUrl: publicAppUrl(),
+    snippetSeen,
+  };
+  return PLUGINS.map((p) => {
+    const r = READINESS[p.id];
+    const { configured, detail } =
+      r.needs === "nothing" ? { configured: true, detail: null } : r.check(snap);
+    return { ...p, enabled: resolveEnabled(map, p), configured, detail };
+  });
+}

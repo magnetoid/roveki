@@ -1,0 +1,1 @@
+ALTER TABLE "feedback" ADD COLUMN "priority" text DEFAULT 'normal' NOT NULL;

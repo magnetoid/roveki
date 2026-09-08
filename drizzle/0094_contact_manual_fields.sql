@@ -1,0 +1,1 @@
+ALTER TABLE "customer_contact" ADD COLUMN "manual_fields" text[];

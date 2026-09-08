@@ -1,0 +1,2 @@
+ALTER TABLE "category_replenishment" ADD COLUMN "net_units" numeric(14, 4) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "product_replenishment" ADD COLUMN "net_units" numeric(14, 4) DEFAULT '0' NOT NULL;

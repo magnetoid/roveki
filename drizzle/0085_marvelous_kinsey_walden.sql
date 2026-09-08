@@ -1,0 +1,1 @@
+ALTER TABLE "segments" ADD COLUMN "last_pushed_tag" text;

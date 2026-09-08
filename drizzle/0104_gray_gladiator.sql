@@ -1,0 +1,1 @@
+ALTER TABLE "automation_enrollments" ADD COLUMN "attempts" integer DEFAULT 0 NOT NULL;

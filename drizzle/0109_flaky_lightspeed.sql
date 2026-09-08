@@ -1,0 +1,1 @@
+ALTER TABLE "customer_metrics" ADD COLUMN "reorder_confidence" text;

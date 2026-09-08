@@ -1,0 +1,209 @@
+import Link from "next/link";
+import { RiShakeHandsLine } from "@/lib/icons/remix-shim";
+import { londonDayStart, londonDayAfter, londonQuarterStart } from "@/lib/crm/time-sql";
+import { DealsViewToggle } from "@/components/deals/deals-view-toggle";
+import { StatCard } from "@/components/tremor/stat";
+import { PageHeader } from "@/components/page-header";
+import { DateRangePicker } from "@/components/date-range-picker";
+import { EmptyState } from "@/components/ui/empty-state";
+import { AccessDenied } from "@/components/access-denied";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { NewDealDialog } from "@/components/deals/new-deal-dialog";
+import { requirePageUser } from "@/lib/session";
+import { atLeastRole } from "@/lib/roles";
+import { isPluginEnabled } from "@/lib/plugins";
+import { listBoardDeals, type BoardDeal } from "@/lib/crm/deals";
+import { listUsers } from "@/lib/auth/users";
+import { storeCurrency } from "@/lib/analytics/queries";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { DEAL_STAGES, dealStageLabel, isDealTerminal, STAGE_PROBABILITY } from "@/lib/crm/constants";
+import { cn } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+const STAGE_DOT: Record<string, string> = {
+  lead: "bg-slate-400",
+  contacted: "bg-sky-400",
+  sample_sent: "bg-cyan-400",
+  interested: "bg-teal-400",
+  quote_sent: "bg-amber-400",
+  awaiting: "bg-orange-400",
+  first_order: "bg-lime-500",
+  converted: "bg-emerald-500",
+  lost: "bg-rose-400",
+};
+
+const num = (v: unknown) => Number(v) || 0;
+
+function dealsHref(stage: string, mine: boolean): string {
+  const q = new URLSearchParams();
+  if (stage !== "all") q.set("stage", stage);
+  if (mine) q.set("owner", "me");
+  const s = q.toString();
+  return s ? `/deals?${s}` : "/deals";
+}
+
+function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+        active ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export default async function DealsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stage?: string; owner?: string; from?: string; to?: string }>;
+}) {
+  if (!(await isPluginEnabled("deals"))) return <PluginDisabled title="Deals" name="Deals & pipeline" />;
+  const me = await requirePageUser();
+  if (!atLeastRole(me.role, "sales")) return <AccessDenied title="Deals" min="sales" />;
+
+  const sp = await searchParams;
+  const stageFilter = ["open", "converted", "lost"].includes(sp.stage ?? "") ? (sp.stage as string) : "all";
+  const mineOnly = sp.owner === "me";
+  // Created-date window (the summary KPIs stay over all deals; this narrows the
+  // list). London midnights, not server-local (audit A2); exclusive end via
+  // londonDayAfter so the DST-transition days stay exact.
+  const fromMs = londonDayStart(sp.from)?.getTime() ?? null;
+  const toMs = londonDayAfter(sp.to)?.getTime() ?? null;
+
+  const [allDeals, currency, users] = await Promise.all([listBoardDeals(), storeCurrency(), listUsers()]);
+  const owners = users.filter((u) => u.active).map((u) => ({ id: u.id, name: u.name, email: u.email }));
+
+  // Summary stats over every deal (filters only narrow the table below).
+  const openDeals = allDeals.filter((d) => !isDealTerminal(d.stage));
+  const openValue = openDeals.reduce((a, d) => a + num(d.value), 0);
+  const forecast = openDeals.reduce((a, d) => a + num(d.value) * (STAGE_PROBABILITY[d.stage] ?? 0), 0);
+  const qStart = londonQuarterStart().getTime();
+  const wonThisQuarter = allDeals.filter((d) => {
+    if (d.stage !== "converted") return false;
+    const when = d.closedAt ?? d.createdAt;
+    return when != null && new Date(when).getTime() >= qStart;
+  });
+  const wonValue = wonThisQuarter.reduce((a, d) => a + num(d.value), 0);
+
+  const filtered = allDeals.filter((d) => {
+    if (stageFilter === "open" && isDealTerminal(d.stage)) return false;
+    if ((stageFilter === "converted" || stageFilter === "lost") && d.stage !== stageFilter) return false;
+    if (mineOnly && d.ownerId !== me.id) return false;
+    if (fromMs != null || toMs != null) {
+      const created = d.createdAt ? new Date(d.createdAt).getTime() : null;
+      if (created == null) return false;
+      if (fromMs != null && created < fromMs) return false;
+      if (toMs != null && created >= toMs) return false;
+    }
+    return true;
+  });
+
+  return (
+    <div>
+      <PageHeader
+        title="Deals"
+        description="Every sales opportunity in one list — filter by stage or owner, or switch to the kanban pipeline to work deals stage by stage."
+      >
+        <DateRangePicker label="Created" />
+        <DealsViewToggle />
+        <NewDealDialog users={owners} defaultOwnerId={me.id} />
+      </PageHeader>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="Open deals" value={String(openDeals.length)} accentClass="before:bg-sky-500" />
+        <StatCard label="Open value" value={formatCurrency(openValue, currency)} sub="ex-VAT, all open stages" accentClass="before:bg-violet-500" />
+        <StatCard label="Weighted forecast" value={formatCurrency(forecast, currency)} sub="value × stage probability" accentClass="before:bg-amber-500" />
+        <StatCard label="Won this quarter" value={String(wonThisQuarter.length)} sub={formatCurrency(wonValue, currency)} accentClass="before:bg-emerald-500" />
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {(
+          [
+            ["all", "All"],
+            ["open", "Open"],
+            ["converted", "Converted"],
+            ["lost", "Lost"],
+          ] as const
+        ).map(([s, label]) => (
+          <Chip key={s} href={dealsHref(s, mineOnly)} active={stageFilter === s}>
+            {label}
+          </Chip>
+        ))}
+        <span className="mx-1 h-4 w-px bg-border" />
+        <Chip href={dealsHref(stageFilter, !mineOnly)} active={mineOnly}>
+          My deals
+        </Chip>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={RiShakeHandsLine}
+          title={allDeals.length === 0 ? "No deals yet" : "No deals match these filters"}
+          description={
+            allDeals.length === 0
+              ? "Create your first deal with the button above, or add one from a customer profile — it will appear here and on the pipeline board."
+              : "Try a different stage filter, or clear the owner filter to see the whole team's deals."
+          }
+        />
+      ) : (
+        <div className="overflow-hidden rounded-lg border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2 font-medium">Deal</th>
+                <th className="px-4 py-2 font-medium">Stage</th>
+                <th className="px-4 py-2 text-right font-medium">Value</th>
+                <th className="hidden px-4 py-2 font-medium sm:table-cell">Owner</th>
+                <th className="hidden px-4 py-2 font-medium md:table-cell">Expected close</th>
+                <th className="hidden px-4 py-2 font-medium lg:table-cell">Created</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {filtered.map((d: BoardDeal) => (
+                <tr key={d.id} className="transition-colors hover:bg-muted/40">
+                  <td className="max-w-[22rem] px-4 py-2.5">
+                    <Link href={`/deals/${d.id}`} className="block min-w-0 hover:underline">
+                      <span className="block truncate font-medium">{d.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {d.customerKey ? (d.customerName ?? d.customerKey) : "Standalone deal"}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
+                      <span className={cn("size-1.5 rounded-full", STAGE_DOT[d.stage] ?? "bg-muted-foreground")} />
+                      {dealStageLabel(d.stage)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+                    {d.value ? formatCurrency(d.value, currency) : "—"}
+                  </td>
+                  <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">
+                    {d.ownerName ?? "Unassigned"}
+                  </td>
+                  <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">
+                    {formatDate(d.expectedCloseAt)}
+                  </td>
+                  <td className="hidden px-4 py-2.5 text-muted-foreground lg:table-cell">{formatDate(d.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">
+        {filtered.length} of {allDeals.length} deal{allDeals.length === 1 ? "" : "s"} shown ·{" "}
+        {DEAL_STAGES.length} stages — work them on the{" "}
+        <Link href="/pipeline" className="text-primary hover:underline">
+          pipeline board
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}

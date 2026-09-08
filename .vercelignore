@@ -1,0 +1,39 @@
+# Files excluded from `vercel deploy` (CLI) uploads.
+#
+# Vercel's Git integration builds from the committed tree, so this file is a
+# belt-and-braces guard for the *local CLI* deploy path: it guarantees local
+# secrets and throwaway state can never be uploaded into a Vercel build. Mirrors
+# .gitignore. Do NOT add anything the build needs (src/, public/, drizzle/,
+# package.json, config files, lockfile).
+
+# Secrets & local-only DB — real env vars come from the Vercel dashboard; the
+# local .env.local points at PRODUCTION and must never reach a build.
+.env
+.env.*
+!.env.example
+.pgdata
+.vercel
+
+# Dependencies & build output (rebuilt on Vercel)
+# NOTE: anchor output-dir names with a leading slash. A bare `build`/`out`
+# matches ANY directory of that name at any depth (gitignore semantics), which
+# silently stripped the App Router route segments src/app/*/[id]/build/ from the
+# deploy — the full-screen builders 404'd in production while working locally.
+# Only the repo-root output dirs should be excluded.
+node_modules
+.pnp
+.pnp.*
+.next
+/out
+/build
+/coverage
+
+# VCS, editor & tooling noise
+.git
+.github
+.DS_Store
+*.pem
+*.tsbuildinfo
+.playwright-mcp
+npm-debug.log*
+pnpm-debug.log*

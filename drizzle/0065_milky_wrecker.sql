@@ -1,0 +1,1 @@
+ALTER TABLE "email_accounts" ADD COLUMN "provider" text DEFAULT 'imap' NOT NULL;

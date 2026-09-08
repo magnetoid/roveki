@@ -1,0 +1,86 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireUser } from "@/lib/session";
+import { handleApiError } from "@/lib/net/api-error";
+import { parseBody } from "@/lib/net/parse-body";
+import {
+  getUserPreferences,
+  saveUserPreferences,
+  CHANNELS,
+  DENSITIES,
+  CHAT_AVAILABILITY,
+  FONTS,
+  TEXT_SIZES,
+  CONTACT_COLUMN_KEYS,
+  COMPANY_COLUMN_KEYS,
+  type UserPreferences,
+} from "@/lib/crm/preferences";
+
+export const dynamic = "force-dynamic";
+
+const inSet = <T extends readonly string[]>(set: T, v: unknown): v is T[number] =>
+  typeof v === "string" && (set as readonly string[]).includes(v);
+
+// Exact permissive twin of the old `as Record<string, unknown>` cast — every
+// field is checked/coerced by hand below, so the schema constrains nothing.
+const preferencesSchema = z.custom<Record<string, unknown>>();
+
+/** Return the current user's preferences (used to seed client surfaces like the
+ * click-to-call dialog's default calling number). */
+export async function GET() {
+  try {
+    const user = await requireUser();
+    return NextResponse.json({ preferences: await getUserPreferences(user.id) });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+/** Validate + persist a PARTIAL preferences update — only the keys present in the
+ * body are changed, so the Preferences page and the Quick-settings popup can each
+ * send their own subset without wiping the other's fields. */
+export async function POST(req: Request) {
+  try {
+    const user = await requireUser();
+    const parsed = await parseBody(req, preferencesSchema);
+    if (!parsed.ok) return parsed.response;
+    const b = parsed.data;
+    const current = await getUserPreferences(user.id);
+    const next: UserPreferences = { ...current };
+
+    if ("receiveDigest" in b) next.receiveDigest = Boolean(b.receiveDigest);
+    if ("defaultChannel" in b) next.defaultChannel = inSet(CHANNELS, b.defaultChannel) ? b.defaultChannel : "email";
+    if ("density" in b) next.density = inSet(DENSITIES, b.density) ? b.density : "comfortable";
+    if ("fontChoice" in b) next.fontChoice = inSet(FONTS, b.fontChoice) ? b.fontChoice : "lato";
+    if ("textSize" in b) next.textSize = inSet(TEXT_SIZES, b.textSize) ? b.textSize : "md";
+    if ("chatAvailability" in b) next.chatAvailability = inSet(CHAT_AVAILABILITY, b.chatAvailability) ? b.chatAvailability : "online";
+    if ("chatAutoAssign" in b) next.chatAutoAssign = Boolean(b.chatAutoAssign);
+    if ("notifySound" in b) next.notifySound = Boolean(b.notifySound);
+    if ("notifyToast" in b) next.notifyToast = Boolean(b.notifyToast);
+    if ("webPushEnabled" in b) next.webPushEnabled = Boolean(b.webPushEnabled);
+    if ("operatorPhone" in b) {
+      const cleaned =
+        typeof b.operatorPhone === "string" ? b.operatorPhone.replace(/[^\d+()\s-]/g, "").trim().slice(0, 32) : "";
+      next.operatorPhone = cleaned || undefined;
+    }
+    if ("contactColumns" in b) {
+      const arr = Array.isArray(b.contactColumns) ? b.contactColumns : [];
+      const valid = CONTACT_COLUMN_KEYS as readonly string[];
+      // Dedup, drop unknown keys, always keep the mandatory "name" column.
+      const clean = [...new Set(["name", ...arr.filter((k): k is string => typeof k === "string" && valid.includes(k))])];
+      next.contactColumns = clean;
+    }
+    if ("companyColumns" in b) {
+      const arr = Array.isArray(b.companyColumns) ? b.companyColumns : [];
+      const valid = COMPANY_COLUMN_KEYS as readonly string[];
+      // Same rules as contactColumns; "company" is the mandatory column here.
+      const clean = [...new Set(["company", ...arr.filter((k): k is string => typeof k === "string" && valid.includes(k))])];
+      next.companyColumns = clean;
+    }
+
+    await saveUserPreferences(user.id, next);
+    return NextResponse.json({ ok: true, preferences: next });
+  } catch (err) {
+    return handleApiError(err, { tag: "[settings/preferences] failed:" });
+  }
+}

@@ -1,0 +1,2 @@
+DROP INDEX "order_drafts_woo_order_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "order_drafts_woo_order_uniq" ON "order_drafts" USING btree ("woo_order_id") WHERE "order_drafts"."woo_order_id" is not null;

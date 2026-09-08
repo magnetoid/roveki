@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["lhr1"],
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/imap-poll",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/auto-tasks",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/campaigns",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/backup",
+      "schedule": "0 */6 * * *"
+    }
+  ]
+}

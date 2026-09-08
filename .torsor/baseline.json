@@ -1,0 +1,244 @@
+{
+  "violations": [
+    {
+      "file": "src/app/api/connectors/wordpress/plugin/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 2
+    },
+    {
+      "file": "src/app/api/cron/campaigns/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 2
+    },
+    {
+      "file": "src/app/api/cron/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 2
+    },
+    {
+      "file": "src/app/api/public/landing/submit/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/track/presence/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/runtime/scheduler.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "(^|[\\s;({])var\\s+\\w",
+      "count": 1
+    },
+    {
+      "file": "src/lib/runtime/scheduler.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "console\\.(log|debug)\\(",
+      "count": 4
+    },
+    {
+      "file": "src/lib/crm/ai-enrich.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 2
+    },
+    {
+      "file": "src/lib/crm/audit-log.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 2
+    },
+    {
+      "file": "src/lib/crm/auto-tasks.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/companies.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 5
+    },
+    {
+      "file": "src/lib/crm/customer-profile.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/order-address.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/dashboard.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 2
+    },
+    {
+      "file": "src/lib/crm/deal-analytics.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/dedup.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 2
+    },
+    {
+      "file": "src/lib/crm/events.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/merge.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 6
+    },
+    {
+      "file": "src/lib/crm/notes.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/orders.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 3
+    },
+    {
+      "file": "src/lib/crm/project-preferences.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "(^|\\s)(export\\s+)?(const\\s+)?enum\\s+\\w",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/task-badge.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/tracking.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 5
+    },
+    {
+      "file": "src/app/api/stripe/webhook/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/superpayments/webhook/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/stripe/webhook/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "status: 500",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/superpayments/webhook/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "status: 500",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/webhooks/voice/status/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "status: 500",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/webhooks/voice/recording/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "status: 500",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/track/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "count": 7
+    },
+    {
+      "file": "src/app/api/track/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "(^|[\\s;({])var\\s+\\w",
+      "count": 57
+    },
+    {
+      "file": "src/app/api/track/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "[^=!<>]==(?!=)(?!\\s*null\\b)",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/track/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/push/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "count": 2
+    },
+    {
+      "file": "src/app/api/push/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "(^|[\\s;({])var\\s+\\w",
+      "count": 16
+    },
+    {
+      "file": "src/app/api/push/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/widget/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "\\.(innerHTML|outerHTML)\\s*=|\\.insertAdjacentHTML\\(|document\\.write(ln)?\\(|dangerouslySetInnerHTML",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/widget/embed/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/app/api/track/route.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "isPluginEnabled\\(",
+      "count": 1
+    },
+    {
+      "file": "src/lib/crm/track-signature.test.ts",
+      "rule_kind": "forbid_pattern",
+      "target": "getClient\\(",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "automations" ADD COLUMN "events_from_at" timestamp with time zone;

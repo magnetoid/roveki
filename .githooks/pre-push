@@ -1,0 +1,89 @@
+#!/bin/sh
+# Charter rules enforced before a push:
+#  1. (ADR 0018) every push bumps the app version (package.json) AND updates the
+#     "What's new" page (src/lib/changelog.ts) — keeps the in-app version + the
+#     changelog honest with what actually shipped.  [HARD BLOCK]
+#  2. (security guardrail) the route-auth manifest + matrix stay green — a new API
+#     route that forgets its guard, or auth drift in the matrix, is caught HERE
+#     before it ships. Fast static scans (~1s, no DB). Added after a masked
+#     test-runner exit code let these fail silently for ~15 releases.  [HARD BLOCK]
+#
+# Deploy rollback is handled server-side by Neon Point-in-Time Restore (zero
+# egress, instant) — so the local `pnpm db:backup:local` is NO LONGER required
+# before every main push (pulling the whole DB each push burned Neon's data-
+# transfer quota). It is now an optional off-platform copy: this hook only
+# *reminds* you if you haven't taken one in a week — it never blocks the push.
+#
+# Genuine exception (e.g. re-pushing an identical range): git push --no-verify
+
+zero=0000000000000000000000000000000000000000
+fail=0
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  # Skip branch deletions.
+  [ "$local_sha" = "$zero" ] && continue
+
+  # Advisory only (NON-blocking): nudge an occasional off-platform snapshot for a
+  # main push if none exists in the last 7 days. Fast rollback is Neon PITR.
+  if [ "$_remote_ref" = "refs/heads/main" ]; then
+    if [ -z "$(find backups/local -name '*.json.gz' -mmin -10080 2>/dev/null)" ]; then
+      echo "  ℹ No local DB snapshot in the last 7 days. Rollback is Neon PITR, but an"
+      echo "    occasional off-platform copy is wise:  pnpm db:backup:local  (optional)."
+    fi
+  fi
+
+  if [ "$remote_sha" = "$zero" ]; then
+    # New branch on the remote — check the commit(s) being introduced by the tip.
+    diffargs="$local_sha"
+    verdiff=$(git show "$local_sha" -- package.json 2>/dev/null)
+    files=$(git diff-tree --no-commit-id --name-only -r "$local_sha" 2>/dev/null)
+  else
+    diffargs="$remote_sha..$local_sha"
+    verdiff=$(git diff "$remote_sha" "$local_sha" -- package.json 2>/dev/null)
+    files=$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)
+  fi
+
+  # package.json "version" line must actually change (not just any edit).
+  if ! printf '%s\n' "$verdiff" | grep -qE '^[+-][[:space:]]*"version"'; then
+    echo "  ✗ package.json version not bumped ($diffargs)"
+    fail=1
+  fi
+  # The What's new page must be touched. The changelog is a package now
+  # (src/lib/changelog/entries-0.5.ts etc.) with src/lib/changelog.ts as a shim —
+  # accept a change to any of them.
+  if ! printf '%s\n' "$files" | grep -qE '^src/lib/changelog(\.ts$|/)'; then
+    echo "  ✗ src/lib/changelog (What's new) not updated ($diffargs)"
+    fail=1
+  fi
+done
+
+# Rule 2 (once per push): route-auth guardrail. Static source scan — no DB — so
+# it's fast and deterministic. Skipped only if the Node toolchain is absent (the
+# full CI gate still covers it); never let a missing toolchain false-block.
+if command -v node >/dev/null 2>&1 && [ -d node_modules ]; then
+  authout=$(node --import tsx --test \
+    src/lib/test/route-auth-manifest.test.ts \
+    src/lib/test/route-auth-matrix.test.ts 2>&1)
+  if [ $? -ne 0 ]; then
+    echo "  ✗ route-auth guardrail failed — an API route may be unguarded, or the matrix drifted:"
+    printf '%s\n' "$authout" \
+      | grep -E 'no recognizable auth|matrix drift|PUBLIC_ROUTES entry|::(GET|POST|PUT|PATCH|DELETE)|^[[:space:]]*[+-][[:space:]]' \
+      | head -20
+    echo "    Fix: declare a new public route in PUBLIC_ROUTES (with a reason) in"
+    echo "    src/lib/test/route-auth-manifest.test.ts, or if the change is intended regenerate:"
+    echo "    UPDATE_AUTH_MATRIX=1 node --import tsx --test src/lib/test/route-auth-matrix.test.ts"
+    fail=1
+  fi
+else
+  echo "  ℹ Node toolchain unavailable — skipping the route-auth guardrail (CI still checks it)."
+fi
+
+if [ "$fail" = "1" ]; then
+  echo ""
+  echo "✋ Push blocked — resolve the issue(s) above, then push again:"
+  echo "   • version bump + What's new entry (ADR 0018)"
+  echo "   • route-auth guardrail green (every API route guarded or declared public)"
+  echo "   Genuine exception? git push --no-verify"
+  exit 1
+fi
+exit 0

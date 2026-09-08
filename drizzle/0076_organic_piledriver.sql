@@ -1,0 +1,1 @@
+ALTER TABLE "app_locks" ADD COLUMN "owner" text;

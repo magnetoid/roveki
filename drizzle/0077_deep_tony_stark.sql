@@ -1,0 +1,1 @@
+ALTER TABLE "omnisend_push_state" ADD COLUMN "props_hash" text;

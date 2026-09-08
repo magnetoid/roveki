@@ -1,0 +1,31 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { PAGE_HELP } from "@/lib/page-help";
+
+/**
+ * The friendly page header shown at the top of each main page: the page's name
+ * plus a warm one-line description of what it's for. Copy comes from the single
+ * PAGE_HELP registry (also used by the top-bar "?" help modal), so there's one
+ * place to edit a page's wording.
+ *
+ * Only renders for routes with an EXACT registry entry — so list/section pages
+ * get an intro, while detail pages (e.g. /contacts/[key], /deals/[id]) render
+ * their own entity header instead and are skipped here.
+ */
+// Routes that keep their "?" help entry but suppress the on-page intro block —
+// full-surface tools (Kaisha chat) where the heading only steals space, and
+// My Day, which renders its own personalized rotating greeting instead.
+const HIDE_INTRO = new Set(["/kaisha", "/dashboard", "/help"]);
+
+export function PageIntro() {
+  const pathname = usePathname();
+  const help = PAGE_HELP[pathname];
+  if (!help || HIDE_INTRO.has(pathname)) return null;
+  return (
+    <div className="mb-5">
+      <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">{help.title}</h1>
+      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{help.summary}</p>
+    </div>
+  );
+}

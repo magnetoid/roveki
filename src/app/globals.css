@@ -1,0 +1,440 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-8: var(--chart-8);
+  --color-chart-7: var(--chart-7);
+  --color-chart-6: var(--chart-6);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  /* Analytics palette — multi-hue, ordered series colors used by every chart
+     (donut, line, bar, area, category…). Values are the Tailwind-500 oklch
+     shades so they line up with any bg-blue-500-style classes in the set. */
+  --chart-1: oklch(0.623 0.214 259.815); /* blue    */
+  --chart-2: oklch(0.696 0.170 162.480); /* emerald */
+  --chart-3: oklch(0.606 0.250 292.717); /* violet  */
+  --chart-4: oklch(0.769 0.188 70.080);  /* amber   */
+  --chart-5: oklch(0.645 0.246 16.439);  /* rose    */
+  --chart-6: oklch(0.715 0.143 215.221); /* cyan    */
+  --chart-7: oklch(0.667 0.295 322.150); /* fuchsia */
+  --chart-8: oklch(0.704 0.140 182.503); /* teal    */
+  /* Every corner in the app derives from this one value (--radius-sm through
+   * --radius-4xl are multiples of it), so a change here is consistent by
+   * construction — no component drifts to its own rounding. 0.5rem reads a
+   * little crisper and more like a tool than the softer 0.625rem it replaced. */
+  --radius: 0.5rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  /* Brighter (Tailwind-400) shades so series stay vivid against the dark card. */
+  --chart-1: oklch(0.707 0.165 254.624); /* blue    */
+  --chart-2: oklch(0.765 0.177 163.223); /* emerald */
+  --chart-3: oklch(0.702 0.183 293.541); /* violet  */
+  --chart-4: oklch(0.828 0.189 84.429);  /* amber   */
+  --chart-5: oklch(0.712 0.194 13.428);  /* rose    */
+  --chart-6: oklch(0.789 0.154 211.530); /* cyan    */
+  --chart-7: oklch(0.740 0.238 322.160); /* fuchsia */
+  --chart-8: oklch(0.777 0.152 181.912); /* teal    */
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ----------------------------- Print / PDF ------------------------------- */
+@media print {
+  /* Hide app chrome (also marked print:hidden on the elements themselves). */
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0.25rem 0 !important;
+  }
+  /* Avoid splitting cards, sections and table rows across pages. */
+  [data-slot="card"],
+  section,
+  .rounded-md.border {
+    break-inside: avoid;
+  }
+  tr,
+  thead {
+    break-inside: avoid;
+  }
+  /* Print badges/bars/heatmap with their colors. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* Next.js dev indicator. */
+  nextjs-portal {
+    display: none !important;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
+
+/* ------------------------------- Motion ---------------------------------- */
+/* A small, consistent motion language: content settles up into place, lists
+   cascade, and interactive surfaces respond with a natural, eased flow.
+   Everything is opt-in via utility classes and fully disabled for users who
+   prefer reduced motion. */
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes dc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dc-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  /* Page / section entrance. */
+  .animate-rise {
+    animation: dc-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade {
+    animation: dc-fade 0.4s ease both;
+  }
+
+  /* Cascade direct children for a natural, staggered reveal. */
+  .dc-stagger > * {
+    animation: dc-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .dc-stagger > *:nth-child(1) {
+    animation-delay: 0.03s;
+  }
+  .dc-stagger > *:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .dc-stagger > *:nth-child(3) {
+    animation-delay: 0.11s;
+  }
+  .dc-stagger > *:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  .dc-stagger > *:nth-child(5) {
+    animation-delay: 0.19s;
+  }
+  .dc-stagger > *:nth-child(6) {
+    animation-delay: 0.23s;
+  }
+  .dc-stagger > *:nth-child(7) {
+    animation-delay: 0.27s;
+  }
+  .dc-stagger > *:nth-child(8) {
+    animation-delay: 0.31s;
+  }
+
+  /* Interactive surface: a quiet lift on hover, settling on press. Use on
+     clickable cards / rows; pairs with hover:bg-muted/40 for list rows. */
+  .card-hover {
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px -12px oklch(0 0 0 / 0.25);
+  }
+  .card-hover:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+}
+
+/* Respect the user's motion preference — kill non-essential animation. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+/* Rich-text — the Lexical editing surface (.rich-content on the ContentEditable)
+   and the read-only rendered output (.rich-content via <RichText>). One class
+   styles both so the editor and its saved output look identical. */
+.rich-content {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.rich-content p {
+  margin: 0 0 0.5rem;
+}
+.rich-content p:last-child {
+  margin-bottom: 0;
+}
+.rich-content h1,
+.rich-content h2,
+.rich-content h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0.75rem 0 0.4rem;
+}
+.rich-content h1 { font-size: 1.25rem; }
+.rich-content h2 { font-size: 1.1rem; }
+.rich-content h3 { font-size: 1rem; }
+.rich-content ul,
+.rich-content ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+.rich-content ul { list-style: disc; }
+.rich-content ol { list-style: decimal; }
+.rich-content li { margin: 0.125rem 0; }
+.rich-content li > p { margin: 0; }
+.rich-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rich-content blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.75rem;
+  margin: 0 0 0.5rem;
+  color: var(--muted-foreground);
+}
+.rich-content code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+  background: var(--muted);
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+}
+/* Inbound-email HTML: keep arbitrary sender markup readable + contained. */
+.rich-content img { max-width: 100%; height: auto; border-radius: 4px; }
+.rich-content table { max-width: 100%; display: block; overflow-x: auto; border-collapse: collapse; }
+.rich-content td,
+.rich-content th { border: 1px solid var(--border); padding: 0.25rem 0.5rem; text-align: left; }
+.rich-content pre { overflow-x: auto; background: var(--muted); padding: 0.5rem 0.75rem; border-radius: 0.375rem; }
+.rich-content hr { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+.rich-content:focus { outline: none; }
+
+/* Per-user table density — applied as [data-density] on <html> (set SSR-side from
+ * the user's saved preference and live-updated by the Quick-settings popup). Compact
+ * tightens the dense data tables (Contacts, Deals, Products…) without touching every
+ * component; the attribute + element selector outranks the utility padding classes. */
+html[data-density="compact"] table td,
+html[data-density="compact"] table th {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+html[data-density="compact"] table tr {
+  line-height: 1.25;
+}
+
+/* Per-user typeface — [data-font] on <html> swaps the app font var (headings use
+ * it too, since --font-heading maps to --font-sans). Lato is the default (base
+ * --font-sans); each option maps to a self-hosted next/font var (see layout.tsx). */
+html[data-font="montserrat"] { --font-sans: var(--font-montserrat); }
+html[data-font="inter"] { --font-sans: var(--font-inter); }
+html[data-font="poppins"] { --font-sans: var(--font-poppins); }
+html[data-font="roboto"] { --font-sans: var(--font-roboto); }
+html[data-font="open-sans"] { --font-sans: var(--font-open-sans); }
+/* Lato IS the base --font-sans, so picking it is a no-op. It used to be declared
+   a second time as --font-lato, which shipped a duplicate stylesheet and preload
+   set for a typeface the page had already loaded. */
+html[data-font="lato"] { --font-sans: var(--font-sans); }
+html[data-font="nunito"] { --font-sans: var(--font-nunito); }
+html[data-font="work-sans"] { --font-sans: var(--font-work-sans); }
+html[data-font="manrope"] { --font-sans: var(--font-manrope); }
+html[data-font="dm-sans"] { --font-sans: var(--font-dm-sans); }
+html[data-font="jakarta"] { --font-sans: var(--font-jakarta); }
+html[data-font="figtree"] { --font-sans: var(--font-figtree); }
+html[data-font="system"] {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Per-user text size — [data-text-size] scales the root font-size, so every rem
+ * across the app grows or shrinks together. */
+html[data-text-size="sm"] { font-size: 15px; }
+html[data-text-size="md"] { font-size: 16px; }
+html[data-text-size="lg"] { font-size: 18px; }
+
+/* Native <select> affordance — a clear dropdown chevron + focus ring, app-wide, so
+ * selects read as dropdowns rather than plain inputs. The `:not([multiple])` selector
+ * has specificity (0,1,1), which beats the utility padding classes so the chevron
+ * never overlaps the text. base-ui's Select renders its own trigger (not a real
+ * <select>), so it is unaffected. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 1.05rem;
+  padding-right: 1.9rem;
+}
+.dark select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+}
+select:not([multiple]):not([size]):focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 45%, transparent);
+}
+/* Dropdown option list: readable padding + themed background (Firefox/Blink honor these). */
+select:not([multiple]):not([size]) option {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * PWA safe-area insets. Installed to the home screen the CRM runs with
+ * viewport-fit=cover (layout.tsx), so on Android edge-to-edge and any
+ * landscape side-notch the page can draw under the system bars. These pad the
+ * app chrome so nothing hides beneath them. env(safe-area-inset-*) is 0 in a
+ * normal browser tab and on non-notched devices, so every rule below is a
+ * no-op off-PWA. (iOS uses statusBarStyle:"default", which already keeps the
+ * web view below the status bar — this is the belt-and-braces layer.)
+ * ------------------------------------------------------------------------- */
+.app-header-safe {
+  /* keep the 3.5rem (was h-14) content row; add the status-bar strip above it so
+   * the header's own translucent background fills the inset rather than a gap. */
+  height: calc(3.5rem + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
