@@ -10,6 +10,9 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+# This file is pnpm 10+ build-script policy, not a workspace. pnpm 9
+# treats it as a workspace and fails with "packages field missing".
+RUN rm -f pnpm-workspace.yaml
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
