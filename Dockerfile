@@ -5,7 +5,10 @@ RUN corepack enable
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# pnpm 10 blocks dependency build scripts unless approved; rebuild the
+# compilers Next/sharp need instead of failing the image build.
+RUN pnpm install --frozen-lockfile --ignore-scripts \
+    && pnpm rebuild esbuild sharp unrs-resolver
 
 COPY . .
 
