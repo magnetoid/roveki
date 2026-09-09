@@ -19,7 +19,12 @@ RUN rm -f pnpm-workspace.yaml
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-RUN pnpm build
+# Build-time DB must be PGlite. Coolify may inject DATABASE_URL pointing at
+# an empty Postgres; /offline prerender then dies on missing `settings`.
+RUN DATABASE_URL= AUTH_SECRET=build-placeholder \
+    pnpm exec tsx src/db/migrate.ts \
+ && DATABASE_URL= AUTH_SECRET=build-placeholder \
+    pnpm build
 
 EXPOSE 3000
 ENV PORT=3000
