@@ -36,10 +36,10 @@ export function renderPluginPhp(cfg: WpPluginConfig): string {
   const bool = (b: boolean) => (b ? "true" : "false");
   return `<?php
 /**
- * Plugin Name: Roveki Connector
- * Description: Connects this WordPress / WooCommerce site to your Roveki CRM${forWhom} — data sync (webhooks + incremental REST sync), on-site tracking & live chat, and web push. Settings under Settings → Roveki.
+ * Plugin Name: Roveki CRM Connector
+ * Description: Connects this WordPress / WooCommerce site to your Roveki CRM${forWhom} — data sync (webhooks + incremental REST sync), on-site tracking & live chat, and web push. Settings under Settings → Roveki CRM.
  * Version: ${cfg.version}
- * Author: Roveki
+ * Author: Roveki CRM
  * License: GPL-2.0-or-later
  * Requires at least: 5.9
  * Requires PHP: 7.4
@@ -582,7 +582,7 @@ function roveki_create_order($request) {
       // the order rather than discarding it: the operator quoted a discount, and
       // an order that quietly charges full price must at least say why.
       if (is_wp_error($applied)) {
-        $order->add_order_note('Roveki: coupon "' . sanitize_text_field($body['coupon']) . '" was not applied — ' . $applied->get_error_message());
+        $order->add_order_note('Roveki CRM: coupon "' . sanitize_text_field($body['coupon']) . '" was not applied — ' . $applied->get_error_message());
       }
     } catch (Throwable $e) { /* invalid coupon — skip */ }
   }
@@ -622,7 +622,7 @@ function roveki_create_order($request) {
   // reduction and the customer notification fire against real lines and a real
   // recipient.
   if ($status !== 'pending') {
-    $order->update_status($status, 'Created from a Roveki quote.');
+    $order->update_status($status, 'Created from a Roveki CRM quote.');
   }
 
   return array(
@@ -703,7 +703,7 @@ add_action('init', function () {
 /** (2) Incremental REST sync — poll: a 15-minute WP-cron safety net, kept in
  * step with the toggle on every load (self-healing, no activation dance). */
 add_filter('cron_schedules', function ($s) {
-  $s['roveki_15min'] = array('interval' => 900, 'display' => 'Every 15 minutes (Roveki)');
+  $s['roveki_15min'] = array('interval' => 900, 'display' => 'Every 15 minutes (Roveki CRM)');
   return $s;
 });
 add_action('roveki_sync_cron', 'roveki_ping');
@@ -1083,10 +1083,10 @@ add_filter('plugins_api', function ($result, $action, $args) {
   $info = roveki_update_info();
   if (!$info) { return $result; }
   return (object) array(
-    'name'          => 'Roveki Connector',
+    'name'          => 'Roveki CRM Connector',
     'slug'          => ROVEKI_SLUG,
     'version'       => $info['version'],
-    'author'        => 'Roveki',
+    'author'        => 'Roveki CRM',
     'download_link' => isset($info['download_url']) ? $info['download_url'] : '',
     'sections'      => array('description' => 'Connects this WordPress / WooCommerce site to your Roveki CRM — data sync, on-site tracking, live chat, web push and presence.'),
   );
@@ -1094,7 +1094,7 @@ add_filter('plugins_api', function ($result, $action, $args) {
 
 /** Settings screen: toggle features and show connection status. */
 add_action('admin_menu', function () {
-  add_options_page('Roveki', 'Roveki', 'manage_options', 'roveki', 'roveki_settings_page');
+  add_options_page('Roveki CRM', 'Roveki CRM', 'manage_options', 'roveki', 'roveki_settings_page');
 });
 add_action('admin_init', function () {
   register_setting('roveki', 'roveki_webhooks');
@@ -1110,7 +1110,7 @@ function roveki_settings_page() {
   $health = roveki_health();
   ?>
   <div class="wrap">
-    <h1>Roveki Connector</h1>
+    <h1>Roveki CRM Connector</h1>
     <p>Connected to <code><?php echo esc_html(ROVEKI_APP); ?></code> · site key <code><?php echo esc_html($masked); ?></code></p>
     <?php if ($health && !empty($health['ok'])) {
       echo '<div class="notice notice-success inline"><p>&#10003; Reached ' . esc_html(isset($health['product']) ? $health['product'] : 'the CRM') . ' <code>' . esc_html(isset($health['version']) ? $health['version'] : '') . '</code> — this site is registered as connected.</p></div>';

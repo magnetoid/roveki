@@ -4,7 +4,7 @@
  * requests are never cached — a CRM must not show stale customer data. */
 export const dynamic = "force-static";
 
-const SW = `/* Roveki service worker */
+const SW = `/* Roveki CRM service worker */
 const CACHE = 'roveki-app-v1';
 const PRECACHE = ['/offline', '/icons/icon-192.png', '/icons/badge-96.png'];
 
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { /* non-JSON push payload — fall back to defaults below */ }
-  const title = data.title || 'Roveki';
+  const title = data.title || 'Roveki CRM';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: '/icons/icon-192.png',

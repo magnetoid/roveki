@@ -19,8 +19,8 @@ test("no or invalid brand color falls back to the stock accent", () => {
 });
 
 test("logo header only for http(s) URLs (Gmail strips data: URIs)", () => {
-  const hosted = starterMjml({ color: null, logo: "https://cdn.example.com/logo.png", name: "Roveki" });
-  assert.match(hosted, /<mj-image src="https:\/\/cdn\.example\.com\/logo\.png" alt="Roveki"/);
+  const hosted = starterMjml({ color: null, logo: "https://cdn.example.com/logo.png", name: "Roveki CRM" });
+  assert.match(hosted, /<mj-image src="https:\/\/cdn\.example\.com\/logo\.png" alt="Roveki CRM"/);
   const dataUri = starterMjml({ color: null, logo: "data:image/png;base64,AAAA", name: null });
   assert.doesNotMatch(dataUri, /mj-image/);
   const none = starterMjml({ color: null, logo: null, name: null });

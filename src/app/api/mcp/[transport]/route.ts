@@ -1,4 +1,4 @@
-/** Robust MCP server exposing Roveki as tools for external AI clients
+/** Robust MCP server exposing Roveki CRM as tools for external AI clients
  * (Claude, etc.). Streamable-HTTP, gated by a bearer token (mcpApiKey).
  * Connect URL: https://<app>/api/mcp/mcp  ·  Authorization: Bearer <mcpApiKey> */
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
@@ -209,7 +209,7 @@ const handler = createMcpHandler(
     // Server-level guidance the connecting AI client sees on initialize — helps it
     // pick the right tool and understand the data model (2026 MCP guidance).
     instructions:
-      "Read + write access to Roveki's customer 360. A 'customerKey' is the " +
+      "Read + write access to Roveki CRM's customer 360. A 'customerKey' is the " +
       "customer's email address — call search_customers or search_products to discover " +
       "keys before get_customer. Read metrics come from the customer_metrics view " +
       "(health, RFM, lifecycle stage, lifetime spend, reorder status). Prefer the " +

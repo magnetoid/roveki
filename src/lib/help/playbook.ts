@@ -1,5 +1,5 @@
 /**
- * In-app knowledge base for Roveki — the operating manual for a UK B2B
+ * In-app knowledge base for Roveki CRM — the operating manual for a UK B2B
  * skincare & aesthetics distributor selling to clinics,
  * prescribers, nurses, doctors, academies and wholesale/distributor accounts.
  *

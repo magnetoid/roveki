@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     ok: true,
-    product: "Roveki",
+    product: "Roveki CRM",
     version: buildVersion(),
     ...(fresh ? { push_secret: secret } : {}),
   });

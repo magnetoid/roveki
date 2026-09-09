@@ -101,7 +101,7 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const { brandName, brandLogo, brandLogoDark, brandTagline, aiName } = useBranding();
-  const displayName = brandName || companyName?.trim() || "Roveki";
+  const displayName = brandName || companyName?.trim() || "Roveki CRM";
   // /contacts is exact-match so it doesn't double-highlight with Deduplication
   // (/contacts/duplicates) — detail pages (/contacts/<key>) still count via prefix.
   const isActive = (href: string) =>

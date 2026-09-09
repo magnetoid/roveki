@@ -130,7 +130,7 @@ export function ConnectorModal({
         const d = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(d.error ?? "Failed to open pairing");
       }
-      toast.success("Pairing open for 10 min — open the plugin’s Settings → Roveki page (or reactivate it) to pair.");
+      toast.success("Pairing open for 10 min — open the plugin’s Settings → Roveki CRM page (or reactivate it) to pair.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to open pairing");
     } finally {

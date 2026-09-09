@@ -10,7 +10,7 @@ export async function POST() {
   try {
     const user = await requireUser();
     const { sent } = await sendStaffPush([user.id], {
-      title: "Roveki — test notification",
+      title: "Roveki CRM — test notification",
       body: "Push notifications are working on this device.",
       url: "/dashboard",
       tag: "staff_test",

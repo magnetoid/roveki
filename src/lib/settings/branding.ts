@@ -58,7 +58,7 @@ export interface Branding {
   aiName: string | null;
 }
 
-/** White-label branding overrides — all null when unset (app shows Roveki defaults).
+/** White-label branding overrides — all null when unset (app shows Roveki CRM defaults).
  * Read from the raw settings blob so it need not thread through getCredentials(). */
 export async function getBranding(): Promise<Branding> {
   const s = await readStored();

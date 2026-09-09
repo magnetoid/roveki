@@ -38,14 +38,14 @@ test("greets by first name, and never with an email address", () => {
 });
 
 test("sign-off degrades cleanly when no brand name is set", () => {
-  const branded = payLinkBody({ ...base, brandName: "Roveki" }, "email");
-  assert.ok(branded.endsWith("Thanks,\nRoveki"));
+  const branded = payLinkBody({ ...base, brandName: "Roveki CRM" }, "email");
+  assert.ok(branded.endsWith("Thanks,\nRoveki CRM"));
   const plain = payLinkBody({ ...base, brandName: "   " }, "email");
   assert.ok(plain.endsWith("Thanks,"), "no dangling blank line where the brand would go");
 });
 
 test("the SMS stays a single line", () => {
-  const sms = payLinkBody({ ...base, brandName: "Roveki", customerName: "Marko" }, "sms");
+  const sms = payLinkBody({ ...base, brandName: "Roveki CRM", customerName: "Marko" }, "sms");
   assert.ok(!sms.includes("\n"), "line breaks waste the SMS preview and the segment");
   assert.ok(sms.length < 160, `kept to one segment where possible (was ${sms.length})`);
 });
@@ -63,7 +63,7 @@ test("foreignLinks rejects a redirector that merely CONTAINS the pay-link", () =
 });
 
 test("foreignLinks accepts the store's own links and flags anything else", () => {
-  const ok = payLinkBody({ ...base, brandName: "Roveki" }, "email");
+  const ok = payLinkBody({ ...base, brandName: "Roveki CRM" }, "email");
   assert.deepEqual(foreignLinks(ok, base.payUrl), [], "the message we generate must always pass");
   // Same host, different page is fine — it's still the store.
   assert.deepEqual(foreignLinks(`See https://shop.example.com/terms and ${base.payUrl}`, base.payUrl), []);

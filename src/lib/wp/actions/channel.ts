@@ -94,7 +94,7 @@ export async function checkWpTransport(
     return off("write_disabled", "Store writes are turned off. An admin can enable them in Super Admin → Connectors.");
   }
   if (!(await getWordpressPushSecret())) {
-    return off("unpaired", "The WordPress plugin isn't paired yet — open its Settings → Roveki page once to pair.");
+    return off("unpaired", "The WordPress plugin isn't paired yet — open its Settings → Roveki CRM page once to pair.");
   }
   if (!storeUrl) {
     return off("no_store_url", "No store URL is configured — set the WooCommerce store URL in Settings → Connectors.");

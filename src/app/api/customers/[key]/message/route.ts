@@ -93,7 +93,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     }
 
     const prefs = await getProjectPreferences();
-    const from = prefs.companyName.trim() || "Roveki";
+    const from = prefs.companyName.trim() || "Roveki CRM";
     const subject = channel === "email" ? String(b.subject ?? "").trim() || `A message from ${from}` : null;
     // Append the sender's signature to email (HTML/plain per body); no-op otherwise.
     const outBody = appendSignature(body, channel, user);

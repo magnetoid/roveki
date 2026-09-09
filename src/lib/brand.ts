@@ -12,14 +12,14 @@ import { settings } from "@/db/schema";
 const KEY = "brand";
 
 /** Default product name when white-label `brandName` is unset. */
-export const APP_NAME = "Roveki";
+export const APP_NAME = "Roveki CRM";
 
 /** Previous product names still accepted when matching external records
  *  (Google Tasks lists created before the rebrand). */
-export const APP_NAME_ALIASES = [APP_NAME] as const;
+export const APP_NAME_ALIASES = [APP_NAME, "Roveki"] as const;
 
 export interface BrandProfile {
-  /** Trading name, e.g. "Roveki". */
+  /** Trading name, e.g. "Roveki CRM". */
   name?: string;
   tagline?: string;
   website?: string;

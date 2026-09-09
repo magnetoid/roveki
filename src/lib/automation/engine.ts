@@ -41,7 +41,7 @@ import type {
   ActionPayload,
 } from "@/lib/automation/types";
 
-const SUBJECT_FALLBACK = "A note from Roveki";
+const SUBJECT_FALLBACK = "A note from Roveki CRM";
 
 /* ------------------------------------------------------------------ */
 /* Injectable effects — the interpreter's IO boundary                 */

@@ -243,7 +243,7 @@ export function CalendarSettings({
                   <span className="text-sm">
                     Sync my tasks with Google Tasks
                     <span className="block text-xs text-muted-foreground">
-                      Two-way sync of the tasks assigned to you, in a &ldquo;Roveki&rdquo; list.
+                      Two-way sync of the tasks assigned to you, in a &ldquo;Roveki CRM&rdquo; list.
                     </span>
                   </span>
                   <button

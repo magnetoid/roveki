@@ -80,7 +80,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Company name">
-            <Input value={p.companyName} onChange={(e) => set("companyName", e.target.value)} placeholder="Roveki" />
+            <Input value={p.companyName} onChange={(e) => set("companyName", e.target.value)} placeholder="Roveki CRM" />
           </Field>
           <Field label="Legal / trading name">
             <Input value={p.legalName} onChange={(e) => set("legalName", e.target.value)} placeholder="Your company Ltd" />
@@ -95,7 +95,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
             <Input value={p.websiteUrl} onChange={(e) => set("websiteUrl", e.target.value)} placeholder="https://yourstore.com" />
           </Field>
           <Field label="Sender name (outbound messages)">
-            <Input value={p.senderName} onChange={(e) => set("senderName", e.target.value)} placeholder="Roveki" />
+            <Input value={p.senderName} onChange={(e) => set("senderName", e.target.value)} placeholder="Roveki CRM" />
           </Field>
           <Field label="VAT number">
             <Input value={p.vatNumber} onChange={(e) => set("vatNumber", e.target.value)} placeholder="GB123456789" />

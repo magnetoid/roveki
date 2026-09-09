@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.278",
+    date: "2026-09-09",
+    title: "Product name is now Roveki CRM",
+    changes: [
+      "**Login, sidebar, browser tab, PWA, emails and authenticator now say Roveki CRM.** White-label still overrides the name if you set one. Stored “Roveki” / Dermadirect company names are shown as Roveki CRM until you save a new one.",
+      "Wire names are unchanged — cookies, Woo REST, HMAC headers and the WordPress plugin slug still use `roveki_*`, so the live store plugin does not need re-pairing.",
+    ],
+  },
+  {
     version: "0.5.277",
     date: "2026-09-09",
     title: "Removed the Dermadirect store name from the product",

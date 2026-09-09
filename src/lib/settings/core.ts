@@ -133,11 +133,11 @@ export interface Credentials {
   smtpUser?: string; // mailbox login (the Gmail address)
   smtpPassword?: string; // Gmail App Password (needs 2-Step Verification)
   smtpSecure?: string; // "true" (465, implicit TLS) | "false" (587, STARTTLS)
-  smtpFrom?: string; // From header, e.g. "Roveki <hello@company.com>"; defaults to smtpUser
+  smtpFrom?: string; // From header, e.g. "Roveki CRM <hello@company.com>"; defaults to smtpUser
   /** Resend (bulk/transactional email API) — powers task digests and mass sends.
    * DB values take precedence; RESEND_API_KEY / NOTIFY_FROM env vars remain a fallback. */
   resendApiKey?: string; // re_…
-  resendFrom?: string; // e.g. "Roveki <crm@yourdomain.com>" — domain must be verified in Resend
+  resendFrom?: string; // e.g. "Roveki CRM <crm@yourdomain.com>" — domain must be verified in Resend
   /** Shared secret embedded in inbound webhook URLs (Twilio/Telegram) to authorize them. */
   inboundWebhookSecret?: string;
   /** Bearer token authorizing external MCP clients to use the CRM's MCP server. */
@@ -212,7 +212,7 @@ export interface Credentials {
    * download and tracking use this instead of the default app domain. */
   whiteLabelDomain?: string;
   // --- White-label branding (Super Admin → White-label) ---
-  /** Product name shown in the sidebar, login screen and browser tab (replaces "Roveki"). */
+  /** Product name shown in the sidebar, login screen and browser tab (replaces "Roveki CRM"). */
   brandName?: string;
   /** Logo image (data-URL or URL, capped) — sidebar header + login screen. In light
    * mode when a dark variant is set; otherwise used for both themes. */

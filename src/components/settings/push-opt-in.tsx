@@ -120,7 +120,7 @@ export function PushOptIn() {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Assigned tasks, inbound messages and approvals arrive as system notifications — even when the app is
-            closed. Install the app (browser menu → &quot;Install Roveki&quot;) for the full experience. Enable per
+            closed. Install the app (browser menu → &quot;Install Roveki CRM&quot;) for the full experience. Enable per
             device.
           </p>
           {state === "unsupported" ? (

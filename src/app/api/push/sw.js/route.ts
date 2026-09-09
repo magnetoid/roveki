@@ -2,11 +2,11 @@
 // `/roveki-push-sw.js` (the website snippet registers it from the same origin).
 export const dynamic = "force-dynamic";
 
-const SW = `/* Roveki Web Push service worker */
+const SW = `/* Roveki CRM Web Push service worker */
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {}
-  var title = data.title || 'Roveki';
+  var title = data.title || 'Roveki CRM';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: data.icon || '/favicon.ico',

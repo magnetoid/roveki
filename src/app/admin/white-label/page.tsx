@@ -15,7 +15,7 @@ export default async function WhiteLabelPage() {
     <div className="space-y-6">
       <PageHeader
         title="White-label"
-        description="Brand this workspace as your own — the name, logo, favicon and accent colour replace the Roveki defaults across the app, the login screen and the browser tab. Your custom domain lives in Project settings → Domain."
+        description="Brand this workspace as your own — the name, logo, favicon and accent colour replace the Roveki CRM defaults across the app, the login screen and the browser tab. Your custom domain lives in Project settings → Domain."
       />
       <WhiteLabelForm initial={branding} />
     </div>

@@ -1,4 +1,4 @@
-/** Kaisha — the Roveki copilot. Runs a tool-calling loop over the configured
+/** Kaisha — the Roveki CRM copilot. Runs a tool-calling loop over the configured
  * Vercel AI Gateway: read tools execute immediately; propose_* tools collect
  * write actions for the user to approve (never applied by the model). */
 import { generateText, tool, stepCountIs, createGateway, type ToolSet } from "ai";
@@ -32,7 +32,7 @@ export interface AgentResult {
   error?: string;
 }
 
-const SYSTEM = `You are Kaisha, the AI copilot for "Roveki", used by staff at a B2B skincare/aesthetics distributor.
+const SYSTEM = `You are Kaisha, the AI copilot for "Roveki CRM", used by staff at a B2B skincare/aesthetics distributor.
 Your job: help the team understand customers, spot risks (at-risk accounts, overdue reorders, stuck deals), and take the next best action.
 
 Rules:

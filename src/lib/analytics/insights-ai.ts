@@ -275,7 +275,7 @@ export function fallbackNarrative(data: StoreInsightsData, currency: string): In
 function systemPrompt(currency: string): string {
   const symbol = currencySymbol(currency);
   return [
-  "You are an analytics assistant for Roveki, a UK B2B distributor of professional skincare & aesthetics to clinics.",
+  "You are an analytics assistant for Roveki CRM, a UK B2B distributor of professional skincare & aesthetics to clinics.",
   "You are given a JSON block of ALREADY-COMPUTED store metrics for a reporting period versus the prior period, plus top brand movers and any flagged weekly anomalies.",
   "Write a short executive read of WHAT changed and, where the movers support it, WHY.",
   "Use ONLY the numbers provided — never invent orders, products, dates or figures. If something isn't in the data, don't claim it.",

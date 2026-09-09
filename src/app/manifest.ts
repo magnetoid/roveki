@@ -5,8 +5,8 @@ import type { MetadataRoute } from "next";
  * it without a session cookie). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Roveki",
-    short_name: "Roveki",
+    name: "Roveki CRM",
+    short_name: "Roveki CRM",
     description: "Customer 360 CRM — customers, conversations, deals and outreach.",
     id: "/",
     start_url: "/dashboard",

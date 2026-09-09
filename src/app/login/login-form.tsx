@@ -157,7 +157,7 @@ export function LoginForm({
               <img src={brandLogoDark ?? brandLogo} alt="" className="mb-1 hidden h-8 w-auto dark:block" />
             </>
           ) : null}
-          <CardTitle className="text-xl">{brandName || "Roveki"}</CardTitle>
+          <CardTitle className="text-xl">{brandName || "Roveki CRM"}</CardTitle>
           <CardDescription>
             {stage === "password"
               ? "Sign in to your workspace."

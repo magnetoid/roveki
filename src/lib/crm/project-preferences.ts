@@ -60,17 +60,17 @@ export interface ProjectPreferences {
   customCustomerTypes: string[];
 }
 
-const LEGACY_STORE_NAMES = new Set(["dermadirect", "derma direct", "derma crm", "derma"]);
+const LEGACY_STORE_NAMES = new Set(["dermadirect", "derma direct", "derma crm", "derma", "roveki"]);
 
 function scrubLegacyStoreName(p: ProjectPreferences): ProjectPreferences {
   const out = { ...p };
-  if (LEGACY_STORE_NAMES.has(out.companyName.trim().toLowerCase())) out.companyName = "Roveki";
-  if (LEGACY_STORE_NAMES.has(out.senderName.trim().toLowerCase())) out.senderName = "Roveki";
+  if (LEGACY_STORE_NAMES.has(out.companyName.trim().toLowerCase())) out.companyName = "Roveki CRM";
+  if (LEGACY_STORE_NAMES.has(out.senderName.trim().toLowerCase())) out.senderName = "Roveki CRM";
   return out;
 }
 
 export const DEFAULT_PROJECT_PREFERENCES: ProjectPreferences = {
-  companyName: "Roveki",
+  companyName: "Roveki CRM",
   legalName: "",
   supportEmail: "",
   supportPhone: "",
@@ -91,7 +91,7 @@ export const DEFAULT_PROJECT_PREFERENCES: ProjectPreferences = {
   quietHours: { enabled: false, start: "21:00", end: "08:00" },
   frequencyCap: { enabled: false, maxSends: 3, periodDays: 7 },
   defaultTaskDueDays: 3,
-  senderName: "Roveki",
+  senderName: "Roveki CRM",
   customCustomerTypes: [],
 };
 

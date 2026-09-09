@@ -64,7 +64,7 @@ export const googleCalendarAccounts = pgTable(
     scopes: text(),
     /** Google Tasks two-way sync — opt-in per user (off by default). */
     tasksSync: boolean().notNull().default(false),
-    taskListId: text(), // the Google Tasks list CRM tasks sync into ("Roveki")
+    taskListId: text(), // the Google Tasks list CRM tasks sync into ("Roveki CRM")
     tasksSyncedAt: ts(),
     tasksSyncError: text(),
     createdAt: ts().defaultNow(),

@@ -3,7 +3,7 @@
 // Two-way Google Tasks sync for one user (opt-in). Only real CRM tasks assigned to
 // the user sync — note follow-ups and deal dates stay in the calendar view.
 //  - PUSH  CRM → Google: open (or already-linked) tasks are inserted/patched into a
-//          dedicated "Roveki" Google Tasks list; completion propagates out.
+//          dedicated "Roveki CRM" Google Tasks list; completion propagates out.
 //  - PULL  Google → CRM: tasks in that list update the mapped CRM task's done state;
 //          tasks created in Google (no CRM mapping) become new CRM tasks for the user.
 // Delete-propagation is out of scope (mirrors the calendar sync).
