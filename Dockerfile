@@ -4,11 +4,16 @@ RUN corepack enable
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# pnpm 10 blocks dependency build scripts unless approved; rebuild the
-# compilers Next/sharp need instead of failing the image build.
-RUN pnpm install --frozen-lockfile --ignore-scripts \
-    && pnpm rebuild esbuild sharp unrs-resolver
+COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml ignores sharp/unrs-resolver builds; pnpm 12 also
+# blocks all other build scripts until approved. Allow the compilers
+# Next needs, without that workspace deny-list.
+RUN printf '%s\n' \
+      'onlyBuiltDependencies[]=esbuild' \
+      'onlyBuiltDependencies[]=sharp' \
+      'onlyBuiltDependencies[]=unrs-resolver' \
+      > .npmrc \
+    && pnpm install --frozen-lockfile
 
 COPY . .
 
