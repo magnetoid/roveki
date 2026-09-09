@@ -1,19 +1,13 @@
 FROM node:22-bookworm-slim
 
-RUN corepack enable
+# Pin pnpm 9: pnpm 10/12 block dependency build scripts (esbuild/sharp)
+# unless they are pre-approved in pnpm-workspace.yaml.
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-# pnpm-workspace.yaml ignores sharp/unrs-resolver builds; pnpm 12 also
-# blocks all other build scripts until approved. Allow the compilers
-# Next needs, without that workspace deny-list.
-RUN printf '%s\n' \
-      'onlyBuiltDependencies[]=esbuild' \
-      'onlyBuiltDependencies[]=sharp' \
-      'onlyBuiltDependencies[]=unrs-resolver' \
-      > .npmrc \
-    && pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
