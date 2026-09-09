@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.277",
+    date: "2026-09-09",
+    title: "Removed the Dermadirect store name from the product",
+    changes: [
+      "**Company name, sender name and AI copy no longer say Dermadirect.** Defaults and placeholders are Roveki. A stored “Dermadirect” / “Derma Direct” company name is shown as Roveki until you save a new one.",
+      "Customer-facing fallbacks (email subject, automations, message templates, web-push title) follow the same name.",
+    ],
+  },
+  {
     version: "0.5.276",
     date: "2026-09-09",
     title: "Renamed remaining Derma identifiers to Roveki",

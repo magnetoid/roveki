@@ -12,6 +12,7 @@ import { deliverOutbound } from "@/lib/messaging/deliver";
 import { canContact, contactReasonMessage } from "@/lib/messaging/consent";
 import { parseBody } from "@/lib/net/parse-body";
 import { appendSignature } from "@/lib/user/signature";
+import { getProjectPreferences } from "@/lib/crm/project-preferences";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -91,7 +92,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
       return NextResponse.json({ error: "No valid email address on file for this contact." }, { status: 422 });
     }
 
-    const subject = channel === "email" ? String(b.subject ?? "").trim() || "A message from Derma Direct" : null;
+    const prefs = await getProjectPreferences();
+    const from = prefs.companyName.trim() || "Roveki";
+    const subject = channel === "email" ? String(b.subject ?? "").trim() || `A message from ${from}` : null;
     // Append the sender's signature to email (HTML/plain per body); no-op otherwise.
     const outBody = appendSignature(body, channel, user);
     // Twilio hard-caps message bodies at 1600 chars — fail fast with a clear error.

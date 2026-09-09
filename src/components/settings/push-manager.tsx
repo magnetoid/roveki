@@ -344,7 +344,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               <input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="Link URL (optional) — https://dermadirect.co.uk/…"
+                placeholder="Link URL (optional) — https://yourstore.com/…"
                 className="min-w-[220px] flex-1 rounded-md border bg-background px-3 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
@@ -362,13 +362,13 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       </Card>
 
       {/* install */}
-      <Card title="Install on your website" desc="Two steps on dermadirect.co.uk. Add these once; works on Android & desktop Chrome/Firefox/Edge. (iOS requires the site added to the Home Screen.)">
+      <Card title="Install on your website" desc="Two steps on your storefront. Add these once; works on Android & desktop Chrome/Firefox/Edge. (iOS requires the site added to the Home Screen.)">
         <ol className="space-y-4 text-sm">
           <li>
             <div className="mb-1.5 font-medium">1. Host the service worker at your site root</div>
             <p className="mb-2 text-muted-foreground">
               Save this file as <code className="rounded bg-muted px-1">roveki-push-sw.js</code> in your website root, so it loads at{" "}
-              <code className="rounded bg-muted px-1">https://dermadirect.co.uk/roveki-push-sw.js</code>. Copy it from:
+              <code className="rounded bg-muted px-1">https://yourstore.com/roveki-push-sw.js</code>. Copy it from:
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <a href={swUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
@@ -407,7 +407,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                 value={subj}
                 onChange={(e) => setSubj(e.target.value)}
                 disabled={!isAdmin}
-                placeholder="mailto:info@dermadirect.co.uk"
+                placeholder="mailto:you@company.com"
                 className="flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               />
               {isAdmin ? (

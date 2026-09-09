@@ -80,22 +80,22 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Company name">
-            <Input value={p.companyName} onChange={(e) => set("companyName", e.target.value)} placeholder="Dermadirect" />
+            <Input value={p.companyName} onChange={(e) => set("companyName", e.target.value)} placeholder="Roveki" />
           </Field>
           <Field label="Legal / trading name">
-            <Input value={p.legalName} onChange={(e) => set("legalName", e.target.value)} placeholder="Dermadirect Ltd" />
+            <Input value={p.legalName} onChange={(e) => set("legalName", e.target.value)} placeholder="Your company Ltd" />
           </Field>
           <Field label="Support email">
-            <Input type="email" value={p.supportEmail} onChange={(e) => set("supportEmail", e.target.value)} placeholder="info@dermadirect.co.uk" />
+            <Input type="email" value={p.supportEmail} onChange={(e) => set("supportEmail", e.target.value)} placeholder="you@company.com" />
           </Field>
           <Field label="Support phone">
             <Input value={p.supportPhone} onChange={(e) => set("supportPhone", e.target.value)} placeholder="+44 …" />
           </Field>
           <Field label="Website">
-            <Input value={p.websiteUrl} onChange={(e) => set("websiteUrl", e.target.value)} placeholder="https://dermadirect.co.uk" />
+            <Input value={p.websiteUrl} onChange={(e) => set("websiteUrl", e.target.value)} placeholder="https://yourstore.com" />
           </Field>
           <Field label="Sender name (outbound messages)">
-            <Input value={p.senderName} onChange={(e) => set("senderName", e.target.value)} placeholder="Dermadirect" />
+            <Input value={p.senderName} onChange={(e) => set("senderName", e.target.value)} placeholder="Roveki" />
           </Field>
           <Field label="VAT number">
             <Input value={p.vatNumber} onChange={(e) => set("vatNumber", e.target.value)} placeholder="GB123456789" />

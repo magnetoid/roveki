@@ -55,7 +55,7 @@ export function SignatureEditor({
             value={html}
             onChange={(e) => setHtml(e.target.value)}
             spellCheck={false}
-            placeholder="<p>Jane Doe<br>Derma Direct</p>"
+            placeholder="<p>Jane Doe<br>Roveki</p>"
             className="min-h-[8rem] w-full rounded-md border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
           />
         ) : (
@@ -77,7 +77,7 @@ export function SignatureEditor({
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={"Jane Doe\nDerma Direct\n0800 000 0000"}
+          placeholder={"Jane Doe\nRoveki\n0800 000 0000"}
           className="min-h-[5rem] w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
         />
         <p className="text-xs text-muted-foreground">

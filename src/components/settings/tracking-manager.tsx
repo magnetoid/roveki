@@ -329,7 +329,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   <input
                     value={form.ctaUrl}
                     onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
-                    placeholder="https://dermadirect.co.uk/shop"
+                    placeholder="https://yourstore.com/shop"
                     className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>

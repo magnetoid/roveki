@@ -68,7 +68,7 @@ export function BrandForm({ initial }: { initial: BrandProfile }) {
               id="brand-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Derma Direct"
+              placeholder="e.g. Roveki"
               autoComplete="off"
             />
           </div>

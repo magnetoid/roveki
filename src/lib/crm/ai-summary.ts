@@ -89,7 +89,7 @@ function buildContext(p: CustomerProfile, tags: string[]): string {
 }
 
 const SYSTEM = [
-  "You are a CRM assistant for Derma Direct, a UK B2B distributor of professional skincare and aesthetics products to clinics.",
+  "You are a CRM assistant for Roveki, a UK B2B distributor of professional skincare and aesthetics products to clinics.",
   "Write a concise summary for a salesperson, then one concrete next-best-action.",
   "Use ONLY the facts provided — never invent orders, products, dates or figures. If a fact is null, omit it.",
   "Be specific and commercial (reference the customer's actual products/brands, spend and reorder timing).",
@@ -227,7 +227,7 @@ export async function draftMessage(
 ): Promise<string> {
   const brand = await brandContext();
   const system = [
-    "You are a sales/support rep at Derma Direct, a UK B2B distributor of professional skincare and aesthetics products to clinics.",
+    "You are a sales/support rep at Roveki, a UK B2B distributor of professional skincare and aesthetics products to clinics.",
     `Draft a warm, concise ${opts.channel} message to this customer.`,
     "Use ONLY the facts provided — never invent orders, products, dates or figures. Be specific and commercial (reference their actual products, brands and reorder timing where relevant).",
     CHANNEL_GUIDANCE[opts.channel] ?? "Keep it concise and plain text.",
@@ -247,7 +247,7 @@ export async function transformMessage(opts: {
   channel?: string;
 }): Promise<string> {
   const system = [
-    "You are a sales/support rep at Derma Direct, a UK B2B distributor of professional skincare & aesthetics to clinics.",
+    "You are a sales/support rep at Roveki, a UK B2B distributor of professional skincare & aesthetics to clinics.",
     `You are revising a ${opts.channel ?? "message"} to a customer.`,
     opts.instruction,
     "Keep the original meaning and any specific facts (products, prices, dates). Use British English.",

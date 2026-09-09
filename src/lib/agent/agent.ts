@@ -32,7 +32,7 @@ export interface AgentResult {
   error?: string;
 }
 
-const SYSTEM = `You are Kaisha, the AI copilot for "Roveki", used by staff at a B2B skincare/aesthetics distributor (dermadirect.co.uk).
+const SYSTEM = `You are Kaisha, the AI copilot for "Roveki", used by staff at a B2B skincare/aesthetics distributor.
 Your job: help the team understand customers, spot risks (at-risk accounts, overdue reorders, stuck deals), and take the next best action.
 
 Rules:

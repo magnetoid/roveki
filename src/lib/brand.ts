@@ -19,7 +19,7 @@ export const APP_NAME = "Roveki";
 export const APP_NAME_ALIASES = [APP_NAME] as const;
 
 export interface BrandProfile {
-  /** Trading name, e.g. "Derma Direct". */
+  /** Trading name, e.g. "Roveki". */
   name?: string;
   tagline?: string;
   website?: string;

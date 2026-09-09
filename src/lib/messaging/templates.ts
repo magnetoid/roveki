@@ -52,9 +52,9 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
   { key: "backinstock", label: "Back in stock", channel: "sms", category: "Sales", body: "Hi {name}, good news — the item you wanted is back in stock. Want me to reserve some for {clinic}?" },
   { key: "complaint", label: "Complaint response", channel: "any", category: "Support", body: "Hi {name}, I'm sorry about the issue with your recent order. I'm looking into it now and will make it right." },
   { key: "productrec", label: "Product recommendation", channel: "any", category: "Sales", body: "Hi {name}, based on what's working well at {clinic}, I think {product} would be a great addition. Want me to send details or a sample?" },
-  { key: "whatsapp_optin", label: "WhatsApp opt-in request", channel: "whatsapp", category: "Relationship", body: "Hi {name}, it's Dermadirect. Is it OK to send order updates and offers for {clinic} here on WhatsApp? Reply YES to opt in." },
+  { key: "whatsapp_optin", label: "WhatsApp opt-in request", channel: "whatsapp", category: "Relationship", body: "Hi {name}, it's Roveki. Is it OK to send order updates and offers for {clinic} here on WhatsApp? Reply YES to opt in." },
   { key: "push_restock", label: "Restock alert (push)", channel: "push", category: "Sales", subject: "Back in stock", body: "{product} is back in stock — tap to order before it sells out again." },
-  { key: "push_offer", label: "Flash offer (push)", channel: "push", category: "Sales", subject: "Today only", body: "15% off {product} today only at Dermadirect. Tap to shop." },
+  { key: "push_offer", label: "Flash offer (push)", channel: "push", category: "Sales", subject: "Today only", body: "15% off {product} today only at Roveki. Tap to shop." },
 ];
 
 /** Back-compat alias for earlier imports. */

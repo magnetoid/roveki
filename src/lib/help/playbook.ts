@@ -1,6 +1,6 @@
 /**
  * In-app knowledge base for Roveki — the operating manual for a UK B2B
- * skincare & aesthetics distributor (dermadirect.co.uk) selling to clinics,
+ * skincare & aesthetics distributor selling to clinics,
  * prescribers, nurses, doctors, academies and wholesale/distributor accounts.
  *
  * It explains what every metric and segment means and *why*, the ways to reach

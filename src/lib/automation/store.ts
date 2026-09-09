@@ -576,7 +576,7 @@ export async function approveAction(actionId: number, userId: number): Promise<A
     return { ok: false, error: "No recipient on file — skipped." };
   }
 
-  const subject = payload.subject ?? "A note from Dermadirect";
+  const subject = payload.subject ?? "A note from Roveki";
   const body = payload.body ?? "";
   // Same outbound treatment as the engine's auto-send (shared helper — audit G9):
   // tracking pixel + click redirects + one-click List-Unsubscribe header, keyed
