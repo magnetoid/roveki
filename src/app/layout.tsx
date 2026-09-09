@@ -92,7 +92,7 @@ const fontVars = [
 // Title + favicon follow the white-label branding (Super Admin → White-label).
 export async function generateMetadata(): Promise<Metadata> {
   const b = await getBranding();
-  const name = b.brandName ?? "Derma CRM";
+  const name = b.brandName ?? "Roveki";
   return {
     title: name,
     description: `${name} — a Customer 360 CRM: customers, orders, retention, live chat and outreach.`,

@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🧬 Derma 360 CRM
+# Roveki
 
 ### The Customer-360 command center for a B2B skincare & aesthetics distributor.
 
-Derma 360 sits on top of a WooCommerce store and turns raw order history into a
+Roveki sits on top of a WooCommerce store and turns raw order history into a
 multi-user CRM that **knows every account, forecasts every reorder — and now
 grades its own forecasts against what actually happened.** Built for a UK
 distributor selling professional skincare to clinics, prescribers, nurses,
@@ -19,13 +19,13 @@ academies and wholesale partners.
 ![Drizzle](https://img.shields.io/badge/ORM-Drizzle-C5F74F?logo=drizzle&logoColor=black)
 ![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-1442%20passing-success)
-![Version](https://img.shields.io/badge/version-0.5.274-blue)
+![Version](https://img.shields.io/badge/version-0.5.275-blue)
 
 </div>
 
 ---
 
-## ✨ What is Derma 360?
+## ✨ What is Roveki?
 
 Omnisend, WooCommerce, Stripe and a spreadsheet can each tell you *part* of the
 story. None of them tell you **what to do next for this account, today.**

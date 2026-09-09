@@ -12,7 +12,7 @@ export function PrintButton({ title }: { title: string }) {
   function exportPdf() {
     const previous = document.title;
     const stamp = new Date().toISOString().slice(0, 10);
-    document.title = `Derma CRM — ${title} — ${stamp}`;
+    document.title = `Roveki — ${title} — ${stamp}`;
     const restore = () => {
       document.title = previous;
       window.removeEventListener("afterprint", restore);

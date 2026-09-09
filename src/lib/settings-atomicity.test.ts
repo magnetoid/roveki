@@ -119,13 +119,13 @@ test("the MFA policy switch cannot destroy a secret", async () => {
   assert.equal(v.mfaPolicy, "required");
 });
 
-test("brandFileSlug: brand name slugged for backup filenames; 'derma' when unset/absurd", async () => {
+test("brandFileSlug: brand name slugged for backup filenames; 'roveki' when unset/absurd", async () => {
   // Unset → default.
-  assert.equal(await settings.brandFileSlug(), "derma");
+  assert.equal(await settings.brandFileSlug(), "roveki");
   // A real brand name slugs to a filename-safe token (cache is cleared per write).
   await settings.setBranding({ brandName: "Skin & Glow Clinic" });
   assert.equal(await settings.brandFileSlug(), "skin-glow-clinic");
   // All-symbol names fall back rather than producing an empty prefix.
   await settings.setBranding({ brandName: "!!!" });
-  assert.equal(await settings.brandFileSlug(), "derma");
+  assert.equal(await settings.brandFileSlug(), "roveki");
 });

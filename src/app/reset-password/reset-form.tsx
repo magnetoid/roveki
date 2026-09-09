@@ -78,7 +78,7 @@ export function ResetForm({
               <img src={brandLogoDark ?? brandLogo} alt="" className="mb-1 hidden h-8 w-auto dark:block" />
             </>
           ) : null}
-          <CardTitle className="text-xl">{brandName || "Derma CRM"}</CardTitle>
+          <CardTitle className="text-xl">{brandName || "Roveki"}</CardTitle>
           <CardDescription>Choose a new password for your account.</CardDescription>
         </CardHeader>
         <CardContent>

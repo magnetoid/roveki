@@ -29,7 +29,7 @@ export default async function AdminMcpPage() {
     getMcpApiKeyStatus(),
   ]);
 
-  const base = publicAppUrl() || "https://app.derma-crm.com";
+  const base = publicAppUrl() || "https://crm.imbaproduction.com";
   const endpoint = `${base.replace(/\/+$/, "")}/api/mcp/mcp`;
 
   return (

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
         const raw = await createResetToken(user.id, ip);
         const base = (await publicBaseUrl()) || new URL(req.url).origin;
         const link = `${base.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(raw)}`;
-        const brand = (await getBranding()).brandName || "Derma CRM";
+        const brand = (await getBranding()).brandName || "Roveki";
         const html =
           `<p>We received a request to reset the password for your ${escapeHtml(brand)} account.</p>` +
           `<p><a href="${link}">Set a new password</a> — this link expires in 1 hour and can be used once.</p>` +

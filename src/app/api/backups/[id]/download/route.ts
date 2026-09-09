@@ -24,7 +24,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       headers: {
         "content-type": "application/gzip",
         "content-length": String(content.length),
-        "content-disposition": `attachment; filename="${(run.filename ?? `derma-backup-${runId}.json.gz`).replace(/[^\w.-]/g, "_")}"`,
+        "content-disposition": `attachment; filename="${(run.filename ?? `roveki-backup-${runId}.json.gz`).replace(/[^\w.-]/g, "_")}"`,
         "cache-control": "no-store",
       },
     });

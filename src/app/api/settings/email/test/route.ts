@@ -22,7 +22,7 @@ export async function POST() {
     }
     const result = await sendEmail(
       user.email,
-      "Derma CRM — test email",
+      "Roveki — test email",
       "This is a test from your CRM. If you received it, outbound email is working.",
     );
     if (!result.ok) {

@@ -29,7 +29,7 @@ export default async function UnsubscribePage(props: { params: Promise<{ token: 
       : await unsubscribeState(parsed.id)
     : null;
   const branding = await getBranding();
-  const brand = branding.brandName?.trim() || "Derma CRM";
+  const brand = branding.brandName?.trim() || "Roveki";
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-muted/30 p-6">

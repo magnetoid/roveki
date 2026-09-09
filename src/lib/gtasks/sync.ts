@@ -3,7 +3,7 @@
 // Two-way Google Tasks sync for one user (opt-in). Only real CRM tasks assigned to
 // the user sync — note follow-ups and deal dates stay in the calendar view.
 //  - PUSH  CRM → Google: open (or already-linked) tasks are inserted/patched into a
-//          dedicated "Derma CRM" Google Tasks list; completion propagates out.
+//          dedicated "Roveki" Google Tasks list; completion propagates out.
 //  - PULL  Google → CRM: tasks in that list update the mapped CRM task's done state;
 //          tasks created in Google (no CRM mapping) become new CRM tasks for the user.
 // Delete-propagation is out of scope (mirrors the calendar sync).
@@ -23,9 +23,10 @@ import { and, eq, or, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { tasks, type Task } from "@/db/schema";
 import { getGcalAccount, getValidAccessToken, setTasksSyncState, hasTasksScope } from "@/lib/gcal/accounts";
+import { APP_NAME, APP_NAME_ALIASES } from "@/lib/brand";
 import { listTaskLists, insertTaskList, listTasks, insertTask, patchTask, deleteTask, GTasksError, type GTask } from "./client";
 
-const TASK_LIST_TITLE = "Derma CRM";
+const TASK_LIST_TITLE = APP_NAME;
 
 /** googleTaskId marker written before a Google insert (audit E2). Unique per
  * task, never a real Google id, and never matched by the PULL's id lookup. */
@@ -82,7 +83,7 @@ export async function syncUserTasks(userId: number): Promise<TasksSyncResult> {
   const lists = await listTaskLists(token);
   let listId = account.taskListId && lists.some((l) => l.id === account.taskListId) ? account.taskListId : null;
   if (!listId) {
-    const found = lists.find((l) => l.title === TASK_LIST_TITLE);
+    const found = lists.find((l) => l.title != null && (APP_NAME_ALIASES as readonly string[]).includes(l.title));
     const list = found ?? (await insertTaskList(token, TASK_LIST_TITLE));
     listId = list.id;
     await setTasksSyncState(userId, { taskListId: listId });

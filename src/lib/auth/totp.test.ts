@@ -45,6 +45,6 @@ test("otpauth URI carries the secret, issuer and params", () => {
   const uri = otpauthUri("JBSWY3DPEHPK3PXP", "jane@x.com");
   assert.match(uri, /^otpauth:\/\/totp\//);
   assert.ok(uri.includes("secret=JBSWY3DPEHPK3PXP"));
-  assert.ok(uri.includes("issuer=Derma+CRM"));
+  assert.ok(uri.includes("issuer=Roveki"));
   assert.ok(uri.includes("digits=6") && uri.includes("period=30"));
 });

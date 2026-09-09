@@ -49,7 +49,7 @@ async function seedTask(t: Partial<typeof schema.tasks.$inferInsert> & { title: 
   return row.id;
 }
 
-const LISTS = { match: /\/users\/@me\/lists/, reply: { json: { items: [{ id: "L1", title: "Derma CRM" }] } } };
+const LISTS = { match: /\/users\/@me\/lists/, reply: { json: { items: [{ id: "L1", title: "Roveki" }] } } };
 const account = async () =>
   (await db.select().from(schema.googleCalendarAccounts))[0];
 

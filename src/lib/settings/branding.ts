@@ -58,7 +58,7 @@ export interface Branding {
   aiName: string | null;
 }
 
-/** White-label branding overrides — all null when unset (app shows Derma defaults).
+/** White-label branding overrides — all null when unset (app shows Roveki defaults).
  * Read from the raw settings blob so it need not thread through getCredentials(). */
 export async function getBranding(): Promise<Branding> {
   const s = await readStored();
@@ -80,7 +80,7 @@ export async function getBranding(): Promise<Branding> {
 
 /** Filename-safe slug of the white-label brand name — for backup archive names
  * and similar artifacts, so a white-labelled workspace's files carry its own
- * brand rather than "derma". Falls back to "derma" when no brand name is set
+ * brand rather than "roveki". Falls back to "roveki" when no brand name is set
  * (or when the name slugs to nothing, e.g. all symbols). */
 export async function brandFileSlug(): Promise<string> {
   const { brandName } = await getBranding();
@@ -90,7 +90,7 @@ export async function brandFileSlug(): Promise<string> {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40)
     .replace(/-+$/, "");
-  return slug || "derma";
+  return slug || "roveki";
 }
 
 /** Set/clear branding (an empty string clears a field). Caps image sizes and

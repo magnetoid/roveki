@@ -120,7 +120,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       // hijack can't silently re-point the account. Best-effort — sendEmail
       // returns { ok:false } rather than throwing, so log a real failure.
       if (previousEmail && (await isEmailConfigured())) {
-        const brand = (await getBranding()).brandName || "Derma CRM";
+        const brand = (await getBranding()).brandName || "Roveki";
         const r = await sendEmail(
           previousEmail,
           `Your ${brand} sign-in email was changed`,
@@ -172,7 +172,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         await audit({ userId: admin.id, action: "user.mfa_reset", entity: "user", entityId: id });
         // Best-effort notice — sendEmail returns { ok:false } rather than throwing.
         if (await isEmailConfigured()) {
-          const brand = (await getBranding()).brandName || "Derma CRM";
+          const brand = (await getBranding()).brandName || "Roveki";
           const r = await sendEmail(
             target.email,
             `Two-factor was reset on your ${brand} account`,
@@ -219,7 +219,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const raw = await createResetToken(target.id, null);
         const base = (await publicBaseUrl()) || new URL(req.url).origin;
         const link = `${base.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(raw)}`;
-        const brand = (await getBranding()).brandName || "Derma CRM";
+        const brand = (await getBranding()).brandName || "Roveki";
         const r = await sendEmail(
           target.email,
           `Set a new ${brand} password`,

@@ -54,7 +54,7 @@ export default async function McpSettingsPage() {
 
   const maskedKey = full?.mcpKey ? `mcp_…${full.mcpKey.slice(-4)}` : null;
   const lastUsedAt = full?.mcpKeyLastUsedAt ?? null;
-  const connectUrl = `${publicAppUrl() || "https://app.derma-crm.com"}/api/mcp/mcp`;
+  const connectUrl = `${publicAppUrl() || "https://crm.imbaproduction.com"}/api/mcp/mcp`;
   const canUseMcp = roleCanUseMcp(user.role, mcpAccess);
 
   const statusTile = (label: string, value: string, tone: "ok" | "warn" | "muted") => (

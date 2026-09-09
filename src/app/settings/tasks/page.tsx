@@ -23,7 +23,7 @@ export default async function TasksSettingsPage() {
         <div>
           <h2 className="text-lg font-semibold">Personal tasks</h2>
           <p className="text-sm text-muted-foreground">
-            Two-way sync the tasks assigned to you with <strong>Google Tasks</strong>, kept in a “Derma CRM” list. Uses the same
+            Two-way sync the tasks assigned to you with <strong>Google Tasks</strong>, kept in a “Roveki” list. Uses the same
             one-click Google connection as your calendar.
           </p>
         </div>

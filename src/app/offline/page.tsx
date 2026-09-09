@@ -10,7 +10,7 @@ export default function OfflinePage() {
       </span>
       <h1 className="text-lg font-semibold">You&apos;re offline</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Derma CRM needs a connection for live customer data. Check your network and try again — this page will get out
+        Roveki needs a connection for live customer data. Check your network and try again — this page will get out
         of your way as soon as you&apos;re back online.
       </p>
     </div>

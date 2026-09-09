@@ -207,7 +207,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                 <label className="text-xs font-medium text-muted-foreground">Calendar</label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {([
-                    { v: "shared", Icon: RiTeamLine, label: "Company", hint: "On the Derma calendar — the whole team sees it" },
+                    { v: "shared", Icon: RiTeamLine, label: "Company", hint: "On the company calendar — the whole team sees it" },
                     { v: "private", Icon: RiLockLine, label: "Private", hint: "Only you (and admins)" },
                   ] as const).map(({ v, Icon, label, hint }) => (
                     <button

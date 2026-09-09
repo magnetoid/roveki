@@ -71,7 +71,7 @@ export async function POST(req: Request) {
         const raw = await createResetToken(user.id, null);
         const base = (await publicBaseUrl()) || new URL(req.url).origin;
         const link = `${base.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(raw)}`;
-        const brand = (await getBranding()).brandName || "Derma CRM";
+        const brand = (await getBranding()).brandName || "Roveki";
         const r = await sendEmail(
           user.email,
           `You've been invited to ${brand}`,

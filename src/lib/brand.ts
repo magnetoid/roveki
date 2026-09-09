@@ -11,6 +11,13 @@ import { settings } from "@/db/schema";
 
 const KEY = "brand";
 
+/** Default product name when white-label `brandName` is unset. */
+export const APP_NAME = "Roveki";
+
+/** Previous product names still accepted when matching external records
+ *  (Google Tasks lists created before the rebrand). */
+export const APP_NAME_ALIASES = [APP_NAME, "Derma CRM"] as const;
+
 export interface BrandProfile {
   /** Trading name, e.g. "Derma Direct". */
   name?: string;

@@ -160,7 +160,7 @@ export function CalendarView({
         ))}
         <span className="mx-1 hidden h-3 w-px bg-border sm:inline-block" />
         <span className="flex items-center gap-1.5">
-          <RiTeamLine className="size-3.5" /> Company (Derma) — everyone
+          <RiTeamLine className="size-3.5" /> Company — everyone
         </span>
         <span className="flex items-center gap-1.5">
           <RiLockLine className="size-3.5" /> Private — only you

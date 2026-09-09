@@ -94,7 +94,7 @@ export function AdminSidebar() {
           </div>
           <div className="leading-tight">
             <div className="text-sm font-semibold">Super Admin</div>
-            <div className="text-xs text-muted-foreground">Derma CRM</div>
+            <div className="text-xs text-muted-foreground">Roveki</div>
           </div>
         </div>
       </SidebarHeader>

@@ -29,7 +29,7 @@ export default async function CalendarPage() {
     <div className="space-y-6">
       <PageHeader
         title="Calendar & tasks"
-        description="The shared Derma company calendar plus your own events — meetings and calls, task due dates, note follow-ups, scheduled automation sends and deal close dates — with your open tasks alongside, ready to tick off."
+        description="The shared company calendar plus your own events — meetings and calls, task due dates, note follow-ups, scheduled automation sends and deal close dates — with your open tasks alongside, ready to tick off."
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <CalendarView initialMonthIso={now.toISOString()} initialEvents={events} scope="all" weekStartsOn={weekStartsOn} workingDays={workingDays} />

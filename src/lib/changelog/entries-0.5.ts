@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.275",
+    date: "2026-09-09",
+    title: "Rebranded the product to Roveki",
+    changes: [
+      "**The product is now Roveki.** Login, the sidebar, browser tab, PWA name, emails, authenticator issuer and the WordPress plugin’s visible name all say Roveki instead of Derma CRM.",
+      "White-label still overrides the name if you set one. Existing Google Tasks lists named “Derma CRM” keep working; a new list is created as Roveki only when none exists.",
+      "Wire names were left alone on purpose — session cookies, Woo REST paths, order meta and Omnisend properties — so the live store plugin and data keep matching.",
+    ],
+  },
+  {
     version: "0.5.274",
     date: "2026-08-09",
     title: "Rewrote the developer README",

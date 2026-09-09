@@ -204,7 +204,7 @@ export const CONNECTORS: ConnectorDef[] = [
       { key: "smtpPort", label: "Port", type: "text", placeholder: "465" },
       { key: "smtpUser", label: "Username", type: "text", placeholder: "you@company.com", required: true },
       { key: "smtpPassword", label: "Password / app password", type: "password", required: true },
-      { key: "smtpFrom", label: "From header", type: "text", placeholder: "Derma <you@company.com>" },
+      { key: "smtpFrom", label: "From header", type: "text", placeholder: "Roveki <you@company.com>" },
     ],
     guide: {
       intro: "For Gmail / Google Workspace you need an App Password (not your normal password).",
@@ -259,7 +259,7 @@ export const CONNECTORS: ConnectorDef[] = [
         key: "resendFrom",
         label: "From address",
         type: "text",
-        placeholder: "Derma CRM <crm@yourdomain.com>",
+        placeholder: "Roveki <crm@yourdomain.com>",
         help: "The domain must be verified in Resend or sends are rejected.",
         required: true,
       },
@@ -338,7 +338,7 @@ export const CONNECTORS: ConnectorDef[] = [
         "Set your site key first via the Live chat connector (it's the publishable key the plugin uses).",
         "Click Download plugin below to get derma-crm-connector.zip.",
         "In WordPress: Plugins → Add New → Upload Plugin → choose the .zip → Install → Activate.",
-        "Under Settings → Derma CRM on the site, toggle each mechanism on/off: Data sync (Webhooks, Incremental REST sync) and On-site scripts (Tracking, Live chat, Web push).",
+        "Under Settings → Roveki on the site, toggle each mechanism on/off: Data sync (Webhooks, Incremental REST sync) and On-site scripts (Tracking, Live chat, Web push).",
         "The CRM only ever reads your store back over the WooCommerce REST API — it never writes to it.",
       ],
     },
@@ -352,7 +352,7 @@ export const CONNECTORS: ConnectorDef[] = [
         return {
           ok: false,
           latencyMs: 0,
-          message: "No plugin check-in yet — install & activate the plugin, then open its Settings → Derma CRM page once.",
+          message: "No plugin check-in yet — install & activate the plugin, then open its Settings → Roveki page once.",
         };
       }
       const ageMs = Date.now() - new Date(status.lastSeenAt).getTime();
@@ -506,7 +506,7 @@ export const CONNECTORS: ConnectorDef[] = [
       steps: [
         "Google Cloud Console → create (or pick) a project → enable the 'Google Drive API'.",
         "IAM & Admin → Service Accounts → create one (no roles needed) → Keys → Add key → JSON. Paste the downloaded file here.",
-        "In Google Drive (a Workspace account), create a SHARED DRIVE (left sidebar → Shared drives → +) — e.g. 'Derma CRM backups'.",
+        "In Google Drive (a Workspace account), create a SHARED DRIVE (left sidebar → Shared drives → +) — e.g. 'Roveki backups'.",
         "Open the Shared Drive → Manage members → add the service account's email as Content manager.",
         "Use the Shared Drive itself (or a folder inside it): copy the ID from the URL into the field above, then Test.",
         "Note: personal Gmail accounts have no Shared Drives — a Workspace plan is needed for Drive backups.",
