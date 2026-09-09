@@ -41,7 +41,7 @@ interface TwilioNumberView {
   mms: boolean;
 }
 
-export const OPERATOR_PHONE_KEY = "derma-operator-phone";
+export const OPERATOR_PHONE_KEY = "roveki-operator-phone";
 const inputMono = "font-mono text-sm";
 const boolSelect = "h-9 rounded-md border bg-background px-2 text-sm";
 

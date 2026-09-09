@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.276",
+    date: "2026-09-09",
+    title: "Renamed remaining Derma identifiers to Roveki",
+    changes: [
+      "**Cookies, Woo REST, Omnisend properties and the WordPress plugin internals are now Roveki.** Session cookie, HMAC headers, `/wp-json/roveki/v1`, order meta and `roveki_*` contact properties replace the old derma_ names.",
+      "The generated WordPress plugin is 1.18.0 (`roveki-connector`). Re-download it from Connectors and re-pair once — the old plugin’s REST path and option names no longer match.",
+      "Mailbox encryption salt is unchanged, so stored IMAP passwords keep decrypting.",
+    ],
+  },
+  {
     version: "0.5.275",
     date: "2026-09-09",
     title: "Rebranded the product to Roveki",

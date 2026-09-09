@@ -5,7 +5,7 @@ import { installTestDb, resetTestDb, teardownTestDb } from "@/lib/test/db";
 /**
  * Integration tests for the backup engine against the shared real-migration
  * PGlite fixture (installTestDb applies every drizzle/*.sql migration, so the
- * whole live schema exists; getDb reads globalThis.__dermaDb lazily, so the
+ * whole live schema exists; getDb reads globalThis.__rovekiDb lazily, so the
  * module under test is imported AFTER the fixture is installed).
  *
  * Covers the failure that broke prod backups — an unbounded single-query dump

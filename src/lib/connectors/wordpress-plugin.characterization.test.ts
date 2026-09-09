@@ -46,25 +46,25 @@ test("every order hook pushes a signed event to /api/ingest/woo/event", () => {
   assert.match(php, /add_action\('woocommerce_update_order',\s*\$push_order/, "a plain edit is still a generic update");
   assert.match(
     php,
-    /\$push_order = function \(\$order_id\) \{ derma_crm_push_event\('order\.updated', \$order_id\); \}/,
+    /\$push_order = function \(\$order_id\) \{ roveki_push_event\('order\.updated', \$order_id\); \}/,
     "the generic push closure carries the order id",
   );
-  assert.match(php, /function derma_crm_push_event\(\$event, \$id\)/, "push helper defined");
+  assert.match(php, /function roveki_push_event\(\$event, \$id\)/, "push helper defined");
   assert.match(php, /\/api\/ingest\/woo\/event\?key=/, "posts to the signed event endpoint");
 });
 
 test("push events are HMAC-signed with the paired secret from a WP option (never baked)", () => {
   assert.match(php, /hash_hmac\('sha256', \$body, \$secret\)/, "HMAC over the request body");
-  assert.match(php, /X-Derma-Signature/, "signature header sent");
-  assert.match(php, /get_option\('derma_crm_push_secret'/, "secret read from a WP option (survives updates)");
-  assert.doesNotMatch(php, /define\(\s*'DERMA_CRM_(PUSH_)?SECRET'/, "the signing secret is NEVER baked into the plugin file");
+  assert.match(php, /X-Roveki-Signature/, "signature header sent");
+  assert.match(php, /get_option\('roveki_push_secret'/, "secret read from a WP option (survives updates)");
+  assert.doesNotMatch(php, /define\(\s*'ROVEKI_(PUSH_)?SECRET'/, "the signing secret is NEVER baked into the plugin file");
 });
 
 test("the health handshake stores the push secret and pairs on activation", () => {
   // The explicit `false` is the autoload flag and is asserted on its own below;
   // matched loosely here so this test keeps testing the handshake, not the flag.
-  assert.match(php, /update_option\('derma_crm_push_secret', \$data\['push_secret'\]/, "stores the handed-back secret");
-  assert.match(php, /register_activation_hook\(__FILE__, 'derma_crm_health'\)/, "pairs at install");
+  assert.match(php, /update_option\('roveki_push_secret', \$data\['push_secret'\]/, "stores the handed-back secret");
+  assert.match(php, /register_activation_hook\(__FILE__, 'roveki_health'\)/, "pairs at install");
 });
 
 test("the check-in is SIGNED once paired, and re-runs on a cron", () => {
@@ -74,23 +74,23 @@ test("the check-in is SIGNED once paired, and re-runs on a cron", () => {
   // as a create-order signature or produced from the public track token.
   assert.match(
     php,
-    /hash_hmac\('sha256', 'derma:health:v1:' \. \$body, \$hsecret\)/,
+    /hash_hmac\('sha256', 'roveki:health:v1:' \. \$body, \$hsecret\)/,
     "check-in body is signed, domain-tagged",
   );
   // Nothing else re-checks in (the sync ping doesn't, and the settings page is
   // only visited occasionally), so without this the write channel would sit
   // permanently "stale" and the feature would be unusable.
-  assert.match(php, /add_action\('derma_crm_health_cron', 'derma_crm_health'\)/, "health runs on a cron");
-  assert.match(php, /wp_schedule_event\(time\(\) \+ 120, 'derma_crm_15min', 'derma_crm_health_cron'\)/, "every 15 minutes");
-  assert.match(php, /wp_clear_scheduled_hook\('derma_crm_health_cron'\)/, "and is cleared on deactivation");
+  assert.match(php, /add_action\('roveki_health_cron', 'roveki_health'\)/, "health runs on a cron");
+  assert.match(php, /wp_schedule_event\(time\(\) \+ 120, 'roveki_15min', 'roveki_health_cron'\)/, "every 15 minutes");
+  assert.match(php, /wp_clear_scheduled_hook\('roveki_health_cron'\)/, "and is cleared on deactivation");
 });
 
 test("injects authoritative Woo context for the tracker (product, cart, order)", () => {
-  assert.match(php, /window\.__dermaCrmProduct=/, "product global emitted");
+  assert.match(php, /window\.__rovekiProduct=/, "product global emitted");
   assert.match(php, /wc_get_product\(get_the_ID\(\)\)/, "real product via WooCommerce (not DOM scraping)");
-  assert.match(php, /window\.dermaCartTotal=/, "cart total global emitted");
+  assert.match(php, /window\.rovekiCartTotal=/, "cart total global emitted");
   assert.match(php, /WC\(\)->cart->get_total\('edit'\)/, "real live cart total");
-  assert.match(php, /window\.__dermaCrmOrder=/, "order global emitted");
+  assert.match(php, /window\.__rovekiOrder=/, "order global emitted");
   assert.match(php, /is_order_received_page\(\)/, "order global gated to the thank-you page");
   assert.match(php, /wc_get_order\(/, "real order via WooCommerce (HPOS-safe)");
 });
@@ -123,7 +123,7 @@ test("declares HPOS (custom order tables) compatibility", () => {
 test("new customer registrations push a customer.created event", () => {
   assert.match(
     php,
-    /\$push_customer = function \(\$user_id\) \{ derma_crm_push_event\('customer\.created', \$user_id\); \}/,
+    /\$push_customer = function \(\$user_id\) \{ roveki_push_event\('customer\.created', \$user_id\); \}/,
     "registration push closure carries the user id",
   );
   for (const hook of ["woocommerce_created_customer", "user_register"]) {
@@ -132,9 +132,9 @@ test("new customer registrations push a customer.created event", () => {
 });
 
 test("keeps the pull safety nets (15-min cron + ping-to-pull endpoint)", () => {
-  assert.match(php, /derma_crm_sync_cron/, "WP-cron safety net retained");
+  assert.match(php, /roveki_sync_cron/, "WP-cron safety net retained");
   assert.match(php, /\/api\/ingest\/woo\?key=/, "the incremental ping-to-pull path is retained");
-  assert.match(php, /function derma_crm_ping\(\)/, "ping helper retained (products + cron)");
+  assert.match(php, /function roveki_ping\(\)/, "ping helper retained (products + cron)");
 });
 
 test("ADR-0007/0026 boundary: the plugin never calls the Woo REST API or issues REST writes", () => {
@@ -146,7 +146,7 @@ test("ADR-0007/0026 boundary: the plugin never calls the Woo REST API or issues 
   // ADR-0026 torsor forbid_pattern on this file.
   assert.doesNotMatch(php, /wp-json\/wc[/-]/, "no direct Woo REST call to ANY wc namespace/version");
   assert.doesNotMatch(php, /'method'\s*=>\s*'(POST|PUT|DELETE|PATCH)'/, "no REST write HTTP method literals");
-  // The plugin's only outbound POSTs are to the CRM (derma_crm.* endpoints), never
+  // The plugin's only outbound POSTs are to the CRM (roveki.* endpoints), never
   // to a Woo REST path — assert no wp_remote_post/request targets a wc REST route.
   assert.doesNotMatch(php, /wp_remote_(post|request)\([^;]*wp-json\/wc/, "no wp_remote_* to the Woo REST API");
 });
@@ -156,11 +156,11 @@ test("ADR-0026: registers a signed, fail-closed create-order route (native WC, p
   // the HMAC verifier, executing a native pending order.
   assert.match(
     php,
-    /register_rest_route\('derma-crm\/v1',\s*'\/order',\s*array\(\s*'methods'\s*=>\s*'POST'/,
-    "POST /derma-crm/v1/order route registered",
+    /register_rest_route\('roveki\/v1',\s*'\/order',\s*array\(\s*'methods'\s*=>\s*'POST'/,
+    "POST /roveki/v1/order route registered",
   );
-  assert.match(php, /'permission_callback'\s*=>\s*'derma_crm_verify_signature'/, "route gated by the HMAC verifier");
-  assert.match(php, /function derma_crm_create_order\(\$request\)/, "create-order handler defined");
+  assert.match(php, /'permission_callback'\s*=>\s*'roveki_verify_signature'/, "route gated by the HMAC verifier");
+  assert.match(php, /function roveki_create_order\(\$request\)/, "create-order handler defined");
   // Operator-chosen status, validated against an allow-list, default 'pending'.
   assert.match(php, /\$allowed_status = array\('pending', 'on-hold', 'processing', 'completed'\)/, "status allow-list");
   assert.match(php, /in_array\(\$body\['status'\], \$allowed_status, true\)\s*\)\s*\?\s*\$body\['status'\]\s*:\s*'pending'/, "invalid status falls back to pending");
@@ -181,18 +181,18 @@ test("ADR-0026: registers a signed, fail-closed create-order route (native WC, p
   assert.match(php, /WP_Error\('unknown_product'/, "refuses when a requested product no longer resolves");
   assert.match(php, /WP_Error\('no_items'/, "refuses a command with no purchasable lines");
   assert.match(php, /get_checkout_payment_url\(\)/, "returns a customer pay-link");
-  assert.match(php, /update_meta_data\('_derma_draft_id'/, "stamps the draft id for idempotent reuse");
+  assert.match(php, /update_meta_data\('_roveki_draft_id'/, "stamps the draft id for idempotent reuse");
   // The draft-id stamp is persisted BEFORE the lines are built, so an interruption
   // partway through leaves an order this draft can find and resume rather than an
-  // orphan plus a duplicate on retry. `_derma_build_done` marks a finished build.
-  assert.match(php, /_derma_build_done/, "marks a completed build");
+  // orphan plus a duplicate on retry. `_roveki_build_done` marks a finished build.
+  assert.match(php, /_roveki_build_done/, "marks a completed build");
   // Resume is opt-IN via a positive marker this version writes, and only while the
   // order is untouched. Inferring "half-built" from ABSENT meta would delete the
   // quoted lines of an order an older plugin built (and may already be paid).
-  assert.match(php, /_derma_build_v/, "stamps a positive build marker at create time");
+  assert.match(php, /_roveki_build_v/, "stamps a positive build marker at create time");
   assert.match(
     php,
-    /\$resumable = \$eo->get_meta\('_derma_build_v'\) !== ''\s*&&\s*\$eo->get_meta\('_derma_build_done'\) !== 'yes'\s*&&\s*\$eo->get_status\(\) === 'pending'/,
+    /\$resumable = \$eo->get_meta\('_roveki_build_v'\) !== ''\s*&&\s*\$eo->get_meta\('_roveki_build_done'\) !== 'yes'\s*&&\s*\$eo->get_status\(\) === 'pending'/,
     "resume requires our marker, an unfinished build, AND a still-pending order",
   );
   assert.match(php, /if \(!\$resumable\) \{\s*return array\('order_id'/, "anything else is returned as-is, never rebuilt");
@@ -200,7 +200,7 @@ test("ADR-0026: registers a signed, fail-closed create-order route (native WC, p
   // order for this draft exists tells the CRM "nothing was created", releasing the
   // draft and orphaning a real payable order.
   assert.ok(
-    php.indexOf("derma_draft_id' => (string) $draft_id") < php.indexOf("WP_Error('unknown_product'"),
+    php.indexOf("roveki_draft_id' => (string) $draft_id") < php.indexOf("WP_Error('unknown_product'"),
     "idempotent reuse is checked BEFORE any line can fail",
   );
   assert.match(php, /WP_Error\('unknown_product_partial'[\s\S]{0,200}'status' => 503/, "a partial order makes the failure ambiguous (5xx), not a rejection");
@@ -209,22 +209,22 @@ test("ADR-0026: registers a signed, fail-closed create-order route (native WC, p
   // top-level meta_key/meta_value that wc_get_orders silently ignores (which would
   // match the newest UNRELATED order and leak a stranger's pay-link).
   assert.match(php, /woocommerce_order_data_store_cpt_get_orders_query/, "registers the meta query filter (CPT)");
-  assert.match(php, /'derma_draft_id'\s*=>\s*\(string\)\s*\$draft_id/, "queries by the custom draft-id arg");
-  assert.match(php, /'meta_query'\s*=>\s*array\(array\('key'\s*=>\s*'_derma_draft_id'/, "and by meta_query (HPOS)");
+  assert.match(php, /'roveki_draft_id'\s*=>\s*\(string\)\s*\$draft_id/, "queries by the custom draft-id arg");
+  assert.match(php, /'meta_query'\s*=>\s*array\(array\('key'\s*=>\s*'_roveki_draft_id'/, "and by meta_query (HPOS)");
   assert.doesNotMatch(php, /wc_get_orders\([^)]*'meta_key'\s*=>/, "never the unsupported top-level meta_key (silent-match leak)");
   // Post-verify: only reuse an order whose meta ACTUALLY equals the draft id, so a
   // backend that ignored the filter can never hand back an unrelated order.
-  assert.match(php, /\$eo->get_meta\('_derma_draft_id'\)\s*===\s*\(string\)\s*\$draft_id/, "post-verifies the meta before reuse");
+  assert.match(php, /\$eo->get_meta\('_roveki_draft_id'\)\s*===\s*\(string\)\s*\$draft_id/, "post-verifies the meta before reuse");
 });
 
 test("ADR-0026: the create-order route verifies HMAC fail-closed (rejects when unpaired)", () => {
-  assert.match(php, /function derma_crm_verify_signature\(\$request\)/, "verifier defined");
+  assert.match(php, /function roveki_verify_signature\(\$request\)/, "verifier defined");
   // No secret paired → return false (reject). This is the INVERSE of the outbound
   // push, which may go unsigned before pairing; an inbound write must never be
   // accepted unauthenticated.
   assert.match(
     php,
-    /\$secret\s*=\s*get_option\('derma_crm_push_secret',\s*''\);\s*if\s*\(empty\(\$secret\)\)\s*\{\s*return false;/,
+    /\$secret\s*=\s*get_option\('roveki_push_secret',\s*''\);\s*if\s*\(empty\(\$secret\)\)\s*\{\s*return false;/,
     "unpaired → reject (fail-closed)",
   );
   // Domain-separated: HMAC over the purpose tag + body, NOT the bare body — so the
@@ -239,12 +239,12 @@ test("ADR-0026: the create-order route verifies HMAC fail-closed (rejects when u
   );
   assert.match(
     php,
-    /function derma_crm_verify_signature\(\$request\) \{\s*return derma_crm_verify_tagged\(\$request, 'derma:create_order:v1:'\);/,
+    /function roveki_verify_signature\(\$request\) \{\s*return roveki_verify_tagged\(\$request, 'roveki:create_order:v1:'\);/,
     "the create-order route's tag is still its own",
   );
   assert.doesNotMatch(php, /hash_hmac\('sha256', \$request->get_body\(\), \$secret\)/, "never signs the bare body (oracle-forgeable)");
   assert.match(php, /hash_equals\(/, "constant-time signature comparison");
-  assert.doesNotMatch(php, /define\(\s*'DERMA_CRM_(PUSH_)?SECRET'/, "verifier secret is NEVER baked into the plugin");
+  assert.doesNotMatch(php, /define\(\s*'ROVEKI_(PUSH_)?SECRET'/, "verifier secret is NEVER baked into the plugin");
 });
 
 test("ADR-0026: create-order rejects a stale/replayed command (send-timestamp guard)", () => {
@@ -258,13 +258,13 @@ test("ADR-0026: create-order consults the CRM's real-time write kill-switch (fai
   // A valid signature is necessary but not sufficient: the plugin asks the CRM
   // whether writes are enabled RIGHT NOW and refuses otherwise, so the app toggle
   // is a live kill-switch even against a correctly-signed direct request.
-  assert.match(php, /function derma_crm_writes_enabled\(\)/, "kill-switch helper defined");
-  assert.match(php, /wp_remote_get\(DERMA_CRM_APP \. '\/api\/connectors\/wordpress\/write-status\?key='/, "queries the CRM write-status endpoint");
+  assert.match(php, /function roveki_writes_enabled\(\)/, "kill-switch helper defined");
+  assert.match(php, /wp_remote_get\(ROVEKI_APP \. '\/api\/connectors\/wordpress\/write-status\?key='/, "queries the CRM write-status endpoint");
   // Fail-closed: a non-200 / error response → false (refuse).
   assert.match(php, /if \(is_wp_error\(\$res\) \|\| \(int\) wp_remote_retrieve_response_code\(\$res\) !== 200\) \{ return false; \}/, "fail-closed on unreachable/non-200");
   assert.match(php, /!empty\(\$data\['write_enabled'\]\)/, "requires an explicit write_enabled:true");
   // The handler refuses BEFORE creating anything when writes are disabled.
-  assert.match(php, /if \(!derma_crm_writes_enabled\(\)\) \{\s*return new WP_Error\('write_disabled'/, "refuses create when disabled");
+  assert.match(php, /if \(!roveki_writes_enabled\(\)\) \{\s*return new WP_Error\('write_disabled'/, "refuses create when disabled");
 });
 
 test("ADR-0026: the delivery line the CRM sends is applied verbatim, and never doubled", () => {
@@ -294,7 +294,7 @@ test("ADR-0026: the CREATE handler applies shipping but never rates it", () => {
   //
   // Scoped to the create handler on purpose: the PRICING handler DOES rate, and
   // legitimately — it runs a real cart via wc_load_cart(). See the test below.
-  const create = php.slice(php.indexOf("function derma_crm_create_order"), php.indexOf("function derma_crm_price_order"));
+  const create = php.slice(php.indexOf("function roveki_create_order"), php.indexOf("function roveki_price_order"));
   assert.ok(create.length > 500, "found the create handler");
   assert.doesNotMatch(create, /WC_Shipping_Zones::get_zone_matching_package/, "no app-side shipping-zone rating");
   assert.doesNotMatch(create, /->calculate_shipping\(/, "never asks a shipping method to price a package");
@@ -306,7 +306,7 @@ test("the pricing route prices an order and creates NOTHING", () => {
   // path is that it mutates nothing. If it ever creates an order to read a
   // total off it, that justification is void — and it would burn a real order
   // id (and leave one behind on a crash) every time an operator checked a price.
-  const handler = php.slice(php.indexOf("function derma_crm_price_order"), php.indexOf("function derma_crm_update_info"));
+  const handler = php.slice(php.indexOf("function roveki_price_order"), php.indexOf("function roveki_update_info"));
   assert.ok(handler.length > 500, "found the pricing handler");
   assert.doesNotMatch(handler, /wc_create_order|->save\(\)|update_meta_data|update_status/, "creates and persists nothing");
   // COUNTED, not alternated. This was
@@ -335,7 +335,7 @@ test("delivery rating is OPT-IN, isolated, and off unless asked for", () => {
   // the disabling filter is still applied on every other request, and a method
   // that throws degrades to "no options" instead of failing the price response
   // the operator is waiting on.
-  const handler = php.slice(php.indexOf("function derma_crm_price_order"), php.indexOf("function derma_crm_update_info"));
+  const handler = php.slice(php.indexOf("function roveki_price_order"), php.indexOf("function roveki_update_info"));
   assert.match(handler, /\$want_rates = !empty\(\$body\['rate_shipping'\]\)/, "rating is request-scoped");
   assert.match(
     handler,
@@ -353,7 +353,7 @@ test("delivery rating is OPT-IN, isolated, and off unless asked for", () => {
 });
 
 test("the pricing route answers only for published products, and leaks nothing about them", () => {
-  const handler = php.slice(php.indexOf("function derma_crm_price_order"), php.indexOf("function derma_crm_update_info"));
+  const handler = php.slice(php.indexOf("function roveki_price_order"), php.indexOf("function roveki_update_info"));
   // Answering for drafts/private products turns an authenticated price check
   // into a way to probe what the store has not published yet, and what it costs.
   assert.match(handler, /\$prod->get_status\(\) !== 'publish'/, "published products only");
@@ -365,7 +365,7 @@ test("the pricing route answers only for published products, and leaks nothing a
 });
 
 test("pricing runs AS the customer, and reports a quantity the store would not honour", () => {
-  const handler = php.slice(php.indexOf("function derma_crm_price_order"), php.indexOf("function derma_crm_update_info"));
+  const handler = php.slice(php.indexOf("function roveki_price_order"), php.indexOf("function roveki_update_info"));
   // Coupons carry per-customer restrictions and usage limits; role/customer
   // pricing plugins filter get_price() by current user. Priced anonymously the
   // store can give the opposite verdict to the one the real order will get.
@@ -380,11 +380,11 @@ test("pricing runs AS the customer, and reports a quantity the store would not h
 test("pricing and ordering are separate signature domains", () => {
   // A signature captured for one must never authorise the other — the pricing
   // route is reachable with a looser rate limit and no write kill-switch.
-  assert.match(php, /derma:create_order:v1:/, "create keeps its tag");
-  assert.match(php, /derma:price_order:v1:/, "pricing has its own");
+  assert.match(php, /roveki:create_order:v1:/, "create keeps its tag");
+  assert.match(php, /roveki:price_order:v1:/, "pricing has its own");
   assert.match(
     php,
-    /register_rest_route\('derma-crm\/v1', '\/order\/price'[\s\S]*?'permission_callback' => 'derma_crm_verify_price_signature'/,
+    /register_rest_route\('roveki\/v1', '\/order\/price'[\s\S]*?'permission_callback' => 'roveki_verify_price_signature'/,
     "the price route verifies with the price-tagged verifier",
   );
 });
@@ -396,7 +396,7 @@ test("buildWordpressPlugin emits a zip carrying the bumped version", () => {
   assert.match(WORDPRESS_PLUGIN_VERSION, /^\d+\.\d+\.\d+$/, "plugin version is semver");
   assert.ok(php.includes(`Version: ${WORDPRESS_PLUGIN_VERSION}`), "plugin header carries the current version");
   const { filename, body } = buildWordpressPlugin(CFG);
-  assert.equal(filename, "derma-crm-connector.zip");
+  assert.equal(filename, "roveki-connector.zip");
   assert.ok(body.length > 0, "a non-empty zip is produced");
 });
 
@@ -408,8 +408,8 @@ test("events are QUEUED, not posted inline from the shopper's request", () => {
   // there was no status to inspect, nothing inspected it, and nothing was
   // persisted — one cold start dropped the order with no trace on either side,
   // and the CRM cannot ask for a redelivery it never heard about.
-  assert.match(php, /function derma_crm_push_event\(/);
-  assert.match(php, /derma_crm_enqueue_delivery\(/, "the hook must enqueue rather than deliver");
+  assert.match(php, /function roveki_push_event\(/);
+  assert.match(php, /roveki_enqueue_delivery\(/, "the hook must enqueue rather than deliver");
   assert.match(php, /as_schedule_single_action\(/, "Action Scheduler (ships with WooCommerce) is the reliable path");
   assert.match(php, /wp_schedule_single_event\(/, "WP-Cron is the fallback when Action Scheduler is absent");
   assert.match(php, /spawn_cron\(\)/, "a quiet store with no follow-up traffic must still deliver");
@@ -427,29 +427,29 @@ test("a permanent failure is not retried, a transient one is", () => {
   // exists to prevent. 408/429 are 4xx that explicitly mean "try again".
   assert.match(php, /\$code\s*>=\s*400\s*&&\s*\$code\s*<\s*500/, "4xx must be classified separately");
   assert.match(php, /\$code\s*!==\s*408\s*&&\s*\$code\s*!==\s*429/, "408 and 429 must stay retryable");
-  assert.match(php, /derma_crm_park_delivery\(/, "a permanent failure must be parked");
-  assert.match(php, /derma_crm_retry_delivery\(/, "a transient failure must be retried");
+  assert.match(php, /roveki_park_delivery\(/, "a permanent failure must be parked");
+  assert.match(php, /roveki_retry_delivery\(/, "a transient failure must be retried");
   assert.match(php, /retry-after/i, "Retry-After must be honoured when the CRM sends it");
 });
 
 test("retries are bounded and backed off, and giving up leaves evidence", () => {
-  assert.match(php, /function derma_crm_max_attempts\(\)\s*\{\s*return \d+;/, "attempts must be capped");
+  assert.match(php, /function roveki_max_attempts\(\)\s*\{\s*return \d+;/, "attempts must be capped");
   assert.match(php, /min\(300,\s*10 \* pow\(2, \$attempt\)\)/, "capped exponential backoff");
   // A silent drop is what made the old behaviour so hard to notice.
-  assert.match(php, /derma_crm_dead_events/, "parked events must be recorded for the admin");
+  assert.match(php, /roveki_dead_events/, "parked events must be recorded for the admin");
   assert.match(php, /array_slice\(\$dead, 0, 20\)/, "the dead-letter record must be bounded, not unbounded growth");
 });
 
 test("each delivery carries a stable id so a retry can be recognised", () => {
   assert.match(php, /wp_generate_uuid4\(\)/);
   assert.match(php, /'uuid'\s*=>\s*\$uuid/, "the id must be in the signed body");
-  assert.match(php, /'X-Derma-Event-Id'/, "and echoed as a header");
+  assert.match(php, /'X-Roveki-Event-Id'/, "and echoed as a header");
 });
 
 test("delivery still sends only the trigger — the CRM pulls the truth", () => {
   // The charter contract. The body must carry an id to fetch, never order data
   // to trust.
-  const deliver = php.slice(php.indexOf("function derma_crm_deliver_event"), php.indexOf("function derma_crm_retry_delivery"));
+  const deliver = php.slice(php.indexOf("function roveki_deliver_event"), php.indexOf("function roveki_retry_delivery"));
   assert.ok(deliver.length > 200, "delivery function not found");
   assert.doesNotMatch(deliver, /get_billing_email|get_total\(\)|get_items\(\)/, "delivery must not carry order data");
 });
@@ -464,7 +464,7 @@ test("order events are named by WHAT HAPPENED, not just 'something changed'", ()
   assert.match(php, /'completed'\s*=>\s*'order\.completed'/);
   assert.match(php, /'cancelled'\s*=>\s*'order\.cancelled'/);
   assert.match(php, /'refunded'\s*=>\s*'order\.refunded'/);
-  assert.match(php, /derma_crm_push_event\('order\.created', \$order_id\)/, "a first order is distinguishable");
+  assert.match(php, /roveki_push_event\('order\.created', \$order_id\)/, "a first order is distinguishable");
   // [\s\S] rather than the dotAll flag — the tsconfig target predates it.
   assert.match(php, /add_action\('woocommerce_order_status_changed',[\s\S]*?10, 3\)/, "the transition's from/to must be received");
 });
@@ -481,21 +481,21 @@ test("an order LEAVING the store is pushed", () => {
   // until a reconcile happened to notice, up to a day for a recent order.
   assert.match(php, /add_action\('woocommerce_trash_order'/);
   assert.match(php, /add_action\('woocommerce_delete_order'/);
-  assert.match(php, /derma_crm_push_event\('order\.deleted'/);
+  assert.match(php, /roveki_push_event\('order\.deleted'/);
   // And coming back: an untrashed order must be re-pulled, not left marked gone.
   assert.match(php, /add_action\('untrashed_post'/);
 });
 
 test("a customer edit is pushed, not only a registration", () => {
   assert.match(php, /add_action\('woocommerce_update_customer'/);
-  assert.match(php, /derma_crm_push_event\('customer\.updated'/);
+  assert.match(php, /roveki_push_event\('customer\.updated'/);
 });
 
 test("every pushed event name is one the CRM routes", () => {
   // The CRM routes `order.*` by prefix and names customer events exactly, so a
   // typo'd or unprefixed name would be silently answered `{ignored}` and the data
   // would just never arrive.
-  const names = [...php.matchAll(/derma_crm_push_event\('([a-z_.]+)'/g)].map((m) => m[1]);
+  const names = [...php.matchAll(/roveki_push_event\('([a-z_.]+)'/g)].map((m) => m[1]);
   assert.ok(names.length >= 8, `expected the widened catalogue, found ${names.length}`);
   for (const n of names) {
     assert.ok(
@@ -514,7 +514,7 @@ test("every event the plugin can send has a plain-English label", () => {
   // the raw name, so a customer-facing card would read "order.on_hold". Derived
   // from the PHP rather than hand-listed, so adding a hook to the plugin without
   // a label fails here instead of in front of a user.
-  const fromPush = [...php.matchAll(/derma_crm_push_event\('([a-z_.]+)'/g)].map((m) => m[1]);
+  const fromPush = [...php.matchAll(/roveki_push_event\('([a-z_.]+)'/g)].map((m) => m[1]);
   const fromMap = [...php.matchAll(/=>\s*'(order\.[a-z_]+)'/g)].map((m) => m[1]);
   const missing = [...new Set([...fromPush, ...fromMap])].filter((e) => !STORE_EVENT_LABELS[e]);
   assert.deepEqual(missing, [], `add these to STORE_EVENT_LABELS:\n  ${missing.join("\n  ")}`);
@@ -582,31 +582,31 @@ test("every option the plugin writes is removed on uninstall", () => {
   // three options passed through a cleanup path that nobody updated when a
   // fourth was added. Enumerate the class, let the test iterate it.
   const written = new Set(
-    [...php.matchAll(/(?:update_option|add_option)\(\s*'(derma_crm_[a-z_]+)'/g)].map((m) => m[1]),
+    [...php.matchAll(/(?:update_option|add_option)\(\s*'(roveki_[a-z_]+)'/g)].map((m) => m[1]),
   );
   assert.ok(written.size >= 4, `expected to find the plugin's option writes, found ${written.size}`);
 
-  const uninstall = /function derma_crm_uninstall\(\)\s*\{([\s\S]*?)\n\}/.exec(php);
-  assert.ok(uninstall, "the plugin must define derma_crm_uninstall()");
+  const uninstall = /function roveki_uninstall\(\)\s*\{([\s\S]*?)\n\}/.exec(php);
+  assert.ok(uninstall, "the plugin must define roveki_uninstall()");
   const removed = new Set(
-    [...uninstall[1].matchAll(/delete_option\(\s*'(derma_crm_[a-z_]+)'/g)].map((m) => m[1]),
+    [...uninstall[1].matchAll(/delete_option\(\s*'(roveki_[a-z_]+)'/g)].map((m) => m[1]),
   );
 
   const leaked = [...written].filter((o) => !removed.has(o)).sort();
   assert.deepEqual(
     leaked,
     [],
-    "these options outlive uninstall — add a delete_option() for each to derma_crm_uninstall()",
+    "these options outlive uninstall — add a delete_option() for each to roveki_uninstall()",
   );
-  assert.match(php, /register_uninstall_hook\(__FILE__, 'derma_crm_uninstall'\)/);
+  assert.match(php, /register_uninstall_hook\(__FILE__, 'roveki_uninstall'\)/);
 });
 
 test("the pairing secret is never autoloaded", () => {
   // Omitting the third argument makes a NEW option autoload, so this HMAC secret
   // would be read into memory on every request the store serves. It is only ever
   // needed on the push/command paths.
-  assert.match(php, /update_option\('derma_crm_push_secret', \$data\['push_secret'\], false\)/);
-  const writes = [...php.matchAll(/update_option\('derma_crm_[a-z_]+',[^;]*?\);/g)].map((m) => m[0]);
+  assert.match(php, /update_option\('roveki_push_secret', \$data\['push_secret'\], false\)/);
+  const writes = [...php.matchAll(/update_option\('roveki_[a-z_]+',[^;]*?\);/g)].map((m) => m[0]);
   const autoloaded = writes.filter((w) => !/,\s*false\s*\)\s*;$/.test(w));
   assert.deepEqual(autoloaded, [], "every option write must pass an explicit autoload=false");
 });
@@ -614,7 +614,7 @@ test("the pairing secret is never autoloaded", () => {
 test("uninstall and deactivation both clear the queued jobs", () => {
   // A one-shot job that fires with no handler registered makes WP-Cron retry a
   // dead hook on every request.
-  for (const hook of ["derma_crm_sync_cron", "derma_crm_health_cron", "derma_crm_ping_job", "derma_crm_deliver"]) {
+  for (const hook of ["roveki_sync_cron", "roveki_health_cron", "roveki_ping_job", "roveki_deliver"]) {
     const clears = [...php.matchAll(new RegExp(`wp_clear_scheduled_hook\\('${hook}'\\)`, "g"))];
     assert.ok(clears.length >= 2, `${hook} must be cleared on BOTH deactivation and uninstall`);
   }

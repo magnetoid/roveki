@@ -20,8 +20,8 @@ const WIDGET_JS = `(function () {
   const GREETING = __GREETING__;
   const LAUNCHER = __LAUNCHER__;
   const REQUIRE_EMAIL = __REQUIRE_EMAIL__;
-  if (!KEY) { console.warn('[derma-chat] missing data-key on the script tag'); return; }
-  let TOKEN = localStorage.getItem('derma_chat_token') || '';
+  if (!KEY) { console.warn('[roveki-chat] missing data-key on the script tag'); return; }
+  let TOKEN = localStorage.getItem('roveki_chat_token') || '';
   let lastId = 0;
   let isOpen = false;
 
@@ -98,7 +98,7 @@ const WIDGET_JS = `(function () {
     }
     hint.style.display = 'none';
     api('/api/widget/session', { method: 'POST', body: JSON.stringify({ name: name, email: email, pageUrl: location.href }) }).then(function (r) {
-      if (r && r.token) { TOKEN = r.token; localStorage.setItem('derma_chat_token', TOKEN); showChat(); poll(); }
+      if (r && r.token) { TOKEN = r.token; localStorage.setItem('roveki_chat_token', TOKEN); showChat(); poll(); }
     });
   };
   function send() {
@@ -119,7 +119,7 @@ const WIDGET_JS = `(function () {
   setInterval(function () { if (isOpen) poll(); }, 4000);
 })();`;
 
-const NOOP_JS = `/* derma live chat is turned off */`;
+const NOOP_JS = `/* roveki live chat is turned off */`;
 
 export async function GET(req: Request) {
   // Widget API calls (/api/widget/*) go to the brand domain when set (Settings →

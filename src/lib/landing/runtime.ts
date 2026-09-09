@@ -1,14 +1,14 @@
 /**
  * Tiny vanilla runtime injected into a published landing page. Binds every
- * `form[data-derma-lead-form]`, gathers the fixed fields, includes the honeypot
+ * `form[data-roveki-lead-form]`, gathers the fixed fields, includes the honeypot
  * + Turnstile token, POSTs to the public submit endpoint, then swaps in the
  * success message (or redirects). No framework, no external deps — it runs on
- * the raw published HTML. `window.__dermaLanding = { pageId, submitUrl }` is set
+ * the raw published HTML. `window.__rovekiLanding = { pageId, submitUrl }` is set
  * by the page before this loads.
  */
 export const LANDING_RUNTIME = `(function(){
-  const cfg = window.__dermaLanding || {};
-  const forms = document.querySelectorAll('form[data-derma-lead-form]');
+  const cfg = window.__rovekiLanding || {};
+  const forms = document.querySelectorAll('form[data-roveki-lead-form]');
   Array.prototype.forEach.call(forms, function(form){
     form.addEventListener('submit', function(e){
       e.preventDefault();
@@ -45,7 +45,7 @@ export const LANDING_RUNTIME = `(function(){
   });
   function done(form, msg){
     const box = document.createElement('div');
-    box.setAttribute('data-derma-lead-success','');
+    box.setAttribute('data-roveki-lead-success','');
     box.style.cssText = 'padding:16px;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:15px;text-align:center';
     box.textContent = msg;
     form.parentNode.replaceChild(box, form);

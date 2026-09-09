@@ -14,7 +14,7 @@ const writeToggleSchema = z
   .passthrough();
 
 // Toggle the Omnisend write master switch. Admin-only + audited, because enabling
-// write lets Derma push tags/segments to Omnisend (it still never sends `channels`,
+// write lets Roveki push tags/segments to Omnisend (it still never sends `channels`,
 // so subscription/consent is never altered).
 export async function POST(req: Request) {
   try {

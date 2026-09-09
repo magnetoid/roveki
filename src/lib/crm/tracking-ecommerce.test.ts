@@ -25,8 +25,8 @@ beforeEach(resetTestDb);
 
 test("the tracking snippet prefers plugin-injected Woo globals over DOM scraping", () => {
   const src = readFileSync(join(process.cwd(), "src/app/api/track/embed/route.ts"), "utf8");
-  assert.match(src, /var wp = window\.__dermaCrmProduct/, "product view reads the injected product global first");
-  assert.match(src, /var wo = window\.__dermaCrmOrder/, "checkout reads the injected order global first");
+  assert.match(src, /var wp = window\.__rovekiProduct/, "product view reads the injected product global first");
+  assert.match(src, /var wo = window\.__rovekiOrder/, "checkout reads the injected order global first");
   assert.match(src, /meta: \{ orderId: wo\.id/, "checkout carries the real order id (+currency/items) in meta");
 });
 

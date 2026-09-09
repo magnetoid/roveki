@@ -91,7 +91,7 @@ test("ADR 0008: pushed payloads NEVER contain a channels key, at any depth", asy
   const body = first.body as Record<string, unknown>;
   assert.deepEqual(body.identifiers, [{ type: "email", id: "a@x.com" }]);
   assert.deepEqual(body.tags, ["seg:test-seg"]);
-  assert.ok(deepHasKey(body, "derma_rfm_segment"), "namespaced custom properties present");
+  assert.ok(deepHasKey(body, "roveki_rfm_segment"), "namespaced custom properties present");
 });
 
 test("write switch OFF => throws and ZERO outgoing requests", async () => {

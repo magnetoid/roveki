@@ -27,7 +27,7 @@ function secret(): string {
   if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
     throw new Error("AUTH_SECRET is not set — refusing to sign email-tracking tokens in production.");
   }
-  return "derma-dev-secret-change-me";
+  return "roveki-dev-secret-change-me";
 }
 
 function hmac16(payload: string): string {

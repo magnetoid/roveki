@@ -3,7 +3,7 @@
  * toast, chat availability). These are persisted server-side in users.preferences,
  * but the notifications bell and the top-bar avatar need to read them synchronously
  * on every render/poll — so the Quick-settings popup also mirrors them into
- * localStorage and broadcasts a `derma:prefs` event when they change. Pure client
+ * localStorage and broadcasts a `roveki:prefs` event when they change. Pure client
  * helper; safe to import into "use client" components only.
  */
 export interface ClientPrefs {
@@ -12,8 +12,8 @@ export interface ClientPrefs {
   chatAvailability: string; // online | away
 }
 
-const KEY = "derma_ui_prefs";
-export const PREFS_EVENT = "derma:prefs";
+const KEY = "roveki_ui_prefs";
+export const PREFS_EVENT = "roveki:prefs";
 
 const DEFAULTS: ClientPrefs = { notifySound: false, notifyToast: true, chatAvailability: "online" };
 

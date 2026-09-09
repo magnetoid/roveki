@@ -132,7 +132,7 @@ export const TARGETING_WAYS: TargetingWay[] = [
   },
   {
     title: "Push a segment to Omnisend (tags + properties)",
-    how: "Dry-run, then push a segment to Omnisend as a tag (e.g. seg:rfm-champions) plus custom properties (derma_rfm_segment, derma_predicted_next_order, derma_reorder_status…). Trigger an Omnisend automation on the tag, or filter a campaign by it.",
+    how: "Dry-run, then push a segment to Omnisend as a tag (e.g. seg:rfm-champions) plus custom properties (roveki_rfm_segment, roveki_predicted_next_order, roveki_reorder_status…). Trigger an Omnisend automation on the tag, or filter a campaign by it.",
     bestFor: "Reusing Omnisend's own flows and broadcasts while the CRM does the analytics Omnisend can't.",
   },
   {

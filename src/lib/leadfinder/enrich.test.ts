@@ -7,7 +7,7 @@ describe("domainFromWebsite", () => {
     assert.equal(domainFromWebsite("https://www.Example-Clinic.co.uk/about"), "example-clinic.co.uk");
   });
   it("keeps non-www subdomains", () => {
-    assert.equal(domainFromWebsite("https://shop.derma.com"), "shop.derma.com");
+    assert.equal(domainFromWebsite("https://shop.example.com"), "shop.example.com");
   });
   it("rejects unparseable / dotless hosts", () => {
     assert.equal(domainFromWebsite("not a url"), null);

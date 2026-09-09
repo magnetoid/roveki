@@ -96,7 +96,7 @@ export function ChatPlayground({
       const r = (await widget("/api/widget/session", {
         method: "POST",
         // A placeholder email so the test works even when "require email" is on.
-        body: JSON.stringify({ name: "Playground visitor", email: "playground@derma-crm.test", pageUrl: "/chat/playground" }),
+        body: JSON.stringify({ name: "Playground visitor", email: "playground@roveki.test", pageUrl: "/chat/playground" }),
       })) as { token?: string; sessionId?: number; error?: string };
       if (!r.token || !r.sessionId) throw new Error(r.error ?? "Could not start a session");
       lastId.current = 0;

@@ -1,14 +1,14 @@
 // Serves the Web Push opt-in snippet. Add to the website AFTER the tracking
-// snippet (it reuses derma_vid / derma_email so subscriptions link to a contact):
-//   <script src="https://<app>/api/push/embed" data-sw="/derma-push-sw.js" async></script>
-// Call window.dermaPush.subscribe() from your own "Notify me" button, or let the
+// snippet (it reuses roveki_vid / roveki_email so subscriptions link to a contact):
+//   <script src="https://<app>/api/push/embed" data-sw="/roveki-push-sw.js" async></script>
+// Call window.rovekiPush.subscribe() from your own "Notify me" button, or let the
 // snippet soft-ask on the visitor's first click (disable with data-auto="false").
 export const dynamic = "force-dynamic";
 
 const SNIPPET = `(function () {
   var s = document.currentScript;
   var BASE = '__BASE__';
-  var SW = (s && s.getAttribute('data-sw')) || '/derma-push-sw.js';
+  var SW = (s && s.getAttribute('data-sw')) || '/roveki-push-sw.js';
   var AUTO = !(s && s.getAttribute('data-auto') === 'false');
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
 
@@ -34,7 +34,7 @@ const SNIPPET = `(function () {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(vapid.publicKey) });
     await fetch(BASE + '/api/push/subscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ subscription: sub.toJSON(), visitorId: ls('derma_vid'), email: ls('derma_email') })
+      body: JSON.stringify({ subscription: sub.toJSON(), visitorId: ls('roveki_vid'), email: ls('roveki_email') })
     });
     return true;
   }
@@ -46,7 +46,7 @@ const SNIPPET = `(function () {
     await fetch(BASE + '/api/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ endpoint: sub.endpoint, auth: (j.keys || {}).auth }) });
     await sub.unsubscribe();
   }
-  window.dermaPush = { subscribe: subscribe, unsubscribe: unsubscribe, ready: ready };
+  window.rovekiPush = { subscribe: subscribe, unsubscribe: unsubscribe, ready: ready };
 
   // Already granted → keep the subscription fresh (and re-link on this device).
   if (Notification.permission === 'granted') { subscribe().catch(function () {}); }

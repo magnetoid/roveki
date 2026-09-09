@@ -20,11 +20,11 @@ export interface WpPluginConfig {
   version: string;
 }
 
-const SLUG = "derma-crm-connector";
+const SLUG = "roveki-connector";
 
 /** Single source of truth for the generated plugin's version — used by the plugin
  * header, the update-check endpoint and the download route so self-update works. */
-export const WORDPRESS_PLUGIN_VERSION = "1.17.0"; // 1.17.0: uninstall removes the pairing secret + queued jobs, secret no longer autoloaded, Update URI pins the self-updater; 1.16.0: resume clears coupons (silent full-price charge) + create-order requires a sellable product; 1.15.0: durable queued delivery with retries + widened event catalogue; 1.14.0: thank-you order global authorised by order key; 1.13.0: store-rated delivery options; 1.12.0: price-an-order route; 1.11.0: delivery line + address
+export const WORDPRESS_PLUGIN_VERSION = "1.18.0"; // 1.18.0: rebrand internals to Roveki (REST namespace, options, HMAC tags, headers); 1.17.0: uninstall removes the pairing secret + queued jobs, secret no longer autoloaded, Update URI pins the self-updater; 1.16.0: resume clears coupons (silent full-price charge) + create-order requires a sellable product; 1.15.0: durable queued delivery with retries + widened event catalogue; 1.14.0: thank-you order global authorised by order key; 1.13.0: store-rated delivery options; 1.12.0: price-an-order route; 1.11.0: delivery line + address
 
 /** Escape a value for a single-quoted PHP string literal. */
 function php(s: string): string {
@@ -53,7 +53,7 @@ export function renderPluginPhp(cfg: WpPluginConfig): string {
  * and updates itself through its own pre_set_site_transient_update_plugins
  * filter. Without this header WordPress consults wordpress.org for any plugin
  * whose directory slug matches one published there — so if anyone ever published
- * "derma-crm-connector" on .org, every store running this would be offered THEIR
+ * "roveki-connector" on .org, every store running this would be offered THEIR
  * code as an update to ours. "false" stops the .org lookup; it does not disable
  * the self-updater, which hooks an earlier filter and still fires.
  *
@@ -67,11 +67,11 @@ export function renderPluginPhp(cfg: WpPluginConfig): string {
 
 if (!defined('ABSPATH')) { exit; }
 
-define('DERMA_CRM_APP', '${php(cfg.appUrl)}');
-define('DERMA_CRM_KEY', '${php(cfg.siteKey)}');
-define('DERMA_CRM_VERSION', '${cfg.version}');
-define('DERMA_CRM_SLUG', '${SLUG}');
-define('DERMA_CRM_BASENAME', DERMA_CRM_SLUG . '/' . DERMA_CRM_SLUG . '.php');
+define('ROVEKI_APP', '${php(cfg.appUrl)}');
+define('ROVEKI_KEY', '${php(cfg.siteKey)}');
+define('ROVEKI_VERSION', '${cfg.version}');
+define('ROVEKI_SLUG', '${SLUG}');
+define('ROVEKI_BASENAME', ROVEKI_SLUG . '/' . ROVEKI_SLUG . '.php');
 
 /** Declare High-Performance Order Storage (HPOS) compatibility so the plugin
  * keeps working — and isn't auto-disabled — on stores using custom order tables.
@@ -83,16 +83,16 @@ add_action('before_woocommerce_init', function () {
 });
 
 /** Read a boolean feature toggle, falling back to the baked default until saved. */
-function derma_crm_opt($name, $default) {
+function roveki_opt($name, $default) {
   $v = get_option($name, null);
   if ($v === null) { return $default; }
   return ($v === '1' || $v === 1 || $v === true);
 }
-function derma_crm_chat_on()     { return derma_crm_opt('derma_crm_chat',     ${bool(cfg.chat)}); }
-function derma_crm_track_on()    { return derma_crm_opt('derma_crm_track',    ${bool(cfg.tracking)}); }
-function derma_crm_push_on()     { return derma_crm_opt('derma_crm_push',     ${bool(cfg.push)}); }
-function derma_crm_webhooks_on() { return derma_crm_opt('derma_crm_webhooks', ${bool(cfg.webhooks)}); }
-function derma_crm_sync_on()     { return derma_crm_opt('derma_crm_sync',     ${bool(cfg.sync)}); }
+function roveki_chat_on()     { return roveki_opt('roveki_chat',     ${bool(cfg.chat)}); }
+function roveki_track_on()    { return roveki_opt('roveki_track',    ${bool(cfg.tracking)}); }
+function roveki_push_on()     { return roveki_opt('roveki_push',     ${bool(cfg.push)}); }
+function roveki_webhooks_on() { return roveki_opt('roveki_webhooks', ${bool(cfg.webhooks)}); }
+function roveki_sync_on()     { return roveki_opt('roveki_sync',     ${bool(cfg.sync)}); }
 
 /**
  * Ask the CRM to run an incremental pull from the Woo REST API (the CRM reads
@@ -100,43 +100,43 @@ function derma_crm_sync_on()     { return derma_crm_opt('derma_crm_sync',     ${
  * shop; a 30s transient coalesces a burst of changes into one ping, and the CRM
  * debounces again on its side.
  */
-function derma_crm_ping() {
-  if (get_transient('derma_crm_ping_lock')) { return; }
-  set_transient('derma_crm_ping_lock', 1, 30);
+function roveki_ping() {
+  if (get_transient('roveki_ping_lock')) { return; }
+  set_transient('roveki_ping_lock', 1, 30);
   // Deferred for the same reason the event push is: this is the 15-minute SAFETY
   // NET, and it used to run on the identical fire-and-forget mechanism as the
   // thing it was meant to back up. Both failing the same way at the same time is
   // what turned a dropped order into ~12h of staleness instead of ~15 minutes.
   if (function_exists('as_schedule_single_action')) {
-    as_schedule_single_action(time(), 'derma_crm_ping_job', array(), 'derma-crm');
+    as_schedule_single_action(time(), 'roveki_ping_job', array(), 'roveki');
     return;
   }
-  wp_schedule_single_event(time(), 'derma_crm_ping_job', array(), true);
+  wp_schedule_single_event(time(), 'roveki_ping_job', array(), true);
   if (function_exists('spawn_cron')) { spawn_cron(); }
 }
 
-add_action('derma_crm_ping_job', 'derma_crm_ping_deliver');
+add_action('roveki_ping_job', 'roveki_ping_deliver');
 
 /** Deliver the pull nudge. No retry ladder: unlike an event this carries no id
  *  that could be lost, it only asks the CRM to run an incremental pull, and the
  *  cron re-issues it every 15 minutes. Blocking only so a failure is visible. */
-function derma_crm_ping_deliver() {
-  $res = wp_remote_post(DERMA_CRM_APP . '/api/ingest/woo?key=' . rawurlencode(DERMA_CRM_KEY), array(
+function roveki_ping_deliver() {
+  $res = wp_remote_post(ROVEKI_APP . '/api/ingest/woo?key=' . rawurlencode(ROVEKI_KEY), array(
     'timeout'             => 8,
     'blocking'            => true,
     'redirection'         => 0,
     'limit_response_size' => 16384,
-    'user-agent'          => 'DermaCRM/' . DERMA_CRM_VERSION . '; ' . home_url(),
-    'headers'             => array('X-Derma-Key' => DERMA_CRM_KEY),
+    'user-agent'          => 'Roveki/' . ROVEKI_VERSION . '; ' . home_url(),
+    'headers'             => array('X-Roveki-Key' => ROVEKI_KEY),
     'body'                => array('site' => home_url()),
   ));
   if (is_wp_error($res)) {
-    update_option('derma_crm_last_ping_error', gmdate('c') . ' ' . $res->get_error_message(), false);
+    update_option('roveki_last_ping_error', gmdate('c') . ' ' . $res->get_error_message(), false);
     return;
   }
   $code = (int) wp_remote_retrieve_response_code($res);
-  if ($code >= 200 && $code < 300) { delete_option('derma_crm_last_ping_error'); return; }
-  update_option('derma_crm_last_ping_error', gmdate('c') . ' HTTP ' . $code, false);
+  if ($code >= 200 && $code < 300) { delete_option('roveki_last_ping_error'); return; }
+  update_option('roveki_last_ping_error', gmdate('c') . ' HTTP ' . $code, false);
 }
 
 /**
@@ -160,31 +160,31 @@ function derma_crm_ping_deliver() {
  * shopper's request returns immediately — while giving delivery somewhere to
  * retry FROM.
  */
-function derma_crm_push_event($event, $id) {
+function roveki_push_event($event, $id) {
   $uuid = function_exists('wp_generate_uuid4') ? wp_generate_uuid4() : md5(uniqid('', true));
-  derma_crm_enqueue_delivery($event, (int) $id, $uuid, 0, 0);
+  roveki_enqueue_delivery($event, (int) $id, $uuid, 0, 0);
 }
 
 /** Schedule one delivery attempt. Action Scheduler ships WITH WooCommerce, so it
  *  is the reliable path here; WP-Cron is the fallback, spawned explicitly so a
  *  quiet store with no follow-up traffic still delivers. */
-function derma_crm_enqueue_delivery($event, $id, $uuid, $attempt, $delay) {
+function roveki_enqueue_delivery($event, $id, $uuid, $attempt, $delay) {
   $args = array($event, (int) $id, $uuid, (int) $attempt);
   $when = time() + max(0, (int) $delay);
   if (function_exists('as_schedule_single_action')) {
-    as_schedule_single_action($when, 'derma_crm_deliver', $args, 'derma-crm');
+    as_schedule_single_action($when, 'roveki_deliver', $args, 'roveki');
     return;
   }
   // The trailing true makes a duplicate schedule an error rather than a silent
   // no-op, so a genuine clash surfaces instead of losing the event.
-  wp_schedule_single_event($when, 'derma_crm_deliver', $args, true);
+  wp_schedule_single_event($when, 'roveki_deliver', $args, true);
   if ($delay <= 0 && function_exists('spawn_cron')) { spawn_cron(); }
 }
 
 /** How many times a single event is attempted before it is parked. */
-function derma_crm_max_attempts() { return 6; }
+function roveki_max_attempts() { return 6; }
 
-add_action('derma_crm_deliver', 'derma_crm_deliver_event', 10, 4);
+add_action('roveki_deliver', 'roveki_deliver_event', 10, 4);
 
 /**
  * Deliver one queued event, and decide whether a failure is worth repeating.
@@ -194,35 +194,35 @@ add_action('derma_crm_deliver', 'derma_crm_deliver_event', 10, 4);
  * permanent vs transient — retrying a 400 forever is noise, while giving up on a
  * 503 is the data loss this whole mechanism exists to prevent.
  */
-function derma_crm_deliver_event($event, $id, $uuid, $attempt = 0) {
+function roveki_deliver_event($event, $id, $uuid, $attempt = 0) {
   $attempt = (int) $attempt;
   $body = wp_json_encode(array('event' => $event, 'id' => (int) $id, 'uuid' => $uuid, 'attempt' => $attempt));
   $headers = array(
     'Content-Type'     => 'application/json',
-    'X-Derma-Key'      => DERMA_CRM_KEY,
-    'X-Derma-Event-Id' => $uuid,
+    'X-Roveki-Key'      => ROVEKI_KEY,
+    'X-Roveki-Event-Id' => $uuid,
   );
-  $secret = get_option('derma_crm_push_secret', '');
+  $secret = get_option('roveki_push_secret', '');
   if ($secret) {
-    $headers['X-Derma-Signature'] = 'sha256=' . hash_hmac('sha256', $body, $secret);
+    $headers['X-Roveki-Signature'] = 'sha256=' . hash_hmac('sha256', $body, $secret);
   }
-  $res = wp_remote_post(DERMA_CRM_APP . '/api/ingest/woo/event?key=' . rawurlencode(DERMA_CRM_KEY), array(
+  $res = wp_remote_post(ROVEKI_APP . '/api/ingest/woo/event?key=' . rawurlencode(ROVEKI_KEY), array(
     'timeout'             => 8,
     'blocking'            => true,
     'redirection'         => 0,
     'limit_response_size' => 65536,
-    'user-agent'          => 'DermaCRM/' . DERMA_CRM_VERSION . '; ' . home_url(),
+    'user-agent'          => 'Roveki/' . ROVEKI_VERSION . '; ' . home_url(),
     'headers'             => $headers,
     'body'                => $body,
   ));
 
   if (is_wp_error($res)) {
-    derma_crm_retry_delivery($event, $id, $uuid, $attempt, $res->get_error_message(), 0);
+    roveki_retry_delivery($event, $id, $uuid, $attempt, $res->get_error_message(), 0);
     return;
   }
   $code = (int) wp_remote_retrieve_response_code($res);
   if ($code >= 200 && $code < 300) {
-    delete_option('derma_crm_last_delivery_error');
+    delete_option('roveki_last_delivery_error');
     return;
   }
   // 4xx is us, not them: a bad signature, a rejected body, an unknown event. The
@@ -230,25 +230,25 @@ function derma_crm_deliver_event($event, $id, $uuid, $attempt = 0) {
   // cheaper and more honest than six rounds of the same rejection. 408 and 429
   // are the exceptions — they explicitly mean "try again".
   if ($code >= 400 && $code < 500 && $code !== 408 && $code !== 429) {
-    derma_crm_park_delivery($event, $id, $uuid, $attempt, 'HTTP ' . $code . ' (permanent)');
+    roveki_park_delivery($event, $id, $uuid, $attempt, 'HTTP ' . $code . ' (permanent)');
     return;
   }
   $retry_after = 0;
   $ra = wp_remote_retrieve_header($res, 'retry-after');
   if ($ra !== '' && is_numeric($ra)) { $retry_after = (int) $ra; }
-  derma_crm_retry_delivery($event, $id, $uuid, $attempt, 'HTTP ' . $code, $retry_after);
+  roveki_retry_delivery($event, $id, $uuid, $attempt, 'HTTP ' . $code, $retry_after);
 }
 
 /** Re-queue with capped exponential backoff, honouring Retry-After when given. */
-function derma_crm_retry_delivery($event, $id, $uuid, $attempt, $why, $retry_after) {
+function roveki_retry_delivery($event, $id, $uuid, $attempt, $why, $retry_after) {
   $next = $attempt + 1;
-  if ($next >= derma_crm_max_attempts()) {
-    derma_crm_park_delivery($event, $id, $uuid, $attempt, $why);
+  if ($next >= roveki_max_attempts()) {
+    roveki_park_delivery($event, $id, $uuid, $attempt, $why);
     return;
   }
   $delay = min(300, 10 * pow(2, $attempt));
   if ($retry_after > 0) { $delay = min(3600, $retry_after); }
-  derma_crm_enqueue_delivery($event, $id, $uuid, $next, $delay);
+  roveki_enqueue_delivery($event, $id, $uuid, $next, $delay);
 }
 
 /**
@@ -259,8 +259,8 @@ function derma_crm_retry_delivery($event, $id, $uuid, $attempt, $why, $retry_aft
  * recent few: this is a health signal, not a log, and it must never grow into
  * something that bloats wp_options.
  */
-function derma_crm_park_delivery($event, $id, $uuid, $attempt, $why) {
-  $dead = get_option('derma_crm_dead_events', array());
+function roveki_park_delivery($event, $id, $uuid, $attempt, $why) {
+  $dead = get_option('roveki_dead_events', array());
   if (!is_array($dead)) { $dead = array(); }
   array_unshift($dead, array(
     'event'   => $event,
@@ -271,12 +271,12 @@ function derma_crm_park_delivery($event, $id, $uuid, $attempt, $why) {
     'at'      => gmdate('c'),
   ));
   $dead = array_slice($dead, 0, 20);
-  update_option('derma_crm_dead_events', $dead, false);
-  update_option('derma_crm_last_delivery_error', gmdate('c') . ' ' . $event . '#' . (int) $id . ' — ' . $why, false);
+  update_option('roveki_dead_events', $dead, false);
+  update_option('roveki_last_delivery_error', gmdate('c') . ' ' . $event . '#' . (int) $id . ' — ' . $why, false);
 }
 
 /** The signed tracking token for the current hour (never the secret itself). */
-function derma_crm_track_token_payload($secret) {
+function roveki_track_token_payload($secret) {
   $tb = (int) floor(time() / 3600);
   return array('tt' => $tb, 'ts' => hash_hmac('sha256', 'track:' . $tb, $secret));
 }
@@ -285,23 +285,23 @@ function derma_crm_track_token_payload($secret) {
  * token in the HTML, so the embed re-fetches here (admin-ajax is excluded from
  * page caching by every major cache plugin) when its copy goes stale. Public by
  * design — it returns only the hourly HMAC, which any live page carries anyway. */
-function derma_crm_track_token_ajax() {
+function roveki_track_token_ajax() {
   nocache_headers();
-  $tsec = get_option('derma_crm_push_secret', '');
-  if (empty($tsec) || !derma_crm_track_on()) {
+  $tsec = get_option('roveki_push_secret', '');
+  if (empty($tsec) || !roveki_track_on()) {
     wp_send_json(array());
   }
-  wp_send_json(derma_crm_track_token_payload($tsec));
+  wp_send_json(roveki_track_token_payload($tsec));
 }
-add_action('wp_ajax_nopriv_derma_crm_track_token', 'derma_crm_track_token_ajax');
-add_action('wp_ajax_derma_crm_track_token', 'derma_crm_track_token_ajax');
+add_action('wp_ajax_nopriv_roveki_track_token', 'roveki_track_token_ajax');
+add_action('wp_ajax_roveki_track_token', 'roveki_track_token_ajax');
 
 /**
  * Health handshake: confirm the CRM is reachable and our key is valid, and
  * register this site (URL, versions, Woo state) so the CRM shows it as connected.
  * Returns the decoded response array, or null if the CRM couldn't be reached.
  */
-function derma_crm_health() {
+function roveki_health() {
   $body = wp_json_encode(array(
     'site'           => home_url(),
     'wp_version'     => get_bloginfo('version'),
@@ -313,12 +313,12 @@ function derma_crm_health() {
   // unsigned check-in proves nothing about who sent it. Only a signed one may
   // arm — or disarm — the CRM's store-write channel. Domain-separated so a
   // signature can never be reused across purposes.
-  $headers = array('X-Derma-Key' => DERMA_CRM_KEY, 'Content-Type' => 'application/json');
-  $hsecret = get_option('derma_crm_push_secret', '');
+  $headers = array('X-Roveki-Key' => ROVEKI_KEY, 'Content-Type' => 'application/json');
+  $hsecret = get_option('roveki_push_secret', '');
   if ($hsecret) {
-    $headers['X-Derma-Signature'] = 'sha256=' . hash_hmac('sha256', 'derma:health:v1:' . $body, $hsecret);
+    $headers['X-Roveki-Signature'] = 'sha256=' . hash_hmac('sha256', 'roveki:health:v1:' . $body, $hsecret);
   }
-  $res = wp_remote_post(DERMA_CRM_APP . '/api/connectors/wordpress/health', array(
+  $res = wp_remote_post(ROVEKI_APP . '/api/connectors/wordpress/health', array(
     'timeout' => 6,
     'headers' => $headers,
     'body'    => $body,
@@ -334,7 +334,7 @@ function derma_crm_health() {
     // push/command paths ever read. Every other option here already passes false;
     // this one was the omission. The health cron rewrites it on its next tick, so
     // already-paired stores are corrected without anyone re-pairing.
-    update_option('derma_crm_push_secret', $data['push_secret'], false);
+    update_option('roveki_push_secret', $data['push_secret'], false);
   }
   return is_array($data) ? $data : null;
 }
@@ -346,15 +346,15 @@ function derma_crm_health() {
  * natively inside WooCommerce here, so the CRM never holds a Woo write credential.
  */
 add_action('rest_api_init', function () {
-  register_rest_route('derma-crm/v1', '/order', array(
+  register_rest_route('roveki/v1', '/order', array(
     'methods'             => 'POST',
-    'callback'            => 'derma_crm_create_order',
-    'permission_callback' => 'derma_crm_verify_signature',
+    'callback'            => 'roveki_create_order',
+    'permission_callback' => 'roveki_verify_signature',
   ));
-  register_rest_route('derma-crm/v1', '/order/price', array(
+  register_rest_route('roveki/v1', '/order/price', array(
     'methods'             => 'POST',
-    'callback'            => 'derma_crm_price_order',
-    'permission_callback' => 'derma_crm_verify_price_signature',
+    'callback'            => 'roveki_price_order',
+    'permission_callback' => 'roveki_verify_price_signature',
   ));
 });
 
@@ -364,27 +364,27 @@ add_action('rest_api_init', function () {
  * pairing) — a store write must NEVER be accepted unauthenticated. Secret read
  * from a WP option, never baked into the plugin file.
  *
- * Domain-separated: the signed message is the purpose tag 'derma:create_order:v1:'
+ * Domain-separated: the signed message is the purpose tag 'roveki:create_order:v1:'
  * PLUS the raw body — never the bare body. This is deliberate: the plugin also
  * serves a PUBLIC hourly tracking token (hash_hmac over 'track:'<hour> with the
  * same secret); without a tag, that public token would be a valid signature for
  * a body of 'track:'<hour>, letting an unauthenticated caller satisfy this write
  * gate. The tag makes the two message spaces disjoint.
  */
-function derma_crm_verify_signature($request) {
-  return derma_crm_verify_tagged($request, 'derma:create_order:v1:');
+function roveki_verify_signature($request) {
+  return roveki_verify_tagged($request, 'roveki:create_order:v1:');
 }
 
 /** Pricing is a different message space from ordering: a signature captured for
  * one must never authorise the other. */
-function derma_crm_verify_price_signature($request) {
-  return derma_crm_verify_tagged($request, 'derma:price_order:v1:');
+function roveki_verify_price_signature($request) {
+  return roveki_verify_tagged($request, 'roveki:price_order:v1:');
 }
 
-function derma_crm_verify_tagged($request, $tag) {
-  $secret = get_option('derma_crm_push_secret', '');
+function roveki_verify_tagged($request, $tag) {
+  $secret = get_option('roveki_push_secret', '');
   if (empty($secret)) { return false; }
-  $sig = $request->get_header('x_derma_signature');
+  $sig = $request->get_header('x_roveki_signature');
   if (empty($sig)) { return false; }
   $expected = 'sha256=' . hash_hmac('sha256', $tag . $request->get_body(), $secret);
   return hash_equals($expected, $sig);
@@ -396,8 +396,8 @@ function derma_crm_verify_tagged($request, $tag) {
  * non-200 / missing-flag response returns false, so a write is refused unless the
  * CRM's answer is an explicit "yes".
  */
-function derma_crm_writes_enabled() {
-  $res = wp_remote_get(DERMA_CRM_APP . '/api/connectors/wordpress/write-status?key=' . rawurlencode(DERMA_CRM_KEY), array('timeout' => 5));
+function roveki_writes_enabled() {
+  $res = wp_remote_get(ROVEKI_APP . '/api/connectors/wordpress/write-status?key=' . rawurlencode(ROVEKI_KEY), array('timeout' => 5));
   if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) { return false; }
   $data = json_decode(wp_remote_retrieve_body($res), true);
   return is_array($data) && !empty($data['write_enabled']);
@@ -408,7 +408,7 @@ function derma_crm_writes_enabled() {
  * Prices are authoritative from the store catalogue — the CRM sends only product
  * ids + quantities, never a price. HPOS-safe (wc_create_order / wc_get_order).
  */
-function derma_crm_create_order($request) {
+function roveki_create_order($request) {
   if (!class_exists('WooCommerce') || !function_exists('wc_create_order')) {
     return new WP_Error('woo_inactive', 'WooCommerce is not active', array('status' => 400));
   }
@@ -416,7 +416,7 @@ function derma_crm_create_order($request) {
   // A valid signature is necessary but not sufficient — an admin can disable writes
   // in the CRM and this route stops creating orders on the next attempt, even for a
   // correctly-signed request. Fail-closed: if the CRM can't be reached, refuse.
-  if (!derma_crm_writes_enabled()) {
+  if (!roveki_writes_enabled()) {
     return new WP_Error('write_disabled', 'Store writes are disabled in the CRM', array('status' => 403));
   }
   $body = json_decode($request->get_body(), true);
@@ -447,19 +447,19 @@ function derma_crm_create_order($request) {
     $existing = wc_get_orders(array(
       'limit'          => 1,
       'return'         => 'ids',
-      'derma_draft_id' => (string) $draft_id,
-      'meta_query'     => array(array('key' => '_derma_draft_id', 'value' => (string) $draft_id)),
+      'roveki_draft_id' => (string) $draft_id,
+      'meta_query'     => array(array('key' => '_roveki_draft_id', 'value' => (string) $draft_id)),
     ));
     if (!empty($existing)) {
       $eo = wc_get_order($existing[0]);
-      if ($eo && (string) $eo->get_meta('_derma_draft_id') === (string) $draft_id) {
+      if ($eo && (string) $eo->get_meta('_roveki_draft_id') === (string) $draft_id) {
         // Resume ONLY an order this plugin version created and left unfinished,
         // and only while it is still untouched (pending). Absent meta means "built
         // by an older plugin", NOT "half-built": treating it as resumable would
         // delete the customer's quoted lines and reprice the order at today's
         // catalogue prices — on an order they may already have paid.
-        $resumable = $eo->get_meta('_derma_build_v') !== ''
-          && $eo->get_meta('_derma_build_done') !== 'yes'
+        $resumable = $eo->get_meta('_roveki_build_v') !== ''
+          && $eo->get_meta('_roveki_build_done') !== 'yes'
           && $eo->get_status() === 'pending';
         if (!$resumable) {
           return array('order_id' => $eo->get_id(), 'order_number' => $eo->get_order_number(), 'pay_url' => $eo->get_checkout_payment_url(), 'reused' => true);
@@ -539,8 +539,8 @@ function derma_crm_create_order($request) {
     // resume. The marker is what makes "unfinished" positively identifiable —
     // absent meta means an older plugin built it, which must never be rebuilt.
     if ($draft_id) {
-      $order->update_meta_data('_derma_draft_id', (string) $draft_id);
-      $order->update_meta_data('_derma_build_v', DERMA_CRM_VERSION);
+      $order->update_meta_data('_roveki_draft_id', (string) $draft_id);
+      $order->update_meta_data('_roveki_build_v', ROVEKI_VERSION);
       $order->save();
     }
   }
@@ -615,7 +615,7 @@ function derma_crm_create_order($request) {
   // to the store base address when the quote carries none).
   if (!empty($body['customer_note'])) { $order->set_customer_note(sanitize_textarea_field($body['customer_note'])); }
   $order->calculate_totals();
-  $order->update_meta_data('_derma_build_done', 'yes');
+  $order->update_meta_data('_roveki_build_done', 'yes');
   $order->save();
 
   // Now that the order is complete, move it to the requested status so stock
@@ -633,12 +633,12 @@ function derma_crm_create_order($request) {
   );
 }
 
-/** Let wc_get_orders(array('derma_draft_id' => N)) filter by our order meta on
+/** Let wc_get_orders(array('roveki_draft_id' => N)) filter by our order meta on
  * the classic (CPT) order store. HPOS honors the meta_query arg we also pass,
  * so the idempotency lookup works under both storages. */
 add_filter('woocommerce_order_data_store_cpt_get_orders_query', function ($query, $query_vars) {
-  if (!empty($query_vars['derma_draft_id'])) {
-    $query['meta_query'][] = array('key' => '_derma_draft_id', 'value' => (string) $query_vars['derma_draft_id']);
+  if (!empty($query_vars['roveki_draft_id'])) {
+    $query['meta_query'][] = array('key' => '_roveki_draft_id', 'value' => (string) $query_vars['roveki_draft_id']);
   }
   return $query;
 }, 10, 2);
@@ -647,7 +647,7 @@ add_filter('woocommerce_order_data_store_cpt_get_orders_query', function ($query
  * push a signed { event, id } so the CRM pulls that exact order in seconds;
  * products (low-volume) still nudge a pull. */
 add_action('init', function () {
-  if (!derma_crm_webhooks_on()) { return; }
+  if (!roveki_webhooks_on()) { return; }
 
   // NAMED BY WHAT HAPPENED, not merely "something changed". Every order hook used
   // to push the single name 'order.updated', which told the CRM to re-pull but
@@ -655,8 +655,8 @@ add_action('init', function () {
   // first order, a payment, a cancellation or a refund. The id and the pull are
   // unchanged (the CRM still fetches the authoritative record and never trusts a
   // pushed payload); only the name got more honest.
-  $push_order = function ($order_id) { derma_crm_push_event('order.updated', $order_id); };
-  add_action('woocommerce_new_order',            function ($order_id) { derma_crm_push_event('order.created', $order_id); }, 10, 1);
+  $push_order = function ($order_id) { roveki_push_event('order.updated', $order_id); };
+  add_action('woocommerce_new_order',            function ($order_id) { roveki_push_event('order.created', $order_id); }, 10, 1);
   add_action('woocommerce_update_order',         $push_order, 10, 1);
   // status_changed carries from/to, so it can say which transition this was. The
   // terminal states each get their own name because they are the ones worth
@@ -671,48 +671,48 @@ add_action('init', function () {
       'on-hold'    => 'order.on_hold',
     );
     $name = isset($map[$to]) ? $map[$to] : 'order.status_changed';
-    derma_crm_push_event($name, $order_id);
+    roveki_push_event($name, $order_id);
   }, 10, 3);
   // A partial refund never changes the order status, so without this the money
   // leaving is invisible until the next full pull.
-  add_action('woocommerce_order_refunded',       function ($order_id) { derma_crm_push_event('order.refunded', $order_id); }, 10, 1);
+  add_action('woocommerce_order_refunded',       function ($order_id) { roveki_push_event('order.refunded', $order_id); }, 10, 1);
 
   // An order LEAVING the store. Nothing pushed this before, so a trashed or
   // deleted order kept counting toward revenue in the CRM until a reconcile
   // noticed it was gone. The CRM's pull 404s and marks it absent — which is the
   // correct outcome, it just needed telling.
-  add_action('woocommerce_trash_order',          function ($order_id) { derma_crm_push_event('order.deleted', $order_id); }, 10, 1);
-  add_action('woocommerce_delete_order',         function ($order_id) { derma_crm_push_event('order.deleted', $order_id); }, 10, 1);
+  add_action('woocommerce_trash_order',          function ($order_id) { roveki_push_event('order.deleted', $order_id); }, 10, 1);
+  add_action('woocommerce_delete_order',         function ($order_id) { roveki_push_event('order.deleted', $order_id); }, 10, 1);
   add_action('untrashed_post',                   function ($post_id) {
-    if (get_post_type($post_id) === 'shop_order') { derma_crm_push_event('order.updated', $post_id); }
+    if (get_post_type($post_id) === 'shop_order') { roveki_push_event('order.updated', $post_id); }
   }, 10, 1);
 
-  add_action('woocommerce_new_product',          'derma_crm_ping');
-  add_action('woocommerce_update_product',       'derma_crm_ping');
+  add_action('woocommerce_new_product',          'roveki_ping');
+  add_action('woocommerce_update_product',       'roveki_ping');
 
   // New customer accounts (registration): the WooCommerce-specific hook plus the
   // WP-core fallback. The CRM filters to genuine shoppers (role=customer) on pull.
-  $push_customer = function ($user_id) { derma_crm_push_event('customer.created', $user_id); };
+  $push_customer = function ($user_id) { roveki_push_event('customer.created', $user_id); };
   add_action('woocommerce_created_customer',     $push_customer, 10, 1);
   add_action('user_register',                    $push_customer, 10, 1);
   // A changed email or address matters as much as a new account — it is how a
   // contact record goes stale without anyone noticing.
-  add_action('woocommerce_update_customer',      function ($user_id) { derma_crm_push_event('customer.updated', $user_id); }, 10, 1);
+  add_action('woocommerce_update_customer',      function ($user_id) { roveki_push_event('customer.updated', $user_id); }, 10, 1);
 });
 
 /** (2) Incremental REST sync — poll: a 15-minute WP-cron safety net, kept in
  * step with the toggle on every load (self-healing, no activation dance). */
 add_filter('cron_schedules', function ($s) {
-  $s['derma_crm_15min'] = array('interval' => 900, 'display' => 'Every 15 minutes (Roveki)');
+  $s['roveki_15min'] = array('interval' => 900, 'display' => 'Every 15 minutes (Roveki)');
   return $s;
 });
-add_action('derma_crm_sync_cron', 'derma_crm_ping');
+add_action('roveki_sync_cron', 'roveki_ping');
 add_action('init', function () {
-  $scheduled = (bool) wp_next_scheduled('derma_crm_sync_cron');
-  if (derma_crm_sync_on() && !$scheduled) {
-    wp_schedule_event(time() + 60, 'derma_crm_15min', 'derma_crm_sync_cron');
-  } elseif (!derma_crm_sync_on() && $scheduled) {
-    wp_clear_scheduled_hook('derma_crm_sync_cron');
+  $scheduled = (bool) wp_next_scheduled('roveki_sync_cron');
+  if (roveki_sync_on() && !$scheduled) {
+    wp_schedule_event(time() + 60, 'roveki_15min', 'roveki_sync_cron');
+  } elseif (!roveki_sync_on() && $scheduled) {
+    wp_clear_scheduled_hook('roveki_sync_cron');
   }
 });
 
@@ -721,26 +721,26 @@ add_action('init', function () {
  * (the sync ping doesn't, and the settings page is only visited occasionally), so
  * without this cron the write feature would sit permanently "stale". Independent
  * of the sync toggle: it is about liveness, not data. */
-add_action('derma_crm_health_cron', 'derma_crm_health');
+add_action('roveki_health_cron', 'roveki_health');
 add_action('init', function () {
-  if (!wp_next_scheduled('derma_crm_health_cron')) {
-    wp_schedule_event(time() + 120, 'derma_crm_15min', 'derma_crm_health_cron');
+  if (!wp_next_scheduled('roveki_health_cron')) {
+    wp_schedule_event(time() + 120, 'roveki_15min', 'roveki_health_cron');
   }
 });
 // Pair on activation: the health handshake stores the HMAC push secret so order
 // pushes are signed from the first order (before anyone opens the settings page).
-register_activation_hook(__FILE__, 'derma_crm_health');
+register_activation_hook(__FILE__, 'roveki_health');
 register_deactivation_hook(__FILE__, function () {
-  wp_clear_scheduled_hook('derma_crm_sync_cron');
-  wp_clear_scheduled_hook('derma_crm_health_cron');
+  wp_clear_scheduled_hook('roveki_sync_cron');
+  wp_clear_scheduled_hook('roveki_health_cron');
   // The one-shot jobs too. A queued delivery or ping that fires after the plugin
   // is switched off has no handler registered, so WP-Cron retries a dead hook on
   // every request until something clears it.
-  wp_clear_scheduled_hook('derma_crm_ping_job');
-  wp_clear_scheduled_hook('derma_crm_deliver');
+  wp_clear_scheduled_hook('roveki_ping_job');
+  wp_clear_scheduled_hook('roveki_deliver');
   if (function_exists('as_unschedule_all_actions')) {
-    as_unschedule_all_actions('derma_crm_ping_job', array(), 'derma-crm');
-    as_unschedule_all_actions('derma_crm_deliver', array(), 'derma-crm');
+    as_unschedule_all_actions('roveki_ping_job', array(), 'roveki');
+    as_unschedule_all_actions('roveki_deliver', array(), 'roveki');
   }
 });
 
@@ -761,36 +761,36 @@ register_deactivation_hook(__FILE__, function () {
  * derives the expected list from the generated source, so a new option added
  * without a matching delete fails the build rather than quietly accumulating.
  */
-function derma_crm_uninstall() {
-  delete_option('derma_crm_push_secret');
-  delete_option('derma_crm_dead_events');
-  delete_option('derma_crm_last_ping_error');
-  delete_option('derma_crm_last_delivery_error');
-  delete_transient('derma_crm_ping_lock');
-  wp_clear_scheduled_hook('derma_crm_sync_cron');
-  wp_clear_scheduled_hook('derma_crm_health_cron');
-  wp_clear_scheduled_hook('derma_crm_ping_job');
-  wp_clear_scheduled_hook('derma_crm_deliver');
+function roveki_uninstall() {
+  delete_option('roveki_push_secret');
+  delete_option('roveki_dead_events');
+  delete_option('roveki_last_ping_error');
+  delete_option('roveki_last_delivery_error');
+  delete_transient('roveki_ping_lock');
+  wp_clear_scheduled_hook('roveki_sync_cron');
+  wp_clear_scheduled_hook('roveki_health_cron');
+  wp_clear_scheduled_hook('roveki_ping_job');
+  wp_clear_scheduled_hook('roveki_deliver');
   if (function_exists('as_unschedule_all_actions')) {
-    as_unschedule_all_actions('derma_crm_ping_job', array(), 'derma-crm');
-    as_unschedule_all_actions('derma_crm_deliver', array(), 'derma-crm');
+    as_unschedule_all_actions('roveki_ping_job', array(), 'roveki');
+    as_unschedule_all_actions('roveki_deliver', array(), 'roveki');
   }
 }
-register_uninstall_hook(__FILE__, 'derma_crm_uninstall');
+register_uninstall_hook(__FILE__, 'roveki_uninstall');
 
 /** Inject the CRM embed scripts before </body>. */
 add_action('wp_footer', function () {
-  $app = DERMA_CRM_APP;
-  $key = esc_attr(DERMA_CRM_KEY);
-  if (derma_crm_chat_on()) {
+  $app = ROVEKI_APP;
+  $key = esc_attr(ROVEKI_KEY);
+  if (roveki_chat_on()) {
     echo '<script src="' . esc_url($app . '/api/widget/embed') . '" data-key="' . $key . '" async></script>' . "\\n";
   }
-  if (derma_crm_track_on()) {
+  if (roveki_track_on()) {
     // Tell the CRM who's browsing when a shop user is logged in, so presence can
-    // be aligned to their CRM contact (the embed reads window.__dermaCrmUser).
+    // be aligned to their CRM contact (the embed reads window.__rovekiUser).
     $cu = wp_get_current_user();
     if ($cu && $cu->exists()) {
-      echo '<script>window.__dermaCrmUser=' . wp_json_encode(array('email' => $cu->user_email, 'name' => $cu->display_name, 'id' => $cu->ID)) . ';</script>' . "\\n";
+      echo '<script>window.__rovekiUser=' . wp_json_encode(array('email' => $cu->user_email, 'name' => $cu->display_name, 'id' => $cu->ID)) . ';</script>' . "\\n";
     }
     // Authoritative WooCommerce context for the tracker — real product id/price/
     // currency, the live cart total, and the completed order — so events don't rely
@@ -798,11 +798,11 @@ add_action('wp_footer', function () {
     if (function_exists('is_product') && is_product()) {
       $dp = wc_get_product(get_the_ID());
       if ($dp) {
-        echo '<script>window.__dermaCrmProduct=' . wp_json_encode(array('id' => $dp->get_id(), 'name' => $dp->get_name(), 'price' => $dp->get_price(), 'currency' => get_woocommerce_currency())) . ';</script>' . "\\n";
+        echo '<script>window.__rovekiProduct=' . wp_json_encode(array('id' => $dp->get_id(), 'name' => $dp->get_name(), 'price' => $dp->get_price(), 'currency' => get_woocommerce_currency())) . ';</script>' . "\\n";
       }
     }
     if (function_exists('WC') && WC() && WC()->cart) {
-      echo '<script>window.dermaCartTotal=' . wp_json_encode((float) WC()->cart->get_total('edit')) . ';</script>' . "\\n";
+      echo '<script>window.rovekiCartTotal=' . wp_json_encode((float) WC()->cart->get_total('edit')) . ';</script>' . "\\n";
     }
     if (function_exists('is_order_received_page') && is_order_received_page()) {
       $doid = absint(get_query_var('order-received'));
@@ -821,7 +821,7 @@ add_action('wp_footer', function () {
         foreach ($dorder->get_items() as $di) {
           $ditems[] = array('product_id' => $di->get_product_id(), 'qty' => $di->get_quantity(), 'total' => $di->get_total());
         }
-        echo '<script>window.__dermaCrmOrder=' . wp_json_encode(array('id' => $dorder->get_id(), 'total' => $dorder->get_total(), 'currency' => $dorder->get_currency(), 'email' => $dorder->get_billing_email(), 'items' => $ditems)) . ';</script>' . "\\n";
+        echo '<script>window.__rovekiOrder=' . wp_json_encode(array('id' => $dorder->get_id(), 'total' => $dorder->get_total(), 'currency' => $dorder->get_currency(), 'email' => $dorder->get_billing_email(), 'items' => $ditems)) . ';</script>' . "\\n";
       }
     }
     // Signed tracking token: an hourly-rotating HMAC over the paired push secret
@@ -830,14 +830,14 @@ add_action('wp_footer', function () {
     // LiteSpeed, Varnish, Cloudflare APO…) — the embed detects a stale bucket
     // and refreshes via the uncacheable admin-ajax endpoint below, so cached
     // pages and long-lived tabs keep sending valid tokens.
-    $tsec = get_option('derma_crm_push_secret', '');
+    $tsec = get_option('roveki_push_secret', '');
     if (!empty($tsec)) {
-      echo '<script>window.__dermaCrmTrack=' . wp_json_encode(derma_crm_track_token_payload($tsec)) . ';</script>' . "\\n";
+      echo '<script>window.__rovekiTrack=' . wp_json_encode(roveki_track_token_payload($tsec)) . ';</script>' . "\\n";
     }
     echo '<script src="' . esc_url($app . '/api/track/embed') . '" data-key="' . $key . '" async></script>' . "\\n";
   }
-  if (derma_crm_push_on()) {
-    echo '<script src="' . esc_url($app . '/api/push/embed') . '" data-sw="/derma-push-sw.js" async></script>' . "\\n";
+  if (roveki_push_on()) {
+    echo '<script src="' . esc_url($app . '/api/push/embed') . '" data-sw="/roveki-push-sw.js" async></script>' . "\\n";
   }
 });
 
@@ -847,11 +847,11 @@ add_action('wp_footer', function () {
  */
 add_action('init', function () {
   $path = strtok($_SERVER['REQUEST_URI'], '?');
-  if ($path === '/derma-push-sw.js') {
-    if (!derma_crm_push_on()) { status_header(404); exit; }
+  if ($path === '/roveki-push-sw.js') {
+    if (!roveki_push_on()) { status_header(404); exit; }
     header('Content-Type: application/javascript; charset=utf-8');
     header('Service-Worker-Allowed: /');
-    echo "importScripts('" . esc_url_raw(DERMA_CRM_APP . '/api/push/sw.js') . "');";
+    echo "importScripts('" . esc_url_raw(ROVEKI_APP . '/api/push/sw.js') . "');";
     exit;
   }
 });
@@ -876,7 +876,7 @@ add_action('init', function () {
  * duration, and the delivery the operator picked is taxed on its own with
  * WC_Tax against the customer's address.
  */
-function derma_crm_price_order($request) {
+function roveki_price_order($request) {
   if (!class_exists('WooCommerce')) {
     return new WP_Error('woo_inactive', 'WooCommerce is not active', array('status' => 400));
   }
@@ -1058,33 +1058,33 @@ function derma_crm_price_order($request) {
   return $out;
 }
 
-function derma_crm_update_info() {
-  $res = wp_remote_get(DERMA_CRM_APP . '/api/connectors/wordpress/update?key=' . rawurlencode(DERMA_CRM_KEY), array('timeout' => 6));
+function roveki_update_info() {
+  $res = wp_remote_get(ROVEKI_APP . '/api/connectors/wordpress/update?key=' . rawurlencode(ROVEKI_KEY), array('timeout' => 6));
   if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) { return null; }
   $info = json_decode(wp_remote_retrieve_body($res), true);
   return (is_array($info) && !empty($info['version'])) ? $info : null;
 }
 add_filter('pre_set_site_transient_update_plugins', function ($transient) {
   if (empty($transient) || empty($transient->checked)) { return $transient; }
-  $info = derma_crm_update_info();
-  if ($info && version_compare($info['version'], DERMA_CRM_VERSION, '>')) {
-    $transient->response[DERMA_CRM_BASENAME] = (object) array(
-      'slug'        => DERMA_CRM_SLUG,
-      'plugin'      => DERMA_CRM_BASENAME,
+  $info = roveki_update_info();
+  if ($info && version_compare($info['version'], ROVEKI_VERSION, '>')) {
+    $transient->response[ROVEKI_BASENAME] = (object) array(
+      'slug'        => ROVEKI_SLUG,
+      'plugin'      => ROVEKI_BASENAME,
       'new_version' => $info['version'],
       'package'     => isset($info['download_url']) ? $info['download_url'] : '',
-      'url'         => DERMA_CRM_APP,
+      'url'         => ROVEKI_APP,
     );
   }
   return $transient;
 });
 add_filter('plugins_api', function ($result, $action, $args) {
-  if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== DERMA_CRM_SLUG) { return $result; }
-  $info = derma_crm_update_info();
+  if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== ROVEKI_SLUG) { return $result; }
+  $info = roveki_update_info();
   if (!$info) { return $result; }
   return (object) array(
     'name'          => 'Roveki Connector',
-    'slug'          => DERMA_CRM_SLUG,
+    'slug'          => ROVEKI_SLUG,
     'version'       => $info['version'],
     'author'        => 'Roveki',
     'download_link' => isset($info['download_url']) ? $info['download_url'] : '',
@@ -1094,32 +1094,32 @@ add_filter('plugins_api', function ($result, $action, $args) {
 
 /** Settings screen: toggle features and show connection status. */
 add_action('admin_menu', function () {
-  add_options_page('Roveki', 'Roveki', 'manage_options', 'derma-crm', 'derma_crm_settings_page');
+  add_options_page('Roveki', 'Roveki', 'manage_options', 'roveki', 'roveki_settings_page');
 });
 add_action('admin_init', function () {
-  register_setting('derma_crm', 'derma_crm_webhooks');
-  register_setting('derma_crm', 'derma_crm_sync');
-  register_setting('derma_crm', 'derma_crm_chat');
-  register_setting('derma_crm', 'derma_crm_track');
-  register_setting('derma_crm', 'derma_crm_push');
+  register_setting('roveki', 'roveki_webhooks');
+  register_setting('roveki', 'roveki_sync');
+  register_setting('roveki', 'roveki_chat');
+  register_setting('roveki', 'roveki_track');
+  register_setting('roveki', 'roveki_push');
 });
-function derma_crm_settings_page() {
+function roveki_settings_page() {
   if (!current_user_can('manage_options')) { return; }
-  $masked = '••••' . substr(DERMA_CRM_KEY, -4);
+  $masked = '••••' . substr(ROVEKI_KEY, -4);
   $woo = class_exists('WooCommerce');
-  $health = derma_crm_health();
+  $health = roveki_health();
   ?>
   <div class="wrap">
     <h1>Roveki Connector</h1>
-    <p>Connected to <code><?php echo esc_html(DERMA_CRM_APP); ?></code> · site key <code><?php echo esc_html($masked); ?></code></p>
+    <p>Connected to <code><?php echo esc_html(ROVEKI_APP); ?></code> · site key <code><?php echo esc_html($masked); ?></code></p>
     <?php if ($health && !empty($health['ok'])) {
       echo '<div class="notice notice-success inline"><p>&#10003; Reached ' . esc_html(isset($health['product']) ? $health['product'] : 'the CRM') . ' <code>' . esc_html(isset($health['version']) ? $health['version'] : '') . '</code> — this site is registered as connected.</p></div>';
     } else {
-      echo '<div class="notice notice-error inline"><p>&#10007; Couldn\\'t reach the CRM at <code>' . esc_html(DERMA_CRM_APP) . '</code>. Check the site is online and the site key matches the one in the CRM.</p></div>';
+      echo '<div class="notice notice-error inline"><p>&#10007; Couldn\\'t reach the CRM at <code>' . esc_html(ROVEKI_APP) . '</code>. Check the site is online and the site key matches the one in the CRM.</p></div>';
     } ?>
     <?php if (!$woo) { echo '<div class="notice notice-warning inline"><p>WooCommerce isn\\'t active — the data-sync options below have no effect until it is.</p></div>'; } ?>
     <form method="post" action="options.php">
-      <?php settings_fields('derma_crm'); ?>
+      <?php settings_fields('roveki'); ?>
 
       <h2 class="title">Data sync</h2>
       <p class="description">How this store sends order &amp; product data to your CRM. The CRM <strong>reads</strong> your shop over the WooCommerce REST API. It can also create a <strong>pending</strong> order on a signed, staff-initiated request (so a customer can pay by link) — nothing else about your shop is ever changed.</p>
@@ -1127,14 +1127,14 @@ function derma_crm_settings_page() {
         <tr>
           <th scope="row">Webhooks</th>
           <td>
-            <label><input type="checkbox" name="derma_crm_webhooks" value="1" <?php checked(derma_crm_webhooks_on()); ?>> Push orders &amp; registrations to the CRM instantly</label>
+            <label><input type="checkbox" name="roveki_webhooks" value="1" <?php checked(roveki_webhooks_on()); ?>> Push orders &amp; registrations to the CRM instantly</label>
             <p class="description">Server-side — each order change and new customer registration is pushed the moment it happens (signed); the CRM then reads that record back over the REST API. Product changes nudge a sync.</p>
           </td>
         </tr>
         <tr>
           <th scope="row">Incremental REST sync</th>
           <td>
-            <label><input type="checkbox" name="derma_crm_sync" value="1" <?php checked(derma_crm_sync_on()); ?>> Poll the CRM to pull changes every 15 minutes</label>
+            <label><input type="checkbox" name="roveki_sync" value="1" <?php checked(roveki_sync_on()); ?>> Poll the CRM to pull changes every 15 minutes</label>
             <p class="description">A safety net that catches anything a missed webhook didn't — only new/changed records are pulled.</p>
           </td>
         </tr>
@@ -1145,17 +1145,17 @@ function derma_crm_settings_page() {
         <tr>
           <th scope="row">Tracking &amp; analytics</th>
           <td>
-            <label><input type="checkbox" name="derma_crm_track" value="1" <?php checked(derma_crm_track_on()); ?>> Capture on-site &amp; WooCommerce behaviour</label>
+            <label><input type="checkbox" name="roveki_track" value="1" <?php checked(roveki_track_on()); ?>> Capture on-site &amp; WooCommerce behaviour</label>
             <p class="description">A JavaScript snippet on the storefront sends page, product, cart and checkout events to the CRM.</p>
           </td>
         </tr>
         <tr>
           <th scope="row">Live chat</th>
-          <td><label><input type="checkbox" name="derma_crm_chat" value="1" <?php checked(derma_crm_chat_on()); ?>> Show the chat widget on the site</label></td>
+          <td><label><input type="checkbox" name="roveki_chat" value="1" <?php checked(roveki_chat_on()); ?>> Show the chat widget on the site</label></td>
         </tr>
         <tr>
           <th scope="row">Web push</th>
-          <td><label><input type="checkbox" name="derma_crm_push" value="1" <?php checked(derma_crm_push_on()); ?>> Enable browser push opt-in</label></td>
+          <td><label><input type="checkbox" name="roveki_push" value="1" <?php checked(roveki_push_on()); ?>> Enable browser push opt-in</label></td>
         </tr>
       </table>
       <?php submit_button(); ?>

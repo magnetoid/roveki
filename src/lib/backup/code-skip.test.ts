@@ -14,7 +14,7 @@ import { collectSourceFiles } from "@/lib/backup/code";
  */
 
 test("collectSourceFiles reports oversized files as skipped, not silently dropped", () => {
-  const root = mkdtempSync(join(tmpdir(), "derma-codebak-"));
+  const root = mkdtempSync(join(tmpdir(), "roveki-codebak-"));
   try {
     mkdirSync(join(root, "src"), { recursive: true });
     writeFileSync(join(root, "src", "ok.ts"), "export const ok = 1;\n");

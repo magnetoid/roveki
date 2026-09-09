@@ -52,14 +52,14 @@ export async function POST(req: NextRequest) {
   const b = parsed.data;
   const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 200) : undefined);
 
-  // Domain-separated signature (`derma:health:v1:` + body), matching the write
+  // Domain-separated signature (`roveki:health:v1:` + body), matching the write
   // channel's scheme so a signature minted for one purpose is never valid for
   // another — notably the PUBLIC hourly tracking token, which shares this secret.
   const secretNow = await getWordpressPushSecret();
   const expected = secretNow
-    ? "sha256=" + createHmac("sha256", secretNow).update(`derma:health:v1:${raw}`).digest("hex")
+    ? "sha256=" + createHmac("sha256", secretNow).update(`roveki:health:v1:${raw}`).digest("hex")
     : "";
-  const verified = Boolean(secretNow && secretsMatch(req.headers.get("x-derma-signature") ?? "", expected));
+  const verified = Boolean(secretNow && secretsMatch(req.headers.get("x-roveki-signature") ?? "", expected));
 
   // Rate-limit UNSIGNED callers only, and per IP. A single global bucket let one
   // site-key holder burn the whole allowance and 429 the paired plugin's own

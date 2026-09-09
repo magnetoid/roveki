@@ -33,7 +33,7 @@ export const isHostedDb = Boolean(process.env.DATABASE_URL);
 type Holder = { db: DB; client: SqlClient; ready: Promise<void>; close: () => Promise<void> };
 
 declare global {
-  var __dermaDb: Holder | undefined;
+  var __rovekiDb: Holder | undefined;
 }
 
 function create(): Holder {
@@ -57,7 +57,7 @@ function create(): Holder {
 }
 
 function holder(): Holder {
-  return (globalThis.__dermaDb ??= create());
+  return (globalThis.__rovekiDb ??= create());
 }
 
 export function getClient(): SqlClient {
@@ -76,7 +76,7 @@ export async function dbReadyNow(): Promise<void> {
 
 /** Close the local PGlite connection (no-op for hosted Neon). For CLI scripts. */
 export async function closeDb(): Promise<void> {
-  if (globalThis.__dermaDb) await globalThis.__dermaDb.close();
+  if (globalThis.__rovekiDb) await globalThis.__rovekiDb.close();
 }
 
 export { schema };

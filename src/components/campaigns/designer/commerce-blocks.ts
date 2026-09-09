@@ -4,7 +4,7 @@ import { productMjml, productGridMjml, discountMjml, type CampaignProduct, type 
 /**
  * Registers the "Commerce" block category in the email designer: product card,
  * product grid, and discount code. The product blocks drop a marker section
- * carrying `data-derma-pick`; the component:add hook opens the picker and
+ * carrying `data-roveki-pick`; the component:add hook opens the picker and
  * replaces the marker with snapshot MJML (cancel removes it). Keyed strictly
  * off the data attribute — component:add also fires for children, and only the
  * marker section carries it.
@@ -16,23 +16,23 @@ export function registerCommerceBlocks(
   },
 ) {
   const placeholder = (kind: "single" | "multi", label: string) =>
-    `<mj-section data-derma-pick="${kind}" padding="16px 0"><mj-column><mj-text align="center" color="#9ca3af" font-size="13px">${label}</mj-text></mj-column></mj-section>`;
+    `<mj-section data-roveki-pick="${kind}" padding="16px 0"><mj-column><mj-text align="center" color="#9ca3af" font-size="13px">${label}</mj-text></mj-column></mj-section>`;
 
-  editor.BlockManager.add("derma-product", {
+  editor.BlockManager.add("roveki-product", {
     label: "Product",
     category: "Commerce",
     content: placeholder("single", "Choosing a product…"),
     attributes: { title: "A product card from your store" },
     media: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>`,
   });
-  editor.BlockManager.add("derma-product-grid", {
+  editor.BlockManager.add("roveki-product-grid", {
     label: "Product grid",
     category: "Commerce",
     content: placeholder("multi", "Choosing products…"),
     attributes: { title: "2–3 products side by side" },
     media: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/></svg>`,
   });
-  editor.BlockManager.add("derma-discount", {
+  editor.BlockManager.add("roveki-discount", {
     label: "Discount code",
     category: "Commerce",
     content: discountMjml(opts),
@@ -41,7 +41,7 @@ export function registerCommerceBlocks(
   });
 
   editor.on("component:add", (cmp: Component) => {
-    const kind = cmp.getAttributes()["data-derma-pick"] as string | undefined;
+    const kind = cmp.getAttributes()["data-roveki-pick"] as string | undefined;
     if (kind !== "single" && kind !== "multi") return;
     const multi = kind === "multi";
     opts.requestProducts(

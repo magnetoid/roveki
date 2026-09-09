@@ -28,7 +28,7 @@ function cryptoSecret(): string {
   if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
     throw new Error("AUTH_SECRET is not set — refusing to encrypt/decrypt secrets in production.");
   }
-  return "derma-dev-secret-change-me";
+  return "roveki-dev-secret-change-me";
 }
 
 function key(): Buffer {

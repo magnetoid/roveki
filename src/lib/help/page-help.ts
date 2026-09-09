@@ -196,7 +196,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   "/calendar": {
     title: "Calendar & tasks",
     summary:
-      "The shared Derma team calendar plus your own — meetings, follow-ups and deal dates — with your open tasks alongside, grouped by overdue, due today and upcoming.",
+      "The shared company calendar plus your own — meetings, follow-ups and deal dates — with your open tasks alongside, grouped by overdue, due today and upcoming.",
     howTo: [
       "New event → choose Company (whole team sees it) or Private (just you).",
       "Tick a task in the side panel to complete it; click through to its contact.",

@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { resolveMentions } from "./mentions";
 
 const USERS = [
-  { id: 1, name: "Marko Tiosavljevic", email: "marko@derma.com", active: true },
-  { id: 2, name: "Jane Dawson", email: "jane@derma.com", active: true },
-  { id: 3, name: "Jane Smith", email: "jsmith@derma.com", active: true },
-  { id: 4, name: null, email: "ops@derma.com", active: true },
-  { id: 5, name: "Old Timer", email: "old@derma.com", active: false },
+  { id: 1, name: "Marko Tiosavljevic", email: "marko@example.com", active: true },
+  { id: 2, name: "Jane Dawson", email: "jane@example.com", active: true },
+  { id: 3, name: "Jane Smith", email: "jsmith@example.com", active: true },
+  { id: 4, name: null, email: "ops@example.com", active: true },
+  { id: 5, name: "Old Timer", email: "old@example.com", active: false },
 ];
 
 describe("resolveMentions", () => {

@@ -276,7 +276,7 @@ export async function getTrackingAnalytics(days = 30): Promise<TrackingAnalytics
 
 /**
  * Has the website snippet ever reported? `visitor_id` is minted by the embed
- * (localStorage `derma_vid`) and is null on the only two server-side writers of
+ * (localStorage `roveki_vid`) and is null on the only two server-side writers of
  * this table — the landing-page view and submit events — so it is the one
  * column that separates real snippet traffic from our own. EXISTS rather than a
  * count: this runs on a page render, and `tracking_events_visitor_idx` serves it.

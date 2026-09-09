@@ -1,5 +1,5 @@
 // Canonical service-worker source. Host this at your site root as
-// `/derma-push-sw.js` (the website snippet registers it from the same origin).
+// `/roveki-push-sw.js` (the website snippet registers it from the same origin).
 export const dynamic = "force-dynamic";
 
 const SW = `/* Dermadirect Web Push service worker */

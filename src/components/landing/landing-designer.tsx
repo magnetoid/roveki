@@ -81,7 +81,7 @@ export function LandingDesigner({
       });
 
       // A reusable "Lead form" block — drops the fixed lead-capture markup.
-      editor.BlockManager.add("derma-lead-form", {
+      editor.BlockManager.add("roveki-lead-form", {
         label: "Lead form",
         category: "Forms",
         content: LEAD_FORM_HTML,
@@ -185,7 +185,7 @@ export function LandingDesigner({
             </span>
           </div>
         ) : null}
-        <div ref={holderRef} className="derma-gjs h-full" />
+        <div ref={holderRef} className="roveki-gjs h-full" />
 
         {pickTemplate ? (
           <div className="absolute inset-0 z-20 grid place-items-center bg-background/80 p-6 backdrop-blur-sm">

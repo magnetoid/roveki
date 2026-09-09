@@ -5,7 +5,7 @@ import { runPipeline } from "../pipeline";
 const CRON = process.env.SYNC_CRON ?? "0 */6 * * *";
 
 declare global {
-  var __dermaSchedulerStarted: boolean | undefined;
+  var __rovekiSchedulerStarted: boolean | undefined;
 }
 
 /**
@@ -14,7 +14,7 @@ declare global {
  * rather than as a separate worker.
  */
 export function startScheduler(): void {
-  if (globalThis.__dermaSchedulerStarted) return;
+  if (globalThis.__rovekiSchedulerStarted) return;
   if (process.env.DISABLE_SCHEDULER === "1") {
     console.log("[scheduler] disabled via DISABLE_SCHEDULER");
     return;
@@ -23,7 +23,7 @@ export function startScheduler(): void {
     console.warn(`[scheduler] invalid SYNC_CRON "${CRON}" — scheduler not started`);
     return;
   }
-  globalThis.__dermaSchedulerStarted = true;
+  globalThis.__rovekiSchedulerStarted = true;
 
   cron.schedule(CRON, async () => {
     try {

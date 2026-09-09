@@ -98,7 +98,7 @@ export interface DriveFile {
 export async function uploadFile(cfg: DriveConfig, name: string, content: Buffer, mimeType: string): Promise<DriveFile> {
   const token = await accessToken(cfg.account);
   const meta = JSON.stringify({ name, parents: [cfg.folderId] });
-  const boundary = "derma-backup-" + Date.now().toString(36);
+  const boundary = "roveki-backup-" + Date.now().toString(36);
   const head = Buffer.from(
     `--${boundary}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\ncontent-type: ${mimeType}\r\n\r\n`,
   );
@@ -157,7 +157,7 @@ export async function testDrive(): Promise<{ ok: boolean; latencyMs: number; mes
   const cfg = await getDriveConfig();
   if (!cfg) return { ok: false, latencyMs: 0, message: "Add the service-account JSON and folder ID first." };
   try {
-    const probe = await uploadFile(cfg, `.derma-probe-${Date.now().toString(36)}.txt`, Buffer.from("ok"), "text/plain");
+    const probe = await uploadFile(cfg, `.roveki-probe-${Date.now().toString(36)}.txt`, Buffer.from("ok"), "text/plain");
     await backgroundOp(`drive probe cleanup ${probe.id}`, () => deleteFile(cfg, probe.id));
     return { ok: true, latencyMs: Date.now() - start, message: "Connected — upload verified." };
   } catch (e) {

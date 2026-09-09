@@ -2,7 +2,7 @@
  * Shared PGlite test fixture — the REAL schema, not hand-written DDL.
  *
  * Boots an in-memory PGlite, applies every migration in drizzle/ (exactly what
- * production runs on deploy), and installs the `globalThis.__dermaDb` holder
+ * production runs on deploy), and installs the `globalThis.__rovekiDb` holder
  * that src/db/index.ts hands to the whole app. Tests that previously CREATE'd
  * their own tables drifted from the live schema silently; this fixture makes
  * that class of bug impossible — if a migration changes a table, every test
@@ -46,7 +46,7 @@ const MIGRATIONS = path.join(ROOT, "drizzle");
 function cachePath(): string {
   const journal = fs.readFileSync(path.join(MIGRATIONS, "meta", "_journal.json"));
   const hash = createHash("sha256").update(journal).digest("hex").slice(0, 16);
-  return path.join(ROOT, "node_modules", ".cache", "derma-test-db", `${hash}.tar`);
+  return path.join(ROOT, "node_modules", ".cache", "roveki-test-db", `${hash}.tar`);
 }
 
 export async function installTestDb(): Promise<{ pg: PGlite; db: DB }> {
@@ -80,7 +80,7 @@ export async function installTestDb(): Promise<{ pg: PGlite; db: DB }> {
   const client: SqlClient = {
     query: (text, params) => pg!.query(text, params as unknown[]) as Promise<{ rows: never[] }>,
   };
-  globalThis.__dermaDb = {
+  globalThis.__rovekiDb = {
     db,
     client,
     ready: Promise.resolve(),
@@ -111,7 +111,7 @@ export async function resetTestDb(): Promise<void> {
 }
 
 export async function teardownTestDb(): Promise<void> {
-  globalThis.__dermaDb = undefined;
+  globalThis.__rovekiDb = undefined;
   if (pg) await pg.close();
   pg = null;
 }

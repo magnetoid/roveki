@@ -13,12 +13,12 @@
  *  2. Targeted .gjs-* overrides for the surfaces that hardcode colours/spacing
  *     (blocks, panel buttons, inputs, managers, toolbars, modals, asset browser).
  *
- * Everything is scoped under `.derma-gjs` (added to the editor holder) so it
+ * Everything is scoped under `.roveki-gjs` (added to the editor holder) so it
  * only touches the designer routes and wins specificity over grapes.min.css's
  * single-class rules. Import AFTER grapes.min.css.
  */
 
-.derma-gjs {
+.roveki-gjs {
   /* --- variable remap: broad strokes --- */
   --gjs-primary-color: var(--card); /* panel backgrounds (.gjs-one-bg) */
   --gjs-secondary-color: var(--muted-foreground); /* icons / secondary text */
@@ -33,64 +33,64 @@
 }
 
 /* Root + editor container ------------------------------------------------- */
-.derma-gjs .gjs-editor,
-.derma-gjs .gjs-editor-cont {
+.roveki-gjs .gjs-editor,
+.roveki-gjs .gjs-editor-cont {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
 
 /* Canvas: a neutral surround so the (white) page frame reads as the artwork. */
-.derma-gjs .gjs-cv-canvas {
+.roveki-gjs .gjs-cv-canvas {
   background-color: var(--muted);
 }
-.derma-gjs .gjs-cv-canvas .gjs-cv-canvas__frames {
+.roveki-gjs .gjs-cv-canvas .gjs-cv-canvas__frames {
   background-color: transparent;
 }
 
 /* Panels ------------------------------------------------------------------ */
-.derma-gjs .gjs-pn-panel {
+.roveki-gjs .gjs-pn-panel {
   background-color: var(--card);
 }
-.derma-gjs .gjs-pn-views-container,
-.derma-gjs .gjs-pn-views {
+.roveki-gjs .gjs-pn-views-container,
+.roveki-gjs .gjs-pn-views {
   background-color: var(--card);
   border-color: var(--border);
 }
-.derma-gjs .gjs-pn-commands,
-.derma-gjs .gjs-pn-options,
-.derma-gjs .gjs-pn-devices-c {
+.roveki-gjs .gjs-pn-commands,
+.roveki-gjs .gjs-pn-options,
+.roveki-gjs .gjs-pn-devices-c {
   background-color: var(--card);
   border-bottom: 1px solid var(--border);
   box-shadow: none;
 }
 
 /* Panel buttons (top command icons + right-panel view switches) ----------- */
-.derma-gjs .gjs-pn-btn {
+.roveki-gjs .gjs-pn-btn {
   color: var(--muted-foreground);
   border: 0;
   border-radius: calc(var(--radius) - 0.3rem);
   transition: background-color 0.15s, color 0.15s;
   box-shadow: none;
 }
-.derma-gjs .gjs-pn-btn:hover {
+.roveki-gjs .gjs-pn-btn:hover {
   color: var(--foreground);
   background-color: var(--muted);
 }
-.derma-gjs .gjs-pn-btn.gjs-pn-active,
-.derma-gjs .gjs-pn-btn.gjs-pn-active:hover {
+.roveki-gjs .gjs-pn-btn.gjs-pn-active,
+.roveki-gjs .gjs-pn-btn.gjs-pn-active:hover {
   color: var(--primary);
   background-color: var(--muted);
   box-shadow: none;
 }
 
 /* Block palette ----------------------------------------------------------- */
-.derma-gjs .gjs-blocks-c {
+.roveki-gjs .gjs-blocks-c {
   padding: 0.5rem;
   gap: 0.5rem;
   background-color: transparent;
 }
-.derma-gjs .gjs-block {
+.roveki-gjs .gjs-block {
   width: auto;
   min-width: 0;
   min-height: 4.25rem;
@@ -109,31 +109,31 @@
   font-weight: 500;
   transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.derma-gjs .gjs-block:hover {
+.roveki-gjs .gjs-block:hover {
   border-color: var(--primary);
   background-color: var(--muted);
   color: var(--foreground);
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08);
 }
-.derma-gjs .gjs-block__media {
+.roveki-gjs .gjs-block__media {
   color: var(--muted-foreground);
   margin-bottom: 0.1rem;
 }
-.derma-gjs .gjs-block:hover .gjs-block__media {
+.roveki-gjs .gjs-block:hover .gjs-block__media {
   color: var(--primary);
 }
-.derma-gjs .gjs-block-label {
+.roveki-gjs .gjs-block-label {
   font-size: 0.7rem;
   line-height: 1.2;
 }
-.derma-gjs .gjs-block-categories {
+.roveki-gjs .gjs-block-categories {
   background-color: transparent;
 }
-.derma-gjs .gjs-block-category .gjs-title,
-.derma-gjs .gjs-category-title,
-.derma-gjs .gjs-sm-sector-title,
-.derma-gjs .gjs-clm-tags-label,
-.derma-gjs .gjs-layer-title {
+.roveki-gjs .gjs-block-category .gjs-title,
+.roveki-gjs .gjs-category-title,
+.roveki-gjs .gjs-sm-sector-title,
+.roveki-gjs .gjs-clm-tags-label,
+.roveki-gjs .gjs-layer-title {
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -144,153 +144,153 @@
 }
 
 /* Style Manager ----------------------------------------------------------- */
-.derma-gjs .gjs-sm-sector {
+.roveki-gjs .gjs-sm-sector {
   border-bottom: 1px solid var(--border);
 }
-.derma-gjs .gjs-sm-sector-title {
+.roveki-gjs .gjs-sm-sector-title {
   padding: 0.6rem 0.75rem;
   border: 0;
 }
-.derma-gjs .gjs-sm-sector-title:hover {
+.roveki-gjs .gjs-sm-sector-title:hover {
   background-color: var(--muted);
 }
-.derma-gjs .gjs-sm-properties,
-.derma-gjs .gjs-sm-composite,
-.derma-gjs .gjs-sm-stack {
+.roveki-gjs .gjs-sm-properties,
+.roveki-gjs .gjs-sm-composite,
+.roveki-gjs .gjs-sm-stack {
   background-color: transparent;
 }
-.derma-gjs .gjs-sm-label,
-.derma-gjs .gjs-sm-sector-label,
-.derma-gjs .gjs-trt-trait .gjs-label,
-.derma-gjs .gjs-clm-tags-label {
+.roveki-gjs .gjs-sm-label,
+.roveki-gjs .gjs-sm-sector-label,
+.roveki-gjs .gjs-trt-trait .gjs-label,
+.roveki-gjs .gjs-clm-tags-label {
   color: var(--muted-foreground);
   font-size: 0.7rem;
 }
 
 /* Form fields (Style Manager, Traits, Selector manager) ------------------- */
-.derma-gjs .gjs-field,
-.derma-gjs .gjs-sm-field,
-.derma-gjs .gjs-clm-select,
-.derma-gjs .gjs-input-holder {
+.roveki-gjs .gjs-field,
+.roveki-gjs .gjs-sm-field,
+.roveki-gjs .gjs-clm-select,
+.roveki-gjs .gjs-input-holder {
   background-color: var(--background);
   border: 1px solid var(--input);
   border-radius: calc(var(--radius) - 0.3rem);
   color: var(--foreground);
   box-shadow: none;
 }
-.derma-gjs .gjs-field input,
-.derma-gjs .gjs-field select,
-.derma-gjs .gjs-field textarea,
-.derma-gjs .gjs-sm-field input,
-.derma-gjs .gjs-sm-field select,
-.derma-gjs .gjs-clm-tags .gjs-clm-select,
-.derma-gjs .gjs-input-holder input {
+.roveki-gjs .gjs-field input,
+.roveki-gjs .gjs-field select,
+.roveki-gjs .gjs-field textarea,
+.roveki-gjs .gjs-sm-field input,
+.roveki-gjs .gjs-sm-field select,
+.roveki-gjs .gjs-clm-tags .gjs-clm-select,
+.roveki-gjs .gjs-input-holder input {
   color: var(--foreground);
   background-color: transparent;
 }
-.derma-gjs .gjs-field:focus-within {
+.roveki-gjs .gjs-field:focus-within {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
 }
-.derma-gjs .gjs-field-arrows,
-.derma-gjs .gjs-field-arrow-u,
-.derma-gjs .gjs-field-arrow-d,
-.derma-gjs .gjs-input-unit,
-.derma-gjs .gjs-sm-btn {
+.roveki-gjs .gjs-field-arrows,
+.roveki-gjs .gjs-field-arrow-u,
+.roveki-gjs .gjs-field-arrow-d,
+.roveki-gjs .gjs-input-unit,
+.roveki-gjs .gjs-sm-btn {
   color: var(--muted-foreground);
 }
-.derma-gjs .gjs-radio-item {
+.roveki-gjs .gjs-radio-item {
   border-color: var(--input);
 }
-.derma-gjs .gjs-radio-item.gjs-sm-active,
-.derma-gjs .gjs-radio-item input:checked + .gjs-radio-item-label {
+.roveki-gjs .gjs-radio-item.gjs-sm-active,
+.roveki-gjs .gjs-radio-item input:checked + .gjs-radio-item-label {
   background-color: var(--primary);
   color: var(--primary-foreground);
 }
 
 /* Selector / class manager ------------------------------------------------ */
-.derma-gjs .gjs-clm-tags {
+.roveki-gjs .gjs-clm-tags {
   background-color: var(--card);
   border-bottom: 1px solid var(--border);
 }
-.derma-gjs .gjs-clm-tag {
+.roveki-gjs .gjs-clm-tag {
   background-color: var(--secondary);
   color: var(--secondary-foreground);
   border-radius: calc(var(--radius) - 0.35rem);
   border: 1px solid var(--border);
 }
-.derma-gjs .gjs-clm-tag-status,
-.derma-gjs .gjs-clm-tag-close {
+.roveki-gjs .gjs-clm-tag-status,
+.roveki-gjs .gjs-clm-tag-close {
   color: var(--muted-foreground);
 }
 
 /* Layer manager ----------------------------------------------------------- */
-.derma-gjs .gjs-layer-title-c:hover {
+.roveki-gjs .gjs-layer-title-c:hover {
   background-color: var(--muted);
 }
-.derma-gjs .gjs-layer.gjs-selected > .gjs-layer-title-c,
-.derma-gjs .gjs-layer.gjs-selected > .gjs-layer-item {
+.roveki-gjs .gjs-layer.gjs-selected > .gjs-layer-title-c,
+.roveki-gjs .gjs-layer.gjs-selected > .gjs-layer-item {
   background-color: var(--muted);
   color: var(--primary);
 }
-.derma-gjs .gjs-layer-vis-on {
+.roveki-gjs .gjs-layer-vis-on {
   color: var(--foreground);
 }
-.derma-gjs .gjs-layer-vis-off {
+.roveki-gjs .gjs-layer-vis-off {
   color: var(--muted-foreground);
 }
 
 /* Trait manager ----------------------------------------------------------- */
-.derma-gjs .gjs-trt-traits {
+.roveki-gjs .gjs-trt-traits {
   padding: 0.35rem 0.25rem;
 }
-.derma-gjs .gjs-trt-trait {
+.roveki-gjs .gjs-trt-trait {
   padding: 0.35rem 0.5rem;
 }
 
 /* Component toolbar + selection badges + placeholder ---------------------- */
-.derma-gjs .gjs-toolbar {
+.roveki-gjs .gjs-toolbar {
   background-color: var(--primary);
   border-radius: calc(var(--radius) - 0.3rem);
   overflow: hidden;
 }
-.derma-gjs .gjs-toolbar-item {
+.roveki-gjs .gjs-toolbar-item {
   color: var(--primary-foreground);
 }
-.derma-gjs .gjs-badge,
-.derma-gjs .gjs-com-badge {
+.roveki-gjs .gjs-badge,
+.roveki-gjs .gjs-com-badge {
   background-color: var(--primary);
   color: var(--primary-foreground);
   border-radius: calc(var(--radius) - 0.35rem);
 }
-.derma-gjs .gjs-placeholder {
+.roveki-gjs .gjs-placeholder {
   border-color: var(--primary);
 }
-.derma-gjs .gjs-placeholder-int {
+.roveki-gjs .gjs-placeholder-int {
   background-color: var(--primary);
 }
-.derma-gjs .gjs-resizer-h {
+.roveki-gjs .gjs-resizer-h {
   border-color: var(--primary);
   background-color: var(--background);
 }
 
 /* RTE (inline rich-text) toolbar ------------------------------------------ */
-.derma-gjs .gjs-rte-toolbar {
+.roveki-gjs .gjs-rte-toolbar {
   background-color: var(--popover);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) - 0.25rem);
   box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.25);
   overflow: hidden;
 }
-.derma-gjs .gjs-rte-action {
+.roveki-gjs .gjs-rte-action {
   color: var(--popover-foreground);
   border-color: var(--border);
 }
-.derma-gjs .gjs-rte-action:hover {
+.roveki-gjs .gjs-rte-action:hover {
   background-color: var(--muted);
 }
 /* The "Insert field" merge-tag dropdown that lives in the RTE toolbar. */
-.derma-gjs .gjs-rte-action .derma-merge-select {
+.roveki-gjs .gjs-rte-action .roveki-merge-select {
   height: 1.6rem;
   padding: 0 0.35rem;
   font-size: 0.72rem;
@@ -301,10 +301,10 @@
 }
 
 /* Modals (asset manager, code export, import) ----------------------------- */
-.derma-gjs .gjs-mdl-container {
+.roveki-gjs .gjs-mdl-container {
   background-color: color-mix(in srgb, var(--background) 55%, transparent);
 }
-.derma-gjs .gjs-mdl-dialog {
+.roveki-gjs .gjs-mdl-dialog {
   background-color: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
@@ -312,65 +312,65 @@
   box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.4);
   overflow: hidden;
 }
-.derma-gjs .gjs-mdl-header {
+.roveki-gjs .gjs-mdl-header {
   border-bottom: 1px solid var(--border);
 }
-.derma-gjs .gjs-mdl-title {
+.roveki-gjs .gjs-mdl-title {
   font-weight: 600;
   color: var(--foreground);
 }
-.derma-gjs .gjs-mdl-btn-close {
+.roveki-gjs .gjs-mdl-btn-close {
   color: var(--muted-foreground);
 }
-.derma-gjs .gjs-mdl-btn-close:hover {
+.roveki-gjs .gjs-mdl-btn-close:hover {
   color: var(--foreground);
 }
 
 /* Asset manager ----------------------------------------------------------- */
-.derma-gjs .gjs-am-file-uploader #gjs-am-uploadFile,
-.derma-gjs .gjs-am-file-uploader .gjs-am-dropzone {
+.roveki-gjs .gjs-am-file-uploader #gjs-am-uploadFile,
+.roveki-gjs .gjs-am-file-uploader .gjs-am-dropzone {
   border: 2px dashed var(--border);
   border-radius: var(--radius);
   background-color: var(--muted);
   color: var(--muted-foreground);
 }
-.derma-gjs .gjs-am-add-asset .gjs-btn-prim,
-.derma-gjs .gjs-sm-btn-upload,
-.derma-gjs .gjs-btn-prim {
+.roveki-gjs .gjs-am-add-asset .gjs-btn-prim,
+.roveki-gjs .gjs-sm-btn-upload,
+.roveki-gjs .gjs-btn-prim {
   background-color: var(--primary);
   color: var(--primary-foreground);
   border: 0;
   border-radius: calc(var(--radius) - 0.3rem);
 }
-.derma-gjs .gjs-am-preview-cont {
+.roveki-gjs .gjs-am-preview-cont {
   border-radius: calc(var(--radius) - 0.2rem);
   overflow: hidden;
   border: 1px solid var(--border);
 }
-.derma-gjs .gjs-am-preview-bg {
+.roveki-gjs .gjs-am-preview-bg {
   background-color: var(--muted);
 }
 
 /* Color inputs ------------------------------------------------------------ */
-.derma-gjs .gjs-field-color-picker {
+.roveki-gjs .gjs-field-color-picker {
   border-radius: calc(var(--radius) - 0.4rem);
   border: 1px solid var(--input);
 }
 
 /* Thin, token-matched scrollbars in the panels ---------------------------- */
-.derma-gjs .gjs-pn-views-container ::-webkit-scrollbar,
-.derma-gjs .gjs-blocks-c::-webkit-scrollbar,
-.derma-gjs .gjs-sm-properties::-webkit-scrollbar {
+.roveki-gjs .gjs-pn-views-container ::-webkit-scrollbar,
+.roveki-gjs .gjs-blocks-c::-webkit-scrollbar,
+.roveki-gjs .gjs-sm-properties::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-.derma-gjs .gjs-pn-views-container ::-webkit-scrollbar-thumb,
-.derma-gjs .gjs-blocks-c::-webkit-scrollbar-thumb,
-.derma-gjs .gjs-sm-properties::-webkit-scrollbar-thumb {
+.roveki-gjs .gjs-pn-views-container ::-webkit-scrollbar-thumb,
+.roveki-gjs .gjs-blocks-c::-webkit-scrollbar-thumb,
+.roveki-gjs .gjs-sm-properties::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
   border-radius: 999px;
 }
-.derma-gjs .gjs-pn-views-container ::-webkit-scrollbar-track,
-.derma-gjs .gjs-blocks-c::-webkit-scrollbar-track {
+.roveki-gjs .gjs-pn-views-container ::-webkit-scrollbar-track,
+.roveki-gjs .gjs-blocks-c::-webkit-scrollbar-track {
   background-color: transparent;
 }

@@ -14,7 +14,7 @@ interface Status {
 
 /** Fired by whatever kicks off a sync, so the banner wakes at once instead of
  *  waiting out the idle poll. */
-export const SYNC_STARTED_EVENT = "derma:sync-started";
+export const SYNC_STARTED_EVENT = "roveki:sync-started";
 
 /** Polls the sync status and shows a live progress banner while a sync runs.
  *  Survives page reloads, so a long backfill is always visible. */

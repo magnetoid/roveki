@@ -7,7 +7,7 @@
  */
 
 /** The name AI clients will show for this connection. */
-export const MCP_SERVER_NAME = "derma-crm";
+export const MCP_SERVER_NAME = "roveki";
 
 export interface McpConnectSnippets {
   /** `claude mcp add …` one-liner for Claude Code. */

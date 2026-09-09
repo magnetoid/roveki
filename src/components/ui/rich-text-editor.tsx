@@ -304,7 +304,7 @@ export function RichTextEditor({
   return (
     <LexicalComposer
       initialConfig={{
-        namespace: "derma-rte",
+        namespace: "roveki-rte",
         theme: THEME,
         nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode],
         onError: (e: Error) => console.error("[rich-text-editor]", e),

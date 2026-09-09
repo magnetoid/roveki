@@ -99,7 +99,7 @@ export interface Credentials {
   // it off if consent is being mastered somewhere else. (default true)
   twilioInboundConsentKeywords?: boolean;
   telegramBotToken?: string;
-  telegramChatId?: string; // the channel/chat to broadcast to (e.g. @derma_updates or -100123…)
+  telegramChatId?: string; // the channel/chat to broadcast to (e.g. @roveki_updates or -100123…)
   /** Publishable site key for the embeddable live-chat widget (not secret — appears in the page). */
   chatWidgetKey?: string;
   /** Live-chat widget appearance/behaviour (all publishable — they ship in the page). */
@@ -192,7 +192,7 @@ export interface Credentials {
   wordpressPairedIp?: string;
   wordpressPairedAt?: string;
   /** When true, /api/track refuses events without a valid plugin-signed token
-   * (window.__dermaCrmTrack — an hourly HMAC over the push secret). Default off
+   * (window.__rovekiTrack — an hourly HMAC over the push secret). Default off
    * so sites on an older plugin version keep tracking; turn on once the store's
    * plugin is ≥ 1.7.1 to stop third-party event spoofing. Admin-controlled. */
   trackRequireSignature?: boolean;

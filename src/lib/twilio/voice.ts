@@ -13,7 +13,7 @@
 import { getCredentials, isSimulationMode } from "@/lib/settings";
 
 const VI_BASE = "https://intelligence.twilio.com/v2";
-const VI_SERVICE_NAME = "derma-crm";
+const VI_SERVICE_NAME = "roveki";
 
 interface TwilioAuth {
   sid: string;

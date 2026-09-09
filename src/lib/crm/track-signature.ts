@@ -8,7 +8,7 @@ import { getWordpressPushSecret } from "@/lib/settings";
  *
  * A browser can't hold a secret, so the WordPress plugin — which holds the
  * paired push secret server-side — injects an hourly-rotating page token
- *   window.__dermaCrmTrack = { tt: <hour-bucket>, ts: HMAC(secret, "track:"+tt) }
+ *   window.__rovekiTrack = { tt: <hour-bucket>, ts: HMAC(secret, "track:"+tt) }
  * and serves it from an uncacheable admin-ajax endpoint the embed uses to
  * refresh a stale copy (full-page caches freeze the inline one). The embed
  * echoes it on every event; this module verifies it.

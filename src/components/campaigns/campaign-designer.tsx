@@ -190,7 +190,7 @@ export function CampaignDesigner({
       // that drops a {token} at the caret. Resolved per-recipient at send time
       // (buildTemplateVars) and shown with sample values in the preview.
       editor.RichTextEditor.add("merge-field", {
-        icon: `<select class="gjs-field derma-merge-select" style="min-width:118px;max-width:150px">
+        icon: `<select class="gjs-field roveki-merge-select" style="min-width:118px;max-width:150px">
             <option value="">Insert field…</option>
             ${MERGE_TAGS.map((t) => `<option value="{${t.token}}">${t.label}</option>`).join("")}
           </select>`,
@@ -412,7 +412,7 @@ export function CampaignDesigner({
             </span>
           </div>
         ) : null}
-        <div ref={holderRef} className="derma-gjs h-full" />
+        <div ref={holderRef} className="roveki-gjs h-full" />
       </div>
 
       <Modal open={tplOpen} onClose={() => { if (!savingTpl) setTplOpen(false); }} size="md" closeOnEscape={!savingTpl}>

@@ -51,7 +51,7 @@ export function CalendarView({
   // via setTimeout so no state update runs in the synchronous effect body.
   useEffect(() => {
     const id = setTimeout(() => {
-      const v = window.localStorage.getItem("derma-calendar-view");
+      const v = window.localStorage.getItem("roveki-calendar-view");
       if (v === "shared" || v === "personal") setViewFilter(v);
     }, 0);
     return () => clearTimeout(id);
@@ -60,7 +60,7 @@ export function CalendarView({
   const changeView = useCallback((v: CalendarViewFilter) => {
     setViewFilter(v);
     try {
-      window.localStorage.setItem("derma-calendar-view", v);
+      window.localStorage.setItem("roveki-calendar-view", v);
     } catch {
       /* private mode / storage disabled — non-fatal */
     }

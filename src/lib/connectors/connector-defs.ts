@@ -336,7 +336,7 @@ export const CONNECTORS: ConnectorDef[] = [
         "One click generates a ready-to-install plugin, wired to your publishable site key. No coding — install it like any WordPress plugin.",
       steps: [
         "Set your site key first via the Live chat connector (it's the publishable key the plugin uses).",
-        "Click Download plugin below to get derma-crm-connector.zip.",
+        "Click Download plugin below to get roveki-connector.zip.",
         "In WordPress: Plugins → Add New → Upload Plugin → choose the .zip → Install → Activate.",
         "Under Settings → Roveki on the site, toggle each mechanism on/off: Data sync (Webhooks, Incremental REST sync) and On-site scripts (Tracking, Live chat, Web push).",
         "The CRM only ever reads your store back over the WooCommerce REST API — it never writes to it.",

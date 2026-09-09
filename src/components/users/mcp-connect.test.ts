@@ -24,8 +24,8 @@ test("Claude Desktop config is valid JSON bridging the remote server via mcp-rem
   const parsed = JSON.parse(claudeDesktop) as {
     mcpServers: Record<string, { command: string; args: string[] }>;
   };
-  const server = parsed.mcpServers["derma-crm"];
-  assert.ok(server, "registers a derma-crm server");
+  const server = parsed.mcpServers["roveki"];
+  assert.ok(server, "registers a roveki server");
   assert.equal(server.command, "npx");
   assert.ok(server.args.includes("mcp-remote"), "uses the mcp-remote bridge");
   assert.ok(server.args.includes(URL), "points at the endpoint");
@@ -34,7 +34,7 @@ test("Claude Desktop config is valid JSON bridging the remote server via mcp-rem
 
 test("Cursor deep link base64-encodes a url+headers config (no local command)", () => {
   const { cursor } = buildConnect(URL, TOKEN);
-  assert.match(cursor, /^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=derma-crm&config=/);
+  assert.match(cursor, /^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=roveki&config=/);
   const b64 = cursor.split("config=")[1];
   const cfg = JSON.parse(Buffer.from(b64, "base64").toString("utf8")) as {
     url: string;

@@ -87,7 +87,7 @@ test("a READ-ONLY command still runs with the write master switch off", async ()
   await settings.mergeCredentials({ wordpressPushSecret: SECRET, chatWidgetKey: "sk_live", wooStoreUrl: SITE });
   await checkIn({ version: "1.12.0" });
   const stub: FetchStub = installFetchStub([
-    { match: /\/wp-json\/derma-crm\/v1\/order\/price$/, reply: { json: { total: 12.5 } } },
+    { match: /\/wp-json\/roveki\/v1\/order\/price$/, reply: { json: { total: 12.5 } } },
   ]);
 
   const res = await channel.wpAction("price_order", "order/price", { items: [] }, {
@@ -97,7 +97,7 @@ test("a READ-ONLY command still runs with the write master switch off", async ()
   assert.equal(res.ok, true, "read-only command goes out with writes disabled");
   assert.equal(stub.calls.length, 1);
   // Every other guard still applies — this is not an unsigned back door.
-  assert.match(stub.calls[0].headers["x-derma-signature"] ?? "", /^sha256=/, "still signed");
+  assert.match(stub.calls[0].headers["x-roveki-signature"] ?? "", /^sha256=/, "still signed");
 
   // …and the same environment must still refuse an actual write.
   await assert.rejects(
@@ -188,7 +188,7 @@ test("when fully capable: signs the raw body and POSTs to the plugin route", asy
   await makeCapable();
   let stub: FetchStub | null = null;
   stub = installFetchStub([
-    { match: /\/wp-json\/derma-crm\/v1\/order$/, reply: { status: 200, json: { order_id: 4321, order_number: "4321", pay_url: `${SITE}/checkout/order-pay/4321` } } },
+    { match: /\/wp-json\/roveki\/v1\/order$/, reply: { status: 200, json: { order_id: 4321, order_number: "4321", pay_url: `${SITE}/checkout/order-pay/4321` } } },
   ]);
 
   const payload = { draftId: 7, items: [{ product_id: 9, quantity: 2 }] };
@@ -200,17 +200,17 @@ test("when fully capable: signs the raw body and POSTs to the plugin route", asy
   assert.equal(stub.calls.length, 1);
   const call = stub.calls[0];
   assert.equal(call.method, "POST");
-  assert.equal(call.url, `${SITE}/wp-json/derma-crm/v1/order`);
+  assert.equal(call.url, `${SITE}/wp-json/roveki/v1/order`);
 
   // The command is stamped with a send time (replay guard), so recompute the
   // expected signature from the ACTUAL sent body: HMAC-SHA256 over the DOMAIN-
   // TAGGED message (tag + raw body) with the paired secret — never the bare body.
   const rawSent = JSON.stringify(call.body);
   const expected =
-    "sha256=" + createHmac("sha256", SECRET).update(`derma:create_order:v1:${rawSent}`).digest("hex");
-  assert.equal(call.headers["x-derma-signature"], expected, "body (with send timestamp) is signed, domain-tagged");
+    "sha256=" + createHmac("sha256", SECRET).update(`roveki:create_order:v1:${rawSent}`).digest("hex");
+  assert.equal(call.headers["x-roveki-signature"], expected, "body (with send timestamp) is signed, domain-tagged");
   assert.equal(typeof (call.body as { _ts?: unknown })._ts, "number", "command carries a send timestamp for the replay guard");
-  assert.equal(call.headers["x-derma-key"], "sk_live", "carries the site identity header");
+  assert.equal(call.headers["x-roveki-key"], "sk_live", "carries the site identity header");
 });
 
 test("commands go to the ADMIN-CONFIGURED store URL, never the URL the check-in reported", async () => {
@@ -220,12 +220,12 @@ test("commands go to the ADMIN-CONFIGURED store URL, never the URL the check-in 
   // for the real store — must still go to the configured store.
   await checkIn({ siteUrl: "https://evil.example" });
   const stub = installFetchStub([
-    { match: /\/wp-json\/derma-crm\/v1\/order$/, reply: { status: 200, json: { order_id: 1 } } },
+    { match: /\/wp-json\/roveki\/v1\/order$/, reply: { status: 200, json: { order_id: 1 } } },
   ]);
 
   await channel.wpAction("create_order", "order", { draftId: 1 }, { minPluginVersion: "1.8.0" });
 
   assert.equal(stub.calls.length, 1);
-  assert.equal(stub.calls[0].url, `${SITE}/wp-json/derma-crm/v1/order`);
+  assert.equal(stub.calls[0].url, `${SITE}/wp-json/roveki/v1/order`);
   assert.ok(!stub.calls[0].url.includes("evil.example"), "never posts a signed write to a reported URL");
 });

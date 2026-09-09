@@ -23,7 +23,7 @@ before(async () => {
   ({ pg } = await installTestDb());
   await pg.query("SET TIME ZONE 'UTC'");
   // Install the DB holder BEFORE importing the modules under test — their
-  // getClient()/getDb() calls capture globalThis.__dermaDb at import time.
+  // getClient()/getDb() calls capture globalThis.__rovekiDb at import time.
   contacts = await import("../crm/contacts");
   submit = await import("./submit");
 });

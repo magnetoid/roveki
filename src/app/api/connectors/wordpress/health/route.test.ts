@@ -38,10 +38,10 @@ function healthReq(over: Record<string, unknown> = {}): NextRequest {
 /** A check-in signed with the paired secret — what only the real plugin can send. */
 function signedReq(secret: string, payload: Record<string, unknown>): NextRequest {
   const body = JSON.stringify(payload);
-  const sig = "sha256=" + createHmac("sha256", secret).update(`derma:health:v1:${body}`).digest("hex");
+  const sig = "sha256=" + createHmac("sha256", secret).update(`roveki:health:v1:${body}`).digest("hex");
   return new Request(`https://crm.test/api/connectors/wordpress/health?key=${SITE_KEY}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-derma-signature": sig },
+    headers: { "content-type": "application/json", "x-roveki-signature": sig },
     body,
   }) as unknown as NextRequest;
 }

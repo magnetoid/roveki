@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const base = await publicBaseUrl();
   return NextResponse.json({
     version: WORDPRESS_PLUGIN_VERSION,
-    slug: "derma-crm-connector",
+    slug: "roveki-connector",
     download_url: `${base}/api/connectors/wordpress/plugin?key=${encodeURIComponent(auth.key)}`,
   });
 }

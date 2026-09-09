@@ -15,7 +15,7 @@ import type { CompaniesHouseMatch, ProspectEmail, ProspectEnrichment } from "@/l
 
 const FETCH_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 600_000;
-const UA = "Mozilla/5.0 (compatible; DermaCRM-LeadFinder/1.0)";
+const UA = "Mozilla/5.0 (compatible; Roveki-LeadFinder/1.0)";
 
 /** hostname without www., or null when the URL is unparseable. */
 export function domainFromWebsite(website: string | null | undefined): string | null {

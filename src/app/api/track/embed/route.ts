@@ -13,14 +13,14 @@ const SNIPPET = `(function () {
   var s = document.currentScript;
   var KEY = (s && s.getAttribute('data-key')) || '';
   var BASE = '__BASE__';
-  if (!KEY) { console.warn('[derma-track] missing data-key on the script tag'); return; }
+  if (!KEY) { console.warn('[roveki-track] missing data-key on the script tag'); return; }
   try { if (navigator.doNotTrack == '1' || window.doNotTrack == '1') return; } catch (e) {}
 
-  var VID = localStorage.getItem('derma_vid');
-  if (!VID) { VID = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('derma_vid', VID); }
-  var EMAIL = localStorage.getItem('derma_email') || null;
+  var VID = localStorage.getItem('roveki_vid');
+  if (!VID) { VID = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('roveki_vid', VID); }
+  var EMAIL = localStorage.getItem('roveki_email') || null;
 
-  // Plugin-signed hourly token (window.__dermaCrmTrack). Full-page caches freeze
+  // Plugin-signed hourly token (window.__rovekiTrack). Full-page caches freeze
   // the inline copy in the HTML and the CRM only accepts the current hour ±1, so
   // when the copy is stale (cached page / long-lived tab) refresh it from the
   // store's uncacheable admin-ajax endpoint before sending. Pages with NO token
@@ -29,7 +29,7 @@ const SNIPPET = `(function () {
   function tokenBucket() { return Math.floor(Date.now() / 3600000); }
   function tokenFresh(tk) { return tk && tk.ts && Math.abs(Number(tk.tt) - tokenBucket()) <= 1; }
   function withToken(cb) {
-    var tk = window.__dermaCrmTrack;
+    var tk = window.__rovekiTrack;
     // While unloading, send immediately — an async refresh would lose the event
     // entirely; a stale token at worst loses just this one under enforcement.
     var hidden = false;
@@ -37,8 +37,8 @@ const SNIPPET = `(function () {
     if (!tk || tokenFresh(tk) || TK_BUSY || hidden || typeof fetch !== 'function') { cb(); return; }
     TK_BUSY = true;
     try {
-      fetch('/wp-admin/admin-ajax.php?action=derma_crm_track_token').then(function (r) { return r.json(); }).then(function (d) {
-        if (d && d.ts) { window.__dermaCrmTrack = d; }
+      fetch('/wp-admin/admin-ajax.php?action=roveki_track_token').then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.ts) { window.__rovekiTrack = d; }
         TK_BUSY = false; cb();
       }).catch(function () { TK_BUSY = false; cb(); });
     } catch (e) { TK_BUSY = false; cb(); }
@@ -47,7 +47,7 @@ const SNIPPET = `(function () {
     data.visitorId = VID; data.email = EMAIL; data.url = location.href; data.referrer = document.referrer;
     withToken(function () {
       try {
-        var TK = window.__dermaCrmTrack;
+        var TK = window.__rovekiTrack;
         if (TK && TK.ts) { data.tt = Number(TK.tt); data.ts = TK.ts; }
         var body = JSON.stringify(data);
         if (navigator.sendBeacon) { navigator.sendBeacon(BASE + '/api/track?key=' + encodeURIComponent(KEY), body); return; }
@@ -57,12 +57,12 @@ const SNIPPET = `(function () {
   }
   function track(type, props) { props = props || {}; props.type = type; post(props); }
   function identify(email) {
-    if (email && email.indexOf('@') > 0 && email !== EMAIL) { EMAIL = email; localStorage.setItem('derma_email', email); track('identify', {}); }
+    if (email && email.indexOf('@') > 0 && email !== EMAIL) { EMAIL = email; localStorage.setItem('roveki_email', email); track('identify', {}); }
   }
-  window.derma = function (cmd, a, b) { if (cmd === 'identify') identify(a); else if (cmd === 'track') track(a, b); };
+  window.roveki = function (cmd, a, b) { if (cmd === 'identify') identify(a); else if (cmd === 'track') track(a, b); };
 
   // ---- presence heartbeat (who's online / what page they're on) ----
-  var USER = (window.__dermaCrmUser && typeof window.__dermaCrmUser === 'object') ? window.__dermaCrmUser : null;
+  var USER = (window.__rovekiUser && typeof window.__rovekiUser === 'object') ? window.__rovekiUser : null;
   function heartbeat() {
     try {
       if (document.visibilityState === 'hidden') return;
@@ -78,7 +78,7 @@ const SNIPPET = `(function () {
 
   // ---- product view: authoritative Woo data (plugin-injected) → JSON-LD → body-class ----
   function detectProduct() {
-    var wp = window.__dermaCrmProduct;
+    var wp = window.__rovekiProduct;
     if (wp && wp.id) {
       track('product_view', { productId: parseInt(wp.id, 10) || undefined, name: wp.name, value: wp.price ? parseFloat(wp.price) : undefined, meta: wp.currency ? { currency: wp.currency } : undefined });
       return;
@@ -109,7 +109,7 @@ const SNIPPET = `(function () {
 
   // ---- conversion: authoritative Woo order (plugin-injected) → DOM/URL fallback ----
   function detectConversion() {
-    var wo = window.__dermaCrmOrder;
+    var wo = window.__rovekiOrder;
     if (wo && wo.id) {
       track('checkout', { value: (wo.total != null) ? parseFloat(wo.total) : undefined, name: 'Order #' + wo.id, meta: { orderId: wo.id, currency: wo.currency, items: wo.items } });
       return;
@@ -178,10 +178,10 @@ const SNIPPET = `(function () {
   // ---- popups ----
   fetch(BASE + '/api/track/popups?key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); }).then(function (d) {
     var list = (d && d.popups) || []; if (!list.length) return;
-    var shownKey = 'derma_popups_shown';
+    var shownKey = 'roveki_popups_shown';
     var shown = JSON.parse(localStorage.getItem(shownKey) || '{}');
-    var visits = parseInt(localStorage.getItem('derma_visits') || '0', 10) + 1;
-    localStorage.setItem('derma_visits', String(visits));
+    var visits = parseInt(localStorage.getItem('roveki_visits') || '0', 10) + 1;
+    localStorage.setItem('roveki_visits', String(visits));
     function el(tag, style) { var e = document.createElement(tag); if (style) e.setAttribute('style', style); return e; }
     // Only allow safe link schemes — reject javascript:/data: etc. on the CTA href.
     function safeUrl(u) { u = String(u || '#'); return /^(https?:|mailto:|tel:|#)/i.test(u) ? u : '#'; }
@@ -215,7 +215,7 @@ const SNIPPET = `(function () {
       else if (p.trigger === 'nth_visit') { if (visits >= (v || 2)) render(p); }
       else if (p.trigger === 'scroll') { var done = false; window.addEventListener('scroll', function () { if (done) return; var pct = (window.scrollY + window.innerHeight) / document.body.scrollHeight * 100; if (pct >= (v || 50)) { done = true; render(p); } }); }
       else if (p.trigger === 'exit_intent') { document.addEventListener('mouseout', function (e) { if (e.clientY <= 0) render(p); }); }
-      else if (p.trigger === 'cart_value') { if (window.dermaCartTotal && window.dermaCartTotal >= (v || 0)) render(p); }
+      else if (p.trigger === 'cart_value') { if (window.rovekiCartTotal && window.rovekiCartTotal >= (v || 0)) render(p); }
       else { render(p); }
     });
   }).catch(function () {});

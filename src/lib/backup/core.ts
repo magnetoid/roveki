@@ -525,7 +525,7 @@ export async function runBackup(
       await db.delete(backupRuns).where(eq(backupRuns.id, run.id));
       return null;
     }
-    // White-label: archives carry the workspace's brand slug ("derma" when unset).
+    // White-label: archives carry the workspace's brand slug ("roveki" when unset).
     const filename = `${await brandFileSlug()}-database-${effectiveType}-${fileStamp(archive.createdAt)}${archive.partial ? "-partial" : ""}.json.gz`;
     // Level 6: near-identical ratio to 9 on JSON at a fraction of the CPU time.
     const gz = gzipSync(Buffer.from(JSON.stringify(archive)), { level: 6 });

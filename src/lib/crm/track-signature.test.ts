@@ -6,7 +6,7 @@ import { WORDPRESS_PLUGIN_VERSION, renderPluginPhp } from "@/lib/connectors/word
 /**
  * Signed tracking tokens (P1 backlog: /api/track was gated only by the
  * PUBLISHABLE site key). The WP plugin injects an hourly HMAC token
- * (window.__dermaCrmTrack), the embed echoes it as tt/ts, and the route
+ * (window.__rovekiTrack), the embed echoes it as tt/ts, and the route
  * refuses unsigned events once the admin turns enforcement on. Enforcement
  * is graceful-off: default accepts everything (older plugins keep working),
  * and an unpaired workspace (no push secret) is never blocked.
@@ -163,19 +163,19 @@ test("plugin injects the hourly token, gated on the paired secret; embed forward
     sync: true,
     version: WORDPRESS_PLUGIN_VERSION,
   });
-  assert.match(php, /__dermaCrmTrack/, "token global injected");
+  assert.match(php, /__rovekiTrack/, "token global injected");
   assert.match(php, /hash_hmac\('sha256', 'track:' \. \$tb, \$secret\)/, "HMAC over the hour bucket");
-  assert.match(php, /get_option\('derma_crm_push_secret'/, "secret read server-side from the WP option");
-  assert.ok(php.indexOf("__dermaCrmTrack") < php.indexOf("/api/track/embed"), "token injected before the embed loads");
+  assert.match(php, /get_option\('roveki_push_secret'/, "secret read server-side from the WP option");
+  assert.ok(php.indexOf("__rovekiTrack") < php.indexOf("/api/track/embed"), "token injected before the embed loads");
   // Cache-proof refresh endpoint: page caches freeze the inline token, so the
   // plugin must expose an UNCACHEABLE admin-ajax token route for the embed.
-  assert.match(php, /wp_ajax_nopriv_derma_crm_track_token/, "public ajax token endpoint registered");
+  assert.match(php, /wp_ajax_nopriv_roveki_track_token/, "public ajax token endpoint registered");
   assert.match(php, /nocache_headers\(\);/, "token endpoint is uncacheable");
 
   const embed = await import("@/app/api/track/embed/route");
   const snippet = await (await embed.GET(new Request("https://crm.test/api/track/embed"))).text();
-  assert.match(snippet, /__dermaCrmTrack/, "embed reads the token");
+  assert.match(snippet, /__rovekiTrack/, "embed reads the token");
   assert.match(snippet, /data\.tt = Number\(TK\.tt\); data\.ts = TK\.ts;/, "embed forwards tt/ts on every event");
-  assert.match(snippet, /admin-ajax\.php\?action=derma_crm_track_token/, "embed refreshes a stale token from admin-ajax");
+  assert.match(snippet, /admin-ajax\.php\?action=roveki_track_token/, "embed refreshes a stale token from admin-ajax");
   assert.match(snippet, /Math\.abs\(Number\(tk\.tt\) - tokenBucket\(\)\) <= 1/, "staleness check mirrors the server's ±1 window");
 });

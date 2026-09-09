@@ -26,7 +26,7 @@ async function systemUserId(): Promise<number | null> {
 /** Who a write is attributed to. verifyToken stamps `clientId = "user:<id>"` for
  * a PERSONAL key — attribute the note/task/tag to that user (the whole point of
  * per-user keys: real audit trails + task ownership). The global workspace key
- * (`derma-crm`) has no owner, so it falls back to the first admin. Re-checks the
+ * (`roveki`) has no owner, so it falls back to the first admin. Re-checks the
  * user is still active (the key could have been revoked since the client
  * connected). */
 async function actingUserId(extra: { authInfo?: { clientId?: string } }): Promise<number | null> {
@@ -229,7 +229,7 @@ async function verifyToken(_req: Request, bearer?: string) {
   // Global key (Settings → API) — the original org-wide token.
   const key = (await getCredentials()).mcpApiKey;
   if (secretsMatch(bearer, key)) {
-    return { token: bearer, clientId: "derma-crm", scopes };
+    return { token: bearer, clientId: "roveki", scopes };
   }
   // Personal key ("mcp_…", generated in Settings → Account) — one per user,
   // revocable individually without rotating everyone's access. Gated by the

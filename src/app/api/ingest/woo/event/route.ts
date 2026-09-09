@@ -21,10 +21,10 @@ export const maxDuration = 60;
  * `{event, id}` the moment a Woo order (or, later, a customer) changes; we pull
  * the AUTHORITATIVE record from the Woo REST API by that id and upsert it — never
  * trusting a pushed payload, so a forged trigger can only cause a bounded fetch of
- * a real record (or a 404), never inject fake data (charter: derma only GETs Woo).
+ * a real record (or a 404), never inject fake data (charter: Roveki only GETs Woo).
  *
  * Auth: the publishable site key (constant-time), PLUS — once the plugin has paired
- * and a `wordpressPushSecret` is stored — an `X-Derma-Signature: sha256=HMAC(secret,
+ * and a `wordpressPushSecret` is stored — an `X-Roveki-Signature: sha256=HMAC(secret,
  * rawBody)` (defense-in-depth against amplification). Pre-pairing (no secret yet)
  * we accept, bounded by the rate limit + the authoritative pull.
  *
@@ -161,7 +161,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   // Once paired, require a valid HMAC signature over the raw body.
   const secret = await getWordpressPushSecret();
   if (secret) {
-    const sig = req.headers.get("x-derma-signature") ?? "";
+    const sig = req.headers.get("x-roveki-signature") ?? "";
     const expected = "sha256=" + createHmac("sha256", secret).update(raw).digest("hex");
     if (!secretsMatch(sig, expected)) return NextResponse.json({ error: "bad signature" }, { status: 401 });
   }

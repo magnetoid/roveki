@@ -2,7 +2,7 @@
  * Starter landing-page templates loaded into the GrapesJS editor on first open.
  * Each is plain HTML + CSS (the editor's setComponents/setStyle). Every template
  * contains the fixed lead-form markup the runtime + submit endpoint agree on:
- *   form[data-derma-lead-form] with inputs name=name|email|phone|company|message,
+ *   form[data-roveki-lead-form] with inputs name=name|email|phone|company|message,
  *   a consent checkbox (name=consent), and a hidden honeypot (name=website).
  * Keep field names in sync with runtime.ts + /api/public/landing/submit.
  */
@@ -17,7 +17,7 @@ export interface LandingTemplate {
 
 /** The canonical lead-capture form — reused across templates + the editor block. */
 export const LEAD_FORM_HTML = `
-  <form data-derma-lead-form class="dl-form">
+  <form data-roveki-lead-form class="dl-form">
     <div class="dl-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <input class="dl-input" type="text" name="name" placeholder="Your name">
     <input class="dl-input" type="email" name="email" placeholder="Email address" required>

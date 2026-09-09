@@ -83,8 +83,8 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
   const [confirmRegen, setConfirmRegen] = useState(false);
 
   const swUrl = `${base}/api/push/sw.js`;
-  const scriptTag = `<script src="${base}/api/push/embed" data-sw="/derma-push-sw.js" async></script>`;
-  const buttonExample = `<button onclick="dermaPush.subscribe()">🔔 Get stock alerts</button>`;
+  const scriptTag = `<script src="${base}/api/push/embed" data-sw="/roveki-push-sw.js" async></script>`;
+  const buttonExample = `<button onclick="rovekiPush.subscribe()">🔔 Get stock alerts</button>`;
 
   async function generateKeys(force = false) {
     setBusy(true);
@@ -367,8 +367,8 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
           <li>
             <div className="mb-1.5 font-medium">1. Host the service worker at your site root</div>
             <p className="mb-2 text-muted-foreground">
-              Save this file as <code className="rounded bg-muted px-1">derma-push-sw.js</code> in your website root, so it loads at{" "}
-              <code className="rounded bg-muted px-1">https://dermadirect.co.uk/derma-push-sw.js</code>. Copy it from:
+              Save this file as <code className="rounded bg-muted px-1">roveki-push-sw.js</code> in your website root, so it loads at{" "}
+              <code className="rounded bg-muted px-1">https://dermadirect.co.uk/roveki-push-sw.js</code>. Copy it from:
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <a href={swUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">

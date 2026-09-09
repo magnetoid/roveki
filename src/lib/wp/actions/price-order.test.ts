@@ -19,7 +19,7 @@ import { priceOrderWithStore, WP_PRICE_ORDER_MIN_PLUGIN_VERSION } from "./price-
  */
 
 const SITE = "https://shop.example.com";
-const PRICE_ROUTE = /\/wp-json\/derma-crm\/v1\/order\/price$/;
+const PRICE_ROUTE = /\/wp-json\/roveki\/v1\/order\/price$/;
 
 let settings: typeof import("@/lib/settings");
 

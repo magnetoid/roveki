@@ -130,7 +130,7 @@ async function makeCapable() {
 test("createWooOrderFromDraft returns the store order id + pay-link on success", async () => {
   await makeCapable();
   installFetchStub([
-    { match: /\/wp-json\/derma-crm\/v1\/order$/, reply: { status: 200, json: { order_id: 8899, order_number: "8899", pay_url: `${SITE}/pay/8899` } } },
+    { match: /\/wp-json\/roveki\/v1\/order$/, reply: { status: 200, json: { order_id: 8899, order_number: "8899", pay_url: `${SITE}/pay/8899` } } },
   ]);
   // Catalogue-only draft (mixed drafts are refused — see has_custom_lines).
   const catalogueOnly = draft({

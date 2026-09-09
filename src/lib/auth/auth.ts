@@ -10,12 +10,12 @@
  * Password hashing + the users table live in lib/users.ts (server-only).
  */
 
-export const SESSION_COOKIE = "derma_session";
+export const SESSION_COOKIE = "roveki_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days, in seconds
 
 // A short-lived token issued after the password step passes but before the TOTP
 // step, for accounts with MFA on. It is NOT a session and grants no access.
-export const MFA_COOKIE = "derma_mfa";
+export const MFA_COOKIE = "roveki_mfa";
 export const MFA_CHALLENGE_MAX_AGE = 5 * 60; // 5 minutes, in seconds
 
 const encoder = new TextEncoder();
@@ -72,7 +72,7 @@ function secret(): string {
   if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
     throw new Error("AUTH_SECRET is not set — refusing to sign/verify sessions in production.");
   }
-  return "derma-dev-secret-change-me";
+  return "roveki-dev-secret-change-me";
 }
 
 export interface SessionPayload {

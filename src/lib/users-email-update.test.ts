@@ -13,7 +13,7 @@ let mod: typeof import("./auth/users");
 
 before(async () => {
   // Install the shared real-migration fixture (every table exists) BEFORE
-  // importing the module under test — users.ts captures the __dermaDb holder.
+  // importing the module under test — users.ts captures the __rovekiDb holder.
   await installTestDb();
   mod = await import("./auth/users");
 });

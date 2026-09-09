@@ -34,7 +34,7 @@ const TRIGGERS = [
   { value: "scroll", label: "Scroll depth", unit: "%", hint: "Show after scrolling N% of the page", def: "50" },
   { value: "exit_intent", label: "Exit intent", unit: "", hint: "Show when the cursor moves to leave the tab", def: "" },
   { value: "nth_visit", label: "Nth visit", unit: "visit #", hint: "Show on the visitor's Nth visit", def: "2" },
-  { value: "cart_value", label: "Cart value", unit: "£ ≥", hint: "Show when cart total ≥ £N (needs window.dermaCartTotal)", def: "100" },
+  { value: "cart_value", label: "Cart value", unit: "£ ≥", hint: "Show when cart total ≥ £N (needs window.rovekiCartTotal)", def: "100" },
 ];
 const triggerMeta = (v: string) => TRIGGERS.find((t) => t.value === v) ?? TRIGGERS[0];
 

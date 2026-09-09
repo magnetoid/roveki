@@ -61,7 +61,7 @@ function makeReq(bodyObj: unknown, opts: { key?: string | null; sig?: string } =
   const key = opts.key === undefined ? SITE_KEY : opts.key;
   const url = "https://crm.test/api/ingest/woo/event" + (key !== null ? `?key=${encodeURIComponent(key)}` : "");
   const headers: Record<string, string> = { "content-type": "application/json" };
-  if (opts.sig) headers["x-derma-signature"] = opts.sig;
+  if (opts.sig) headers["x-roveki-signature"] = opts.sig;
   return new Request(url, { method: "POST", headers, body: JSON.stringify(bodyObj) }) as unknown as NextRequest;
 }
 
@@ -174,7 +174,7 @@ test("once paired, a valid HMAC signature is accepted and upserts", async () => 
   // Sign the exact bytes the handler will read.
   const req = new Request(`https://crm.test/api/ingest/woo/event?key=${SITE_KEY}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-derma-signature": sign(PUSH_SECRET, body) },
+    headers: { "content-type": "application/json", "x-roveki-signature": sign(PUSH_SECRET, body) },
     body,
   }) as unknown as NextRequest;
   const res = await route.POST(req);

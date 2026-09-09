@@ -63,7 +63,7 @@ export default async function PublicLandingPage(props: {
   // rather than whichever origin served the page (gap #19). Relative fallback.
   const base = await publicBaseUrl();
   const submitUrl = base ? `${base}/api/public/landing/submit` : "/api/public/landing/submit";
-  const bootstrap = `window.__dermaLanding=${JSON.stringify({ pageId: page.id, submitUrl })};`;
+  const bootstrap = `window.__rovekiLanding=${JSON.stringify({ pageId: page.id, submitUrl })};`;
 
   return (
     <>
@@ -79,7 +79,7 @@ export default async function PublicLandingPage(props: {
           <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
           <script
             dangerouslySetInnerHTML={{
-              __html: `document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('form[data-derma-lead-form]').forEach(function(f){if(f.querySelector('.cf-turnstile'))return;var d=document.createElement('div');d.className='cf-turnstile';d.setAttribute('data-sitekey',${JSON.stringify(turnstile.siteKey)});var b=f.querySelector('[type=submit],button');f.insertBefore(d,b);});});`,
+              __html: `document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('form[data-roveki-lead-form]').forEach(function(f){if(f.querySelector('.cf-turnstile'))return;var d=document.createElement('div');d.className='cf-turnstile';d.setAttribute('data-sitekey',${JSON.stringify(turnstile.siteKey)});var b=f.querySelector('[type=submit],button');f.insertBefore(d,b);});});`,
             }}
           />
         </>

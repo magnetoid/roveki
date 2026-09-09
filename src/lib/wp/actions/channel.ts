@@ -142,7 +142,7 @@ export interface WpActionOptions {
  * Send a signed write command to the plugin. Throws `WpActionUnavailable` when the
  * transport isn't usable (never falls back to unsigned — this is a write). Signs
  * the exact raw JSON body with the paired secret and POSTs to
- * `${siteUrl}/wp-json/derma-crm/v1/${path}`. Returns the parsed response; callers
+ * `${siteUrl}/wp-json/roveki/v1/${path}`. Returns the parsed response; callers
  * are responsible for auditing the mutation.
  */
 export async function wpAction(
@@ -174,18 +174,18 @@ export async function wpAction(
   // body. The plugin serves a PUBLIC hourly tracking token HMAC'd with the same
   // secret; without this tag that public token would be a valid signature for a
   // crafted body, letting an unauthenticated caller satisfy the write gate. The
-  // plugin verifier recomputes over the identical `derma:<action>:v1:` + body.
-  const signedMessage = `derma:${action}:v1:${raw}`;
+  // plugin verifier recomputes over the identical `roveki:<action>:v1:` + body.
+  const signedMessage = `roveki:${action}:v1:${raw}`;
   const sig = "sha256=" + createHmac("sha256", secret).update(signedMessage).digest("hex");
   const key = await chatWidgetKey();
-  const url = `${check.siteUrl.replace(/\/+$/, "")}/wp-json/derma-crm/v1/${path}`;
+  const url = `${check.siteUrl.replace(/\/+$/, "")}/wp-json/roveki/v1/${path}`;
 
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "X-Derma-Signature": sig,
-      ...(key ? { "X-Derma-Key": key } : {}),
+      "X-Roveki-Signature": sig,
+      ...(key ? { "X-Roveki-Key": key } : {}),
     },
     body: raw,
     signal: AbortSignal.timeout(15_000),

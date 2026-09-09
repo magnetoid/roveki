@@ -60,20 +60,20 @@ export interface PushResult {
 /** Namespaced custom properties written to each Omnisend contact. */
 function propertiesFor(m: Member): Record<string, unknown> {
   const props: Record<string, unknown> = {
-    derma_rfm_segment: m.rfmSegment,
-    derma_rfm_score: m.rfmScore,
-    derma_lifecycle_stage: m.lifecycleStage,
-    derma_frequency_band: m.frequencyBand,
-    derma_orders_count: m.ordersCount,
-    derma_total_spent_ex_vat: m.totalSpent != null ? Number(m.totalSpent) : null,
-    derma_clv_ex_vat: m.clv != null ? Number(m.clv) : null,
-    derma_recency_days: m.recencyDays,
-    derma_avg_interval_days: m.medianInterpurchaseDays != null ? Number(m.medianInterpurchaseDays) : null,
-    derma_predicted_next_order: m.predictedNextOrderAt
+    roveki_rfm_segment: m.rfmSegment,
+    roveki_rfm_score: m.rfmScore,
+    roveki_lifecycle_stage: m.lifecycleStage,
+    roveki_frequency_band: m.frequencyBand,
+    roveki_orders_count: m.ordersCount,
+    roveki_total_spent_ex_vat: m.totalSpent != null ? Number(m.totalSpent) : null,
+    roveki_clv_ex_vat: m.clv != null ? Number(m.clv) : null,
+    roveki_recency_days: m.recencyDays,
+    roveki_avg_interval_days: m.medianInterpurchaseDays != null ? Number(m.medianInterpurchaseDays) : null,
+    roveki_predicted_next_order: m.predictedNextOrderAt
       ? new Date(m.predictedNextOrderAt).toISOString()
       : null,
-    derma_reorder_status: m.reorderStatus,
-    derma_cohort_month: m.cohortMonth,
+    roveki_reorder_status: m.reorderStatus,
+    roveki_cohort_month: m.cohortMonth,
   };
   // Drop null/undefined so we never wipe unrelated data.
   for (const k of Object.keys(props)) if (props[k] == null) delete props[k];

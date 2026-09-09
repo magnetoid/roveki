@@ -636,7 +636,7 @@ function CanvasBuilderInner({
             // Always a light drawing surface (white canvas + grey dots), even when
             // the app is in dark mode — the canvas reads as a whiteboard, not a
             // dark editor. Node cards + side panel keep the app theme.
-            className="derma-flow !bg-white"
+            className="roveki-flow !bg-white"
           >
             <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />
             <Controls showInteractive={false} position="bottom-left" />

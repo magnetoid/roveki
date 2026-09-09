@@ -1,15 +1,15 @@
 /*
- * App theme for the automation canvas (React Flow v12). Scoped to `.derma-flow`
+ * App theme for the automation canvas (React Flow v12). Scoped to `.roveki-flow`
  * (added to the <ReactFlow> element) so the stock Controls / MiniMap / edges
  * match the app's tokens and track light/dark. Import after the React Flow CSS.
  */
-.derma-flow .react-flow__controls {
+.roveki-flow .react-flow__controls {
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) - 0.2rem);
   overflow: hidden;
   box-shadow: 0 2px 10px -3px rgb(0 0 0 / 0.15);
 }
-.derma-flow .react-flow__controls-button {
+.roveki-flow .react-flow__controls-button {
   background-color: var(--card);
   border-bottom: 1px solid var(--border);
   color: var(--muted-foreground);
@@ -17,45 +17,45 @@
   height: 26px;
   transition: background-color 0.15s, color 0.15s;
 }
-.derma-flow .react-flow__controls-button:hover {
+.roveki-flow .react-flow__controls-button:hover {
   background-color: var(--muted);
   color: var(--foreground);
 }
-.derma-flow .react-flow__controls-button svg {
+.roveki-flow .react-flow__controls-button svg {
   fill: currentColor;
 }
 
-.derma-flow .react-flow__minimap {
+.roveki-flow .react-flow__minimap {
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) - 0.2rem);
   overflow: hidden;
 }
-.derma-flow .react-flow__minimap-mask {
+.roveki-flow .react-flow__minimap-mask {
   fill: color-mix(in srgb, var(--muted-foreground) 16%, transparent);
   stroke: none;
 }
 
-.derma-flow .react-flow__attribution {
+.roveki-flow .react-flow__attribution {
   background: transparent;
   color: var(--muted-foreground);
   font-size: 9px;
 }
 
 /* Edge affordances: the drag-to-connect line + selected edge + branch labels. */
-.derma-flow .react-flow__connection-path {
+.roveki-flow .react-flow__connection-path {
   stroke: var(--primary);
   stroke-width: 2;
 }
-.derma-flow .react-flow__edge.selected .react-flow__edge-path,
-.derma-flow .react-flow__edge:focus .react-flow__edge-path {
+.roveki-flow .react-flow__edge.selected .react-flow__edge-path,
+.roveki-flow .react-flow__edge:focus .react-flow__edge-path {
   stroke: var(--primary);
 }
-.derma-flow .react-flow__edge-text {
+.roveki-flow .react-flow__edge-text {
   fill: var(--foreground);
   font-size: 10px;
   font-weight: 600;
 }
-.derma-flow .react-flow__edge-textbg {
+.roveki-flow .react-flow__edge-textbg {
   fill: var(--card);
 }

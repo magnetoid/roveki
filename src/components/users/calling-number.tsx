@@ -6,7 +6,7 @@ import { RiSaveLine, RiLoader4Line } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const OPERATOR_PHONE_KEY = "derma-operator-phone";
+const OPERATOR_PHONE_KEY = "roveki-operator-phone";
 
 /** Your own phone for click-to-call ("your phone rings first"). Saved per-user
  * server-side so it follows you across devices; also mirrored into localStorage

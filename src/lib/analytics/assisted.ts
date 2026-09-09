@@ -5,7 +5,7 @@
  *
  * "Assisted" is anchored on the CRM-side link, NOT the store: an order is assisted
  * iff a matching `order_drafts` row exists (`order_drafts.woo_order_id = o.id`,
- * 1:1 via the partial unique index). The `_derma_draft_id` order meta is not
+ * 1:1 via the partial unique index). The `_roveki_draft_id` order meta is not
  * synced, so this join is the authoritative signal. Paid/revenue/window follow the
  * shared analytics convention (config paid statuses, inc-VAT `total`, London-day
  * window via `winArgs`), so figures reconcile with the rest of the analytics page.

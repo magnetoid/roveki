@@ -5,7 +5,7 @@
 export const dynamic = "force-static";
 
 const SW = `/* Roveki service worker */
-const CACHE = 'derma-app-v1';
+const CACHE = 'roveki-app-v1';
 const PRECACHE = ['/offline', '/icons/icon-192.png', '/icons/badge-96.png'];
 
 self.addEventListener('install', (event) => {

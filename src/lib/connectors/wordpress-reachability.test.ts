@@ -10,7 +10,7 @@
  * order-received PII leak, a coupon-clearing overcharge — looked shipped.
  *
  * Eyeballing did not catch it because the plugin's OWN calls are literal
- * `DERMA_CRM_APP . '/api/…'` strings in the generated PHP, easy to scan and all
+ * `ROVEKI_APP . '/api/…'` strings in the generated PHP, easy to scan and all
  * correctly listed. The download URL appears in neither the PHP nor the proxy —
  * it is minted by one route and consumed by WordPress core.
  *
@@ -59,7 +59,7 @@ function pluginSource(): string {
 
 test("every endpoint the plugin's PHP calls is reachable without a session", () => {
   const php = pluginSource();
-  const paths = [...php.matchAll(/DERMA_CRM_APP\s*\.\s*'(\/[^'?]+)/g)].map((m) => m[1]);
+  const paths = [...php.matchAll(/ROVEKI_APP\s*\.\s*'(\/[^'?]+)/g)].map((m) => m[1]);
   assert.ok(paths.length >= 5, `expected the plugin to call several CRM endpoints, found ${paths.length}`);
 
   const blocked = [...new Set(paths)].filter((p) => !isPublicPath(p));

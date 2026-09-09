@@ -6,7 +6,7 @@ import { RiCloseLine, RiLoader4Line, RiPhoneLine, RiSearchLine } from "@/lib/ico
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 
-const OPERATOR_PHONE_KEY = "derma-operator-phone";
+const OPERATOR_PHONE_KEY = "roveki-operator-phone";
 
 interface CustomerResult {
   customerKey: string;

@@ -5,7 +5,7 @@ import { installTestDb, resetTestDb, teardownTestDb } from "@/lib/test/db";
 /**
  * Integration tests for the analytics SQL in deepdive.ts, run against the shared
  * real-migration PGlite fixture injected as the app DB (getClient reads
- * globalThis.__dermaDb lazily). The session is pinned to UTC to match prod
+ * globalThis.__rovekiDb lazily). The session is pinned to UTC to match prod
  * (Neon) — dev PGlite otherwise uses the machine's local tz and would hide
  * timezone bugs. Covers the SQL-side histograms (bounded output) and the
  * acquisition month-bucketing + null-email guard.
