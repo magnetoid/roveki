@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.pgdata
+.torsor
+.vercel
+backups
+docs
+node_modules
+*.md
+!README.md
+.env
+.env.*
+!.env.example
