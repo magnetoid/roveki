@@ -7,7 +7,9 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+# Coolify injects NODE_ENV=production at build time, which would skip
+# Tailwind/ESLint devDependencies Next needs to compile.
+RUN NODE_ENV=development pnpm install --frozen-lockfile
 
 COPY . .
 # This file is pnpm 10+ build-script policy, not a workspace. pnpm 9
