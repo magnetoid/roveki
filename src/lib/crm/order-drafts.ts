@@ -566,6 +566,35 @@ export async function draftOriginForOrders(orderIds: number[]): Promise<Set<numb
   return new Set(rows.map((r) => r.wooOrderId).filter((v): v is number => v != null));
 }
 
+export interface OpenDraftRef {
+  id: number;
+  status: DraftStatus;
+}
+
+/**
+ * The one quote this customer currently has in flight, for a rail that has room
+ * for a single row rather than a board.
+ *
+ * Only `draft` and `sent` count as in flight. `paid`, `cancelled` and `expired`
+ * are settled — surfacing a paid quote beside a live conversation invites a rep
+ * to re-send something the customer already bought — and `sending` is the
+ * transient send-claim, which is a state the UI should never catch mid-flight.
+ *
+ * Newest by `updatedAt`, matching how the drafts board itself orders.
+ */
+export async function latestOpenDraftForCustomer(customerKey: string): Promise<OpenDraftRef | null> {
+  const key = customerKey.trim();
+  if (!key) return null;
+  const db = await getDb();
+  const [row] = await db
+    .select({ id: orderDrafts.id, status: orderDrafts.status })
+    .from(orderDrafts)
+    .where(and(eq(orderDrafts.customerKey, key), inArray(orderDrafts.status, ["draft", "sent"])))
+    .orderBy(desc(orderDrafts.updatedAt))
+    .limit(1);
+  return row ? { id: row.id, status: row.status as DraftStatus } : null;
+}
+
 /* ------------------------- store-order reconciliation ------------------------ */
 
 /** Store statuses that mean the customer paid. Mirrors the analytics config's

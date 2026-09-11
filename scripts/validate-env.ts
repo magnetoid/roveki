@@ -19,9 +19,18 @@ const REQUIRED: { name: string; why: string }[] = [
 ];
 
 // Strongly recommended: features degrade or a security control is weaker without these.
-const RECOMMENDED: { name: string; why: string }[] = [
+// `skipIf` marks a variable the PLATFORM supplies, so we don't nag about a value
+// that is about to be injected anyway — a warning that is always wrong is a
+// warning people learn to scroll past.
+const RECOMMENDED: { name: string; why: string; skipIf?: () => boolean }[] = [
   { name: "CRON_SECRET", why: "authenticates the scheduled /api/cron pipeline; without it the cron auth check can't run." },
-  { name: "APP_URL", why: "the public origin every absolute URL is built from (email links, Twilio callbacks, WordPress plugin embeds). Vercel inferred it from VERCEL_PROJECT_PRODUCTION_URL; on a container nothing does, so unset means those URLs are empty." },
+  {
+    name: "APP_URL",
+    why: "the public origin every absolute URL is built from (email links, Twilio callbacks, WordPress plugin embeds). On a container nothing supplies it, so unset means those URLs are built from an empty string.",
+    // publicAppUrl() falls back to VERCEL_PROJECT_PRODUCTION_URL, so on Vercel
+    // this is already answered. Nothing injects an equivalent in a container.
+    skipIf: () => Boolean(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+  },
 ];
 
 function present(name: string): boolean {
@@ -30,7 +39,7 @@ function present(name: string): boolean {
 }
 
 const missingRequired = REQUIRED.filter((r) => !present(r.name));
-const missingRecommended = RECOMMENDED.filter((r) => !present(r.name));
+const missingRecommended = RECOMMENDED.filter((r) => !present(r.name) && !r.skipIf?.());
 
 for (const r of missingRecommended) {
   console.warn(`⚠ ${r.name} is not set — ${r.why}`);

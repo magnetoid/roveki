@@ -20,11 +20,16 @@
  * sparkline, is a plain inline <svg> polyline rather than a charting library:
  * at 20×56px a Recharts ResponsiveContainer costs a client boundary and a
  * layout pass to draw eleven line segments.
+ *
+ * DraftCard is the first primitive here that a "use client" component imports
+ * (the approvals queue's buttons all POST, so its cards live inside a client
+ * boundary). That is fine precisely because nothing in this file uses a hook —
+ * but it is the constraint to keep in mind before adding one to DraftCard.
  */
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { StatusDot } from "./chips";
-import { TONE_TEXT, type Tone } from "./tone";
+import { TONE_TEXT, TONE_TINT, type Tone } from "./tone";
 
 /* ---------------------------------------------------------------- text --- */
 
@@ -184,6 +189,88 @@ export function QueueCard({
         ))}
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------- draft card --- */
+
+/**
+ * A drafted item awaiting a human verdict: a tinted header strip saying where it
+ * came from, who it is for and what will happen to it, then the draft itself,
+ * then the actions with the reviewer's context beside them.
+ *
+ * Not a Panel and not a QueueCard, though both were tried. Panel has a title and
+ * caption but no divider strip, no right-hand status slot and no action row, so
+ * composing this from it means overriding most of it. QueueCard is a
+ * count-and-stake tile — its big number and stake line describe a queue, not one
+ * item in it.
+ *
+ * The header strip carries the whole "what is this" question in one line, which
+ * is what lets a queue go ungrouped: every card is readable without a section
+ * header above it. `status` is one phrase rather than a pill because there is
+ * only ever one thing to say — the reason it will not send, or how long it has
+ * waited — and a pill would imply a set of states a reader has to learn. It is
+ * optional for the same honesty reason: a mount that has not measured the state
+ * leaves the slot empty rather than printing a default that reads as measured.
+ */
+export function DraftCard({
+  source,
+  channelPhrase,
+  recipientLabel,
+  recipientHref,
+  status,
+  statusTone,
+  children,
+  meta,
+  actions,
+}: {
+  /** The flow that drafted this. Omitted where the surrounding page IS the flow. */
+  source?: string;
+  /** e.g. "email" — the channel it will leave on, stated as prose not a badge. */
+  channelPhrase: string;
+  recipientLabel: string;
+  recipientHref: string;
+  /** Omitted, not faked, where the caller has not measured one — an empty slot
+   *  says less than a status the mount cannot actually stand behind. */
+  status?: string;
+  statusTone?: Tone;
+  children: React.ReactNode;
+  /** Right-aligned context beside the actions: what the reviewer should know. */
+  meta?: React.ReactNode;
+  actions: React.ReactNode;
+}) {
+  return (
+    <article className="overflow-hidden rounded-[10px] border bg-card">
+      <div className={cn("flex items-center justify-between gap-2.5 border-b px-4 py-2.5 text-[12px]", TONE_TINT.neutral)}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+          {source ? <span className="font-black text-foreground">{source}</span> : null}
+          <span className="text-muted-foreground">
+            {source ? "\u2192 " : ""}
+            {channelPhrase} to
+          </span>
+          <Link href={recipientHref} className="truncate font-bold text-foreground hover:underline">
+            {recipientLabel}
+          </Link>
+        </div>
+        {status ? (
+          <span
+            className={cn(
+              "shrink-0 whitespace-nowrap",
+              statusTone && statusTone !== "neutral" ? cn("font-bold", TONE_TEXT[statusTone]) : TONE_TEXT.neutral,
+            )}
+          >
+            {status}
+          </span>
+        ) : null}
+      </div>
+      <div className="px-4 py-3.5">
+        {children}
+        <div className="mt-[11px] flex flex-wrap items-center gap-[7px]">
+          {actions}
+          {meta ? <div className="ml-auto text-[11.5px] text-muted-foreground">{meta}</div> : null}
+        </div>
+      </div>
+    </article>
   );
 }
 

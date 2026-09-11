@@ -3,12 +3,15 @@ import { requireRole } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
 import { handleApiError } from "@/lib/net/api-error";
 import { guardPlugin } from "@/lib/plugins";
-import { estimateAudience, getCampaign, nonOpenerKeys } from "@/lib/campaigns/store";
+import { estimateAudience, getCampaign, nonOpenerKeys, countSuppressed } from "@/lib/campaigns/store";
 import { CAMPAIGN_CHANNELS, type CampaignChannel } from "@/lib/campaigns/types";
 
 export const dynamic = "force-dynamic";
 
-/** ?segmentId=&channel= → { total, reachable } for the composer's live estimate.
+/** ?segmentId=&channel= → { total, reachable, suppressed } for the composer's
+ * live estimate — `suppressed` counts, within the reachable, the contacts the
+ * consent MIRROR would skip today (see estimateAudience: never a live Omnisend
+ * read, and never authoritative — the send-time gate is).
  * ?source={campaignId} → the non-openers resend audience of a finished email
  * campaign ({ total: recipients sent, reachable: non-openers }). */
 export async function GET(req: Request) {
@@ -23,7 +26,10 @@ export async function GET(req: Request) {
       const source = await getCampaign(sourceId);
       if (!source) return NextResponse.json({ error: "campaign not found" }, { status: 404 });
       const keys = await nonOpenerKeys(sourceId);
-      return NextResponse.json({ total: source.sentCount, reachable: keys.length });
+      // A resend is email by construction (it is keyed off email opens), so the
+      // suppression read uses the email rules.
+      const suppressed = await countSuppressed(keys, "email");
+      return NextResponse.json({ total: source.sentCount, reachable: keys.length, suppressed });
     }
 
     const segmentId = Number(url.searchParams.get("segmentId"));

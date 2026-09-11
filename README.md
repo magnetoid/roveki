@@ -15,11 +15,12 @@ academies and wholesale partners.
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Postgres](https://img.shields.io/badge/Postgres-Neon%20%2F%20PGlite-4169E1?logo=postgresql&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-any%20server-4169E1?logo=postgresql&logoColor=white)
 ![Drizzle](https://img.shields.io/badge/ORM-Drizzle-C5F74F?logo=drizzle&logoColor=black)
 ![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1442%20passing-success)
-![Version](https://img.shields.io/badge/version-0.5.278-blue)
+![Tests](https://img.shields.io/badge/tests-1659%20passing-success)
+![Docker](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
+![Version](https://img.shields.io/badge/version-0.5.282-blue)
 
 </div>
 
@@ -64,13 +65,13 @@ search box.
 
 | | |
 |---|---|
-| **Version** | 0.5.274 · 375 changelog entries across 0.4.x–0.5.x |
-| **Source** | 1,280 TypeScript files · ~164,000 lines |
-| **Surface** | 264 API routes · 107 pages · 292 components |
+| **Version** | 0.5.282 · 391 changelog entries across 0.4.x–0.5.x |
+| **Source** | 1,360 TypeScript files · ~180,000 lines |
+| **Surface** | 265 API routes · 107 pages · 303 components |
 | **Data** | 84 tables · 110 migrations · ~110k orders mirrored |
-| **Tests** | 229 files · **1,442 passing** |
+| **Tests** | 249 files · **1,659 passing** |
 | **Decisions** | 26 ADRs · 24 rules across 10 of them machine-checked |
-| **Deploy** | Vercel + Neon · rollback via Neon PITR |
+| **Deploy** | Docker Compose on Coolify · any Postgres · Vercel still supported |
 
 ---
 
@@ -88,7 +89,7 @@ guard (`torsor guard`); the rest are held by tests.
 | **Consent is re-checked at send time**, never at enrolment. | A "Do not contact" tag blocks every channel; an Omnisend unsubscribe blocks email. PECR fines rose to £17.5m / 4% of turnover in Feb 2026. | `canContact()` at every send |
 | **Login on every route.** | Anonymous access only for `/login`, `/api/auth/*`, `/api/cron` and signed webhooks. | `proxy.ts` gate · route-auth snapshot test |
 | **Every mutation is audited.** | Append-only `audit_log`: who, what, when. | — |
-| **Secrets never enter git.** | `.env*`, `.pgdata`, `.vercel` gitignored; credentials live in the DB or Vercel env. | — |
+| **Secrets never enter git.** | `.env*`, `.pgdata`, `.vercel` gitignored; credentials live in the database or the deployment environment. | — |
 | **Every push bumps the version and the changelog.** | A release you can't identify is a release you can't roll back. | ADR 0018 · `.githooks/pre-push` |
 
 **Default posture: data flows IN. Sync, ingest, recompute and analytics pull
@@ -392,8 +393,10 @@ other.
 - **Request IDs and structured logging** through every route.
 - **Backups** — scheduled archives to Google Drive / Vercel Blob with a
   drift-proof engine, plus preview/chain/confirm restore.
-- **Rollback is Neon Point-in-Time Restore** — instant, server-side, zero egress.
-  A local snapshot (`pnpm db:backup:local`) is an optional off-platform copy.
+- **Rollback** is Neon Point-in-Time Restore where the database is Neon, and a
+  scheduled volume snapshot where Postgres runs beside the app — a container
+  Postgres has no PITR of its own. `pnpm db:backup:local` is an optional
+  off-platform copy either way.
 
 ---
 
@@ -429,16 +432,21 @@ dependencies **graceful-off** (absent a key, a feature hides rather than breaks)
 - **Framework:** Next.js 16 (App Router, server components, `proxy.ts`, async
   `params`/`cookies`) · React 19 · TypeScript strict
 - **UI:** Tailwind v4 · shadcn/ui on Base UI · TipTap · GrapesJS editors · sonner
-- **Data:** Drizzle ORM over a **dual-mode** database —
-  - **Local:** embedded **PGlite** (`./.pgdata`, no Docker)
-  - **Production:** **Neon** serverless Postgres over HTTP
-  - chosen automatically by whether `DATABASE_URL` is set
+- **Data:** Drizzle ORM over one schema and three drivers, chosen from the
+  connection string so the app never has to be told where it is running —
+  - **PGlite**, embedded, when `DATABASE_URL` is unset (`./.pgdata`, no Docker)
+  - **node-postgres** over TCP for any ordinary server: a container on the
+    compose network, Supabase, RDS, your own box
+  - **Neon** serverless over HTTP for a `.neon.tech` host
+  - `DATABASE_DRIVER` overrides the choice; TLS is inferred from the hostname
+    unless `sslmode` says otherwise
 - **Analytics:** raw SQL with window functions and CTEs over the Drizzle schema
   (ADR 0024: drizzle for row-level CRUD, raw SQL for aggregation)
 - **AI:** Vercel AI Gateway (model ids must be provider-qualified)
 - **Payments & voice:** hand-rolled `fetch` clients, HMAC verification in
   `node:crypto` — no vendor SDKs
-- **Scheduling:** in-process locally · **Vercel Cron → `/api/cron`** in production
+- **Scheduling:** in-process locally · a **scheduled task calling `/api/cron`**
+  in production (a Coolify scheduled task, or Vercel Cron on Vercel)
 - **Auth:** library-free DB-backed sessions (signed cookie), RBAC by role, MFA
 - **Time:** one clock — Europe/London, with UTC-pinned test infrastructure
 
@@ -492,7 +500,7 @@ pnpm install
 # 2. Configure — WooCommerce (read-only keys) + AUTH_SECRET at minimum
 cp .env.example .env.local
 
-# 3. Create the schema (PGlite locally; Neon if DATABASE_URL is set)
+# 3. Create the schema (PGlite locally; whatever DATABASE_URL points at if set)
 pnpm db:migrate
 
 # 4. Create your first admin user
@@ -517,7 +525,7 @@ guide, a live test and a connection light.
 
 ## ⚙️ Configuration
 
-Set these in `.env.local` or your Vercel environment — **or** enter them in
+Set these in `.env.local` or your deployment environment — **or** enter them in
 **Settings → Connectors**, where the DB value wins and env acts as fallback.
 `.env.example` documents every variable.
 
@@ -525,9 +533,9 @@ Set these in `.env.local` or your Vercel environment — **or** enter them in
 |---|---|---|
 | `WOO_STORE_URL` / `WOO_CONSUMER_KEY` / `WOO_CONSUMER_SECRET` | for real data | WooCommerce REST API — **read-permission keys**. |
 | `OMNISEND_API_KEY` (+ `OMNISEND_READONLY_API_KEY`) | for Omnisend | Read + gated write. |
-| `DATABASE_URL` | prod | Neon connection string. **Unset → local PGlite.** |
+| `DATABASE_URL` | prod | Any Postgres connection string — a compose service, Supabase, RDS, Neon. **Unset → local PGlite, which a redeploy destroys.** |
 | `AUTH_SECRET` | **prod** | Signs the session cookie (`openssl rand -hex 32`). |
-| `CRON_SECRET` | prod | Bearer secret Vercel sends to `/api/cron`. |
+| `CRON_SECRET` | prod | Bearer secret the scheduler sends to `/api/cron`. Without it the route refuses to run in production rather than sit there unauthenticated. |
 | `SMTP_HOST/PORT/USER/PASSWORD/FROM` | email send | Company mailbox. |
 | `IMAP_HOST/PORT/USER/PASSWORD` | email receive | Same mailbox → unified inbox. |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_SMS_FROM` / `TWILIO_WHATSAPP_FROM` | SMS/WhatsApp | Twilio senders. |
@@ -537,7 +545,9 @@ Set these in `.env.local` or your Vercel environment — **or** enter them in
 | `SUPER_SECRET_KEY` / `SUPER_BRAND_ID` / `SUPER_WEBHOOK_SECRET` | Super Payments | Links + webhook. |
 | `GOOGLE_MAPS_API_KEY` / `HUNTER_API_KEY` / `COMPANIES_HOUSE_API_KEY` | Lead Finder | Places + optional enrichment. |
 | `AI_GATEWAY_API_KEY` | optional | AI summaries, copilot, segment generation. |
-| `RESEND_API_KEY` / `NOTIFY_FROM` / `APP_URL` | optional | Email fallback, digests, webhook URLs. |
+| `APP_URL` | **self-hosted** | The public origin every absolute URL is built from: email links, delivery-status callbacks, the store plugin's embed URLs. Vercel inferred it; a container has nothing to infer it from, so unset means those URLs are empty strings. |
+| `RESEND_API_KEY` / `NOTIFY_FROM` | optional | Email fallback and digests. |
+| `DATABASE_DRIVER` / `DATABASE_POOL_MAX` | optional | Force `pg` or `neon`; size the connection pool (default 10). |
 | `BLOB_READ_WRITE_TOKEN` | optional | Document storage. |
 | `PGLITE_DIR` / `SYNC_CRON` / `DISABLE_SCHEDULER` | optional | Local dev knobs. |
 
@@ -556,8 +566,9 @@ on a missing required variable.
 | `pnpm check:bundle` | Fails if server-only code reaches the client bundle. |
 | `pnpm db:generate` · `db:migrate` · `db:reset` · `db:studio` | Drizzle schema workflow. |
 | `pnpm db:backup:local` · `db:restore:local` | Optional off-platform snapshot. |
+| `pnpm validate-env` | Assert the required variables are present before a deploy. |
 | `pnpm db:clear-data` | Wipe data, keep schema and users. |
-| `pnpm backfill` | Full WooCommerce history import (**run locally**, targets Neon). |
+| `pnpm backfill` | Full WooCommerce history import, pointed at `DATABASE_URL`. Needed only on a platform with a function time limit — on a container, **Sync → Full re-import** in the UI does the same job. |
 | `pnpm backfill:contacts` · `backfill:order-details` | Targeted re-pulls. |
 | `pnpm reconcile:full` | Full reconciliation against the store. |
 | `pnpm user:create` | Create a staff user. |
@@ -567,24 +578,60 @@ on a missing required variable.
 
 ## ☁️ Deployment & Rollback
 
-| | Local dev | Vercel (production) |
-|---|---|---|
-| Database | Embedded **PGlite** (`./.pgdata`) | Hosted **Neon** Postgres |
-| Selected by | `DATABASE_URL` unset | `DATABASE_URL` set |
-| Scheduler | in-process | **Vercel Cron → `/api/cron`** |
-| Migrations | `pnpm db:migrate` | Automatic in `vercel-build` |
+Primary target is **Docker Compose on Coolify**. Vercel still works and is still
+supported; nothing was removed to make the move. Full instructions, including
+scheduling and backups, live in [`DEPLOY.md`](DEPLOY.md).
 
-`git push` **already deploys production.** `vercel --prod` is recovery-only — it
-double-runs migrations.
+| | Local dev | Coolify (primary) | Vercel |
+|---|---|---|---|
+| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** beside the app, or managed | **Neon** over HTTP |
+| Redis | none (memory fallback) | a `redis` service on the compose network | Upstash / Vercel KV over REST |
+| Driver | PGlite | node-postgres over TCP | Neon serverless |
+| Selected by | `DATABASE_URL` unset | a non-Neon `DATABASE_URL` | a `.neon.tech` host |
+| Scheduler | in-process | Coolify scheduled task → `/api/cron` | Vercel Cron → `/api/cron` |
+| Migrations | `pnpm db:migrate` | entrypoint, before the port opens | automatic in `vercel-build` |
 
-The 100k-order initial backfill is too long for any serverless function, so it
-runs from your machine pointed at Neon. Vercel Cron then handles incremental
-ticks (sync → recompute → segments → predictions → push → digests → automations),
-each step wrapped so one failure never sinks the tick.
+The compose file runs three services: the app, the Postgres it owns, and a Redis
+for rate limiting, the Live presence view and the query cache. Only the app is
+published; the other two sit on the compose network with no exposed port. Redis
+stores nothing that must survive a restart, so it has no volume and both RDB and
+the append-only log are off. Postgres gets 256MB of shared memory rather than
+Docker's 64MB default, because the analytics queries go parallel and fail
+intermittently below that.
 
-**Rollback = Neon Point-in-Time Restore.** Instant, server-side, zero data-transfer
-egress. Pulling the whole DB over the wire on every push once exhausted Neon's
-transfer quota and took production down; the local snapshot is now optional.
+The image is a three-stage build on Node 24 Alpine emitting Next's standalone
+output and running as a non-root user. The entrypoint applies migrations before
+the server accepts its first request, so a half-migrated database can never
+serve a page, and it refuses to start at all without `DATABASE_URL` rather than
+falling back to an embedded database that the next redeploy would erase.
+
+Two build-time guards exist because Coolify's defaults would otherwise break the
+build quietly, and both are easy to undo by accident:
+
+- the install forces `NODE_ENV=development`, because Coolify injects `production`
+  and pnpm would then skip the devDependencies Next needs to compile;
+- `DATABASE_URL` is blanked for the build, because Coolify injects the real one
+  into the build environment too, and the build-time migration would otherwise
+  run against production.
+
+Budget about **4 GB of memory** for the build. Below that the Next compile is
+killed and Docker reports exit 137, which looks like a Dockerfile fault and is
+not one.
+
+**One behaviour differs by platform.** *Sync → Full re-import* refuses on Vercel,
+because a 100k-order store cannot finish inside a function timeout and would
+strand a job at "running". A container has no such limit, so the refusal never
+fires there and the import runs to completion from the UI. Roughly a dozen
+branches in the code test for Vercel this way; on a long-running server they are
+correctly false.
+
+**Rollback.** On Neon it is Point-in-Time Restore: instant, server-side, no
+egress. A container Postgres has no equivalent unless you set up WAL archiving,
+so the `postgres-data` volume is the backup surface — have Coolify snapshot it on
+a schedule to S3-compatible storage, and test a restore before you need one. If
+you would rather not own that, point `DATABASE_URL` at Supabase or Neon and
+delete the `db` service. `pnpm db:backup:local` remains an occasional
+off-platform copy either way.
 
 Migrations are **additive-only** against production, and idempotent where a
 column may already exist.
@@ -604,7 +651,7 @@ Login is required on **every** route. Public exceptions: `/login`, `/api/auth/*`
 | **Support** | Conversations and customer support; read-only analytics. |
 
 Role gates go through `ROLE_SETS` (ADR 0022), and a **route-auth snapshot test**
-records the gate on all 264 routes — adding one without a gate fails the build.
+records the gate on all 265 routes — adding one without a gate fails the build.
 
 ---
 
@@ -623,8 +670,8 @@ src/
 │  ├─ analytics/ cohorts/ products/ winback/ kaisha/ insights/ help/
 │  ├─ settings/          # Connectors, Templates, Data, AI, Project prefs…
 │  ├─ admin/             # Super Admin — plugins, users, health, errors, backups
-│  └─ api/               # 264 route handlers
-├─ components/           # 292 components
+│  └─ api/               # 265 route handlers
+├─ components/           # 303 components
 ├─ lib/
 │  ├─ analytics/         # recompute, scoring, queries, pricing
 │  │  └─ predictions/    # forward log, resolver, accuracy, backtest
@@ -669,10 +716,10 @@ The conventions that keep a codebase this size honest:
 
 ## ✅ Testing & Quality
 
-- **1,442 tests across 229 files**, on the native Node runner against a throwaway
+- **1,659 tests across 249 files**, on the native Node runner against a throwaway
   in-memory PGlite instance — real SQL, not mocks.
 - **Structural guards that fail the build**, not just unit tests:
-  - route-auth matrix over all 264 routes
+  - route-auth matrix over all 265 routes
   - GDPR erasure sweep driven by `information_schema`
   - segment DSL field/prose/builder coherence
   - orphan-module reachability with an honest allowlist
@@ -703,7 +750,7 @@ claim the app makes about itself that isn't true.
 
 | ADR | Decision |
 |---|---|
-| 0003 | Dual-mode database — PGlite local, Neon serverless in production |
+| 0003 | One schema, three drivers — PGlite local, node-postgres or Neon in production *(amended v0.5.282)* |
 | 0004 | Customer 360 is the product's centre of gravity |
 | 0005 | Library-free auth (not NextAuth) for Next 16 compatibility |
 | **0007** | **WooCommerce access is strictly read-only** *(machine-enforced)* |
@@ -728,7 +775,7 @@ claim the app makes about itself that isn't true.
 - **`/about`** and **`/help`** in the app — the guided tour and 61 articles.
 - [`AGENTS.md`](AGENTS.md) — conventions for working in this codebase. **Read it
   first**: this is Next.js 16, with breaking changes from most training data.
-- [`DEPLOY.md`](DEPLOY.md) — Vercel + Neon deployment, backfill, cron.
+- [`DEPLOY.md`](DEPLOY.md) — deploying on Coolify or Vercel, scheduling, backups.
 - `docs/` — design specs, plans, audits and research notes.
 - `.torsor/architecture/decisions/` — the full ADR set.
 

@@ -12,12 +12,15 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useLatestRequest } from "@/hooks/use-latest-request";
 import { RiChat1Line, RiUserAddLine, RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { StatusDot } from "@/components/briefing/chips";
+import type { Tone } from "@/components/briefing/tone";
 import { Button } from "@/components/ui/button";
 import { KaishaAvatar } from "@/components/kaisha-avatar";
 import { useBranding } from "@/components/branding-provider";
 import { channelMeta as chan } from "@/lib/channels";
 import { cn } from "@/lib/utils";
 import type { ThreadMessage, ConversationContext } from "@/lib/messaging/inbox";
+import type { MailHealth } from "@/lib/messaging/inbox-copy";
 import type { TriagedConversation } from "@/lib/messaging/inbox-state";
 import { conversationRef } from "@/lib/messaging/inbox-ref";
 import type { Selection } from "./types";
@@ -25,6 +28,9 @@ import { ConversationListRow } from "./conversation-list";
 import { ThreadPane } from "./thread-pane";
 import { CopilotPane } from "./copilot-pane";
 import { NewConversationDialog } from "./new-conversation-dialog";
+
+/** Poller freshness in the shared tone vocabulary, exactly as DataHealth maps it. */
+const MAIL_TONE: Record<MailHealth["state"], Tone> = { ok: "ok", warn: "warn", stale: "risk" };
 
 type View = "mine" | "unassigned" | "all";
 type StatusTab = "open" | "done";
@@ -34,17 +40,23 @@ function ChannelTab({
   label,
   count,
   active,
+  why,
   onClick,
 }: {
   label: string;
   count: number;
   active: boolean;
+  /** What this count counts. The channel chips count MESSAGES while the view
+   *  tabs count CONVERSATIONS, so the two rows never add up to each other —
+   *  unlabelled, that looks like a bug rather than two different questions. */
+  why?: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      title={why}
       className={cn(
         "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
         active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
@@ -63,6 +75,10 @@ export function Communications({
   callsCount,
   me,
   aiConfigured,
+  channelReady,
+  currency,
+  canSeeDrafts,
+  mailHealth,
 }: {
   initialConversations: TriagedConversation[];
   channelCounts: { channel: string; n: number }[];
@@ -70,6 +86,19 @@ export function Communications({
   callsCount: number;
   me: { id: number; name: string };
   aiConfigured: boolean;
+  /** Which providers are connected, keyed by channel. Server-only credential
+   *  reads, resolved on /inbox and handed down to both composers so an
+   *  unusable channel can say why instead of failing at the provider. */
+  channelReady: Record<string, boolean>;
+  /** The store's own currency. The rail hardcoded GBP before this, which was
+   *  simply wrong for a store selling in anything else. */
+  currency: string;
+  /** ROLE_SETS.commerceSalesUp — whether the draft-order row may be offered. */
+  canSeeDrafts: boolean;
+  /** Poller freshness, already decided on the server: this component may not
+   *  read the clock (react-hooks/purity) and its output must not drift across
+   *  hydration. Null when the workspace has no email accounts at all. */
+  mailHealth: MailHealth | null;
 }) {
   const [list, setList] = useState<TriagedConversation[]>(initialConversations);
   const [filterChannel, setFilterChannel] = useState<string | null>(null);
@@ -90,6 +119,13 @@ export function Communications({
   const { next: nextThreadReq, isStale: threadReqStale } = useLatestRequest();
 
   const total = channelCounts.filter((c) => c.channel !== "call").reduce((s, c) => s + c.n, 0);
+  // inboxChannelCounts sorts count-desc, but the Calls chip's number comes from
+  // countCalls() over a different table — dropped into that ordering it would
+  // imply a comparison with the message counts that isn't one. Pinned last.
+  const channelChips = [
+    ...channelCounts.filter((c) => c.channel !== "call"),
+    ...channelCounts.filter((c) => c.channel === "call"),
+  ];
 
   const refreshList = useCallback(async (channel: string | null) => {
     try {
@@ -242,17 +278,22 @@ export function Communications({
     await refreshList(filterChannel);
   }
 
-  const viewTab = (v: View, label: string, count?: number) => (
+  // `danger` is the All tab only: its number is UNREAD, not total, and reading it
+  // as "all 5 conversations" is the single most misleading thing on this bar.
+  const viewTab = (v: View, label: string, count: number, why: string, danger = false) => (
     <button
       type="button"
       onClick={() => setView(v)}
+      title={why}
       className={cn(
         "rounded-md px-2 py-1 text-xs font-medium transition-colors",
         view === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {label}
-      {count != null && count > 0 ? <span className="ml-1 tabular-nums opacity-70">{count}</span> : null}
+      {count > 0 ? (
+        <span className={cn("ml-1 tabular-nums", danger ? "font-bold text-delta-down" : "opacity-70")}>{count}</span>
+      ) : null}
     </button>
   );
 
@@ -261,22 +302,33 @@ export function Communications({
       {/* Toolbar just below the top bar: team-inbox views + new on the left,
           channel filter tabs on the right. */}
       <div className="flex shrink-0 items-center gap-2 border-b bg-muted/40 px-2 py-1.5">
-        <div className="inline-flex rounded-lg border bg-background/60 p-0.5">
-          {viewTab("mine", "Mine", mineCount)}
-          {viewTab("unassigned", "Unassigned", unassignedCount)}
-          {viewTab("all", "All", unreadCount)}
+        <div className="inline-flex rounded-lg border bg-background/60 p-0.5" title="Conversations in this view">
+          {viewTab("mine", "Mine", mineCount, "Conversations assigned to you")}
+          {viewTab("unassigned", "Unassigned", unassignedCount, "Conversations nobody has picked up")}
+          {viewTab("all", "All", unreadCount, "Unread in this view", true)}
         </div>
         <Button size="sm" variant="outline" onClick={() => setNewOpen(true)} title="New conversation">
-          <RiUserAddLine className="size-4" />
+          <RiUserAddLine className="size-4" /> New
         </Button>
         <div className="ml-auto flex items-center gap-0.5 overflow-x-auto">
-          <ChannelTab label="All" count={total} active={!filterChannel} onClick={() => pickFilter(null)} />
-          {channelCounts.map((c) => (
+          <ChannelTab
+            label="All"
+            count={total}
+            active={!filterChannel}
+            why="Messages across every channel"
+            onClick={() => pickFilter(null)}
+          />
+          {channelChips.map((c) => (
             <ChannelTab
               key={c.channel}
               label={c.channel === "call" ? "Calls" : chan(c.channel).label}
               count={c.channel === "call" ? callsCount : c.n}
               active={filterChannel === c.channel}
+              why={
+                c.channel === "call"
+                  ? "Logged and recorded calls"
+                  : `${chan(c.channel).label} messages`
+              }
               onClick={() => pickFilter(c.channel)}
             />
           ))}
@@ -286,12 +338,14 @@ export function Communications({
             label="Shared"
             count={sharedCount}
             active={mailboxFilter === "shared"}
+            why="Email through the shared team inbox"
             onClick={() => setMailboxFilter((m) => (m === "shared" ? "all" : "shared"))}
           />
           <ChannelTab
             label="Personal"
             count={personalCount}
             active={mailboxFilter === "personal"}
+            why="Email through a mailbox only you can see"
             onClick={() => setMailboxFilter((m) => (m === "personal" ? "all" : "personal"))}
           />
         </div>
@@ -379,6 +433,26 @@ export function Communications({
             </ul>
           )}
         </div>
+
+        {/* What this pane actually does to a conversation when you touch it, and
+            whether the mail behind it is still arriving. Both are invisible
+            otherwise: a stalled poller looks exactly like a quiet morning, and
+            the two count groups above measure different things. */}
+        <div className="mt-auto shrink-0 border-t px-3 py-2 text-[11px] leading-[1.5] text-muted-foreground">
+          <p>Opening a thread marks it read; Done archives it out of Open.</p>
+          <p className="mt-0.5">
+            Mine / Unassigned / All count conversations; the channel chips count messages.
+          </p>
+          {mailHealth ? (
+            <p className="mt-1 flex items-center gap-1.5">
+              <StatusDot tone={MAIL_TONE[mailHealth.state]} />
+              {mailHealth.line}
+            </p>
+          ) : null}
+          {mailHealth?.error ? (
+            <p className="mt-0.5 font-medium text-amber-600 dark:text-amber-400">{mailHealth.error}</p>
+          ) : null}
+        </div>
       </aside>
 
       {/* Pane 2 — thread */}
@@ -390,6 +464,17 @@ export function Communications({
             context={context}
             loading={threadLoading}
             me={me}
+            callsHref={callsHref}
+            channelReady={channelReady}
+            // Whether the copilot rail is actually showing. The rail's
+            // "Open 360 →" is what replaces the header's Profile button, so with
+            // the rail collapsed (or below xl) the button has to come back or
+            // the contact is unreachable from the thread.
+            // The rail only renders in "conversation" mode (pane 3 below), so
+            // !copilotCollapsed alone over-claimed it: in "new" mode at xl+ the
+            // Profile button hid itself in favour of a rail that was not there,
+            // leaving a staged contact with no link out of the thread at all.
+            railOpen={selection?.mode === "conversation" && !copilotCollapsed}
             draftSignal={draftSignal}
             onBack={() => setMobileThread(false)}
             onSent={afterSend}
@@ -440,6 +525,8 @@ export function Communications({
               selection={selection}
               context={context}
               aiConfigured={aiConfigured}
+              currency={currency}
+              canSeeDrafts={canSeeDrafts}
               onUseDraft={(text, channel) => setDraftSignal({ text, channel, nonce: Date.now() })}
               onCollapse={() => setCopilotCollapsed(true)}
             />
@@ -450,6 +537,8 @@ export function Communications({
 
       {newOpen ? (
         <NewConversationDialog
+          aiConfigured={aiConfigured}
+          channelReady={channelReady}
           onClose={() => setNewOpen(false)}
           onSent={async (sel) => {
             selectNew(sel);

@@ -3,14 +3,21 @@
 import { RiPencilLine, RiAlertLine, RiCheckboxCircleLine } from "@/lib/icons/remix-shim";
 import { cn } from "@/lib/utils";
 import { CategoryBar } from "@/components/tremor/category-bar";
+import { Eyebrow } from "@/components/briefing/primitives";
+import { TONE_TEXT } from "@/components/briefing/tone";
 import { channelMeta } from "@/lib/channels";
 import type { StepKey, StepGreen } from "@/lib/campaigns/builder-state";
 import type { CampaignChannel } from "@/lib/campaigns/types";
 
 /**
- * Persistent campaign summary on xl+ screens: the whole draft at a glance
- * (audience reachability, channel, subject, timing) with jump-to-step pencils
- * and the open issues listed under the step they belong to.
+ * The draft at a glance — audience reachability, channel, subject, timing —
+ * with jump-to-step pencils and the open issues listed under the step they
+ * belong to.
+ *
+ * It fills the wizard's rail on the Audience, Channel and Subject steps, where
+ * there is not yet a message to preview; from the Content step on, the Send
+ * plan rail takes the column. It no longer owns its own width or breakpoint:
+ * the rail column does, so the two rails can swap without the layout moving.
  */
 export function SummaryRail({
   audienceLabel,
@@ -71,41 +78,39 @@ export function SummaryRail({
   ];
 
   return (
-    <aside className="hidden w-72 shrink-0 xl:block">
-      <div className="sticky top-4 space-y-3 rounded-xl border bg-muted/20 p-4">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Campaign summary</div>
-        {rows.map((r) => {
-          const rowIssues = issues[r.key] ?? [];
-          return (
-            <div key={r.key} className="group space-y-1 border-b pb-3 text-sm last:border-0 last:pb-0">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  {r.ok ? (
-                    <RiCheckboxCircleLine className="size-3.5 text-emerald-500" />
-                  ) : (
-                    <RiAlertLine className="size-3.5 text-amber-500" />
-                  )}
-                  {r.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onJump(r.key)}
-                  className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
-                  aria-label={`Edit ${r.label}`}
-                >
-                  <RiPencilLine className="size-3.5" />
-                </button>
-              </div>
-              <div className={cn("min-w-0", r.ok ? "" : "opacity-80")}>{r.value}</div>
-              {rowIssues.map((msg) => (
-                <p key={msg} className="text-xs text-amber-600 dark:text-amber-400">
-                  {msg}
-                </p>
-              ))}
+    <div className="space-y-3 rounded-[10px] border bg-card p-4">
+      <Eyebrow>Campaign summary</Eyebrow>
+      {rows.map((r) => {
+        const rowIssues = issues[r.key] ?? [];
+        return (
+          <div key={r.key} className="group space-y-1 border-b pb-3 text-sm last:border-0 last:pb-0">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                {r.ok ? (
+                  <RiCheckboxCircleLine className="size-3.5 text-delta-up" />
+                ) : (
+                  <RiAlertLine className={cn("size-3.5", TONE_TEXT.warn)} />
+                )}
+                {r.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => onJump(r.key)}
+                className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+                aria-label={`Edit ${r.label}`}
+              >
+                <RiPencilLine className="size-3.5" />
+              </button>
             </div>
-          );
-        })}
-      </div>
-    </aside>
+            <div className={cn("min-w-0", r.ok ? "" : "opacity-80")}>{r.value}</div>
+            {rowIssues.map((msg) => (
+              <p key={msg} className="text-xs text-amber-600 dark:text-amber-400">
+                {msg}
+              </p>
+            ))}
+          </div>
+        );
+      })}
+    </div>
   );
 }

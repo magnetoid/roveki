@@ -50,6 +50,7 @@ export default async function AutomationStepDesignPage({
       canSaveTemplate={atLeastRole(me.role, "manager")}
       saveUrl={`/api/automations/${id}/design/${encodeURIComponent(nodeId)}`}
       exitHref={`/automation/${id}/build`}
+      backLabel="Back to flow"
       testUrl={`/api/automations/${id}/design/${encodeURIComponent(nodeId)}/test`}
       subLabel="Automation email"
       brand={{ color: b.brandColor, logo: b.brandLogo, name: b.brandName }}

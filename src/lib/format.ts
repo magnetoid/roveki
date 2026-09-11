@@ -176,3 +176,46 @@ export function formatRelative(value: string | Date | null | undefined): string 
   }
   return "just now";
 }
+
+// Store-day and clock formatters for `listTimestamp`. Pinned to TIME_ZONE for
+// the same reason every other formatter here is: the server renders in UTC and
+// the browser in its own zone, and an unpinned "today" would disagree across
+// hydration for any message sent near midnight.
+const storeDayFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const clockFmt = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const weekdayFmt = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, weekday: "short" });
+
+/**
+ * Absolute list stamp: "14:05" today, "Wed" within the last week, a date beyond.
+ *
+ * `formatRelative` is the right answer for one timestamp in isolation, but an
+ * inbox is read as a COLUMN: "3 hours ago" above "5 hours ago" above "yesterday"
+ * gives the eye nothing to align on, while 14:05 / 09:12 / Wed does. Same reason
+ * mail clients have always shown the clock rather than the elapsed time.
+ *
+ * Computed against the current day, so a rendered stamp needs
+ * `suppressHydrationWarning` exactly like `formatRelative` does.
+ */
+export function listTimestamp(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "—";
+  const today = storeDayFmt.format(new Date());
+  const day = storeDayFmt.format(d);
+  if (day === today) return clockFmt.format(d);
+  // Difference in whole store-days, via the YYYY-MM-DD strings the formatter
+  // already produced — no local-zone arithmetic to drift between the two renders.
+  const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000);
+  if (diff >= 1 && diff < 7) return weekdayFmt.format(d);
+  return formatDate(d);
+}

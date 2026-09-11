@@ -41,18 +41,30 @@ export default async function CampaignDesignPage({
   // on the detail page from both, so opening it mid-wizard silently dropped you
   // out of the flow. Mapped through a fixed allow-list rather than reflected:
   // this value becomes an href, and an attacker-supplied one is an open redirect.
+  // The LABEL comes off the same allow-list, for the same reason: it names the
+  // place the link goes, so deriving it from the raw `from` would describe a
+  // destination the href does not actually have.
   const from = (await searchParams).from;
-  const exitHref = from === "build" ? `/campaigns/${campaign.id}/build` : `/campaigns/${campaign.id}`;
+  const fromWizard = from === "build";
+  const exitHref = fromWizard ? `/campaigns/${campaign.id}/build` : `/campaigns/${campaign.id}`;
+  const backLabel = fromWizard ? "Back to wizard" : "Back to campaign";
 
   return (
     <CampaignDesigner
       id={campaign.id}
       exitHref={exitHref}
+      backLabel={backLabel}
       name={campaign.name}
       subject={campaign.subject ?? ""}
       body={campaign.body ?? ""}
       doc={campaign.designDoc ?? null}
       canSaveTemplate={atLeastRole(me.role, "manager")}
+      subLabel="Email design"
+      // greenFor(draft).content on the email channel, evaluated against the row
+      // the send path will read. Passing it at all is what turns the rail's
+      // send-readiness note on — the template and automation designers have no
+      // wizard step to report, so they leave it undefined.
+      contentSaved={(campaign.body ?? "").trim().length > 0}
       brand={{ color: b.brandColor, logo: b.brandLogo, name: b.brandName }}
       currency={currency}
     />

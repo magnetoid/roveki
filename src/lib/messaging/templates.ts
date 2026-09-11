@@ -29,6 +29,10 @@ export const TEMPLATE_VARIABLES = [
   "city",
   "country",
   "product",
+  // customer_metrics.recency_days. The only computed variable in the list —
+  // it is blank for a contact who has never ordered, so copy that uses it
+  // wants the fallback form: "{days_since_order|a while}".
+  "days_since_order",
 ] as const;
 
 export interface MessageTemplate {

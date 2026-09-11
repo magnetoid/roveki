@@ -6,20 +6,33 @@ import { toast } from "sonner";
 import { RiSendPlaneLine, RiLoader4Line, RiCalendarScheduleLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 
+/** Why a resend is worth doing, and the two rules that make it work. The banner
+ *  has room to say it; the header variant hands it over on hover. */
+const WHY =
+  "Wait at least 3 days and change the subject — resends to fresh eyes typically add ~10% more opens.";
+
 /**
  * Post-send growth loop: the "Resend to non-openers" nudge on a finished email
  * campaign's report. Primary action opens a resend draft in the wizard;
  * secondary (manager+) creates it AND schedules it 3 days out in one go —
  * two writes, so a partial failure is surfaced honestly.
+ *
+ * Two shapes, one set of write paths. The report's header cluster wants these
+ * as buttons beside Duplicate (`variant="header"`); a banner below three metric
+ * bands would be the loudest thing on a page whose subject is the result, not
+ * the next send. The banner form stays for any surface that has the room and
+ * wants the reasoning visible rather than on hover.
  */
 export function ResendCta({
   campaignId,
   nonOpeners,
   canSend,
+  variant = "banner",
 }: {
   campaignId: number;
   nonOpeners: number;
   canSend: boolean;
+  variant?: "banner" | "header";
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<null | "open" | "schedule">(null);
@@ -73,6 +86,30 @@ export function ResendCta({
     }
   }
 
+  // The count travels ON the primary button in header form: "Resend to
+  // non-openers" without a number is an invitation to guess how many that is.
+  if (variant === "header") {
+    return (
+      <>
+        <Button size="sm" onClick={openInWizard} disabled={busy !== null} title={WHY}>
+          {busy === "open" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+          Resend to non-openers
+          <span className="tabular-nums opacity-70">· {nonOpeners.toLocaleString("en-GB")}</span>
+        </Button>
+        {canSend ? (
+          <Button size="sm" variant="outline" onClick={createAndSchedule} disabled={busy !== null} title={WHY}>
+            {busy === "schedule" ? (
+              <RiLoader4Line className="size-4 animate-spin" />
+            ) : (
+              <RiCalendarScheduleLine className="size-4" />
+            )}
+            Schedule +3 days
+          </Button>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
       <RiSendPlaneLine className="size-5 shrink-0 text-primary" />
@@ -80,9 +117,7 @@ export function ResendCta({
         <div className="text-sm font-semibold">
           Resend to {nonOpeners.toLocaleString("en-GB")} non-opener{nonOpeners === 1 ? "" : "s"}
         </div>
-        <p className="text-xs text-muted-foreground">
-          Wait at least 3 days and change the subject — resends to fresh eyes typically add ~10% more opens.
-        </p>
+        <p className="text-xs text-muted-foreground">{WHY}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={openInWizard} disabled={busy !== null}>

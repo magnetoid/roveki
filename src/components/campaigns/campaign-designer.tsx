@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import type { Editor } from "grapesjs";
+import type { Block, Component, Editor } from "grapesjs";
 import { RiArrowLeftLine, RiEyeLine, RiFileCopyLine, RiLoader4Line, RiSaveLine, RiSendPlaneLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { starterMjml, type EmailBrand } from "@/lib/campaigns/email-theme";
-import type { CampaignProduct } from "@/lib/campaigns/commerce-mjml";
-import { registerCommerceBlocks } from "./designer/commerce-blocks";
+import { productGridMjml, KIND_ATTR, type CampaignProduct, type CommerceOpts } from "@/lib/campaigns/commerce-mjml";
+import { MERGE_FIELDS, SAMPLE_MERGE_VARS } from "@/lib/campaigns/merge-fields";
+import { sendReadiness } from "@/lib/campaigns/designer-copy";
+import { registerDesignerBlocks, PRIMARY_BLOCKS } from "./designer/commerce-blocks";
 import { ProductPicker } from "./designer/product-picker";
-import { cn } from "@/lib/utils";
+import { BlocksRail } from "./designer/blocks-rail";
+import { Segmented, SettingsRail, type RailTab, type SelectedBlock } from "./designer/settings-rail";
 import "grapesjs/dist/css/grapes.min.css";
 import "../../styles/grapesjs-theme.css";
 
@@ -38,6 +42,10 @@ const STARTER_MJML = `<mjml>
   </mj-body>
 </mjml>`;
 
+/** The page frame the starters are authored at, and the answer the Brand card
+ * falls back to when a design predates the mj-body width attribute. */
+const DEFAULT_BODY_WIDTH = "600px";
+
 /** Best-effort import of a pre-MJML campaign body: raw HTML is passed through
  * (mj-raw), plain text becomes an mj-text paragraph. Old designs re-open editable
  * enough to replace; on save they become clean MJML. */
@@ -59,42 +67,45 @@ function injectEmailHead(html: string): string {
   return html.replace(/<\/head>/i, `${meta}</head>`);
 }
 
-/** Personalization tokens the send-time renderer resolves per recipient
- * (buildTemplateVars). Inserted at the caret via the RTE "Insert field" dropdown. */
-const MERGE_TAGS: { token: string; label: string }[] = [
-  { token: "first_name", label: "First name" },
-  { token: "last_name", label: "Last name" },
-  { token: "full_name", label: "Full name" },
-  { token: "company", label: "Company / clinic" },
-  { token: "email", label: "Email" },
-  { token: "city", label: "City" },
-  { token: "country", label: "Country" },
-];
-
-/** Sample values so the preview shows realistic personalization. */
-const SAMPLE_VARS: Record<string, string> = {
-  name: "Alex",
-  first_name: "Alex",
-  last_name: "Rivera",
-  full_name: "Alex Rivera",
-  company: "Rivera Aesthetics",
-  clinic: "Rivera Aesthetics",
-  email: "alex@example.com",
-  city: "London",
-  country: "United Kingdom",
-  product: "Roveki Serum",
-};
+/**
+ * The block the settings rail should describe.
+ *
+ * Clicking inside a product grid selects the mj-text you clicked, not the
+ * section that owns it, so the search walks UP to the nearest block of ours.
+ * Bounded because an MJML tree is four or five levels deep and an unbounded
+ * parent walk over a corrupt tree is a hang, not an error.
+ */
+function ownBlockAncestor(start: Component | undefined): { node: Component; kind: "products" | "footer" } | null {
+  let node: Component | undefined = start;
+  for (let hops = 0; node && hops < 12; hops++) {
+    const kind = node.getAttributes()[KIND_ATTR];
+    if (kind === "products" || kind === "footer") return { node, kind };
+    node = node.parent();
+  }
+  return null;
+}
 
 /**
- * Full-screen GrapesJS + MJML email designer for a draft campaign. Rendered on a
- * chrome-free route (AppShell bypasses its sidebar/header for `/campaigns/*​/design`)
- * so it owns the whole viewport: a slim top bar here + the editor below.
+ * Full-screen GrapesJS + MJML email designer, in three panes: the block palette
+ * and personalization fields on the left, the canvas in the middle, and on the
+ * right what the selected block is, what the brand gives it and whether the
+ * campaign can be sent.
  *
- * GrapesJS touches `document` on init, so it's imported and initialised inside an
- * effect (never during SSR). The design is authored in MJML — the compiler emits
- * responsive, Outlook-safe, bulletproof HTML — and saved two ways: `body` gets the
- * compiled HTML that actually sends, `designDoc` gets the GrapesJS project JSON so
- * the design re-opens editable. The send path already mails HTML bodies as HTML.
+ * The panes are OURS. GrapesJS ships a single tabbed panel holding Blocks,
+ * Style, Settings and Layers; every manager is mounted into our own elements
+ * instead (`appendTo`) and the stock panel is hidden by grapesjs-theme.css.
+ * The panel definitions are left in place rather than removed: grapesjs-mjml
+ * adds its device and undo buttons during init, and Panels.addButton on a
+ * missing panel drops them silently, which is a confusing way to find out.
+ *
+ * Rendered on a chrome-free route (AppShell bypasses its sidebar/header for
+ * `/campaigns/*​/design`) so it owns the whole viewport.
+ *
+ * GrapesJS touches `document` on init, so it's imported and initialised inside
+ * an effect (never during SSR). The design is authored in MJML — the compiler
+ * emits responsive, Outlook-safe, bulletproof HTML — and saved two ways: `body`
+ * gets the compiled HTML that actually sends, `designDoc` gets the GrapesJS
+ * project JSON so the design re-opens editable.
  */
 export function CampaignDesigner({
   id,
@@ -105,8 +116,10 @@ export function CampaignDesigner({
   canSaveTemplate,
   saveUrl,
   exitHref,
+  backLabel,
   testUrl,
   subLabel,
+  contentSaved,
   brand,
   currency,
 }: {
@@ -123,11 +136,22 @@ export function CampaignDesigner({
   saveUrl?: string;
   /** Back-link target. Defaults to the campaign detail page. */
   exitHref?: string;
+  /** Back-link LABEL. Computed by the server alongside `exitHref` from the same
+   * fixed allow-list — a label derived from a reflected `?from` would be the
+   * same open-redirect surface the href already guards against. */
+  backLabel?: string;
   /** POST target for "Send test". Pass null to hide the button (templates have
    * no per-record test send). Defaults to the campaign test endpoint. */
   testUrl?: string | null;
-  /** Sub-heading under the name (e.g. "Email template"). */
+  /** What this design IS — the chip beside the name ("Email design"). */
   subLabel?: string;
+  /**
+   * Whether the SAVED body is non-empty, i.e. greenFor(draft).content. Campaigns
+   * only: the template and automation designers have no wizard to report a
+   * Content gate for, so they leave it undefined and the send-readiness note is
+   * absent rather than asserting a step that does not exist for them.
+   */
+  contentSaved?: boolean;
   /** Brand accent/logo — seeds the blank-canvas starter only (existing designs
    * are never restyled). */
   brand?: EmailBrand;
@@ -139,7 +163,19 @@ export function CampaignDesigner({
   const testPath = testUrl === undefined ? `/api/campaigns/${id}/test` : testUrl;
   const router = useRouter();
   const holderRef = useRef<HTMLDivElement>(null);
+  const blocksRef = useRef<HTMLDivElement>(null);
+  const moreBlocksRef = useRef<HTMLDivElement>(null);
+  const styleRef = useRef<HTMLDivElement>(null);
+  const traitRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<Editor | null>(null);
+  /**
+   * Which products produced a given section, for this session only. The MJML
+   * snapshot deliberately does not carry them (commerce-mjml.ts), so this is
+   * the only thing that lets "Show prices" re-generate a block — and once the
+   * design has been closed and reopened the rail says so instead of pretending.
+   */
+  const picksRef = useRef(new Map<string, { products: CampaignProduct[]; showPrices: boolean }>());
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -150,14 +186,71 @@ export function CampaignDesigner({
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [previewDark, setPreviewDark] = useState(false);
-  // Product picker for the Commerce blocks — opened by the block-drop hook,
-  // resolved back into the canvas via the stored insert/cancel callbacks.
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [tab, setTab] = useState<RailTab>("style");
+  const [selected, setSelected] = useState<SelectedBlock | null>(null);
+  const [bodyWidth, setBodyWidth] = useState(DEFAULT_BODY_WIDTH);
+  // The note describes the SAVED campaign, so it starts from the server's answer
+  // and only moves when a save succeeds.
+  const [bodySaved, setBodySaved] = useState(contentSaved ?? false);
+  // Product picker for the Commerce blocks — opened by the block-drop hook and
+  // by the rail's "change products", resolved back into the canvas via the
+  // stored insert/cancel callbacks.
   const [picker, setPicker] = useState<{
     open: boolean;
     multi: boolean;
     insert: (ps: CampaignProduct[]) => void;
     cancel: () => void;
   } | null>(null);
+
+  /** Snapshot options for the commerce blocks. `showPrices` is only passed when
+   *  the rail is turning it off — undefined means "as the block was built". */
+  function commerceOpts(showPrices?: boolean): CommerceOpts {
+    return {
+      brandColor: brand?.color && /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : "#2563eb",
+      currency: currency ?? "GBP",
+      ...(showPrices === undefined ? {} : { showPrices }),
+    };
+  }
+
+  /** Re-read what the rail shows: the selected block and the page width. */
+  function refreshRail(editor: Editor) {
+    const cmp = editor.getSelected();
+    const own = ownBlockAncestor(cmp);
+    const width = editor.getWrapper()?.getAttributes()?.width;
+    setBodyWidth(typeof width === "string" && width ? width : DEFAULT_BODY_WIDTH);
+    if (!cmp) {
+      setSelected(null);
+      return;
+    }
+    if (own?.kind === "products") {
+      const remembered = picksRef.current.get(own.node.getId());
+      setSelected({
+        label: "Products",
+        kind: "products",
+        columns: own.node.components().length,
+        showPrices: remembered?.showPrices ?? null,
+      });
+      return;
+    }
+    setSelected({
+      label: own?.kind === "footer" ? "Footer" : cmp.getName(),
+      kind: own?.kind ?? null,
+      columns: 0,
+      showPrices: null,
+    });
+  }
+
+  /** Swap a product section for a freshly generated one and keep the picks, so
+   *  the rail's switches stay live on the block they just rebuilt. */
+  function replaceProducts(editor: Editor, target: Component, products: CampaignProduct[], showPrices: boolean) {
+    const made = target.replaceWith(productGridMjml(products, commerceOpts(showPrices)));
+    const section = Array.isArray(made) ? made[0] : made;
+    if (!section) return;
+    picksRef.current.set(section.getId(), { products, showPrices });
+    editor.select(section);
+    refreshRail(editor);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -173,26 +266,52 @@ export function CampaignDesigner({
         height: "100%",
         fromElement: false,
         storageManager: false, // saved via the campaigns API
+        // Every manager renders into one of our rails. The block palette is the
+        // exception — it is rendered in two groups further down, because the
+        // curated eight and the rest are separate lists.
+        styleManager: { appendTo: styleRef.current ?? undefined },
+        traitManager: { appendTo: traitRef.current ?? undefined },
+        layerManager: { appendTo: layerRef.current ?? undefined },
         // MJML gives responsive column-stacking, Outlook ghost tables and
         // bulletproof buttons for free — the compiler emits inbox-safe HTML.
         plugins: [(ed) => grapesjsMjml(ed, { imagePlaceholderSrc: PLACEHOLDER_IMG })],
       });
 
-      // Commerce blocks (product card / grid / discount) — product data is
-      // snapshotted as plain MJML at insert time from the local catalog.
-      registerCommerceBlocks(editor, {
-        brandColor: brand?.color && /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : "#2563eb",
-        currency: currency ?? "GBP",
+      // Our own blocks (products, discount, footer) plus the palette relabelling.
+      // Product data is snapshotted as plain MJML at insert time from the local
+      // catalog — WooCommerce is never called from here.
+      registerDesignerBlocks(editor, {
+        ...commerceOpts(),
+        brandName: brand?.name ?? null,
         requestProducts: (multi, insert, cancel) => setPicker({ open: true, multi, insert, cancel }),
+        onProductsInserted: (componentId, products) =>
+          picksRef.current.set(componentId, { products, showPrices: true }),
       });
 
+      // The palette, in two groups. Blocks are rendered by GrapesJS itself, so
+      // the tiles in our rail are the real draggable ones; anything the curated
+      // list does not name falls through to "More blocks", which means a block
+      // added by a future plugin version appears there rather than vanishing.
+      const primary: Block[] = [];
+      for (const { id: blockId } of PRIMARY_BLOCKS) {
+        const block = editor.BlockManager.get(blockId);
+        if (block) primary.push(block);
+      }
+      const promoted = new Set(primary.map((b) => b.getId()));
+      const rest = editor.BlockManager.getAll().filter((b: Block) => !promoted.has(b.getId()));
+      const primaryEl = editor.BlockManager.render(primary, { external: true });
+      if (primaryEl && blocksRef.current) blocksRef.current.replaceChildren(primaryEl);
+      const restEl = editor.BlockManager.render(rest, { external: true });
+      if (restEl && moreBlocksRef.current) moreBlocksRef.current.replaceChildren(restEl);
+
       // Personalization: an "Insert field" dropdown in the inline text toolbar
-      // that drops a {token} at the caret. Resolved per-recipient at send time
-      // (buildTemplateVars) and shown with sample values in the preview.
+      // that drops a {token} at the caret. It stays even though the left rail
+      // lists the same tokens, because this is the only CARET-accurate path —
+      // the rail's pills append to the end of the block.
       editor.RichTextEditor.add("merge-field", {
         icon: `<select class="gjs-field roveki-merge-select" style="min-width:118px;max-width:150px">
             <option value="">Insert field…</option>
-            ${MERGE_TAGS.map((t) => `<option value="{${t.token}}">${t.label}</option>`).join("")}
+            ${MERGE_FIELDS.map((t) => `<option value="{${t.token}}">${t.label}</option>`).join("")}
           </select>`,
         event: "change",
         result: (rte, action) => {
@@ -224,6 +343,15 @@ export function CampaignDesigner({
           /* nothing more to fall back to */
         }
       }
+
+      // Only selection events, not every `update`: the rail would otherwise
+      // re-render on each keystroke inside a text block to redraw four rows
+      // that did not change.
+      const ed = editor;
+      ed.on("component:selected", () => refreshRail(ed));
+      ed.on("component:deselected", () => refreshRail(ed));
+      ed.on("component:remove", () => refreshRail(ed));
+      refreshRail(ed);
       editorRef.current = editor;
       setReady(true);
     })();
@@ -235,6 +363,61 @@ export function CampaignDesigner({
     // Seeds are stable props — effectively init-once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Resize the canvas. grapesjs-mjml registers Desktop / Tablet / Mobile
+   * portrait; its own device panel is hidden, so this control is the only one
+   * and the two can't disagree about what the canvas is showing. */
+  function switchDevice(next: "desktop" | "mobile") {
+    setDevice(next);
+    editorRef.current?.setDevice(next === "mobile" ? "Mobile portrait" : "Desktop");
+  }
+
+  /** Append a {token} to the selected text block. Coarser than the RTE
+   * dropdown by design: a token dropped on an image or a divider has no
+   * meaning, so the rail refuses rather than guessing where it should land. */
+  function insertField(token: string) {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const cmp = editor.getSelected();
+    const type = String(cmp?.get("type") ?? "");
+    if (!cmp || !(cmp.get("editable") || type.includes("text") || type.includes("button"))) {
+      toast.error("Select a text block on the canvas first, then click a field.");
+      return;
+    }
+    cmp.append(token);
+    toast.success(`Added ${token}`);
+  }
+
+  /** Re-pick the products in the selected block. The picker is the only source
+   * that exists: nothing here resolves products per recipient. */
+  function chooseProducts() {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const own = ownBlockAncestor(editor.getSelected());
+    if (own?.kind !== "products") return;
+    const target = own.node;
+    setPicker({
+      open: true,
+      multi: true,
+      insert: (ps) => {
+        if (ps.length) replaceProducts(editor, target, ps, picksRef.current.get(target.getId())?.showPrices ?? true);
+      },
+      cancel: () => {},
+    });
+  }
+
+  /** Rebuild the selected product block with or without its price lines. Only
+   * reachable while we still know what went into it — a snapshot cannot be
+   * edited, only re-made. */
+  function setShowPrices(next: boolean) {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const own = ownBlockAncestor(editor.getSelected());
+    if (own?.kind !== "products") return;
+    const remembered = picksRef.current.get(own.node.getId());
+    if (!remembered) return;
+    replaceProducts(editor, own.node, remembered.products, next);
+  }
 
   /** Compile the MJML design to email-client-safe HTML + inject dark-mode meta.
    * Returns null if the editor isn't ready or the compile produced nothing. */
@@ -268,6 +451,9 @@ export function CampaignDesigner({
       toast.error(d.error ?? "Couldn't save the design");
       return false;
     }
+    // What the send path will read is now non-empty, which is exactly what the
+    // wizard's Content gate tests.
+    setBodySaved(html.trim().length > 0);
     return true;
   }
 
@@ -278,7 +464,7 @@ export function CampaignDesigner({
       toast.error("Add some content to preview.");
       return;
     }
-    setPreviewHtml(renderTemplate(html, SAMPLE_VARS));
+    setPreviewHtml(renderTemplate(html, SAMPLE_MERGE_VARS));
     setPreviewOpen(true);
   }
 
@@ -368,21 +554,36 @@ export function CampaignDesigner({
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4">
         <Link
           href={exitTo}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-4" /> Exit
+          <RiArrowLeftLine className="size-4" /> {backLabel ?? "Back"}
         </Link>
-        <div className="mx-1 h-5 w-px bg-border" />
+        <div className="h-4 w-px shrink-0 bg-border" />
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold">{name}</div>
-          <div className="truncate text-xs text-muted-foreground">
-            {subLabel ?? "Email designer"}{subject ? ` · ${subject}` : ""}
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-semibold">{name}</span>
+            <Badge variant="secondary" className="shrink-0">
+              {subLabel ?? "Email design"}
+            </Badge>
           </div>
+          {/* The subject is the only thing on this screen that tells you WHICH
+              email you are in when two drafts share a name. */}
+          {subject ? <div className="truncate text-xs text-muted-foreground">{subject}</div> : null}
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-xs text-muted-foreground xl:inline">
-            Personalize with <code className="rounded bg-muted px-1 py-0.5">{"{first_name}"}</code> — use “Insert field” while editing text
-          </span>
+          <Segmented
+            value={device}
+            options={[
+              { value: "desktop", label: "Desktop" },
+              { value: "mobile", label: "Mobile" },
+            ]}
+            onChange={switchDevice}
+            disabled={!ready}
+            ariaLabel="Canvas width"
+          />
+          {/* Preview is not the device toggle's big brother: the toggle resizes
+              the canvas, while this resolves merge tags and offers the dark
+              variant, which is the only place personalization is seen filled in. */}
           <Button variant="outline" size="sm" onClick={openPreview} disabled={!ready}>
             <RiEyeLine className="size-4" /> Preview
           </Button>
@@ -404,15 +605,42 @@ export function CampaignDesigner({
           </Button>
         </div>
       </header>
-      <div className="relative min-h-0 flex-1">
-        {!ready ? (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-background text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <RiLoader4Line className="size-4 animate-spin" /> Loading the editor…
-            </span>
-          </div>
-        ) : null}
-        <div ref={holderRef} className="roveki-gjs h-full" />
+
+      <div className="flex min-h-0 flex-1">
+        {/* The rails carry `roveki-gjs` because GrapesJS renders its own markup
+            into them and the theme is scoped to that class. They are hidden,
+            not unmounted, on narrow screens — the mount points have to exist
+            before the editor initialises. */}
+        <aside className="roveki-gjs roveki-rail hidden w-[210px] shrink-0 overflow-y-auto border-r bg-card md:block">
+          <BlocksRail primaryRef={blocksRef} moreRef={moreBlocksRef} onInsertField={insertField} disabled={!ready} />
+        </aside>
+
+        <div className="relative min-h-0 flex-1">
+          {!ready ? (
+            <div className="absolute inset-0 z-10 grid place-items-center bg-background text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
+                <RiLoader4Line className="size-4 animate-spin" /> Loading the editor…
+              </span>
+            </div>
+          ) : null}
+          <div ref={holderRef} className="roveki-gjs roveki-gjs-mail h-full" />
+        </div>
+
+        <aside className="roveki-gjs roveki-rail hidden w-[280px] shrink-0 overflow-y-auto border-l bg-card lg:block">
+          <SettingsRail
+            selected={selected}
+            brand={brand ?? { color: null, logo: null, name: null }}
+            width={bodyWidth}
+            readiness={contentSaved === undefined ? null : sendReadiness(bodySaved)}
+            tab={tab}
+            onTabChange={setTab}
+            onChooseProducts={chooseProducts}
+            onShowPricesChange={setShowPrices}
+            styleRef={styleRef}
+            traitRef={traitRef}
+            layerRef={layerRef}
+          />
+        </aside>
       </div>
 
       <Modal open={tplOpen} onClose={() => { if (!savingTpl) setTplOpen(false); }} size="md" closeOnEscape={!savingTpl}>
@@ -461,53 +689,27 @@ export function CampaignDesigner({
           onClose={() => setPreviewOpen(false)}
         >
           <div className="flex items-center gap-1.5">
-            <div className="flex rounded-lg border p-0.5">
-              <button
-                type="button"
-                onClick={() => setPreviewDevice("desktop")}
-                className={cn(
-                  "rounded px-2 py-1 text-xs transition-colors",
-                  previewDevice === "desktop" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                Desktop
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewDevice("mobile")}
-                className={cn(
-                  "rounded px-2 py-1 text-xs transition-colors",
-                  previewDevice === "mobile" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                Mobile
-              </button>
-            </div>
-            <div className="flex rounded-lg border p-0.5">
-              <button
-                type="button"
-                onClick={() => setPreviewDark(false)}
-                className={cn(
-                  "rounded px-2 py-1 text-xs transition-colors",
-                  !previewDark ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                Light
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewDark(true)}
-                className={cn(
-                  "rounded px-2 py-1 text-xs transition-colors",
-                  previewDark ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                Dark
-              </button>
-            </div>
+            <Segmented
+              value={previewDevice}
+              options={[
+                { value: "desktop", label: "Desktop" },
+                { value: "mobile", label: "Mobile" },
+              ]}
+              onChange={setPreviewDevice}
+              ariaLabel="Preview width"
+            />
+            <Segmented
+              value={previewDark ? "dark" : "light"}
+              options={[
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+              onChange={(v) => setPreviewDark(v === "dark")}
+              ariaLabel="Preview colour scheme"
+            />
           </div>
         </ModalHeader>
-        <div className={cn("flex min-h-0 flex-1 justify-center overflow-auto p-4", previewDark ? "bg-neutral-900" : "bg-neutral-100")}>
+        <div className={previewDark ? "flex min-h-0 flex-1 justify-center overflow-auto bg-neutral-900 p-4" : "flex min-h-0 flex-1 justify-center overflow-auto bg-neutral-100 p-4"}>
           <iframe
             title="Email preview"
             sandbox=""

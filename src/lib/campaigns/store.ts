@@ -16,6 +16,7 @@ import { campaigns, campaignSends, type Campaign, type CampaignSend } from "@/db
 import { getSegment, manualMemberKeys } from "@/lib/segments/service";
 import { matchingKeys, countMatching } from "@/lib/segments/evaluate";
 import { isRecomputeRunning } from "@/lib/analytics/recompute";
+import { DO_NOT_CONTACT_TAG, EMAIL_UNSUBSCRIBED_TAG } from "@/lib/messaging/consent";
 import { fnv1a } from "@/lib/fnv";
 import {
   CAMPAIGN_CHANNELS,
@@ -29,6 +30,7 @@ import {
   type CampaignAudienceKind,
   type CampaignChannel,
   type CampaignSendStatus,
+  type CampaignSkipReason,
 } from "@/lib/campaigns/types";
 
 export interface CampaignInput {
@@ -442,66 +444,192 @@ export async function listSends(
   return { rows: rows as unknown as (CampaignSend & { customerName: string | null })[], total };
 }
 
+export interface VariantStat {
+  variant: "a" | "b";
+  sent: number;
+  opens: number;
+  clicks: number;
+}
+
 export interface CampaignEngagement {
   perLink: { url: string; clicks: number; uniques: number }[];
-  variants: { variant: "a" | "b"; sent: number; opens: number; clicks: number }[];
+  /** LIFETIME per-variant reach — after a decision this includes the released
+   *  remainder, so it answers "how many got each subject", not "how did the
+   *  test go". Use it for reach; never narrate a rate from it. */
+  variants: VariantStat[];
+  /** The TEST COHORT only (sent before the decision). This is the pair the
+   *  verdict sentence may compare — see the note on the query below. */
+  testVariants: VariantStat[];
+  /** Recipients still waiting on the winner. Zero once a winner is decided. */
   heldCount: number;
+  /** Recipients sent the winner SINCE the decision. Exact but running: a
+   *  campaign still draining will grow this. Zero while testing. */
+  releasedCount: number;
+  /** Why recipients were skipped, commonest first. Empty when none were. */
+  skipReasons: { reason: CampaignSkipReason; n: number }[];
 }
 
 /** Per-link click table + per-variant A/B performance for the report page.
  * Unique open/click/unsubscribe totals live on the campaign row's counters. */
 export async function campaignEngagement(campaignId: number): Promise<CampaignEngagement> {
   const client = getClient();
-  const [links, variants, held] = await Promise.all([
+  // The A/B cut-off. decideAbWinners() stamps the released remainder with
+  // `variant = winner`, so from the decision onward a plain GROUP BY variant
+  // reports the winner as (test cohort + remainder) — its rates diluted by
+  // recipients who were never in the test. `cut` separates the two: the winner's
+  // real test rate is what it drew BEFORE decidedAt. While still testing there
+  // is no decidedAt, so the fallback is the engine's own decision clock
+  // (started_at + decideAfterHours), which is in the future and lets every send
+  // through — the correct answer for a test still running.
+  const abCut = `
+    SELECT COALESCE(
+             (ab_test->>'decidedAt')::timestamptz,
+             started_at + make_interval(hours => COALESCE((ab_test->>'decideAfterHours')::numeric::int, 0))
+           ) AS cut,
+           (ab_test->>'decidedAt')::timestamptz AS decided_at
+      FROM campaigns WHERE id = $1`;
+  const inTest = `(c.cut IS NULL OR s.sent_at < c.cut)`;
+  const [links, variants, held, skips] = await Promise.all([
     client.query<{ url: string; clicks: number; uniques: number }>(
       `SELECT url, count(*)::int AS clicks, count(DISTINCT send_id)::int AS uniques
          FROM email_events WHERE campaign_id = $1 AND type = 'click' AND url IS NOT NULL
         GROUP BY url ORDER BY clicks DESC, url LIMIT 20`,
       [campaignId],
     ),
-    client.query<{ variant: "a" | "b"; sent: number; opens: number; clicks: number }>(
-      `SELECT variant,
-              count(*) FILTER (WHERE status = 'sent')::int AS sent,
-              count(*) FILTER (WHERE opened_at IS NOT NULL)::int AS opens,
-              count(*) FILTER (WHERE clicked_at IS NOT NULL)::int AS clicks
-         FROM campaign_sends WHERE campaign_id = $1 AND variant IS NOT NULL
-        GROUP BY variant ORDER BY variant`,
+    client.query<VariantStat & { testSent: number; testOpens: number; testClicks: number }>(
+      `WITH c AS (${abCut})
+       SELECT s.variant,
+              count(*) FILTER (WHERE s.status = 'sent')::int AS sent,
+              count(*) FILTER (WHERE s.opened_at IS NOT NULL)::int AS opens,
+              count(*) FILTER (WHERE s.clicked_at IS NOT NULL)::int AS clicks,
+              count(*) FILTER (WHERE s.status = 'sent' AND ${inTest})::int AS "testSent",
+              count(*) FILTER (WHERE s.opened_at IS NOT NULL AND ${inTest})::int AS "testOpens",
+              count(*) FILTER (WHERE s.clicked_at IS NOT NULL AND ${inTest})::int AS "testClicks"
+         FROM campaign_sends s CROSS JOIN c
+        WHERE s.campaign_id = $1 AND s.variant IS NOT NULL
+        GROUP BY s.variant ORDER BY s.variant`,
       [campaignId],
     ),
-    client.query<{ n: number }>(
-      `SELECT count(*)::int AS n FROM campaign_sends WHERE campaign_id = $1 AND status = 'held'`,
+    client.query<{ held: number; released: number }>(
+      `WITH c AS (${abCut})
+       SELECT count(*) FILTER (WHERE s.status = 'held')::int AS held,
+              -- status = 'sent' matters: the engine stamps sent_at on FAILED rows
+              -- too (it writes status and sentAt together), so a sent_at window
+              -- alone counted provider rejections as "received the winner".
+              count(*) FILTER (WHERE s.status = 'sent' AND c.decided_at IS NOT NULL AND s.sent_at >= c.decided_at)::int AS released
+         FROM campaign_sends s CROSS JOIN c
+        WHERE s.campaign_id = $1`,
+      [campaignId],
+    ),
+    client.query<{ reason: CampaignSkipReason; n: number }>(
+      `SELECT skip_reason AS reason, count(*)::int AS n
+         FROM campaign_sends
+        WHERE campaign_id = $1 AND status = 'skipped' AND skip_reason IS NOT NULL
+        GROUP BY 1 ORDER BY 2 DESC, 1`,
       [campaignId],
     ),
   ]);
-  return { perLink: links.rows, variants: variants.rows, heldCount: held.rows[0]?.n ?? 0 };
+  return {
+    perLink: links.rows,
+    variants: variants.rows.map((v) => ({ variant: v.variant, sent: v.sent, opens: v.opens, clicks: v.clicks })),
+    testVariants: variants.rows.map((v) => ({
+      variant: v.variant,
+      sent: v.testSent,
+      opens: v.testOpens,
+      clicks: v.testClicks,
+    })),
+    heldCount: held.rows[0]?.held ?? 0,
+    releasedCount: held.rows[0]?.released ?? 0,
+    skipReasons: skips.rows,
+  };
 }
 
-/** Audience size for the composer: total segment members + how many are
- * reachable on the chosen channel (email/phone on file). Consent is shown at
- * send time, not here — reachable ≠ contactable. */
+/**
+ * The consent-mirror predicate behind the composer's "suppressed" estimate —
+ * the same split canContact() makes, written as SQL over a key column.
+ *
+ * Deliberately NOT canContact() itself: that gate re-reads Omnisend live
+ * whenever a mirrored status is stale, which is correct for one recipient at
+ * send time and ruinous in bulk (a 300-person segment would fire up to 300
+ * Omnisend GETs every time the wizard re-estimated). This reads what we already
+ * hold — tags plus the mirror table — and nothing else, which is also what keeps
+ * the read-only charter intact. The estimate is therefore "as of the last sync";
+ * the per-recipient gate at send remains authoritative, and the wizard's caption
+ * says both.
+ *
+ * `keyCol` is a SQL identifier this module supplies, never user input.
+ */
+function suppressedSql(channel: CampaignChannel, keyCol: string): string {
+  // An email unsubscribe silences EMAIL only; "Do not contact" is the global
+  // kill-switch. Blurring the two would over-count SMS suppression by every
+  // contact who had ever unsubscribed from a newsletter.
+  const omni =
+    channel === "email"
+      ? ` OR EXISTS (SELECT 1 FROM omnisend_contacts o WHERE o.customer_key = ${keyCol}
+            AND (o.email_status = 'unsubscribed' OR o.status = 'unsubscribed'))`
+      : "";
+  return `(EXISTS (SELECT 1 FROM customer_tags t WHERE t.customer_key = ${keyCol} AND t.tag = ANY($2))${omni})`;
+}
+
+/** The tags that block this channel, mirrored from lib/messaging/consent.ts. */
+function blockingTags(channel: CampaignChannel): string[] {
+  return channel === "email" ? [DO_NOT_CONTACT_TAG, EMAIL_UNSUBSCRIBED_TAG] : [DO_NOT_CONTACT_TAG];
+}
+
+/** How many of these customers a send would skip for consent, from the mirror
+ * (see suppressedSql). Used for the resend audience, whose keys are already
+ * materialized send rows rather than a segment. */
+export async function countSuppressed(keys: string[], channel: CampaignChannel): Promise<number> {
+  if (!keys.length) return 0;
+  const { rows } = await getClient().query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM unnest($1::text[]) AS k(key)
+      WHERE ${suppressedSql(channel, "k.key")}`,
+    [keys, blockingTags(channel)],
+  );
+  return rows[0]?.n ?? 0;
+}
+
+export interface AudienceEstimate {
+  /** Everyone in the segment. */
+  total: number;
+  /** Of those, how many have an address on this channel. */
+  reachable: number;
+  /** Of the REACHABLE, how many the consent mirror would skip today. Counted
+   *  within the reachable set so the two numbers answer one question: "312 · 9
+   *  suppressed" means nine of those 312, not nine from somewhere else. */
+  suppressed: number;
+}
+
+/** Audience size for the composer: total segment members, how many are
+ * reachable on the chosen channel (email/phone on file), and how many of those
+ * are already opted out. Consent is still RE-checked per recipient at send —
+ * this is an estimate from what we hold, not a promise. */
 export async function estimateAudience(
   segmentId: number,
   channel: CampaignChannel,
-): Promise<{ total: number; reachable: number } | null> {
+): Promise<AudienceEstimate | null> {
   const seg = await getSegment(segmentId);
   if (!seg) return null;
   const keys = seg.mode === "manual" ? await manualMemberKeys(seg.id) : await matchingKeys(seg.criteria);
   const total = seg.mode === "manual" ? keys.length : await countMatching(seg.criteria);
-  if (!keys.length) return { total, reachable: 0 };
+  if (!keys.length) return { total, reachable: 0, suppressed: 0 };
   const client = getClient();
-  const { rows } =
+  const reach =
     channel === "email"
-      ? await client.query<{ n: number }>(
-          `SELECT count(*)::int AS n FROM customer_metrics
-            WHERE customer_key = ANY($1) AND email IS NOT NULL AND email <> ''`,
-          [keys],
-        )
-      : await client.query<{ n: number }>(
-          `SELECT count(*)::int AS n FROM customer_contact
-            WHERE customer_key = ANY($1) AND phone IS NOT NULL AND phone <> ''`,
-          [keys],
-        );
-  return { total, reachable: rows[0]?.n ?? 0 };
+      ? `SELECT customer_key FROM customer_metrics
+          WHERE customer_key = ANY($1) AND email IS NOT NULL AND email <> ''`
+      : `SELECT customer_key FROM customer_contact
+          WHERE customer_key = ANY($1) AND phone IS NOT NULL AND phone <> ''`;
+  // One round trip: the suppression count is a FILTER over the same scan, not a
+  // second query over a list of keys we'd have to ship back and forth.
+  const { rows } = await client.query<{ reachable: number; suppressed: number }>(
+    `WITH reach AS (${reach})
+     SELECT count(*)::int AS reachable,
+            count(*) FILTER (WHERE ${suppressedSql(channel, "reach.customer_key")})::int AS suppressed
+       FROM reach`,
+    [keys, blockingTags(channel)],
+  );
+  return { total, reachable: rows[0]?.reachable ?? 0, suppressed: rows[0]?.suppressed ?? 0 };
 }
 
 /** Recompute the cached counters from campaign_sends (mirrors automation refreshStats). */

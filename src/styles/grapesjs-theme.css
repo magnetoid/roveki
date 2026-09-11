@@ -374,3 +374,92 @@
 .roveki-gjs .gjs-blocks-c::-webkit-scrollbar-track {
   background-color: transparent;
 }
+
+/* ================================================================= *
+ * Three-pane email designer
+ *
+ * The campaign/template/automation designer supplies its own left and right
+ * rails and mounts GrapesJS's managers into them, so the editor's own tabbed
+ * panel has nothing left to show. Everything here is scoped to the
+ * `.roveki-gjs-mail` modifier (the editor holder) and `.roveki-rail` (the two
+ * columns) — src/components/landing/landing-designer.tsx imports this same
+ * file and still uses the stock layout, and a rule that hid
+ * .gjs-pn-views-container globally would silently gut it.
+ * ================================================================= */
+
+.roveki-gjs-mail .gjs-pn-views,
+.roveki-gjs-mail .gjs-pn-views-container,
+.roveki-gjs-mail .gjs-pn-options,
+.roveki-gjs-mail .gjs-pn-commands,
+.roveki-gjs-mail .gjs-pn-devices-c {
+  display: none;
+}
+
+/* With the panels gone the canvas takes the whole column (stock: 85% wide,
+   offset 40px down for the command bar that is no longer there). */
+.roveki-gjs-mail .gjs-cv-canvas {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+/* Rails ------------------------------------------------------------------- */
+
+/* The block palette reads as a 2-up grid of tiles rather than a wrapping flex
+   row: at 210px a flex row leaves a ragged third column's worth of gap. */
+.roveki-rail .gjs-blocks-c {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0;
+}
+.roveki-rail .gjs-block {
+  min-height: 4.25rem;
+  padding: 0.6rem 0.35rem;
+}
+
+/* Products is the one block only this CRM has, so it is the one tile that is
+   not stock grey. Keyed off a data attribute because GrapesJS applies a block's
+   `attributes` verbatim — a `class` there would replace `gjs-block` itself. */
+.roveki-rail .gjs-block[data-roveki-accent] {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+  font-weight: 800;
+}
+.roveki-rail .gjs-block[data-roveki-accent] .gjs-block__media {
+  color: var(--primary);
+}
+
+/* The managers sit in a 280px column, not a 15% panel, so they lose the stock
+   panel's own padding and borders. */
+.roveki-rail .gjs-sm-sectors,
+.roveki-rail .gjs-trt-traits,
+.roveki-rail .gjs-layers {
+  background-color: transparent;
+}
+.roveki-rail .gjs-sm-sector:last-child {
+  border-bottom: 0;
+}
+
+/* The floating label on the hovered/selected component names the block — the
+   clearest read of "what am I about to edit" the canvas can give. */
+.roveki-gjs .gjs-badge {
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+/* Category headings, if a future plugin registers blocks under one, span the
+   grid instead of becoming a half-width tile. Ours are all category-less on
+   purpose — the rail supplies its own two headings. */
+.roveki-rail .gjs-block-categories,
+.roveki-rail .gjs-block-category,
+.roveki-rail .gjs-blocks-c > .gjs-title {
+  grid-column: 1 / -1;
+}
+.roveki-rail .gjs-block-category .gjs-blocks-c {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

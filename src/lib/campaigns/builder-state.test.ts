@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { greenFor, stepIssues, initialStepIndex, templateWouldOverwrite, type DraftView } from "./builder-state";
+import {
+  greenFor,
+  stepIssues,
+  initialStepIndex,
+  templateWouldOverwrite,
+  stepsLeft,
+  firstBlockedStep,
+  sendControlLabel,
+  sendBlockedReason,
+  type DraftView,
+} from "./builder-state";
 import { SMS_MAX_LEN } from "./types";
 
 /**
@@ -152,4 +162,37 @@ test("templateWouldOverwrite also protects a subject with an empty body", () => 
     false,
     "a template with no subject leaves yours alone",
   );
+});
+
+/**
+ * The Send control moved into the wizard header, where it is visible from step
+ * one. These pin the grammar it uses to say why it is locked — the counting
+ * mistake worth guarding is including the Review step, which would report two
+ * steps left for one unwritten email.
+ */
+const gates = [
+  { label: "Audience", done: true },
+  { label: "Channel", done: true },
+  { label: "Subject", done: true },
+  { label: "Content", done: false },
+];
+
+test("the Send control counts and names the step that is holding it", () => {
+  assert.equal(stepsLeft(gates), 1);
+  assert.equal(sendControlLabel(gates, "now"), "Send — 1 step left");
+  assert.equal(sendBlockedReason(gates), "Content step incomplete");
+  assert.deepEqual(firstBlockedStep(gates), { label: "Content", done: false });
+});
+
+test("two open gates are plural, and the FIRST one is the one named", () => {
+  const two = [{ label: "Audience", done: false }, ...gates.slice(1)];
+  assert.equal(sendControlLabel(two, "now"), "Send — 2 steps left");
+  assert.equal(sendBlockedReason(two), "Audience step incomplete");
+});
+
+test("all green reads as Send, or Schedule when a time was picked", () => {
+  const green = gates.map((s) => ({ ...s, done: true }));
+  assert.equal(sendControlLabel(green, "now"), "Send");
+  assert.equal(sendControlLabel(green, "later"), "Schedule");
+  assert.equal(sendBlockedReason(green), null);
 });

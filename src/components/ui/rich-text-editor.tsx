@@ -279,6 +279,7 @@ export function RichTextEditor({
   className,
   minHeight = "6rem",
   onReady,
+  onSubmitShortcut,
 }: {
   value: string;
   onChange: (html: string) => void;
@@ -286,6 +287,16 @@ export function RichTextEditor({
   className?: string;
   minHeight?: string;
   onReady?: (handle: RichTextHandle) => void;
+  /**
+   * ⌘/Ctrl+Enter inside the editor. OPTIONAL, and the editor behaves exactly as
+   * before without it — notes, templates, automation bodies and the signature
+   * all use this component and none of them submit anything.
+   *
+   * It exists because the composers print "⌘⏎ to send" and the shortcut was
+   * bound only on the plain `<textarea>`, so on the email path — the default
+   * channel for nearly every recipient — the hint was simply false.
+   */
+  onSubmitShortcut?: () => void;
 }) {
   // Defer to the client (Lexical is a client editor) to avoid SSR/hydration
   // mismatch — the same intent as TipTap's `immediatelyRender:false`. This reads
@@ -310,7 +321,23 @@ export function RichTextEditor({
         onError: (e: Error) => console.error("[rich-text-editor]", e),
       }}
     >
-      <div className={cn("rounded-md border bg-background focus-within:ring-1 focus-within:ring-ring", className)}>
+      <div
+        className={cn("rounded-md border bg-background focus-within:ring-1 focus-within:ring-ring", className)}
+        // On the wrapper rather than as a Lexical KEY_DOWN command: the handler
+        // must not be part of the editor's command stack (a registered command
+        // would outlive a re-render and capture a stale callback), and bubbling
+        // from the contenteditable reaches here either way.
+        onKeyDown={
+          onSubmitShortcut
+            ? (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  onSubmitShortcut();
+                }
+              }
+            : undefined
+        }
+      >
         <Toolbar />
         <div className="relative">
           <RichTextPlugin

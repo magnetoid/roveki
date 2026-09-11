@@ -402,8 +402,19 @@ export async function listEnrollments(automationId: number, limit = 200): Promis
 export interface PendingActionView {
   id: number;
   automationId: number;
+  /** The flow that drafted this. The approvals PAGE prints it on every card —
+   * the queue is deliberately not grouped, so each card has to be readable on
+   * its own. The builder's Approvals panel hides it: there the flow is the
+   * page's subject already. */
+  automationName: string;
+  /** Cap exemption of the drafting flow, so the approvals queue can suppress a
+   * "over the frequency cap" prediction that would never actually fire. */
+  capExempt: boolean;
   customerKey: string;
   name: string | null;
+  /** Clinic / business name. Preferred over the person for the card's recipient
+   * label — same company-then-person precedence the daily briefing uses. */
+  company: string | null;
   channel: string | null;
   stepIndex: number;
   payload: ActionPayload;
@@ -418,13 +429,20 @@ export async function listPendingActions(automationId?: number): Promise<Pending
     where += ` and ac.automation_id = $${params.length}`;
   }
   const { rows } = await getClient().query<PendingActionView>(
-    `select ac.id, ac.automation_id as "automationId", ac.customer_key as "customerKey",
+    `select ac.id, ac.automation_id as "automationId", a.name as "automationName",
+            a.cap_exempt as "capExempt", ac.customer_key as "customerKey",
             coalesce(nullif(trim(coalesce(cm.first_name,'')||' '||coalesce(cm.last_name,'')),''), cm.email) as name,
+            cc.company,
             ac.channel, ac.step_index as "stepIndex", ac.payload, ac.created_at as "createdAt"
        from automation_actions ac
+       join automations a on a.id = ac.automation_id
        left join customer_metrics cm on cm.customer_key = ac.customer_key
+       left join customer_contact cc on cc.customer_key = ac.customer_key
       where ${where}
-      order by ac.created_at asc`,
+      -- id asc is the stability tiebreak, not decoration: the queue is meant to
+      -- be cleared top to bottom, and two drafts stamped in the same engine tick
+      -- would otherwise swap places on every refresh.
+      order by ac.created_at asc, ac.id asc`,
     params,
   );
   return rows;
@@ -466,7 +484,12 @@ async function unblockEnrollment(action: AutomationAction): Promise<void> {
     .where(and(eq(automationEnrollments.id, action.enrollmentId), eq(automationEnrollments.blockedActionId, action.id)));
 }
 
-export type ApproveResult = { ok: true } | { ok: false; error: string };
+/** `outcome` distinguishes the two very different ways an approval fails to
+ * send: SKIPPED means a policy check (goal, exit rule, consent, cap, missing
+ * address) resolved the draft without delivering, which is the system working;
+ * anything else is a genuine failure. The bulk route tallies them separately —
+ * "3 sent · 2 skipped" and "3 sent · 2 failed" are not the same morning. */
+export type ApproveResult = { ok: true } | { ok: false; error: string; outcome?: "skipped" };
 
 /** Approve a pending send: re-check consent, send, log, then resume the flow. */
 export async function approveAction(actionId: number, userId: number): Promise<ApproveResult> {
@@ -511,7 +534,7 @@ export async function approveAction(actionId: number, userId: number): Promise<A
       .update(automationEnrollments)
       .set({ status: "exited", exitReason: "goal_met", completedAt: new Date(), wakeAt: null, blockedActionId: null, updatedAt: new Date() })
       .where(and(eq(automationEnrollments.id, action.enrollmentId), eq(automationEnrollments.blockedActionId, action.id)));
-    return { ok: false, error: "Customer already met the automation's goal — skipped." };
+    return { ok: false, error: "Customer already met the automation's goal — skipped.", outcome: "skipped" };
   }
 
   // §exit rule — same out-of-tick blind spot as the goal above. Re-check AFTER
@@ -526,7 +549,7 @@ export async function approveAction(actionId: number, userId: number): Promise<A
       .update(automationEnrollments)
       .set({ status: "exited", exitReason: "exit_rule", completedAt: new Date(), wakeAt: null, blockedActionId: null, updatedAt: new Date() })
       .where(and(eq(automationEnrollments.id, action.enrollmentId), eq(automationEnrollments.blockedActionId, action.id)));
-    return { ok: false, error: "Customer matches the automation's exit rule — skipped." };
+    return { ok: false, error: "Customer matches the automation's exit rule — skipped.", outcome: "skipped" };
   }
 
   const gate = await canContact(action.customerKey, channel);
@@ -536,7 +559,11 @@ export async function approveAction(actionId: number, userId: number): Promise<A
       .set({ status: "skipped", approvedBy: userId, payload: { ...payload, reason: gate.reason } })
       .where(eq(automationActions.id, actionId));
     await unblockEnrollment(action);
-    return { ok: false, error: gate.reason === "unsubscribed" ? "Customer is unsubscribed — skipped." : "Customer is do-not-contact — skipped." };
+    return {
+      ok: false,
+      error: gate.reason === "unsubscribed" ? "Customer is unsubscribed — skipped." : "Customer is do-not-contact — skipped.",
+      outcome: "skipped",
+    };
   }
 
   // §frequency cap — approvals dispatch outside the tick, so the engine's
@@ -562,7 +589,11 @@ export async function approveAction(actionId: number, userId: number): Promise<A
         .set({ status: "skipped", approvedBy: userId, payload: { ...payload, reason: "frequency_capped" } })
         .where(eq(automationActions.id, actionId));
       await unblockEnrollment(action);
-      return { ok: false, error: `Customer already got ${prefs.frequencyCap.maxSends} automated messages in ${prefs.frequencyCap.periodDays} days — skipped.` };
+      return {
+        ok: false,
+        error: `Customer already got ${prefs.frequencyCap.maxSends} automated messages in ${prefs.frequencyCap.periodDays} days — skipped.`,
+        outcome: "skipped",
+      };
     }
   }
 
@@ -573,7 +604,7 @@ export async function approveAction(actionId: number, userId: number): Promise<A
       .set({ status: "skipped", approvedBy: userId, payload: { ...payload, reason: "no_recipient" } })
       .where(eq(automationActions.id, actionId));
     await unblockEnrollment(action);
-    return { ok: false, error: "No recipient on file — skipped." };
+    return { ok: false, error: "No recipient on file — skipped.", outcome: "skipped" };
   }
 
   const subject = payload.subject ?? "A note from Roveki CRM";

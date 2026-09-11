@@ -37,6 +37,7 @@ export default async function TemplateDesignPage({ params }: { params: Promise<{
       canSaveTemplate={false}
       saveUrl={`/api/templates/${template.id}`}
       exitHref="/settings/templates"
+      backLabel="Back to templates"
       testUrl={null}
       subLabel="HTML template"
     />

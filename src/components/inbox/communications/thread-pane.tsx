@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { RiArrowLeftLine, RiUser3Line, RiCheckLine, RiArrowDownSLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/briefing/chips";
 import { initials, dayKey, dayLabel } from "@/lib/format";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
+import { channelReachability, firstSendable } from "@/lib/messaging/reachability";
 import { looksEmail, looksPhone } from "@/lib/validate";
 import { cn } from "@/lib/utils";
 import type { ThreadMessage, ConversationContext } from "@/lib/messaging/inbox";
@@ -60,7 +62,7 @@ function AssignMenu({
             {initials(assigneeName)}
           </span>
         ) : null}
-        {assigneeName ?? "Assign"}
+        {assigneeName ? `Assigned: ${assigneeName}` : "Assign"}
         <RiArrowDownSLine className="size-3.5" />
       </Button>
       {open ? (
@@ -129,6 +131,9 @@ export function ThreadPane({
   context,
   loading,
   me,
+  callsHref,
+  channelReady,
+  railOpen,
   draftSignal,
   onBack,
   onSent,
@@ -140,6 +145,14 @@ export function ThreadPane({
   context: ConversationContext | null;
   loading: boolean;
   me: { id: number; name: string };
+  /** The full call log, when the Calls plugin is on — null hides the link out
+   *  of a call chip rather than routing to a disabled plugin page. */
+  callsHref: string | null;
+  /** Which providers are connected, keyed by channel — a credential read the
+   *  page resolved on the server. */
+  channelReady: Record<string, boolean>;
+  /** Whether the copilot rail (which carries "Open 360 →") is showing. */
+  railOpen: boolean;
   draftSignal?: { text: string; channel: string; nonce: number } | null;
   onBack: () => void;
   onSent: () => Promise<void>;
@@ -160,23 +173,53 @@ export function ThreadPane({
   const headerChannel =
     selection.mode === "conversation" ? selection.conv.channel : selection.channel;
 
-  // Which channels can we send on? Prefer what the recipient is reachable on.
-  const reach = new Set<string>();
-  if (context?.email || selection.mode === "new" && looksEmail(selection.address)) reach.add("email");
-  if (context?.phone || (selection.mode === "new" && looksPhone(selection.address))) {
-    reach.add("sms");
-    reach.add("whatsapp");
+  // The ad-hoc address this conversation is anchored to, when there is no
+  // contact behind it: a typed recipient, or the grouped sender of an
+  // unknown-sender thread (WhatsApp senders arrive prefixed).
+  const adHoc =
+    selection.mode === "new"
+      ? selection.address
+      : selection.conv.kind === "unknown"
+        ? (selection.conv.sender?.replace(/^whatsapp:/, "") ?? "")
+        : "";
+  // One pass over the timeline for the addresses it proves. Oldest-first, so the
+  // last write wins.
+  const lastFrom: Record<string, string> = {};
+  let telegramChatId: string | null = null;
+  for (const m of thread) {
+    if (m.direction === "in" && m.fromAddr) lastFrom[m.channel] = m.fromAddr;
+    // Telegram is addressed by a CHAT ID, not a phone number, and it lives in
+    // to_addr in both directions ("telegram" is the broadcast sentinel the send
+    // route writes when there was no chat to reply into — not an address).
+    if (m.channel === "telegram" && m.toAddr && m.toAddr !== "telegram") telegramChatId = m.toAddr;
   }
-  for (const m of thread) if (OUTBOUND_CHANNELS.includes(m.channel as (typeof OUTBOUND_CHANNELS)[number])) reach.add(m.channel);
-  if (reach.size === 0) reach.add(headerChannel === "call" || headerChannel === "chat" ? "email" : headerChannel);
-  const channels = OUTBOUND_CHANNELS.filter((c) => reach.has(c));
+  // A customer_key IS the email address for email-sourced contacts, and the send
+  // route falls back to it — so a contact with no metrics row yet is still
+  // emailable and must not be told otherwise.
+  const emailAddr =
+    context?.email ??
+    (looksEmail(adHoc) ? adHoc : null) ??
+    (customerKey?.includes("@") ? customerKey : null) ??
+    lastFrom.email ??
+    null;
+  const phoneAddr =
+    context?.phone ?? (looksPhone(adHoc) ? adHoc : null) ?? lastFrom.sms ?? lastFrom.whatsapp ?? null;
+  // Which channels can carry a reply, and — the part that used to be missing —
+  // why the others can't. Consent is deliberately NOT preflighted here: this
+  // pane re-renders on every thread switch, and `POST /api/inbox/send` re-checks
+  // it at send time either way.
+  const channelState = channelReachability({
+    channels: OUTBOUND_CHANNELS,
+    providers: channelReady,
+    addresses: { email: emailAddr, phone: phoneAddr, telegramChatId },
+  });
   // Default to the last inbound channel that is actually SENDABLE (reply on the
-  // channel they used), else the first reachable one. Constrained to `channels`
-  // so a live-chat thread doesn't default to "chat" — a channel the send API
-  // rejects (400), making replies fail unless the user manually picks Email.
+  // channel they used), else the first one that works. A live-chat thread must
+  // not default to "chat" — a channel the send API rejects (400), making replies
+  // fail unless the user manually picks Email.
   const defaultChannel =
-    [...thread].reverse().find((m) => m.direction === "in" && (channels as string[]).includes(m.channel))?.channel ??
-    channels[0] ??
+    [...thread].reverse().find((m) => m.direction === "in" && channelState[m.channel]?.ok)?.channel ??
+    firstSendable(channelState, OUTBOUND_CHANNELS) ??
     "email";
   // A new copilot draft (nonce) remounts the composer so it re-initialises with
   // that draft as its starting body/channel — cleaner than a syncing effect.
@@ -186,24 +229,66 @@ export function ThreadPane({
   // across a reply chain). Shown once at the top instead of on every message.
   const threadSubject = [...thread].reverse().find((m) => m.channel === "email" && m.subject)?.subject ?? null;
 
+  // A clinic emails from one buyer's address but IS the account, so the header
+  // names the account and the subtitle names the address that wrote in.
+  const title = context?.company || context?.name || name;
+  // "All channels, one thread" is literally true of a customer thread — the
+  // query selects every non-chat channel for the customer key. It is NOT true of
+  // a chat session or an unmatched sender, so those say what they actually are.
+  const unified = selection.mode === "new" ? selection.customerKey != null : selection.conv.kind === "customer";
+  const senderId = selection.mode === "new" ? selection.address : (selection.conv.sender ?? headerMeta.label);
+  const channelClause = unified ? " · all channels, one thread" : ` · ${headerMeta.label}`;
+  // A customer key with no metrics row is a contact we simply haven't recomputed
+  // yet — still linked, so it must not be labelled as an unmatched sender.
+  const subtitle = context
+    ? `${context.email ?? senderId}${channelClause}`
+    : customerKey
+      ? `${customerKey}${channelClause}`
+      : `${senderId} · not linked to a contact`;
+  // customer_metrics carries the VIP verdict two ways — the health status the CRM
+  // shows and the ordering band analytics derives. Either is enough to say it.
+  const vip = context?.healthStatus === "VIP" || context?.frequencyBand === "frequent_vip";
+  const reorderPill =
+    context?.reorderStatus === "overdue"
+      ? "Reorder overdue"
+      : context?.reorderStatus === "due_soon"
+        ? "Reorder due soon"
+        : null;
+
   return (
     <>
       <div className="flex items-center gap-2.5 border-b bg-card px-4 py-2.5">
         <button type="button" onClick={onBack} className="rounded-md p-1 hover:bg-muted md:hidden" aria-label="Back">
           <RiArrowLeftLine className="size-4" />
         </button>
-        <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-          {initials(name)}
-          <span className={cn("absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full ring-2 ring-card", headerMeta.dot)}>
-            <headerMeta.Icon className="size-2.5 text-white" />
-          </span>
+        {/* No channel dot on the avatar any more — every message line in the
+            timeline now names its own channel, and a single badge here was only
+            ever true of the LATEST message. */}
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-muted text-[11px] font-black text-muted-foreground">
+          {initials(title)}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{name}</div>
-          <div className="truncate text-xs text-muted-foreground">
-            {context?.company ? `${context.company} · ` : ""}
-            {context?.email ?? (selection.mode === "new" ? selection.address : headerMeta.label)}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-sm font-black">{title}</span>
+            {vip ? (
+              <Chip
+                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-[10.5px] text-background"
+                why="Top-band account by order frequency and spend"
+              >
+                VIP
+              </Chip>
+            ) : null}
+            {reorderPill ? (
+              <Chip
+                tone="warn"
+                className="shrink-0 px-1.5 py-0 text-[10.5px]"
+                why="From their own reorder cadence, not a calendar rule"
+              >
+                {reorderPill}
+              </Chip>
+            ) : null}
           </div>
+          <div className="truncate text-xs text-muted-foreground">{subtitle}</div>
         </div>
         {selection.mode === "conversation" ? (
           <>
@@ -214,18 +299,27 @@ export function ThreadPane({
               onAssign={onAssign}
             />
             <Button
-              variant={selection.conv.convStatus === "done" ? "outline" : "default"}
+              variant="outline"
               size="xs"
               onClick={() => onDone(selection.conv.convStatus === "open")}
               title={selection.conv.convStatus === "done" ? "Reopen this conversation" : "Mark this conversation done"}
+              className={cn(selection.conv.convStatus === "done" ? undefined : "text-delta-up")}
             >
               <RiCheckLine className="size-3.5" />
-              {selection.conv.convStatus === "done" ? "Reopen" : "Done"}
+              {selection.conv.convStatus === "done" ? "Reopen" : "Mark done"}
             </Button>
           </>
         ) : null}
+        {/* The copilot rail's "Open 360 →" is what replaced this button. Below
+            xl the rail doesn't render at all, and it can be collapsed above it —
+            in either case the contact would otherwise be unreachable from here. */}
         {customerKey ? (
-          <Button variant="outline" size="xs" render={<Link href={`/contacts/${encodeURIComponent(customerKey)}`} />}>
+          <Button
+            variant="outline"
+            size="xs"
+            className={cn(railOpen && "xl:hidden")}
+            render={<Link href={`/contacts/${encodeURIComponent(customerKey)}`} />}
+          >
             <RiUser3Line className="size-3.5" /> Profile
           </Button>
         ) : null}
@@ -270,7 +364,7 @@ export function ThreadPane({
                       <span className="text-[11px] text-muted-foreground">— switched to {chan(m.channel).label} —</span>
                     </div>
                   ) : null}
-                  <MessageItem m={m} customerKey={customerKey} />
+                  <MessageItem m={m} customerKey={customerKey} callsHref={callsHref} threadSubject={threadSubject} />
                 </div>
               );
             })}
@@ -290,7 +384,7 @@ export function ThreadPane({
               ? (selection.conv.sender?.replace(/^whatsapp:/, "") ?? null)
               : null
         }
-        channels={channels}
+        channelState={channelState}
         defaultChannel={defaultChannel}
         sourceChannel={headerChannel}
         initialBody={draftSignal?.text}

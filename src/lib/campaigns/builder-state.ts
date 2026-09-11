@@ -99,15 +99,56 @@ export function stepIssues(d: DraftView, green: StepGreen): Partial<Record<StepK
     if (list.length) issues.subject = list;
   }
   if (!green.content) {
-    issues.content = [
-      !d.body.trim()
-        ? email
-          ? "Design the email in the visual editor."
-          : "Write the message."
-        : `Message is over ${SMS_MAX_LEN} characters.`,
-    ];
+    // The Content step has a writing surface of its own now, so the email
+    // blocker names both routes out of it — it used to send everyone to the
+    // designer because that was the only way to fill a body at all.
+    const empty = email ? "Write the email, or design it in the visual editor." : "Write the message.";
+    issues.content = [!d.body.trim() ? empty : `Message is over ${SMS_MAX_LEN} characters.`];
   }
   return issues;
+}
+
+/* ------------------------------------------------------- the send control --- */
+
+/** The slice of a step the Send control reads. Kept structural so the wizard's
+ * StepInfo satisfies it without this pure module knowing about icons or React. */
+export interface StepProgress {
+  label: string;
+  done: boolean;
+}
+
+/**
+ * How many gates are still open.
+ *
+ * Callers pass the GATE steps only — Review is excluded, because it is not a
+ * gate of its own (it is the sum of the others plus a timing choice). Counting
+ * it would say "2 steps left" for one unwritten email, which is the kind of
+ * number that teaches people to stop reading the button.
+ */
+export function stepsLeft(steps: readonly StepProgress[]): number {
+  return steps.filter((s) => !s.done).length;
+}
+
+/** The first gate still open — the one the Send control should name. */
+export function firstBlockedStep(steps: readonly StepProgress[]): StepProgress | null {
+  return steps.find((s) => !s.done) ?? null;
+}
+
+/**
+ * The Send control's label. It sits in the header from the first step onward, so
+ * it has to say why it is disabled rather than simply being grey: a locked
+ * button that never explains itself is read as a broken one.
+ */
+export function sendControlLabel(steps: readonly StepProgress[], mode: "now" | "later"): string {
+  const left = stepsLeft(steps);
+  if (left > 0) return `Send — ${left} step${left === 1 ? "" : "s"} left`;
+  return mode === "later" ? "Schedule" : "Send";
+}
+
+/** The Send control's hover title: which step is holding it, or null when none. */
+export function sendBlockedReason(steps: readonly StepProgress[]): string | null {
+  const blocked = firstBlockedStep(steps);
+  return blocked ? `${blocked.label} step incomplete` : null;
 }
 
 /**

@@ -44,6 +44,8 @@ if either required value is missing, rather than booting a broken server.
 | `CRON_SECRET` | strongly | `openssl rand -hex 32` — authenticates `/api/cron` |
 | `APP_URL` | strongly | your public URL, no trailing slash, e.g. `https://crm.example.com` |
 | `POSTGRES_USER` / `POSTGRES_DB` | no | both default to `roveki` |
+| `DATABASE_POOL_MAX` | no | Postgres connections per app instance, default `10` |
+| `REDIS_MAXMEMORY` | no | cache ceiling before LRU eviction, default `256mb` |
 | `TZ` | no | defaults to `Europe/London` |
 
 Optional integrations, each hidden rather than broken when absent:
@@ -60,6 +62,41 @@ in the running app, where they are encrypted at rest.
 > `AUTH_SECRET` is not rotatable in place. It encrypts mailbox passwords, MFA
 > secrets and Google tokens; changing it logs everyone out **and** makes those
 > stored secrets permanently undecryptable. Generate it once and keep it.
+
+## 2b. What the three services do
+
+| Service | Published | State | Purpose |
+|---|---|---|---|
+| `app` | yes, port 3000 | none | Next standalone server, non-root |
+| `db` | no | `postgres-data` volume | Postgres 17 |
+| `redis` | no | none | rate limits, presence, query cache |
+
+Only the app is reachable from outside. Postgres and Redis sit on the compose
+network with no published port, which is the boundary that lets Redis run
+without a password.
+
+**Redis is optional in the code and worth having anyway.** Rate limiting, the
+Live presence view and the query cache each fall back to a per-process memory
+store when `REDIS_URL` is unset, so the app runs fine without it. But that
+fallback empties on every restart, and with more than one replica each replica
+enforces its own login rate limit — so an attacker gets one budget per replica
+rather than one in total.
+
+It stores nothing that needs to survive a restart, so the container has no
+volume and both RDB snapshots and the append-only log are switched off. That
+removes the fork-and-write pauses and the disk entirely. A restart simply starts
+a fresh window, which is what the memory fallback does anyway.
+
+**Postgres gets 256MB of shared memory.** Docker's default is 64MB, and Postgres
+puts parallel-query workers there. This app's analytics are raw SQL with window
+functions and CTEs over roughly 110k orders, which is exactly the shape the
+planner parallelises, so at the default those queries fail intermittently with
+*could not resize shared memory segment* — an error that reads like a bug in the
+query rather than a container setting.
+
+**Logs are rotated** at 10MB across a few files per service. Unbounded container
+logs are the usual way a self-hosted box fills its disk: quietly, weeks later,
+taking the database down with it.
 
 ## 3. Deploy
 

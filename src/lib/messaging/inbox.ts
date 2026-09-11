@@ -12,6 +12,21 @@
  */
 import { getClient } from "@/db";
 import { visibleMailboxSql, type MailboxViewer } from "@/lib/email/accounts";
+import { latestOpenDraftForCustomer } from "@/lib/crm/order-drafts";
+
+/**
+ * The display name for a conversation row, company-first.
+ *
+ * A clinic emails from one buyer's address but IS the account — "Aurora Skin
+ * Clinic" is what a rep recognises in a list, not "Naomi Field". `briefingQueues`
+ * already names accounts this way, so the two screens agree on who a row is
+ * about. `cm` is customer_metrics, `cc` is customer_contact.
+ */
+const DISPLAY_NAME_SQL = `COALESCE(
+  NULLIF(TRIM(cc.company), ''),
+  NULLIF(TRIM(COALESCE(cm.first_name,'') || ' ' || COALESCE(cm.last_name,'')), ''),
+  cm.email
+)`;
 
 /** The stable sender identifier for a message that isn't linked to a customer.
  * For Telegram, from_addr is a display name and the chat id lives in to_addr;
@@ -123,13 +138,11 @@ export async function listConversations(
         l.created_at AS "createdAt",
         c.n AS "messageCount",
         c.has_private AS "private",
-        COALESCE(
-          NULLIF(TRIM(COALESCE(cm.first_name,'') || ' ' || COALESCE(cm.last_name,'')), ''),
-          cm.email, l.customer_key
-        ) AS name
+        COALESCE(${DISPLAY_NAME_SQL}, l.customer_key) AS name
       FROM latest l
       JOIN counts c ON c.customer_key = l.customer_key
       LEFT JOIN customer_metrics cm ON cm.customer_key = l.customer_key
+      LEFT JOIN customer_contact cc ON cc.customer_key = l.customer_key
       ORDER BY l.created_at DESC
       LIMIT ${limit}
       `,
@@ -221,15 +234,13 @@ export async function listConversations(
         cs.customer_key AS "customerKey",
         cs.status,
         cs.last_message_at AS "createdAt",
-        COALESCE(
-          NULLIF(TRIM(COALESCE(cm.first_name,'') || ' ' || COALESCE(cm.last_name,'')), ''),
-          cm.email, cs.visitor_name, cs.visitor_email, 'Anonymous visitor'
-        ) AS name,
+        COALESCE(${DISPLAY_NAME_SQL}, cs.visitor_name, cs.visitor_email, 'Anonymous visitor') AS name,
         (SELECT body FROM messages m WHERE m.session_id = cs.id ORDER BY m.id DESC LIMIT 1) AS body,
         (SELECT direction FROM messages m WHERE m.session_id = cs.id ORDER BY m.id DESC LIMIT 1) AS direction,
         (SELECT count(*)::int FROM messages m WHERE m.session_id = cs.id) AS "messageCount"
       FROM chat_sessions cs
       LEFT JOIN customer_metrics cm ON cm.customer_key = cs.customer_key
+      LEFT JOIN customer_contact cc ON cc.customer_key = cs.customer_key
       ORDER BY cs.last_message_at DESC NULLS LAST
       LIMIT ${limit}
       `,
@@ -317,6 +328,12 @@ export interface ThreadMessage {
    * A non-null id means "private" — surfaced as a badge in the thread. */
   mailboxId: number | null;
   mailboxLabel: string | null;
+  /** Calls plugin only: the talk time and AI summary of the call this message
+   * mirrors. Both null for a manually logged call — `logManualCall` writes only
+   * the `messages` row, so there is no duration recorded anywhere and the chip
+   * falls back to the message body. */
+  callDurationSec: number | null;
+  callSummary: string | null;
 }
 
 /** The full, oldest-first message timeline behind one conversation — unified
@@ -337,7 +354,8 @@ export async function getConversationThread(
     const { rows } = await client.query<ThreadMessage>(
       `SELECT m.id, m.channel, m.direction, m.from_addr AS "fromAddr", m.to_addr AS "toAddr",
               m.subject, m.body, m.html, m.status, m.created_at AS "createdAt", NULL::text AS "userName",
-              m.mailbox_id AS "mailboxId", ma.label AS "mailboxLabel"
+              m.mailbox_id AS "mailboxId", ma.label AS "mailboxLabel",
+              NULL::int AS "callDurationSec", NULL::text AS "callSummary"
          FROM messages m
          LEFT JOIN email_accounts ma ON ma.id = m.mailbox_id
         WHERE m.channel <> 'chat' AND m.customer_key IS NULL
@@ -352,7 +370,8 @@ export async function getConversationThread(
     const { rows } = await client.query<ThreadMessage>(
       `SELECT m.id, m.channel, m.direction, m.from_addr AS "fromAddr", m.to_addr AS "toAddr",
               m.subject, m.body, m.html, m.status, m.created_at AS "createdAt", u.name AS "userName",
-              NULL::int AS "mailboxId", NULL::text AS "mailboxLabel"
+              NULL::int AS "mailboxId", NULL::text AS "mailboxLabel",
+              NULL::int AS "callDurationSec", NULL::text AS "callSummary"
          FROM messages m LEFT JOIN users u ON u.id = m.user_id
         WHERE m.session_id = $1
         ORDER BY m.created_at ASC, m.id ASC LIMIT 500`,
@@ -365,10 +384,15 @@ export async function getConversationThread(
     const { rows } = await client.query<ThreadMessage>(
       `SELECT m.id, m.channel, m.direction, m.from_addr AS "fromAddr", m.to_addr AS "toAddr",
               m.subject, m.body, m.html, m.status, m.created_at AS "createdAt", u.name AS "userName",
-              m.mailbox_id AS "mailboxId", ma.label AS "mailboxLabel"
+              m.mailbox_id AS "mailboxId", ma.label AS "mailboxLabel",
+              ca.duration_sec AS "callDurationSec", ca.ai_summary AS "callSummary"
          FROM messages m
          LEFT JOIN users u ON u.id = m.user_id
          LEFT JOIN email_accounts ma ON ma.id = m.mailbox_id
+         -- The call a channel='call' message mirrors, for the timeline's call
+         -- chip. Left-joined rather than fetched per row: the whole thread is
+         -- capped at 500 messages, so this is one hash join, not N queries.
+         LEFT JOIN calls ca ON ca.message_id = m.id
         WHERE m.customer_key = $1 AND m.channel <> 'chat' AND ${vis}
         ORDER BY m.created_at ASC, m.id ASC LIMIT 500`,
       [sel.customerKey],
@@ -389,20 +413,41 @@ export interface ConversationContext {
   lifecycleStage: string | null;
   healthScore: number | null;
   healthStatus: string | null;
+  /** customer_metrics.total_spent — EX-VAT customer spend, not the gross revenue
+   * the Briefing reports. Any label on it has to say so or the two screens read
+   * as contradicting each other. */
   totalSpent: number | null;
   paidOrders: number | null;
   lastOrderAt: string | Date | null;
   reorderStatus: string | null;
+  /** Average paid order value — the "usual basket" a reply can be sized against. */
+  aov: number | null;
+  /** Negative = already overdue. Feeds `accountStanding()`, never the AI prompt. */
+  daysUntilDue: number | null;
+  medianCycleDays: number | null;
+  /** high | medium | low — gates whether the cycle is worth stating out loud. */
+  reorderConfidence: string | null;
+  frequencyBand: string | null;
   openTasks: number;
+  /** The subset of openTasks already past due — an open task and a late one are
+   * different news, and one count cannot carry both. */
+  overdueTasks: number;
   openDeals: number;
+  /** The single in-flight quote for this customer, if any. Display is role-gated
+   * by the caller (`ROLE_SETS.commerceSalesUp`, the gate /orders/drafts uses). */
+  draftOrder: { id: number; status: string } | null;
   tags: string[];
 }
 
 /** The details-rail payload for a customer conversation: identity, health,
- * value, open work and tags. Returns null for unknown/anonymous senders. */
+ * value, open work and tags. Returns null for unknown/anonymous senders.
+ *
+ * Widening this is strictly additive on purpose — /deals/[id], the deal customer
+ * snapshot and the conversation copilot all read the same shape, and a field
+ * removed here breaks three screens that never asked for the change. */
 export async function getConversationContext(customerKey: string): Promise<ConversationContext | null> {
   const client = getClient();
-  const { rows } = await client.query<Omit<ConversationContext, "tags">>(
+  const { rows } = await client.query<Omit<ConversationContext, "tags" | "draftOrder">>(
     `SELECT
         cm.customer_key AS "customerKey",
         COALESCE(NULLIF(TRIM(COALESCE(cm.first_name,'')||' '||COALESCE(cm.last_name,'')),''), cm.email, cm.customer_key) AS name,
@@ -411,7 +456,16 @@ export async function getConversationContext(customerKey: string): Promise<Conve
         cm.health_score AS "healthScore", cm.health_status AS "healthStatus",
         cm.total_spent::float8 AS "totalSpent", cm.paid_orders_count AS "paidOrders",
         cm.last_order_at AS "lastOrderAt", cm.reorder_status AS "reorderStatus",
+        cm.aov::float8 AS "aov",
+        cm.days_until_due AS "daysUntilDue",
+        cm.median_interpurchase_days::float8 AS "medianCycleDays",
+        cm.reorder_confidence AS "reorderConfidence",
+        cm.frequency_band AS "frequencyBand",
         (SELECT count(*)::int FROM tasks t WHERE t.customer_key = cm.customer_key AND t.status = 'open') AS "openTasks",
+        -- Same FILTER split briefingQueues uses, so "1 overdue" means the same
+        -- thing in the inbox rail as it does on the home page.
+        (SELECT count(*) FILTER (WHERE t.due_at < now())::int
+           FROM tasks t WHERE t.customer_key = cm.customer_key AND t.status = 'open') AS "overdueTasks",
         (SELECT count(*)::int FROM deals d WHERE d.customer_key = cm.customer_key AND d.stage NOT IN ('converted','lost')) AS "openDeals"
        FROM customer_metrics cm
        LEFT JOIN customer_contact cc ON cc.customer_key = cm.customer_key
@@ -420,11 +474,43 @@ export async function getConversationContext(customerKey: string): Promise<Conve
   );
   const row = rows[0];
   if (!row) return null;
-  const { rows: tagRows } = await client.query<{ tag: string }>(
-    `SELECT tag FROM customer_tags WHERE customer_key = $1 ORDER BY tag`,
-    [customerKey],
+  const [{ rows: tagRows }, draftOrder] = await Promise.all([
+    client.query<{ tag: string }>(`SELECT tag FROM customer_tags WHERE customer_key = $1 ORDER BY tag`, [customerKey]),
+    latestOpenDraftForCustomer(customerKey),
+  ]);
+  return { ...row, draftOrder, tags: tagRows.map((t) => t.tag) };
+}
+
+export interface InboxMailHealth {
+  /** Active email accounts this viewer can see. Zero → no freshness line. */
+  accounts: number;
+  lastPolledAt: string | Date | null;
+  erroring: number;
+}
+
+/**
+ * Is the mail actually arriving? The conversation list's footer answers it.
+ *
+ * A stalled IMAP poller is invisible on this screen — the list simply stops
+ * growing, which looks identical to a quiet morning, and the first sign of
+ * trouble is a customer asking why nobody replied. Scoped with the same rule
+ * `visibleMailboxSql` applies to messages: shared mailboxes belong to everyone,
+ * private ones only to their owner, so nobody learns that someone else's
+ * mailbox is broken.
+ */
+export async function inboxMailHealth(viewer: MailboxViewer): Promise<InboxMailHealth> {
+  const client = getClient();
+  const uid = Number.isInteger(viewer.userId) ? viewer.userId : -1;
+  const scope = viewer.isAdmin ? "TRUE" : `(owner_user_id IS NULL OR owner_user_id = ${uid})`;
+  const { rows } = await client.query<InboxMailHealth>(
+    `SELECT count(*)::int AS "accounts",
+            max(last_polled_at) AS "lastPolledAt",
+            count(*) FILTER (WHERE last_error IS NOT NULL)::int AS "erroring"
+       FROM email_accounts
+      WHERE active AND ${scope}`,
+    [],
   );
-  return { ...row, tags: tagRows.map((t) => t.tag) };
+  return rows[0] ?? { accounts: 0, lastPolledAt: null, erroring: 0 };
 }
 
 /** Per-channel counts for the inbox filter chips. Messaging channels count

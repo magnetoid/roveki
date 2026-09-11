@@ -1,3 +1,18 @@
+/**
+ * The campaign report — what one broadcast did.
+ *
+ * Three labelled bands (Delivery / Engagement / Money) replaced sixteen stat
+ * cards. The cards were not wrong, they were unranked: a reader looking for
+ * "did it make any money" had to find one card among sixteen that all shouted
+ * equally. A band names what its cells are ABOUT, and a band with nothing to
+ * say is omitted rather than zero-filled — an SMS campaign has no open rate and
+ * a draft has no revenue, and printing "0%" for either would be a measurement
+ * that was never taken.
+ *
+ * Everything here is a SELECT. The only writes this screen offers are the
+ * existing audited ones behind CampaignActions and ResendCta (duplicate,
+ * schedule, cancel, delete), which reach our own API routes and nothing else.
+ */
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RiArrowLeftLine, RiFlaskLine, RiPaletteLine } from "@/lib/icons/remix-shim";
@@ -7,28 +22,63 @@ import { isPluginEnabled } from "@/lib/plugins";
 import { PluginDisabled } from "@/components/plugin-disabled";
 import { AccessDenied } from "@/components/access-denied";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
-import { StatCard } from "@/components/tremor/stat";
 import { CategoryBar } from "@/components/tremor/category-bar";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { MetricRow, Panel } from "@/components/briefing/primitives";
+import { MicroBar } from "@/components/briefing/bars";
+import { Chip } from "@/components/briefing/chips";
+import { TONE_VAR, type Tone } from "@/components/briefing/tone";
 import { looksLikeHtml } from "@/lib/html";
 import { CampaignActions } from "@/components/campaigns/campaign-actions";
 import { AutoRefresh } from "@/components/campaigns/auto-refresh";
-import { getCampaign, listSends, campaignEngagement, resendInfo, type SendEngagementFilter } from "@/lib/campaigns/store";
 import { ResendCta } from "@/components/campaigns/resend-cta";
-import { attributionForCampaign, attributedOrders } from "@/lib/messaging/attribution";
+import { AbTestPanel, type AbVariantBlock } from "@/components/campaigns/report/ab-verdict";
+import { RecipientsTable } from "@/components/campaigns/report/recipients-table";
+import { getCampaign, listSends, campaignEngagement, resendInfo, type SendEngagementFilter } from "@/lib/campaigns/store";
+import { attributionForCampaign, attributedOrders, attributedBuyerKeys } from "@/lib/messaging/attribution";
+import { abVerdict, clickToOrderGap, skipNote } from "@/lib/campaigns/report-copy";
 import { storeCurrency } from "@/lib/analytics/queries";
+import { getAttributionWindowDays } from "@/lib/settings";
+import { getUserById } from "@/lib/auth/users";
 import { channelMeta } from "@/lib/channels";
-import { CAMPAIGN_STATUS_LABEL, SKIP_REASON_LABEL, type CampaignSendStatus } from "@/lib/campaigns/types";
+import { CAMPAIGN_STATUS_LABEL, type CampaignSendStatus, type CampaignStatus } from "@/lib/campaigns/types";
 import { formatCurrency, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 const PAGE = 50;
 
+/** The top N links shown before the list folds into "+N more". Twenty rows of
+ *  tracking URLs is a log; six is the answer to "what did people press". */
+const LINKS_SHOWN = 6;
+
 const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 1000) / 10}%` : "—");
+
+const STATUS_TONE: Record<CampaignStatus, Tone> = {
+  draft: "neutral",
+  scheduled: "neutral",
+  sending: "info",
+  sent: "ok",
+  partial: "ok",
+  failed: "risk",
+  canceled: "neutral",
+};
+
+const STATUS_WHY: Record<CampaignStatus, string> = {
+  draft: "Not scheduled — nothing has been sent and the audience is not frozen yet.",
+  scheduled: "The audience is frozen and the send is waiting on its clock.",
+  sending: "In flight. The counters below move as batches drain.",
+  sent: "Every recipient was attempted; consent skips are expected.",
+  partial: "Finished with failures — see the Failed cell and the recipient log.",
+  failed: "Nothing sent. The provider or the audience blocked the whole run.",
+  canceled: "Stopped before finishing; remaining recipients were skipped.",
+};
+
+/** Shorten a tracking URL to what a person reads, keeping the path and query —
+ *  the query string is usually the whole point of the link. */
+function linkLabel(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/^www\./, "");
+}
 
 export default async function CampaignDetailPage({
   params,
@@ -56,313 +106,456 @@ export default async function CampaignDetailPage({
   const isEmail = campaign.channel === "email";
   const showEngagement = isEmail && !["draft", "scheduled"].includes(campaign.status);
   const showResend = isEmail && ["sent", "partial"].includes(campaign.status);
-  const [{ rows: sends, total }, engagement, attribution, attributed, currency, resend] = await Promise.all([
-    listSends(id, { status, engagement: eng, limit: PAGE, offset }),
-    showEngagement ? campaignEngagement(id) : Promise.resolve(null),
-    showEngagement ? attributionForCampaign(id) : Promise.resolve(null),
-    showEngagement ? attributedOrders(id, { limit: 10 }) : Promise.resolve(null),
-    storeCurrency(),
-    showResend ? resendInfo(id) : Promise.resolve(null),
-  ]);
+  const [{ rows: sends, total }, engagement, attribution, attributed, buyerKeys, currency, attrWindow, resend, author] =
+    await Promise.all([
+      listSends(id, { status, engagement: eng, limit: PAGE, offset }),
+      // Not gated on showEngagement any more: the Delivery band renders for
+      // every channel and every state, and its skip-reason note comes from here.
+      // A campaign with no audience has no send rows to group, so the gate that
+      // matters is recipientCount, not the channel.
+      campaign.recipientCount > 0 ? campaignEngagement(id) : Promise.resolve(null),
+      showEngagement ? attributionForCampaign(id) : Promise.resolve(null),
+      showEngagement ? attributedOrders(id, { limit: 10 }) : Promise.resolve(null),
+      showEngagement ? attributedBuyerKeys(id) : Promise.resolve(new Set<string>()),
+      storeCurrency(),
+      getAttributionWindowDays(),
+      showResend ? resendInfo(id) : Promise.resolve(null),
+      getUserById(campaign.createdBy),
+    ]);
 
   const meta = channelMeta(campaign.channel);
   const ab = campaign.abTest;
-  const testing = ab?.phase === "testing" && campaign.status === "sending";
   const heldCount = engagement?.heldCount ?? 0;
+  const releasedCount = engagement?.releasedCount ?? 0;
   const pendingCount = Math.max(
-    campaign.recipientCount - campaign.sentCount - campaign.failedCount - campaign.skippedCount,
+    campaign.recipientCount - campaign.sentCount - campaign.failedCount - campaign.skippedCount - heldCount,
     0,
   );
   const canSend = atLeastRole(me.role, "manager");
-  const filterHref = (patch: { status?: string; eng?: string; offset?: number }) => {
-    const q = new URLSearchParams();
-    const s = patch.status ?? status ?? "";
-    const e = patch.eng ?? eng ?? "";
-    if (s) q.set("status", s);
-    if (e) q.set("eng", e);
-    if (patch.offset) q.set("offset", String(patch.offset));
-    const str = q.toString();
-    return `/campaigns/${id}${str ? `?${str}` : ""}`;
-  };
+  const inFlight = ["sending", "scheduled"].includes(campaign.status);
+
+  // The resend pair lives in the header now. CampaignActions carries its own
+  // "Resend to non-openers" behind `canSend`, and for a sent/partial email
+  // campaign that is the ONLY button `canSend` still gates (send/cancel/delete
+  // all need a non-terminal status) — so handing it `canSend={false}` here
+  // suppresses exactly the duplicate and nothing else.
+  const headerResend = Boolean(resend && resend.nonOpeners > 0 && !resend.existingResendId);
+
+  // When the winner is decided the engine's clock is history; before that it is
+  // the answer to "when will I know", so it is only computed while it is still
+  // ahead of us.
   const decideAt =
-    testing && campaign.startedAt && ab
+    ab && ab.phase !== "decided" && campaign.startedAt
       ? new Date(campaign.startedAt.getTime() + ab.decideAfterHours * 3_600_000)
       : null;
 
-  const sendFilters: { key: string; label: string }[] = [
-    { key: "", label: "All" },
-    { key: "sent", label: "Sent" },
-    { key: "failed", label: "Failed" },
-    { key: "skipped", label: "Skipped" },
-    { key: "pending", label: "Pending" },
-    ...(ab ? [{ key: "held", label: "Held (A/B)" }] : []),
-  ];
-  const engFilters: { key: string; label: string }[] = [
-    { key: "", label: "Everyone" },
-    { key: "opened", label: "Opened" },
-    { key: "clicked", label: "Clicked" },
-    { key: "unopened", label: "Didn't open" },
-  ];
+  const verdict = ab
+    ? abVerdict({
+        phase: ab.phase,
+        winner: ab.winner,
+        winnerMetric: ab.winnerMetric,
+        // testVariants, never variants: after a decision the released remainder
+        // is stamped with the winner's letter, which dilutes its lifetime rates
+        // with recipients who were never part of the test.
+        test: engagement?.testVariants ?? [],
+        releasedCount,
+        heldCount,
+        decideAtLabel: decideAt ? formatDateTime(decideAt) : null,
+      })
+    : null;
+
+  const abBlocks: AbVariantBlock[] = ab
+    ? (ab.phase === "decided" && ab.winner
+        ? ([ab.winner, ab.winner === "a" ? "b" : "a"] as const)
+        : (["a", "b"] as const)
+      ).map((v) => ({
+        variant: v,
+        eyebrow: ab.phase === "decided" && ab.winner === v ? `${v.toUpperCase()} — winner` : v.toUpperCase(),
+        subject: v === "a" ? campaign.subject || campaign.name : ab.subjectB,
+        winner: ab.phase === "decided" && ab.winner === v,
+        stat: engagement?.testVariants.find((t) => t.variant === v) ?? null,
+      }))
+    : [];
+
+  const abCohort =
+    ab?.phase === "decided"
+      ? releasedCount > 0
+        ? `${formatNumber(releasedCount)} received the winner`
+        : null
+      : heldCount > 0
+        ? `${formatNumber(heldCount)} held for the winner`
+        : null;
+  const abCaption = [`decided by ${ab?.winnerMetric ?? "clicks"} after ${ab?.decideAfterHours ?? 0} h`, abCohort]
+    .filter(Boolean)
+    .join(" · ");
+
+  const perLink = engagement?.perLink ?? [];
+  const linkPanel =
+    showEngagement && perLink.length > 0 ? (
+      // "across N links" would be a lie at the cap: the query takes the top 20,
+      // so N is what was RETURNED, not what exists. "the N most-pressed" is
+      // true either way.
+      <Panel
+        title="Link clicks"
+        caption={`${formatNumber(campaign.clickCount)} unique clicker${campaign.clickCount === 1 ? "" : "s"} · the ${formatNumber(perLink.length)} most-pressed link${perLink.length === 1 ? "" : "s"}, by the URL people actually pressed.`}
+      >
+        <div className="flex flex-col gap-[11px]">
+          {perLink.slice(0, LINKS_SHOWN).map((l) => (
+            <div key={l.url} className="flex flex-col gap-[5px]">
+              <div className="flex justify-between gap-3">
+                {/* Mono + truncate + title rather than BarRows' plain label: a
+                    tracking URL runs past 100 characters and its tail is the
+                    part that distinguishes it from the link above. */}
+                <span className="min-w-0 truncate font-mono text-[11px] text-foreground" title={l.url}>
+                  {linkLabel(l.url)}
+                </span>
+                <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
+                  {formatNumber(l.uniques)} · {formatNumber(l.clicks)} clicks
+                </span>
+              </div>
+              <MicroBar
+                pct={campaign.clickCount > 0 ? (l.uniques / campaign.clickCount) * 100 : 0}
+                colorVar={TONE_VAR.info}
+                title={`${formatNumber(l.uniques)} of ${formatNumber(campaign.clickCount)} clickers pressed this link`}
+              />
+            </div>
+          ))}
+          {perLink.length > LINKS_SHOWN ? (
+            <p className="text-[11.5px] text-muted-foreground">
+              +{formatNumber(perLink.length - LINKS_SHOWN)} more link{perLink.length - LINKS_SHOWN === 1 ? "" : "s"}
+            </p>
+          ) : null}
+        </div>
+      </Panel>
+    ) : null;
+
+  const ordersPanel = attributed ? (
+    <Panel
+      title="Attributed orders"
+      caption={`Last-touch: an order counts here when it followed this campaign's click within ${attrWindow} day${attrWindow === 1 ? "" : "s"}.`}
+      action={
+        attributed.total > 0 ? (
+          <span className="text-[11.5px] tabular-nums text-muted-foreground">
+            {formatNumber(attributed.total)} total
+          </span>
+        ) : null
+      }
+    >
+      {attributed.rows.length === 0 ? (
+        <p className="text-[12.5px] leading-[1.5] text-muted-foreground">
+          No orders attributed yet — orders placed within the {attrWindow}-day window after a click appear here.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-[10px]">
+          {attributed.rows.map((o) => (
+            <div key={o.orderId} className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0">
+                <Link
+                  href={`/contacts/${encodeURIComponent(o.customerKey)}`}
+                  className="text-[12.5px] font-bold text-foreground hover:underline"
+                >
+                  {o.customerName ?? o.customerKey}
+                </Link>{" "}
+                {/* The order number stays: it is the only route from this panel
+                    to the order the revenue came from. */}
+                <Link
+                  href={`/orders/${o.orderId}`}
+                  className="text-[11.5px] tabular-nums text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  #{o.number ?? o.orderId}
+                </Link>
+                <span className="text-[11.5px] text-muted-foreground">
+                  {" "}
+                  · clicked → ordered {clickToOrderGap(o.clickedAt, o.dateCreated)}
+                </span>
+              </span>
+              <span className="shrink-0 text-[12.5px] font-black tabular-nums text-foreground">
+                {formatCurrency(o.revenue, currency)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Panel>
+  ) : null;
 
   return (
     <div className="space-y-5">
       <SetBreadcrumb label={campaign.name} />
-      {campaign.status === "sending" ? <AutoRefresh intervalMs={testing ? 30_000 : 5000} /> : null}
+      {campaign.status === "sending" ? <AutoRefresh intervalMs={ab?.phase === "testing" ? 30_000 : 5000} /> : null}
+
+      <Link
+        href="/campaigns"
+        className="inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground"
+      >
+        <RiArrowLeftLine className="size-4" /> Campaigns
+      </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/campaigns" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <RiArrowLeftLine className="size-4" /> Campaigns
-          </Link>
-          <h1 className="mt-1 flex flex-wrap items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="flex flex-wrap items-center gap-2 text-[19px] font-black tracking-[-0.02em] text-foreground">
             {campaign.name}
-            <Badge variant="outline" className="capitalize">{CAMPAIGN_STATUS_LABEL[campaign.status]}</Badge>
-            <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", meta.badge)}>{meta.label}</span>
+            <Chip tone={STATUS_TONE[campaign.status]} dot why={STATUS_WHY[campaign.status]}>
+              {CAMPAIGN_STATUS_LABEL[campaign.status]}
+            </Chip>
+            <Chip why={`Sent over ${meta.label}.`}>{meta.label}</Chip>
             {ab ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300">
+              <Chip tone="info" why="Two subject lines were tested on a sample; the winner went to everyone else.">
                 <RiFlaskLine className="size-3" /> A/B
-              </span>
+              </Chip>
             ) : null}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {campaign.segmentName ? <>Audience: {campaign.segmentName} · </> : null}
-            {campaign.status === "scheduled" && campaign.scheduledAt ? <>sends {formatDateTime(campaign.scheduledAt)} · </> : null}
-            {campaign.completedAt ? <>finished {formatRelative(campaign.completedAt)} · </> : null}
-            created {campaign.createdAt ? formatRelative(campaign.createdAt) : "—"}
+          <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+            {campaign.segmentName ? (
+              <>
+                Audience:{" "}
+                {/* A non-openers audience has no segment behind it — its name
+                    already says what it is, so it must not pretend to link. */}
+                {campaign.segmentId && campaign.audienceKind === "segment" ? (
+                  <Link href={`/segments/${campaign.segmentId}`} className="font-bold text-foreground hover:underline">
+                    {campaign.segmentName}
+                  </Link>
+                ) : (
+                  <span className="font-bold text-foreground">{campaign.segmentName}</span>
+                )}
+              </>
+            ) : null}
+            {campaign.completedAt ? (
+              <>
+                {campaign.segmentName ? " · " : ""}
+                finished {formatRelative(campaign.completedAt)}
+              </>
+            ) : campaign.status === "scheduled" && campaign.scheduledAt ? (
+              <>
+                {campaign.segmentName ? " · " : ""}
+                sends {formatDateTime(campaign.scheduledAt)}
+              </>
+            ) : null}
+            {author ? <> · created by {author.name}</> : null}
           </p>
         </div>
-        <CampaignActions
-          id={campaign.id}
-          status={campaign.status}
-          channel={campaign.channel}
-          canSend={canSend}
-          recipientCount={campaign.recipientCount}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <CampaignActions
+            id={campaign.id}
+            status={campaign.status}
+            channel={campaign.channel}
+            canSend={canSend && !headerResend}
+            recipientCount={campaign.recipientCount}
+          />
+          {headerResend && resend ? (
+            <ResendCta campaignId={id} nonOpeners={resend.nonOpeners} canSend={canSend} variant="header" />
+          ) : null}
+        </div>
       </div>
 
-      <div className="dc-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Recipients" value={formatNumber(campaign.recipientCount)} accentClass="before:bg-sky-500" />
-        <StatCard label="Sent" value={formatNumber(campaign.sentCount)} accentClass="before:bg-emerald-500" />
-        <StatCard
-          label="Failed"
-          value={formatNumber(campaign.failedCount)}
-          dotClass={campaign.failedCount > 0 ? "bg-red-500" : undefined}
-        />
-        <StatCard label="Skipped" value={formatNumber(campaign.skippedCount)} sub="opt-outs & missing details" />
-      </div>
-
-      {showEngagement ? (
-        <div className="dc-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard
-            label="Open rate"
-            value={pct(campaign.openCount, campaign.sentCount)}
-            sub={`${formatNumber(campaign.openCount)} unique · incl. Apple Mail auto-opens`}
-            accentClass="before:bg-violet-500"
-          />
-          <StatCard
-            label="Click rate"
-            value={pct(campaign.clickCount, campaign.sentCount)}
-            sub={`${formatNumber(campaign.clickCount)} unique — the reliable metric`}
-            accentClass="before:bg-primary"
-          />
-          <StatCard label="Click-to-open" value={pct(campaign.clickCount, campaign.openCount)} sub="of openers who clicked" />
-          <StatCard
-            label="Unsubscribed"
-            value={formatNumber(campaign.unsubscribeCount)}
-            dotClass={campaign.unsubscribeCount > 0 ? "bg-amber-500" : undefined}
-          />
-        </div>
-      ) : null}
-
-      {attribution ? (
-        <div className="dc-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard
-            label="Attributed revenue"
-            value={formatCurrency(attribution.revenue, currency)}
-            sub="orders after a click, inc-VAT net of refunds"
-            accentClass="before:bg-emerald-500"
-          />
-          <StatCard label="Attributed orders" value={formatNumber(attribution.orders)} sub="click-attributed" />
-          <StatCard label="Buyers" value={formatNumber(attribution.buyers)} sub="unique customers who ordered" />
-          <StatCard
-            label="Conversion"
-            value={attribution.conversionPct != null ? `${attribution.conversionPct}%` : "—"}
-            sub="buyers ÷ delivered"
-          />
-        </div>
-      ) : null}
-
-      {resend && resend.nonOpeners > 0 && !resend.existingResendId ? (
-        <ResendCta campaignId={id} nonOpeners={resend.nonOpeners} canSend={canSend} />
-      ) : null}
       {resend?.existingResendId ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           A resend of this campaign exists —{" "}
-          <Link href={`/campaigns/${resend.existingResendId}`} className="underline hover:text-foreground">
+          <Link href={`/campaigns/${resend.existingResendId}`} className="font-bold text-foreground hover:underline">
             view it
           </Link>
           .
         </p>
       ) : null}
 
-      {campaign.recipientCount > 0 ? (
-        <Card>
-          <CardContent className="pt-4">
-            <CategoryBar
-              values={[campaign.sentCount, campaign.failedCount, campaign.skippedCount, pendingCount]}
-              labels={["Sent", "Failed", "Skipped", "Pending"]}
-            />
-          </CardContent>
-        </Card>
+      <MetricRow
+        label="Delivery"
+        cells={[
+          {
+            key: "recipients",
+            label: "Recipients",
+            value: formatNumber(campaign.recipientCount),
+            note: campaign.recipientCount > 0 ? "frozen when it was scheduled" : "materializes at schedule time",
+          },
+          {
+            key: "sent",
+            label: "Sent",
+            value: formatNumber(campaign.sentCount),
+            note: "accepted by the provider",
+          },
+          {
+            key: "failed",
+            label: "Failed",
+            value: formatNumber(campaign.failedCount),
+            // A zero is not a problem, and colouring it red would teach the
+            // reader to ignore the colour.
+            tone: campaign.failedCount > 0 ? "risk" : undefined,
+            note: campaign.failedCount > 0 ? "rejected — reasons in the log" : "none rejected",
+            href: campaign.failedCount > 0 ? `/campaigns/${id}?status=failed` : undefined,
+          },
+          {
+            key: "skipped",
+            label: "Skipped",
+            value: formatNumber(campaign.skippedCount),
+            note: skipNote(engagement?.skipReasons ?? []) ?? undefined,
+            href: campaign.skippedCount > 0 ? `/campaigns/${id}?status=skipped` : undefined,
+          },
+        ]}
+      />
+
+      {/* Progress only while there is progress to watch. On a finished campaign
+          the bar re-states the Delivery band above it in a second visual
+          language, which is where the old 16-card layout spent its room. */}
+      {inFlight && campaign.recipientCount > 0 ? (
+        <Panel
+          title="Send progress"
+          caption={
+            campaign.status === "sending"
+              ? "Where the frozen audience stands right now — this page refreshes itself until the send finishes."
+              : "The audience is frozen and every recipient is waiting on the clock above."
+          }
+        >
+          {/* The held segment only appears where holding is a thing that
+              happens. A legend entry reading "Held (A/B) 0" on a campaign with
+              no test is a category the reader has to rule out. */}
+          <CategoryBar
+            values={[
+              campaign.sentCount,
+              campaign.failedCount,
+              campaign.skippedCount,
+              pendingCount,
+              ...(ab ? [heldCount] : []),
+            ]}
+            labels={["Sent", "Failed", "Skipped", "Pending", ...(ab ? ["Held (A/B)"] : [])]}
+          />
+        </Panel>
       ) : null}
 
-      {ab ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-              <RiFlaskLine className="size-4 text-violet-500" /> Subject A/B test
-              {ab.phase === "decided" ? (
-                <Badge variant="outline" className="border-emerald-300 text-emerald-700 dark:text-emerald-400">
-                  Winner: {ab.winner === "b" ? "B" : "A"}
-                  {ab.decidedAt ? ` · ${formatRelative(ab.decidedAt)}` : ""}
-                </Badge>
-              ) : testing ? (
-                <Badge variant="outline" className="border-violet-300 text-violet-700 dark:text-violet-300">
-                  Testing — winner by {ab.winnerMetric}
-                  {decideAt ? ` at ${formatDateTime(decideAt)}` : ""}
-                </Badge>
-              ) : (
-                <Badge variant="outline">Configured — starts with the send</Badge>
-              )}
-              {heldCount > 0 ? (
-                <span className="text-xs font-normal text-muted-foreground">
-                  {formatNumber(heldCount)} recipients held for the winner
-                </span>
-              ) : null}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2">
-            {(["a", "b"] as const).map((v) => {
-              const stats = engagement?.variants.find((x) => x.variant === v);
-              const isWinner = ab.phase === "decided" && ab.winner === v;
-              return (
-                <div
-                  key={v}
-                  className={cn(
-                    "rounded-lg border p-3",
-                    isWinner ? "border-emerald-400/60 bg-emerald-500/5" : "bg-muted/20",
-                  )}
-                >
-                  <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Subject {v.toUpperCase()}
-                    {isWinner ? <span className="text-emerald-600 dark:text-emerald-400">— winner</span> : null}
-                  </div>
-                  <p className="text-sm font-medium">{v === "a" ? campaign.subject || campaign.name : ab.subjectB}</p>
-                  {stats ? (
-                    <p className="mt-2 text-xs tabular-nums text-muted-foreground">
-                      {formatNumber(stats.sent)} sent · {formatNumber(stats.opens)} opened ({pct(stats.opens, stats.sent)}) ·{" "}
-                      {formatNumber(stats.clicks)} clicked ({pct(stats.clicks, stats.sent)})
-                    </p>
-                  ) : (
-                    <p className="mt-2 text-xs text-muted-foreground">No test sends yet.</p>
-                  )}
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
+      {showEngagement ? (
+        <MetricRow
+          label="Engagement"
+          cells={[
+            {
+              key: "opened",
+              label: "Opened",
+              value: pct(campaign.openCount, campaign.sentCount),
+              note: `${formatNumber(campaign.openCount)} unique · incl. Apple auto-opens`,
+            },
+            {
+              key: "clicked",
+              label: "Clicked",
+              value: pct(campaign.clickCount, campaign.sentCount),
+              tone: "ok",
+              note: `${formatNumber(campaign.clickCount)} unique — the reliable metric`,
+            },
+            {
+              key: "cto",
+              label: "Click-to-open",
+              value: pct(campaign.clickCount, campaign.openCount),
+              note: "of openers who clicked",
+            },
+            {
+              key: "unsub",
+              label: "Unsubscribed",
+              value: formatNumber(campaign.unsubscribeCount),
+              tone: campaign.unsubscribeCount > 0 ? "warn" : undefined,
+              note: "left the list from this send",
+            },
+          ]}
+        />
       ) : null}
 
-      {engagement && engagement.perLink.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Link clicks</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Link</th>
-                  <th className="px-4 py-2 text-right font-medium">Unique clickers</th>
-                  <th className="px-4 py-2 text-right font-medium">Total clicks</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {engagement.perLink.map((l) => (
-                  <tr key={l.url}>
-                    <td className="max-w-[420px] truncate px-4 py-2 font-mono text-xs" title={l.url}>
-                      {l.url}
-                    </td>
-                    <td className="px-4 py-2 text-right tabular-nums">{formatNumber(l.uniques)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">{formatNumber(l.clicks)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+      {attribution ? (
+        <MetricRow
+          label="Money"
+          cells={[
+            {
+              key: "revenue",
+              label: "Attributed revenue",
+              value: formatCurrency(attribution.revenue, currency),
+              note:
+                attribution.orders === 0
+                  ? `no orders attributed yet — orders within the ${attrWindow}-day window after a click land here`
+                  : `${attrWindow}-day click window · inc-VAT, net of refunds`,
+            },
+            {
+              key: "orders",
+              label: "Orders",
+              value: formatNumber(attribution.orders),
+              note: "last-touch after a click",
+            },
+            {
+              key: "buyers",
+              label: "Buyers",
+              value: formatNumber(attribution.buyers),
+              note: "unique customers who ordered",
+            },
+            {
+              key: "conversion",
+              label: "Conversion",
+              value: attribution.conversionPct != null ? `${attribution.conversionPct}%` : "—",
+              tone: attribution.conversionPct != null && attribution.conversionPct > 0 ? "ok" : undefined,
+              // "delivered" would imply a bounce signal. Nothing ingests provider
+              // delivery events, so the denominator is sent_count and says so.
+              note: "buyers ÷ sent",
+            },
+          ]}
+        />
       ) : null}
 
-      {attributed ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              Attributed orders
-              {attributed.total > 0 ? (
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  {formatNumber(attributed.total)} total · latest 10
-                </span>
-              ) : null}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            {attributed.rows.length === 0 ? (
-              <p className="px-4 pb-4 text-sm text-muted-foreground">
-                No orders attributed yet — orders placed within the attribution window after a click appear here.
-              </p>
-            ) : (
-              <table className="w-full text-sm">
-                <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2 font-medium">Order</th>
-                    <th className="px-4 py-2 font-medium">Customer</th>
-                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Clicked → ordered</th>
-                    <th className="px-4 py-2 text-right font-medium">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {attributed.rows.map((o) => (
-                    <tr key={o.orderId}>
-                      <td className="px-4 py-2 tabular-nums">#{o.number ?? o.orderId}</td>
-                      <td className="max-w-[240px] truncate px-4 py-2">
-                        <Link href={`/contacts/${encodeURIComponent(o.customerKey)}`} className="hover:underline">
-                          {o.customerName ?? o.customerKey}
-                        </Link>
-                      </td>
-                      <td className="hidden px-4 py-2 text-xs text-muted-foreground sm:table-cell">
-                        {formatRelative(o.clickedAt)} → {formatRelative(o.dateCreated)}
-                      </td>
-                      <td className="px-4 py-2 text-right font-medium tabular-nums">{formatCurrency(o.revenue, currency)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </CardContent>
-        </Card>
+      {ab || linkPanel || ordersPanel ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {ab && verdict ? (
+            <AbTestPanel caption={abCaption} winnerMetric={ab.winnerMetric} verdict={verdict} blocks={abBlocks} />
+          ) : null}
+          {/* With an A/B panel taking the left half these stack on the right;
+              without one they share the row. */}
+          {ab ? (
+            linkPanel || ordersPanel ? (
+              <div className="flex flex-col gap-4">
+                {linkPanel}
+                {ordersPanel}
+              </div>
+            ) : null
+          ) : (
+            <>
+              {linkPanel}
+              {ordersPanel}
+            </>
+          )}
+        </div>
       ) : null}
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <CardTitle className="text-base">Message</CardTitle>
-          {campaign.status === "draft" && campaign.channel === "email" ? (
-            <Link href={`/campaigns/${id}/design`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <RecipientsTable
+        campaignId={id}
+        rows={sends}
+        total={total}
+        offset={offset}
+        pageSize={PAGE}
+        status={status}
+        eng={eng}
+        showEngagement={showEngagement}
+        counts={{
+          sent: campaign.sentCount,
+          failed: campaign.failedCount,
+          skipped: campaign.skippedCount,
+          pending: pendingCount,
+          held: heldCount,
+        }}
+        buyerKeys={buyerKeys}
+        recipientCount={campaign.recipientCount}
+        hasAb={Boolean(ab)}
+      />
+
+      {/* The only place staff can read the HTML that actually went out, and the
+          only entry point to the designer from this page — so it is collapsed,
+          not dropped. */}
+      <details className="rounded-[10px] border bg-card">
+        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-[13px] font-bold text-foreground">
+          What we sent
+          {campaign.subject ? (
+            <span className="min-w-0 truncate font-normal text-muted-foreground">{campaign.subject}</span>
+          ) : null}
+        </summary>
+        <div className="border-t px-4 py-3.5 text-[13px]">
+          {campaign.status === "draft" && isEmail ? (
+            <Link
+              href={`/campaigns/${id}/design`}
+              className={buttonVariants({ variant: "outline", size: "sm", className: "mb-3" })}
+            >
               <RiPaletteLine className="size-4" /> Design email
             </Link>
           ) : null}
-        </CardHeader>
-        <CardContent className="text-sm">
-          {campaign.subject ? <div className="mb-2 border-b pb-2 font-medium">{campaign.subject}</div> : null}
           {campaign.body && looksLikeHtml(campaign.body) ? (
             // Sandboxed, script-free preview of the designed HTML email.
             <iframe
@@ -376,137 +569,8 @@ export default async function CampaignDetailPage({
               {campaign.body || <span className="text-muted-foreground">No content yet.</span>}
             </p>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex flex-wrap items-center gap-3 text-base">
-            Recipients
-            <span className="flex gap-1">
-              {sendFilters.map((f) => (
-                <Link
-                  key={f.key}
-                  href={filterHref({ status: f.key })}
-                  className={cn(
-                    "rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
-                    (status ?? "") === f.key ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
-                  )}
-                >
-                  {f.label}
-                </Link>
-              ))}
-            </span>
-          </CardTitle>
-          {showEngagement ? (
-            <div className="flex gap-1 text-xs">
-              {engFilters.map((f) => (
-                <Link
-                  key={f.key}
-                  href={filterHref({ eng: f.key })}
-                  className={cn(
-                    "rounded-md border px-2 py-0.5 font-medium transition-colors",
-                    (eng ?? "") === f.key ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
-                  )}
-                >
-                  {f.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </CardHeader>
-        <CardContent className="p-0">
-          {sends.length === 0 ? (
-            <p className="px-4 pb-4 text-sm text-muted-foreground">
-              {campaign.recipientCount === 0 ? "The audience materializes when the campaign is scheduled or sent." : "No rows match this filter."}
-            </p>
-          ) : (
-            <>
-              <table className="w-full text-sm">
-                <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2 font-medium">Contact</th>
-                    <th className="hidden px-4 py-2 font-medium sm:table-cell">To</th>
-                    <th className="px-4 py-2 font-medium">Status</th>
-                    {showEngagement ? <th className="hidden px-4 py-2 font-medium md:table-cell">Engagement</th> : null}
-                    <th className="hidden px-4 py-2 font-medium md:table-cell">Detail</th>
-                    <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">When</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {sends.map((s) => (
-                    <tr key={s.id} className="transition-colors hover:bg-muted/40">
-                      <td className="max-w-[220px] px-4 py-2">
-                        <Link href={`/contacts/${encodeURIComponent(s.customerKey)}`} className="truncate font-medium hover:underline">
-                          {s.customerName ?? s.customerKey}
-                        </Link>
-                        {s.variant ? (
-                          <span className="ml-1.5 rounded border px-1 text-[10px] uppercase text-muted-foreground">{s.variant}</span>
-                        ) : null}
-                      </td>
-                      <td className="hidden max-w-[200px] truncate px-4 py-2 text-muted-foreground sm:table-cell">{s.toAddr ?? "—"}</td>
-                      <td className="px-4 py-2">
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            "capitalize",
-                            s.status === "sent" && "border-emerald-300 text-emerald-700 dark:text-emerald-400",
-                            s.status === "failed" && "border-red-300 text-red-700 dark:text-red-400",
-                            s.status === "skipped" && "text-muted-foreground",
-                            s.status === "held" && "border-violet-300 text-violet-700 dark:text-violet-300",
-                          )}
-                        >
-                          {s.status === "held" ? "held (A/B)" : s.status}
-                        </Badge>
-                      </td>
-                      {showEngagement ? (
-                        <td className="hidden px-4 py-2 text-xs text-muted-foreground md:table-cell">
-                          {s.unsubscribedAt ? (
-                            <span className="text-amber-600 dark:text-amber-400">unsubscribed</span>
-                          ) : s.clickedAt ? (
-                            <span className="text-emerald-600 dark:text-emerald-400">clicked {formatRelative(s.clickedAt)}</span>
-                          ) : s.openedAt ? (
-                            <>opened {formatRelative(s.openedAt)}</>
-                          ) : s.status === "sent" ? (
-                            "—"
-                          ) : (
-                            ""
-                          )}
-                        </td>
-                      ) : null}
-                      <td className="hidden max-w-[260px] truncate px-4 py-2 text-xs text-muted-foreground md:table-cell">
-                        {s.skipReason ? SKIP_REASON_LABEL[s.skipReason] : (s.error ?? "—")}
-                      </td>
-                      <td className="hidden px-4 py-2 text-right text-xs text-muted-foreground lg:table-cell">
-                        {s.sentAt ? formatRelative(s.sentAt) : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {total > PAGE ? (
-                <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
-                  <span>
-                    {offset + 1}–{Math.min(offset + PAGE, total)} of {formatNumber(total)}
-                  </span>
-                  <span className="flex gap-2">
-                    {offset > 0 ? (
-                      <Link className="hover:underline" href={filterHref({ offset: Math.max(offset - PAGE, 0) })}>
-                        ← Newer
-                      </Link>
-                    ) : null}
-                    {offset + PAGE < total ? (
-                      <Link className="hover:underline" href={filterHref({ offset: offset + PAGE })}>
-                        Older →
-                      </Link>
-                    ) : null}
-                  </span>
-                </div>
-              ) : null}
-            </>
-          )}
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 }

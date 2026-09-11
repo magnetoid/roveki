@@ -4,6 +4,22 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.285",
+    date: "2026-09-12",
+    title: "The last six screens, rebuilt to say what they mean",
+    changes: [
+      "**The campaign builder now tells you why Send is shut.** The button sits in the header from the first step, reading \u201cSend \u2014 1 step left\u201d rather than waiting until the end to refuse. The step strip says what each step still needs, and the email can now be written inline rather than only in the designer.",
+      "**\u201c9 suppressed\u201d is now a real number.** The audience estimate counts, inside your reachable set, the contacts blocked by a do-not-contact or unsubscribed tag as of the last sync, and says so. Consent is still re-checked per recipient at send.",
+      "**The campaign report leads with three labelled bands** \u2014 delivery, engagement and money \u2014 instead of sixteen cards. Click-through is named the reliable metric and opens carry the note about automatic opens, because the honest word beats the flattering one.",
+      "**The A/B panel no longer contradicts itself.** A subject that won the test but has since been overtaken says exactly that, rather than calling the pair too close to call beside two percentages that disagree. A winner whose test cohort was entirely suppressed no longer renders a broken figure, and recipients whose send was rejected by the provider are no longer counted as having received the winner.",
+      "**Automation approvals opens with the decision**, not the list: what is waiting, what consent will block, and what the frequency cap will hold back. Approve up to 25 at a time, oldest first, with the button saying which it means.",
+      "**The inbox is one screen again** \u2014 conversations, thread, and a context rail carrying reorder timing, spend and any open quote. The new-message dialog checks whether you can reach someone before you write to them, rather than refusing after you press Send.",
+      "**A Telegram reply now goes to the right conversation.** It was addressed by phone number, which Telegram cannot route; it uses the chat id from the customer\u2019s own last message.",
+      "A conversation assigned to a teammate who has not set a name is no longer labelled \u201cUnassigned\u201d.",
+      "Reads only. None of this writes back to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
     version: "0.5.284",
     date: "2026-09-11",
     title: "The container can apply its database updates and stay running",

@@ -8,6 +8,8 @@ import { listSegments } from "@/lib/segments/service";
 import { listTemplates } from "@/lib/messaging/templates-store";
 import { isEmailConfigured } from "@/lib/messaging";
 import { isTwilioConfigured, getBranding } from "@/lib/settings";
+import { getAttributionWindowDays } from "@/lib/settings/behavior";
+import { publicBaseUrl } from "@/lib/settings/branding";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { getCampaign } from "@/lib/campaigns/store";
 import { CampaignBuilder } from "@/components/campaigns/campaign-builder";
@@ -31,19 +33,25 @@ export default async function CampaignBuildPage({ params }: { params: Promise<{ 
   if (!campaign) notFound();
   if (campaign.status !== "draft") redirect(`/campaigns/${id}`);
 
-  const [segments, templates, emailOk, twilioOk, branding, aiOn, source] = await Promise.all([
-    listSegments(),
-    listTemplates("all"),
-    isEmailConfigured(),
-    isTwilioConfigured(),
-    getBranding(),
-    aiConfigured(),
-    // Resend drafts get the original's subject so the wizard can nudge for a
-    // fresh angle when it's unchanged.
-    campaign.audienceKind === "non_openers" && campaign.sourceCampaignId
-      ? getCampaign(campaign.sourceCampaignId)
-      : Promise.resolve(null),
-  ]);
+  const [segments, templates, emailOk, twilioOk, branding, aiOn, attributionWindowDays, baseUrl, source] =
+    await Promise.all([
+      listSegments(),
+      listTemplates("all"),
+      isEmailConfigured(),
+      isTwilioConfigured(),
+      getBranding(),
+      aiConfigured(),
+      // Both read the settings blob on the server: the wizard's Send plan states
+      // the attribution window and warns when there is no public URL, and
+      // neither is worth another client fetch from a 340px rail.
+      getAttributionWindowDays(),
+      publicBaseUrl(),
+      // Resend drafts get the original's subject so the wizard can nudge for a
+      // fresh angle when it's unchanged.
+      campaign.audienceKind === "non_openers" && campaign.sourceCampaignId
+        ? getCampaign(campaign.sourceCampaignId)
+        : Promise.resolve(null),
+    ]);
 
   return (
     <CampaignBuilder
@@ -56,6 +64,8 @@ export default async function CampaignBuildPage({ params }: { params: Promise<{ 
       canSend={atLeastRole(me.role, "manager")}
       fromName={branding.brandName ?? "Your company"}
       aiOn={aiOn}
+      attributionWindowDays={attributionWindowDays}
+      hasPublicUrl={Boolean(baseUrl)}
       sourceSubject={source?.subject ?? null}
     />
   );

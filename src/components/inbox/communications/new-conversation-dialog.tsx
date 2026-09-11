@@ -5,45 +5,72 @@ import { toast } from "sonner";
 import {
   RiArrowLeftLine,
   RiLoader4Line,
-  RiMailLine,
-  RiMessage2Line,
   RiSearchLine,
   RiSendPlaneLine,
   RiSparkling2Line,
-  RiUserAddLine,
 } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { initials } from "@/lib/format";
+import { Eyebrow } from "@/components/briefing/primitives";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
+import {
+  channelReachability,
+  firstSendable,
+  unreachableSummary,
+  type ChannelReach,
+} from "@/lib/messaging/reachability";
+import type { ContactReason } from "@/lib/messaging/consent";
 import { looksEmail, looksPhone } from "@/lib/validate";
 import { textToHtml, htmlToText } from "@/lib/html";
-import { cn } from "@/lib/utils";
 import { AiEditMenu } from "./ai-edit-menu";
+import { ChannelChips } from "./channel-chips";
+import { RecipientRow } from "./recipient-row";
 import { hitName, type SearchHit, type Selection } from "./types";
+
+/** A staged recipient: a real contact, or a raw address typed by the operator. */
+interface Staged {
+  customerKey: string | null;
+  name: string;
+  company: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+/** What the consent preflight came back with, stamped with the contact it is
+ *  about so a slow response can never be read against a newer recipient. */
+interface Preflight {
+  customerKey: string;
+  telegramChatId: string | null;
+  consent: Record<string, { ok: boolean; reason: ContactReason | null }>;
+}
 
 /** Creatable combobox: search existing contacts, or type a raw email/phone —
  * then compose and send right here (channel picker, subject, AI draft, ⌘⏎). */
 export function NewConversationDialog({
   onClose,
   onSent,
+  aiConfigured,
+  channelReady,
 }: {
   onClose: () => void;
   /** Called after a message is actually sent, with the new selection to open. */
   onSent: (sel: Extract<Selection, { mode: "new" }>) => void | Promise<void>;
+  /** Whether an AI provider is configured. Graceful-off: with none, the AI
+   *  actions are absent rather than offered and answering 503. */
+  aiConfigured: boolean;
+  /** Which providers are connected, keyed by channel. Server-only credential
+   *  reads, so they arrive threaded from /inbox rather than fetched on open —
+   *  same shape the campaign builder already takes as `channelReady`. */
+  channelReady: Record<string, boolean>;
 }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
   // Once a recipient is staged the modal becomes a full composer: pick a channel,
   // write, and send — all in one place.
-  const [staged, setStaged] = useState<{
-    customerKey: string | null;
-    name: string;
-    email: string | null;
-    phone: string | null;
-  } | null>(null);
+  const [staged, setStaged] = useState<Staged | null>(null);
+  const [preflight, setPreflight] = useState<Preflight | null>(null);
   const [channel, setChannel] = useState<string | null>(null);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState(""); // HTML for email, plain for others
@@ -64,6 +91,8 @@ export function NewConversationDialog({
       try {
         const res = await fetch(`/api/customers/search?q=${encodeURIComponent(query)}`, { signal: ctrl.signal });
         const d = (await res.json().catch(() => ({}))) as { results?: SearchHit[]; customers?: SearchHit[] };
+        // The order is the SQL's (total_spent desc, then key) — the most
+        // valuable match first. Never re-rank it here.
         setHits(d.results ?? d.customers ?? []);
       } catch {
         /* aborted or failed */
@@ -77,26 +106,94 @@ export function NewConversationDialog({
     };
   }, [q, staged]);
 
+  // Consent preflight, once a KNOWN contact is staged. Before this, a "Do not
+  // contact" tag was discovered as a 403 after the whole message had been
+  // written. A typed address has no profile to ask about, so it is skipped —
+  // the send route resolves and re-checks that case itself.
+  const stagedKey = staged?.customerKey ?? null;
+  useEffect(() => {
+    if (!stagedKey) return;
+    const ctrl = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/inbox/reachability?customerKey=${encodeURIComponent(stagedKey)}`, {
+          cache: "no-store",
+          signal: ctrl.signal,
+        });
+        const d = (await res.json().catch(() => ({}))) as Partial<Preflight>;
+        if (d.consent) setPreflight({ customerKey: stagedKey, telegramChatId: d.telegramChatId ?? null, consent: d.consent });
+      } catch {
+        // A failed preflight must not block composing: the chips fall back to
+        // address-and-provider truth and the send route stays authoritative.
+      }
+    })();
+    return () => ctrl.abort();
+  }, [stagedKey]);
+
   const raw = q.trim();
   const rawIsEmail = looksEmail(raw);
   const rawIsPhone = looksPhone(raw);
   const isEmail = channel === "email";
 
-  function stage(s: { customerKey: string | null; name: string; email: string | null; phone: string | null }) {
+  /** What each channel can and can't do for THIS recipient, in one place. */
+  function reachFor(s: Staged | null, pre: Preflight | null): Record<string, ChannelReach> {
+    const fresh = pre && s?.customerKey === pre.customerKey ? pre : null;
+    return channelReachability({
+      channels: OUTBOUND_CHANNELS,
+      providers: channelReady,
+      addresses: {
+        email: s?.email ?? null,
+        phone: s?.phone ?? null,
+        // Telegram is addressed by the chat id from their last inbound message,
+        // never by a phone number — so an unanswered preflight means "we don't
+        // know of a chat", which is the honest answer.
+        telegramChatId: fresh?.telegramChatId ?? null,
+      },
+      consent: fresh?.consent,
+    });
+  }
+  const reach = reachFor(staged, preflight);
+  /** The staged contact's Telegram chat id, behind the SAME freshness guard
+   *  reachFor uses — a preflight still in flight for a previous recipient must
+   *  never address a send to this one. Null means "no chat on record", which is
+   *  what the send route needs in order to run its own lookup. */
+  const telegramChatId =
+    preflight && staged?.customerKey === preflight.customerKey ? preflight.telegramChatId : null;
+  const blocked = channel ? !reach[channel]?.ok : true;
+
+  function stage(s: Staged) {
     setStaged(s);
-    setChannel(s.email ? "email" : s.phone ? "sms" : null); // sensible default
+    setPreflight(null);
+    // Land on a chip that can actually carry a message. Consent isn't known yet
+    // (the preflight is one round-trip behind), so this skips dead providers and
+    // missing addresses; a consent block arrives as a reason under the row.
+    setChannel(firstSendable(reachFor(s, null), OUTBOUND_CHANNELS));
   }
   function stageRaw() {
     if (!rawIsEmail && !rawIsPhone) return;
-    stage({ customerKey: null, name: raw, email: rawIsEmail ? raw : null, phone: rawIsPhone ? raw : null });
+    stage({
+      customerKey: null,
+      name: raw,
+      company: null,
+      email: rawIsEmail ? raw : null,
+      phone: rawIsPhone ? raw : null,
+    });
   }
   function reset() {
     setStaged(null);
+    setPreflight(null);
     setChannel(null);
     setBody("");
     setSubject("");
   }
-  const reachable = (c: string) => (c === "email" ? !!staged?.email : !!staged?.phone);
+  /** Switching channels converts the draft between HTML and plain text. Without
+   *  it, an email draft moved to SMS put raw `<p>` tags in the textarea — and
+   *  then in the customer's message. */
+  function pickChannel(next: string) {
+    const toEmail = next === "email";
+    if (toEmail !== isEmail && body) setBody(toEmail ? textToHtml(body) : htmlToText(body));
+    setChannel(next);
+  }
 
   async function draft() {
     if (!staged?.customerKey || !channel || drafting) return;
@@ -121,7 +218,13 @@ export function NewConversationDialog({
   async function send() {
     if (!staged || !channel) return;
     if (sendingRef.current) return; // already sending — ignore a double ⌘⏎
-    const address = channel === "email" ? staged.email : staged.phone;
+    // Telegram is addressed by CHAT ID, never by phone. Sending the phone as
+    // `to` did not merely mis-address the send — POST /api/inbox/send only
+    // resolves the customer's real chat id when `to` arrives empty, so a phone
+    // here actively defeated that lookup and handed the provider a number it
+    // cannot route. Null when unknown, so the server falls back as designed.
+    const address =
+      channel === "email" ? staged.email : channel === "telegram" ? telegramChatId : staged.phone;
     const plain = isEmail ? htmlToText(body) : body;
     if (!plain.trim()) return toast.error("Write a message first");
     if (!staged.customerKey && !address) return toast.error("No recipient address");
@@ -155,127 +258,113 @@ export function NewConversationDialog({
   // The guard belongs on `onClose`, not only on closeOnBackdrop: that prop blocks
   // the backdrop alone, so Escape and the X both tore the dialog down while a
   // message was still being sent — leaving the operator with no idea whether it
-  // went. Guarding here covers all three.
+  // went. Guarding here covers all three (ModalHeader's X inherits this handler).
   return (
     <Modal open onClose={() => !sending && onClose()} size="2xl" panelClassName="p-0" closeOnBackdrop={!sending}>
-      <ModalHeader title="New message" description="Reach a contact on their best channel." />
-
       {!staged ? (
         /* Step 1 — pick a recipient */
-        <div className="p-3">
-          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring">
-            <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
-            <input
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search a contact, or type an email / phone…"
-              className="flex-1 bg-transparent text-sm outline-none"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (rawIsEmail || rawIsPhone) && hits.length === 0) stageRaw();
-              }}
-            />
-          </div>
-          <div className="mt-2 max-h-[46vh] space-y-0.5 overflow-y-auto">
-            {loading ? (
-              <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-                <RiLoader4Line className="mr-1.5 inline size-4 animate-spin" /> Searching…
-              </p>
-            ) : null}
-            {hits.map((h) => (
-              <button
-                key={h.customerKey}
-                type="button"
-                onClick={() => stage({ customerKey: h.customerKey, name: hitName(h), email: h.email, phone: h.phone })}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-muted"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                  {initials(hitName(h))}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{hitName(h)}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{h.email ?? h.phone ?? h.customerKey}</span>
-                </span>
-                <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground/70">
-                  {h.email ? <RiMailLine className="size-3.5" /> : null}
-                  {h.phone ? <RiMessage2Line className="size-3.5" /> : null}
-                </span>
-              </button>
-            ))}
-            {rawIsEmail || rawIsPhone ? (
-              <button
-                type="button"
-                onClick={stageRaw}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-muted"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <RiUserAddLine className="size-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">Message {raw}</span>
-                  <span className="block text-xs text-muted-foreground">New recipient · {rawIsEmail ? "email" : "phone"}</span>
-                </span>
-              </button>
-            ) : null}
-            {!loading && hits.length === 0 && !rawIsEmail && !rawIsPhone && raw.length >= 2 ? (
-              <p className="px-2 py-6 text-center text-sm text-muted-foreground">No contacts. Type a full email or phone number to message someone new.</p>
-            ) : null}
-            {raw.length < 2 ? (
-              <p className="px-2 py-6 text-center text-sm text-muted-foreground">Start typing to search your contacts.</p>
-            ) : null}
-          </div>
-        </div>
-      ) : (
-        /* Step 2 — compose + send */
         <>
-          <div className="flex shrink-0 items-center gap-3 border-b px-4 py-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-              {initials(staged.name)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium">{staged.name}</div>
-              <div className="truncate text-xs text-muted-foreground">
-                {[staged.email, staged.phone].filter(Boolean).join(" · ") || "New recipient"}
-              </div>
+          <ModalHeader title="New message" description="Reach a contact on their best channel." />
+          <div className="p-3">
+            <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring">
+              <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
+              <input
+                autoFocus
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search a contact, or type an email / phone…"
+                className="flex-1 bg-transparent text-sm outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (rawIsEmail || rawIsPhone) && hits.length === 0) stageRaw();
+                }}
+              />
             </div>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <RiArrowLeftLine className="size-3.5" /> Change
-            </button>
+            <div className="mt-2 max-h-[46vh] space-y-1 overflow-y-auto">
+              {loading ? (
+                <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+                  <RiLoader4Line className="mr-1.5 inline size-4 animate-spin" /> Searching…
+                </p>
+              ) : null}
+              {hits.map((h) => (
+                <RecipientRow
+                  key={h.customerKey}
+                  variant="result"
+                  name={hitName(h)}
+                  company={h.company}
+                  sub={h.email ?? h.phone ?? h.customerKey}
+                  // The real lifecycle vocabulary (New / Active / At-Risk /
+                  // Lapsed / Churned), not a word invented to look good.
+                  badge={h.lifecycleStage}
+                  email={h.email}
+                  phone={h.phone}
+                  onClick={() =>
+                    stage({
+                      customerKey: h.customerKey,
+                      name: hitName(h),
+                      company: h.company,
+                      email: h.email,
+                      phone: h.phone,
+                    })
+                  }
+                />
+              ))}
+              {/* Always present, not conditional on the text already parsing:
+                  this row is how the "you can message someone who isn't a
+                  contact yet" affordance is taught, and a row that only appears
+                  once you have already typed a valid address teaches nobody. */}
+              <RecipientRow
+                variant="create"
+                name={rawIsEmail || rawIsPhone ? `Message ${raw}` : "Message a new recipient"}
+                sub={
+                  rawIsEmail
+                    ? "New recipient · email"
+                    : rawIsPhone
+                      ? "New recipient · phone"
+                      : "type a full email or phone number"
+                }
+                disabled={!rawIsEmail && !rawIsPhone}
+                onClick={stageRaw}
+              />
+              {!loading && hits.length === 0 && !rawIsEmail && !rawIsPhone && raw.length >= 2 ? (
+                <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+                  No contacts. Type a full email or phone number to message someone new.
+                </p>
+              ) : null}
+              {raw.length < 2 ? (
+                <p className="px-2 py-6 text-center text-sm text-muted-foreground">Start typing to search your contacts.</p>
+              ) : null}
+            </div>
           </div>
+        </>
+      ) : (
+        /* Step 2 — compose + send. No sub-line here: the staged bar below says
+           who this is going to, which is the only thing the step-1 sub taught. */
+        <>
+          <ModalHeader title="New message" />
+
+          <RecipientRow
+            variant="staged"
+            name={staged.name}
+            company={staged.company}
+            sub={[staged.email, staged.phone].filter(Boolean).join(" · ") || "New recipient"}
+            action={
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <RiArrowLeftLine className="size-3.5" /> Change
+              </button>
+            }
+          />
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Channel</p>
-              <div className="flex flex-wrap gap-1.5">
-                {OUTBOUND_CHANNELS.map((c) => {
-                  const m = chan(c);
-                  const ok = reachable(c);
-                  const active = channel === c;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      disabled={!ok}
-                      onClick={() => setChannel(c)}
-                      title={ok ? m.label : c === "email" ? "No email on file" : "No phone on file"}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm transition-all",
-                        active
-                          ? "border-primary bg-primary/5 font-medium ring-1 ring-primary/25"
-                          : "border-border hover:bg-muted",
-                        !ok && "cursor-not-allowed opacity-40 hover:bg-transparent",
-                      )}
-                    >
-                      <m.Icon className={cn("size-4", active ? m.accent : "text-muted-foreground")} />
-                      {m.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <Eyebrow className="mb-1.5">Channel</Eyebrow>
+              {/* Every channel is shown, including the ones that can't be used:
+                  a chip that explains itself teaches what to fix, a chip that is
+                  simply absent looks like a feature this app doesn't have. */}
+              <ChannelChips channels={OUTBOUND_CHANNELS} value={channel} onChange={pickChannel} state={reach} />
             </div>
 
             {channel ? (
@@ -289,7 +378,13 @@ export function NewConversationDialog({
                   />
                 ) : null}
                 {isEmail ? (
-                  <RichTextEditor value={body} onChange={setBody} minHeight="7rem" placeholder="Write an email…" />
+                  <RichTextEditor
+                    value={body}
+                    onChange={setBody}
+                    minHeight="7rem"
+                    placeholder="Write an email…"
+                    onSubmitShortcut={send}
+                  />
                 ) : (
                   <textarea
                     value={body}
@@ -304,27 +399,32 @@ export function NewConversationDialog({
                 )}
               </>
             ) : (
+              // Not "no email or phone on file" — that was only ever one of the
+              // reasons, and it named the wrong one whenever the real problem
+              // was a disconnected provider.
               <p className="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
-                No email or phone on file for this contact.
+                {unreachableSummary(reach, OUTBOUND_CHANNELS) ?? "No way to reach this contact."}
               </p>
             )}
           </div>
 
           <div className="flex shrink-0 items-center justify-between gap-2 border-t bg-muted/20 px-4 py-3">
             <div className="flex items-center gap-1">
-              {staged.customerKey && channel ? (
+              {/* Needs a real profile to draft from, and a provider to draft
+                  with — hidden rather than offered and refused. */}
+              {staged.customerKey && channel && aiConfigured ? (
                 <Button variant="ghost" size="sm" onClick={draft} disabled={drafting}>
                   {drafting ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSparkling2Line className="size-3.5" />}
                   Draft with AI
                 </Button>
               ) : null}
-              {channel ? (
+              {channel && aiConfigured ? (
                 <AiEditMenu channel={channel} body={body} onBody={setBody} onSubject={setSubject} size="sm" />
               ) : null}
             </div>
             <div className="flex items-center gap-2">
               <span className="hidden text-[11px] text-muted-foreground sm:inline">⌘⏎ to send</span>
-              <Button size="sm" onClick={send} disabled={sending || !channel}>
+              <Button size="sm" onClick={send} disabled={sending || !channel || blocked}>
                 {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
                 Send{channel ? ` ${chan(channel).label}` : ""}
               </Button>

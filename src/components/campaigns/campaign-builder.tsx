@@ -10,13 +10,8 @@ import {
   RiCheckLine,
   RiPencilLine,
   RiLoader4Line,
-  RiTeamLine,
-  RiMailLine,
-  RiFileTextLine,
-  RiPaletteLine,
   RiSendPlaneLine,
   RiExternalLinkLine,
-  RiCheckboxCircleLine,
   RiMoreLine,
   RiArrowDownSLine,
 } from "@/lib/icons/remix-shim";
@@ -25,19 +20,24 @@ import { Button } from "@/components/ui/button";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
+import { Chip } from "@/components/briefing/chips";
 import { channelMeta } from "@/lib/channels";
-import { type CampaignChannel, type CampaignAbTest } from "@/lib/campaigns/types";
+import { CAMPAIGN_STATUS_LABEL, type CampaignChannel, type CampaignStatus, type CampaignAbTest } from "@/lib/campaigns/types";
 import {
   greenFor,
   stepIssues,
   initialStepIndex,
   templateWouldOverwrite,
+  sendControlLabel,
+  sendBlockedReason,
   type DraftView,
   type StepKey,
 } from "@/lib/campaigns/builder-state";
+import type { SendPlanFigures } from "@/lib/campaigns/send-plan";
 import type { Campaign } from "@/db/schema";
 import { BuilderStepper, type StepInfo } from "./builder/stepper";
 import { SummaryRail } from "./builder/summary-rail";
+import { SendPlanRail } from "./builder/send-plan-rail";
 import { SAMPLES, type PreviewState, type PreviewWidth, type RealContact } from "./builder/message-preview";
 import { AudienceStep, type SegmentOpt } from "./builder/steps/audience-step";
 import { ChannelStep, type TemplateOpt } from "./builder/steps/channel-step";
@@ -116,24 +116,39 @@ function BuilderMenu({ detailsHref, onRename }: { detailsHref: string; onRename:
   );
 }
 
+/** A live audience estimate, tagged with the audience it answers for (the
+ * segment id, or -1 for a resend) so a result that arrived for a since-changed
+ * segment is simply not shown. `suppressed` is null when the route didn't
+ * compute one. */
+interface AudienceCount {
+  segmentId: number;
+  total: number;
+  reachable: number;
+  suppressed: number | null;
+}
+
 /**
- * Full-screen campaign WIZARD: numbered steps across the top (Audience →
- * Channel → Subject → Content → Review & send), one step on stage at a time
- * with a persistent summary rail on xl+, Back/Next gated on the current step
- * being valid — the per-step gates (greenFor) mirror the server's
- * validateForSend exactly, so the flow can never walk past a state the server
- * would reject. Every edit still PATCHes the draft incrementally (nothing is
- * lost by leaving), and reopening a half-built draft fast-forwards to the
- * first unfinished step. Non-email channels skip the Subject step entirely.
+ * Full-screen campaign WIZARD: a step strip across the top (Audience → Channel
+ * → Subject → Content → Review & send), one step on stage at a time with a
+ * 340px rail beside it, Back/Next gated on the current step being valid — the
+ * per-step gates (greenFor) mirror the server's validateForSend exactly, so the
+ * flow can never walk past a state the server would reject. Every edit still
+ * PATCHes the draft incrementally (nothing is lost by leaving), and reopening a
+ * half-built draft fast-forwards to the first unfinished step. Non-email
+ * channels skip the Subject step entirely.
  *
- * TWO bars, matching the automation builder: the app-shell top bar (whose
- * breadcrumb "Campaigns / {name} / Build" is both the back-link and the title)
- * and the step bar. There used to be a third between them holding an editable
- * name — a straight repeat of the breadcrumb immediately above it — plus the
- * save state, a Details link and a Draft pill. The save state and the pill now
- * sit at the right of the step bar, where the eye already goes for progress;
- * renaming and Details moved into its overflow menu, because a permanently
- * visible name field earns its row only if you rename constantly.
+ * STILL TWO BARS. The wizard header below carries Exit / name / status on the
+ * left and save-state / More / Send on the right; the step strip carries the
+ * gates. The third bar this file used to warn about was a name field repeating
+ * the breadcrumb directly above it — that is not what came back. The breadcrumb
+ * stays the page title, the header is the campaign's chrome, and the step
+ * strip's `trailing` slot (save state + pill + menu) emptied into the header,
+ * where Send needs to sit: Send belongs where it is visible from step one,
+ * saying how many gates are still shut, rather than appearing only once you
+ * reach the last step.
+ *
+ * ONE Send control, and ONE schedule control (in the Send plan rail). Two of
+ * either is two things free to disagree about what is about to happen.
  */
 export function CampaignBuilder({
   campaign,
@@ -143,6 +158,8 @@ export function CampaignBuilder({
   canSend,
   fromName,
   aiOn = false,
+  attributionWindowDays,
+  hasPublicUrl,
   sourceSubject = null,
 }: {
   campaign: Campaign;
@@ -153,6 +170,12 @@ export function CampaignBuilder({
   fromName: string;
   /** AI copy assist visible (aiConfigured server-side). Graceful-off. */
   aiOn?: boolean;
+  /** getAttributionWindowDays() — read on the server so the rail states the
+   *  REAL window (1–30, default 5) rather than a hard-coded number. */
+  attributionWindowDays: number;
+  /** publicBaseUrl() is set. When it isn't, the send has no unsubscribe link
+   *  and no tracking at all, which the preview footer says out loud. */
+  hasPublicUrl: boolean;
   /** Resend mode: the original campaign's subject, for the fresh-angle nudge. */
   sourceSubject?: string | null;
 }) {
@@ -183,7 +206,7 @@ export function CampaignBuilder({
   const [savedAt, setSavedAt] = useState<number | null>(null);
   // Carries its own segmentId so a stale result for a since-changed segment is
   // simply not shown — avoids a synchronous setState(null) reset in the effect.
-  const [estimate, setEstimate] = useState<{ segmentId: number; total: number; reachable: number } | null>(null);
+  const [estimate, setEstimate] = useState<AudienceCount | null>(null);
   const [sendMode, setSendMode] = useState<"now" | "later">("now");
   const [scheduledAt, setScheduledAt] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -195,6 +218,15 @@ export function CampaignBuilder({
   const [previewWidth, setPreviewWidth] = useState<PreviewWidth>("desktop");
   const [realContact, setRealContact] = useState<RealContact | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  // The designer loads `design_doc` and IGNORES `body` whenever a project
+  // exists, so an inline edit made after a designer session would be silently
+  // discarded the next time the designer opened. Writing here therefore has to
+  // drop the design — which is a real loss, so the Content step keeps the
+  // editor locked behind one explicit "edit here instead" rather than
+  // discovering it after the fact.
+  const [designLive, setDesignLive] = useState(campaign.designDoc != null);
+  const [confirmInline, setConfirmInline] = useState(false);
 
   // Preview with a real contact's data when one is picked, else a sample.
   const previewVars = realContact?.vars ?? SAMPLES[sampleIdx].vars;
@@ -268,8 +300,16 @@ export function CampaignBuilder({
     let cancelled = false;
     fetch(url)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { total: number; reachable: number } | null) => {
-        if (!cancelled && d) setEstimate({ segmentId: key, total: d.total, reachable: d.reachable });
+      .then((d: { total: number; reachable: number; suppressed?: number } | null) => {
+        if (!cancelled && d)
+          setEstimate({
+            segmentId: key,
+            total: d.total,
+            reachable: d.reachable,
+            // Absent rather than zero when the route didn't compute one — "0
+            // suppressed" and "not counted" are different answers.
+            suppressed: d.suppressed ?? null,
+          });
       })
       .catch(() => {});
     return () => {
@@ -311,40 +351,54 @@ export function CampaignBuilder({
   // ---- the wizard's step list (subject only exists for email) ------------
   const steps = useMemo<StepInfo[]>(() => {
     const subjectSummary = subject ? `“${subject.slice(0, 26)}${subject.length > 26 ? "…" : ""}”` : undefined;
+    // A cell shows its summary when green and its FIRST open issue when not.
+    // "Empty" told you the state you could already see from the grey circle;
+    // "Write the message." tells you what it wants.
     const list: StepInfo[] = [
       {
         key: "audience",
         label: "Audience",
-        icon: RiTeamLine,
         done: green.audience,
-        summary: shownEstimate ? `${audienceLabel} · ${shownEstimate.reachable} reachable` : audienceLabel,
+        summary: shownEstimate ? `${audienceLabel} · ${shownEstimate.reachable}` : audienceLabel,
+        blocker: issues.audience?.[0],
       },
-      { key: "channel", label: "Channel", icon: RiMailLine, done: green.from, summary: channelMeta(channel).label },
+      {
+        key: "channel",
+        label: "Channel",
+        done: green.from,
+        // "configured", not "verified": Resend's domain verification is checked
+        // live and thrown away, and the SMTP/Google paths have no such concept
+        // at all — this app cannot honestly claim a sender is verified.
+        summary: `${channelMeta(channel).label} · sender configured`,
+        blocker: issues.channel?.[0],
+      },
     ];
     if (emailChannel)
       list.push({
         key: "subject",
         label: "Subject",
-        icon: RiFileTextLine,
         done: green.subject,
         summary: abEnabled ? `${subjectSummary ?? "—"} · A/B on` : subjectSummary,
+        blocker: issues.subject?.[0],
       });
     list.push({
       key: "content",
       label: emailChannel ? "Content" : "Message",
-      icon: emailChannel ? RiPaletteLine : RiFileTextLine,
       done: green.content,
-      summary: body.trim() ? "Ready" : "Empty",
+      summary: "Ready",
+      blocker: issues.content?.[0],
     });
     list.push({
       key: "review",
       label: "Review & send",
-      icon: RiCheckboxCircleLine,
       done: allGreen && scheduleGreen,
       summary: scheduleLabel,
+      // Not a gate of its own: it is the sum of the four above plus a timing
+      // choice, so it has nothing of its own to complain about.
+      blocker: allGreen && !scheduleGreen ? "Pick a date and time." : undefined,
     });
     return list;
-  }, [emailChannel, green, allGreen, scheduleGreen, subject, abEnabled, body, channel, audienceLabel, shownEstimate, scheduleLabel]);
+  }, [emailChannel, green, issues, allGreen, scheduleGreen, subject, abEnabled, channel, audienceLabel, shownEstimate, scheduleLabel]);
 
   // Wizard position. Lazily seeded to the first unfinished step so reopening a
   // half-built draft resumes where the user left off (all-done → review step);
@@ -361,6 +415,31 @@ export function CampaignBuilder({
 
   const step = steps[stepIdx];
   const currentDone = step.key === "review" ? allGreen && scheduleGreen : step.done;
+
+  // The header's Send control. It is visible from step one, so it has to say
+  // why it is locked: a disabled button that never explains itself reads as a
+  // broken one. Review is excluded from the count — it is the sum of the other
+  // steps, and counting it would report two steps left for one unwritten email.
+  const gateSteps = steps.filter((s) => s.key !== "review");
+  const needsTime = sendMode === "later" && !scheduledAt;
+  const sendLabel = sendControlLabel(gateSteps, sendMode);
+  const sendTitle = sendBlockedReason(gateSteps) ?? (needsTime ? "Pick a date and time to schedule this" : undefined);
+
+  // Writing inline replaces the designer's layout, so the save that carries the
+  // first inline edit must clear design_doc with it — otherwise the designer
+  // would reopen the old design and the typing would vanish.
+  const inlineReplacesDesign = campaign.designDoc != null && !designLive;
+  const saveBody = () => void save(inlineReplacesDesign ? { body, designDoc: null } : { body });
+
+  const planFigures: SendPlanFigures = {
+    channelLabel: channelMeta(channel).label,
+    audiencePicked: isResend ? campaign.sourceCampaignId != null : segmentId != null,
+    resend: isResend,
+    total: shownEstimate?.total ?? null,
+    reachable: shownEstimate?.reachable ?? null,
+    suppressed: shownEstimate?.suppressed ?? null,
+    attributionWindowDays,
+  };
 
   function goTo(i: number) {
     if (i <= Math.max(visited, stepIdx)) setNav((n) => ({ ...n, idx: i }));
@@ -436,8 +515,10 @@ export function CampaignBuilder({
   async function sendTest() {
     setTesting(true);
     try {
-      // Persist the current body first so the test reflects what's on screen.
-      await save({ subject, body });
+      // Persist the current body first so the test reflects what's on screen —
+      // including dropping the design doc when the body is now written inline,
+      // or the test would render the designer's old layout instead.
+      await save(inlineReplacesDesign ? { subject, body, designDoc: null } : { subject, body });
       const res = await fetch(`/api/campaigns/${id}/test`, { method: "POST" });
       if (res.ok) toast.success("Test sent to your email");
       else {
@@ -512,179 +593,230 @@ export function CampaignBuilder({
       {/* The top-bar breadcrumb ("Campaigns / {name} / Build") is the back-link
           and title — publish the live name so renames update it instantly. */}
       <SetBreadcrumb path={`/campaigns/${id}`} label={name.trim() || "Untitled campaign"} />
-      <BuilderStepper
-        steps={steps}
-        stepIdx={stepIdx}
-        visited={visited}
-        onGo={goTo}
-        trailing={
-          <>
-            {savedLabel ? (
-              <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
-                {saving ? (
-                  <RiLoader4Line className="size-3.5 animate-spin" />
-                ) : (
-                  <RiCheckLine className="size-3.5 text-emerald-500" />
-                )}
-                {savedLabel}
-              </span>
-            ) : null}
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Draft</span>
-            <BuilderMenu detailsHref={`/campaigns/${id}`} onRename={openRename} />
-          </>
-        }
-      />
 
-      {/* Active step on stage + summary rail */}
+      {/* Wizard header: what this is on the left, what you can do to it on the
+          right. Send lives here rather than in the footer so it is visible —
+          and explains itself — from the first step. */}
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-[10px] sm:px-4">
+        <Link
+          href={`/campaigns/${id}`}
+          className="shrink-0 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          ← Exit
+        </Link>
+        <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
+        <span className="min-w-0 truncate text-[14px] font-black">{name.trim() || "Untitled campaign"}</span>
+        {/* Always "Draft" here — the page redirects any other status away — but
+            read from the label map rather than typed, so it stays true if that
+            ever changes. */}
+        <Chip tone="neutral">{CAMPAIGN_STATUS_LABEL[campaign.status as CampaignStatus]}</Chip>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {savedLabel ? (
+            <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+              {saving ? (
+                <RiLoader4Line className="size-3.5 animate-spin" />
+              ) : (
+                <RiCheckLine className="size-3.5 text-delta-up" />
+              )}
+              {savedLabel}
+            </span>
+          ) : null}
+          <BuilderMenu detailsHref={`/campaigns/${id}`} onRename={openRename} />
+          {canSend ? (
+            // The title sits on the WRAPPER: a disabled button has
+            // pointer-events:none, so a title on the button itself would never
+            // be shown — and the tooltip is the half that names the step.
+            <span title={sendTitle} className="inline-flex">
+              <Button onClick={requestSend} disabled={!allGreen || sending || needsTime}>
+                {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {sendLabel}
+              </Button>
+            </span>
+          ) : (
+            // A locked button that never unlocks for this person is a worse lie
+            // than a sentence saying so.
+            <span className="text-xs text-muted-foreground">Only managers can send</span>
+          )}
+        </div>
+      </header>
+
+      <BuilderStepper steps={steps} stepIdx={stepIdx} visited={visited} onGo={goTo} />
+
+      {/* Stage + rail: 1fr / 340px on lg+, divided by the stage's right border;
+          below lg the rail drops under the stage rather than disappearing. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-5xl items-start gap-6 p-5 md:p-8">
-          <div className={cn("min-w-0 flex-1 space-y-5", step.key === "content" || step.key === "review" ? "max-w-3xl" : "max-w-2xl")}>
-            {step.key === "audience" ? (
-              <AudienceStep
-                isResend={isResend}
-                segments={segments}
-                segmentId={segmentId}
-                channel={channel}
-                estimate={shownEstimate}
-                issues={issues.audience}
-                onPick={(v, segName) => {
-                  setSegmentId(v);
-                  void save({ segmentId: v, segmentName: segName });
-                }}
-              />
-            ) : null}
+        <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 px-[22px] py-5 lg:border-r">
+            <div className="mx-auto w-full max-w-3xl space-y-5">
+              {step.key === "audience" ? (
+                <AudienceStep
+                  isResend={isResend}
+                  segments={segments}
+                  segmentId={segmentId}
+                  channel={channel}
+                  estimate={shownEstimate}
+                  issues={issues.audience}
+                  onPick={(v, segName) => {
+                    setSegmentId(v);
+                    void save({ segmentId: v, segmentName: segName });
+                  }}
+                />
+              ) : null}
 
-            {step.key === "channel" ? (
-              <ChannelStep
-                channel={channel}
-                channelReady={channelReady}
-                isResend={isResend}
-                templates={templates}
-                issues={issues.channel}
-                onPickChannel={pickChannel}
-                onApplyTemplate={applyTemplate}
-              />
-            ) : null}
+              {step.key === "channel" ? (
+                <ChannelStep
+                  channel={channel}
+                  channelReady={channelReady}
+                  isResend={isResend}
+                  templates={templates}
+                  issues={issues.channel}
+                  onPickChannel={pickChannel}
+                  onApplyTemplate={applyTemplate}
+                />
+              ) : null}
 
-            {step.key === "subject" ? (
-              <SubjectStep
-                subject={subject}
-                setSubject={setSubject}
-                saveSubject={() => void save({ subject })}
-                abEnabled={abEnabled}
-                setAbEnabled={setAbEnabled}
-                subjectB={subjectB}
-                setSubjectB={setSubjectB}
-                samplePct={samplePct}
-                setSamplePct={setSamplePct}
-                winnerMetric={winnerMetric}
-                setWinnerMetric={setWinnerMetric}
-                decideAfterHours={decideAfterHours}
-                setDecideAfterHours={setDecideAfterHours}
-                saveAb={saveAb}
-                issues={issues.subject}
-                resendNudge={
-                  isResend && sourceSubject && subject.trim() === sourceSubject.trim()
-                    ? "Same subject as the original — change it so the resend earns a second look."
-                    : null
-                }
-                aiSlot={
-                  aiOn ? (
-                    <SubjectIdeas
-                      campaignId={id}
-                      campaignName={name}
-                      currentSubject={subject}
-                      audienceName={audienceLabel}
-                      bodyText={body ? body.replace(/<[^>]+>/g, " ").slice(0, 500) : undefined}
-                      mode={isResend ? "resend" : abEnabled ? "ab" : "fresh"}
-                      onApply={(s) => {
-                        if (abEnabled && subject.trim()) {
-                          setSubjectB(s);
-                          saveAb({ enabled: true, subjectB: s });
-                        } else {
-                          setSubject(s);
-                          void save({ subject: s });
-                        }
-                      }}
-                    />
-                  ) : null
-                }
-              />
-            ) : null}
+              {step.key === "subject" ? (
+                <SubjectStep
+                  subject={subject}
+                  setSubject={setSubject}
+                  saveSubject={() => void save({ subject })}
+                  abEnabled={abEnabled}
+                  setAbEnabled={setAbEnabled}
+                  subjectB={subjectB}
+                  setSubjectB={setSubjectB}
+                  samplePct={samplePct}
+                  setSamplePct={setSamplePct}
+                  winnerMetric={winnerMetric}
+                  setWinnerMetric={setWinnerMetric}
+                  decideAfterHours={decideAfterHours}
+                  setDecideAfterHours={setDecideAfterHours}
+                  saveAb={saveAb}
+                  issues={issues.subject}
+                  resendNudge={
+                    isResend && sourceSubject && subject.trim() === sourceSubject.trim()
+                      ? "Same subject as the original — change it so the resend earns a second look."
+                      : null
+                  }
+                  aiSlot={
+                    aiOn ? (
+                      <SubjectIdeas
+                        campaignId={id}
+                        campaignName={name}
+                        currentSubject={subject}
+                        audienceName={audienceLabel}
+                        bodyText={body ? body.replace(/<[^>]+>/g, " ").slice(0, 500) : undefined}
+                        mode={isResend ? "resend" : abEnabled ? "ab" : "fresh"}
+                        onApply={(s) => {
+                          if (abEnabled && subject.trim()) {
+                            setSubjectB(s);
+                            saveAb({ enabled: true, subjectB: s });
+                          } else {
+                            setSubject(s);
+                            void save({ subject: s });
+                          }
+                        }}
+                      />
+                    ) : null
+                  }
+                />
+              ) : null}
 
-            {step.key === "content" ? (
-              <ContentStep
-                campaignId={id}
+              {step.key === "content" ? (
+                <ContentStep
+                  campaignId={id}
+                  emailChannel={emailChannel}
+                  body={body}
+                  setBody={setBody}
+                  saveBody={saveBody}
+                  insertMerge={insertMerge}
+                  bodyRef={bodyRef}
+                  testing={testing}
+                  sendTest={sendTest}
+                  issues={issues.content}
+                  designLocked={designLive}
+                  onEditInline={() => setConfirmInline(true)}
+                  aiSlot={
+                    aiOn && emailChannel && !body.trim() ? (
+                      <DraftWithAi
+                        campaignId={id}
+                        campaignName={name}
+                        audienceName={audienceLabel}
+                        onApply={(d) => {
+                          setSubject((cur) => cur.trim() || d.subject);
+                          setBody(d.html);
+                          // designDoc null → the designer legacy-imports the draft.
+                          void save({ subject: subject.trim() || d.subject, body: d.html, designDoc: null });
+                        }}
+                      />
+                    ) : null
+                  }
+                />
+              ) : null}
+
+              {step.key === "review" ? (
+                <ReviewStep
+                  isResend={isResend}
+                  audienceLabel={audienceLabel}
+                  estimate={shownEstimate}
+                  channel={channel}
+                  subject={subject}
+                  abSummary={abSummary}
+                  body={body}
+                  fromName={fromName}
+                  preview={preview}
+                  previewVars={previewVars}
+                  scheduleLabel={scheduleLabel}
+                  warnings={reviewWarnings}
+                  testing={testing}
+                  sendTest={sendTest}
+                  onJump={jumpTo}
+                />
+              ) : null}
+            </div>
+          </div>
+
+          {/* Two rails, one column. Before there is a message, the draft's own
+              summary is the useful thing in 340px; from the Content step on it
+              is the message and what sending it will do. */}
+          <aside className="border-t bg-muted/30 px-5 py-[18px] lg:sticky lg:top-0 lg:border-t-0">
+            {step.key === "content" || step.key === "review" ? (
+              <SendPlanRail
+                showPreview={step.key === "content"}
                 emailChannel={emailChannel}
                 subject={subject}
                 body={body}
-                setBody={setBody}
-                saveBody={() => void save({ body })}
-                insertMerge={insertMerge}
-                bodyRef={bodyRef}
                 fromName={fromName}
+                hasPublicUrl={hasPublicUrl}
                 preview={preview}
                 previewVars={previewVars}
-                testing={testing}
-                sendTest={sendTest}
-                issues={issues.content}
-                aiSlot={
-                  aiOn && emailChannel && !body.trim() ? (
-                    <DraftWithAi
-                      campaignId={id}
-                      campaignName={name}
-                      audienceName={audienceLabel}
-                      onApply={(d) => {
-                        setSubject((cur) => cur.trim() || d.subject);
-                        setBody(d.html);
-                        // designDoc null → the designer legacy-imports the draft.
-                        void save({ subject: subject.trim() || d.subject, body: d.html, designDoc: null });
-                      }}
-                    />
-                  ) : null
-                }
-              />
-            ) : null}
-
-            {step.key === "review" ? (
-              <ReviewStep
-                isResend={isResend}
-                audienceLabel={audienceLabel}
-                estimate={shownEstimate}
-                channel={channel}
-                subject={subject}
-                abSummary={abSummary}
-                body={body}
-                fromName={fromName}
-                preview={preview}
-                previewVars={previewVars}
+                figures={planFigures}
                 sendMode={sendMode}
                 setSendMode={setSendMode}
                 scheduledAt={scheduledAt}
                 setScheduledAt={setScheduledAt}
-                warnings={reviewWarnings}
-                testing={testing}
-                sendTest={sendTest}
+                scheduleLabel={scheduleLabel}
+              />
+            ) : (
+              <SummaryRail
+                audienceLabel={audienceLabel}
+                estimate={shownEstimate}
+                channel={channel}
+                subject={subject}
+                abEnabled={abEnabled && emailChannel}
+                scheduleLabel={scheduleLabel}
+                green={green}
+                issues={issues}
                 onJump={jumpTo}
               />
-            ) : null}
-          </div>
-
-          <SummaryRail
-            audienceLabel={audienceLabel}
-            estimate={shownEstimate}
-            channel={channel}
-            subject={subject}
-            abEnabled={abEnabled && emailChannel}
-            scheduleLabel={scheduleLabel}
-            green={green}
-            issues={issues}
-            onJump={jumpTo}
-          />
+            )}
+          </aside>
         </div>
       </div>
 
-      {/* Wizard navigation */}
+      {/* Wizard navigation. The strip above cannot advance past `visited`, so
+          dropping this bar would make forward progress impossible on a fresh
+          draft. Its Send button did move out: it now sits in the header, where
+          it is visible from step one instead of appearing at the end. */}
       <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t bg-background/95 px-4 py-3">
         <Button variant="outline" onClick={back} className={stepIdx === 0 ? "invisible" : ""}>
           <RiArrowLeftLine className="size-4" /> Back
@@ -698,16 +830,24 @@ export function CampaignBuilder({
             <Button onClick={next} disabled={!currentDone}>
               Next: {steps[Math.min(stepIdx + 1, steps.length - 1)].label} <RiArrowRightLine className="size-4" />
             </Button>
-          ) : canSend ? (
-            <Button onClick={requestSend} disabled={!allGreen || sending || (sendMode === "later" && !scheduleGreen)}>
-              {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
-              {sendMode === "later" ? "Schedule" : "Send now"}
-            </Button>
-          ) : (
-            <span className="text-xs text-muted-foreground">Only managers can send</span>
-          )}
+          ) : null}
         </div>
       </footer>
+
+      <ConfirmDialog
+        open={confirmInline}
+        title="Replace the design with plain text?"
+        confirmLabel="Edit here"
+        destructive
+        description={
+          <span>
+            This email was built in the visual designer, and the designer reopens that layout — not what you type here.
+            Writing inline drops the saved design, and that can&rsquo;t be undone.
+          </span>
+        }
+        onConfirm={() => setDesignLive(false)}
+        onClose={() => setConfirmInline(false)}
+      />
 
       <ConfirmDialog
         open={Boolean(pendingTemplate)}

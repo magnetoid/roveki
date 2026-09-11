@@ -97,6 +97,10 @@ export interface PickerCustomer {
   email: string | null;
   phone: string | null;
   company: string | null;
+  /** New / Active / At-Risk / Lapsed / Churned — null until the first recompute
+   *  labels them. Widening this type is additive on purpose: the same function
+   *  feeds the "Create new order" picker, which reads only what it needs. */
+  lifecycleStage: string | null;
 }
 
 /**
@@ -125,9 +129,15 @@ export async function searchCustomersForPicker(q: string): Promise<PickerCustome
   const phoneTerm = phone.length >= 5 ? `%${phone}` : null;
 
   const { rows } = await getClient().query<PickerCustomer>(
+    // lifecycle_stage is selected from the OUTER customer_metrics join only —
+    // never inside either UNION arm. The arms exist to keep each half of the
+    // predicate confined to one table so its indexes can be used; adding a
+    // column from `m` into an arm would reintroduce the join the rewrite
+    // removed, and the trigram index on lower(company) would stop being
+    // considered (verified: it plans as a Seq Scan) on every keystroke.
     `select m.customer_key as "customerKey",
             coalesce(nullif(trim(coalesce(m.first_name,'') || ' ' || coalesce(m.last_name,'')), ''), m.email) as name,
-            m.email, c.phone, c.company
+            m.email, c.phone, c.company, m.lifecycle_stage as "lifecycleStage"
        from (
               select customer_key from customer_metrics
                where lower(email) like $1 escape '\\'

@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { RiCheckLine, RiTimeLine, RiErrorWarningLine, RiPhoneLine, RiLockLine, RiGroupLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { RiCheckLine, RiTimeLine, RiErrorWarningLine, RiLockLine, RiGroupLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
 import { RichText } from "@/components/ui/rich-text";
-import { formatRelative } from "@/lib/format";
+import { formatRelative, dayLabel } from "@/lib/format";
+import { callDuration } from "@/lib/messaging/inbox-copy";
 import { channelMeta as chan } from "@/lib/channels";
 import { htmlToText, splitQuotedEmail } from "@/lib/html";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,20 @@ function EmailBody({ m }: { m: ThreadMessage }) {
   );
 }
 
-export function MessageItem({ m, customerKey }: { m: ThreadMessage; customerKey?: string | null }) {
+export function MessageItem({
+  m,
+  customerKey,
+  callsHref,
+  threadSubject,
+}: {
+  m: ThreadMessage;
+  customerKey?: string | null;
+  /** The full call log, when the Calls plugin is on. */
+  callsHref?: string | null;
+  /** The subject shown once at the top of the thread — repeated per email only
+   *  when this message actually changed it (a renamed reply chain). */
+  threadSubject?: string | null;
+}) {
   const meta = chan(m.channel);
   const outbound = m.direction === "out";
 
@@ -114,7 +128,6 @@ export function MessageItem({ m, customerKey }: { m: ThreadMessage; customerKey?
               {ourAddr ? <span className="hidden max-w-[12rem] truncate sm:inline">· {ourAddr}</span> : null}
             </span>
           )}
-          {/* Subject lives once at the top of the thread now, not on every email. */}
           <span suppressHydrationWarning className="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
             {formatRelative(m.createdAt)}
             {outbound ? <DeliveryStatus status={m.status} /> : null}
@@ -136,45 +149,76 @@ export function MessageItem({ m, customerKey }: { m: ThreadMessage; customerKey?
             )}
           </div>
         ) : null}
+        {/* The thread header already carries the chain's subject, so repeating
+            it on every email is noise. A message that CHANGED it is news. */}
+        {m.subject && m.subject !== threadSubject ? (
+          <div className="mb-1.5 pl-[1.375rem] text-sm font-black text-foreground">{m.subject}</div>
+        ) : null}
         <EmailBody m={m} />
       </article>
     );
   }
   if (m.channel === "call") {
-    // Just a compact link into the Calls view (recording + transcript live there),
-    // not the full transcript dumped inline.
+    // A call is an EVENT in the timeline, not a message in it — so it reads as a
+    // centred system chip between the bubbles rather than a card that competes
+    // with them. Duration and summary come from the `calls` row this message
+    // mirrors; a manually logged call has neither (logManualCall writes only the
+    // message), so the chip falls back to the body it does have.
+    const duration = callDuration(m.callDurationSec);
+    const summary = (m.callSummary ?? "").trim() || htmlToText(m.body) || (outbound ? "Phone call" : "Inbound call");
+    const chip = (
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-[11.5px] text-muted-foreground">
+        <span suppressHydrationWarning className="shrink-0">{dayLabel(m.createdAt)}</span>
+        <span className="shrink-0">· logged call</span>
+        {duration ? <span className="shrink-0 tabular-nums">· {duration}</span> : null}
+        <span className="min-w-0 truncate">— {summary}</span>
+      </span>
+    );
     return (
-      <div className="px-3 py-2">
-        <Link
-          href="/inbox?channel=call"
-          className="flex items-center gap-2 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2 text-xs transition-colors hover:bg-violet-500/10"
-        >
-          <RiPhoneLine className="size-3.5 shrink-0 text-violet-600 dark:text-violet-400" />
-          <span className="truncate font-medium text-foreground">{htmlToText(m.body) || (outbound ? "Phone call" : "Inbound call")}</span>
-          <span suppressHydrationWarning className="ml-auto shrink-0 text-muted-foreground">{formatRelative(m.createdAt)}</span>
-          <span className="shrink-0 font-medium text-violet-600 dark:text-violet-400">View conversation →</span>
-        </Link>
+      <div className="flex justify-center px-3 py-2">
+        {/* The recording and transcript live in the call log, which only exists
+            while the Calls plugin is on. */}
+        {callsHref ? (
+          <Link href={callsHref} className="min-w-0 transition-opacity hover:opacity-80" title="Open the full call log">
+            {chip}
+          </Link>
+        ) : (
+          chip
+        )}
       </div>
     );
   }
+  // Bubble channels only (sms / whatsapp / telegram / chat). Email keeps its own
+  // reading block above — flattening it into a bubble would throw away the
+  // sandboxed HTML preview, the quoted-chain collapse and the mailbox badge.
+  const sender = outbound ? (m.userName ?? "You") : (m.fromAddr || "Them");
   return (
     <div className={cn("flex px-3 py-1.5", outbound ? "justify-end" : "justify-start")}>
       <div className="max-w-[75%]">
+        {/* Who, on what channel, when — above the bubble rather than under it.
+            In a thread that merges SMS, WhatsApp and chat, "which channel was
+            this?" is a question about every single line. */}
+        <div
+          suppressHydrationWarning
+          className={cn(
+            "mb-1 flex items-center gap-1 px-1 text-[10.5px] text-muted-foreground",
+            outbound ? "justify-end" : "justify-start",
+          )}
+        >
+          <span className="truncate font-bold text-foreground/70">{sender}</span>
+          <span>· {meta.label} ·</span>
+          <span className="shrink-0">{formatRelative(m.createdAt)}</span>
+          {outbound ? <DeliveryStatus status={m.status} /> : null}
+        </div>
         <div
           className={cn(
-            "rounded-2xl px-3 py-2 text-sm",
+            "px-3 py-2 text-sm",
             outbound
-              ? "rounded-br-sm bg-primary text-primary-foreground"
-              : "rounded-bl-sm border bg-card",
+              ? "rounded-[10px_10px_3px_10px] border border-primary/25 bg-primary/10 text-foreground"
+              : "rounded-[10px_10px_10px_3px] border bg-muted",
           )}
         >
           <p className="whitespace-pre-wrap break-words">{htmlToText(m.body)}</p>
-        </div>
-        {/* Channel is already conveyed by the header + "switched to X" dividers,
-            so the bubble footer stays minimal: just time (+ delivery status). */}
-        <div suppressHydrationWarning className={cn("mt-0.5 flex items-center gap-1 px-1 text-[10px] text-muted-foreground", outbound ? "justify-end" : "justify-start")}>
-          {formatRelative(m.createdAt)}
-          {outbound ? <DeliveryStatus status={m.status} /> : null}
         </div>
       </div>
     </div>

@@ -6,14 +6,17 @@ import { RiInformationLine, RiLoader4Line, RiSendPlaneLine, RiSparkling2Line } f
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
+import type { ChannelReach } from "@/lib/messaging/reachability";
 import { textToHtml, htmlToText } from "@/lib/html";
+import { TONE_TEXT, TONE_TINT } from "@/components/briefing/tone";
 import { cn } from "@/lib/utils";
 import { AiEditMenu } from "./ai-edit-menu";
+import { ChannelChips } from "./channel-chips";
 
 export function ThreadComposer({
   customerKey,
   toAddress,
-  channels,
+  channelState,
   defaultChannel,
   sourceChannel,
   initialBody,
@@ -22,7 +25,10 @@ export function ThreadComposer({
 }: {
   customerKey: string | null;
   toAddress: string | null;
-  channels: string[];
+  /** What each outbound channel can do for this recipient, and why not when it
+   *  can't. This row used to FILTER unusable channels out, which reads as "this
+   *  app has no SMS" rather than "connect Twilio". */
+  channelState: Record<string, ChannelReach>;
   defaultChannel: string;
   /** The conversation's native channel — used to explain the fallback when it
    * isn't a sendable channel (e.g. a live chat or a phone call). */
@@ -37,7 +43,7 @@ export function ThreadComposer({
   // Initialised from defaultChannel (or a copilot-suggested channel); the parent
   // remounts this via `key` when the conversation, default channel, or an
   // injected draft changes — so no syncing effect is needed.
-  const startChannel = initialChannel && channels.includes(initialChannel) ? initialChannel : defaultChannel;
+  const startChannel = initialChannel && channelState[initialChannel]?.ok ? initialChannel : defaultChannel;
   const [channel, setChannel] = useState(startChannel);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState(() =>
@@ -51,6 +57,16 @@ export function ThreadComposer({
   const [drafting, setDrafting] = useState(false);
 
   const isEmail = channel === "email";
+  const blocked = !channelState[channel]?.ok;
+
+  /** Switching channels converts the draft between HTML and plain text. Without
+   *  it, an email draft moved to SMS put raw `<p>` tags in the textarea — and
+   *  then in the customer's message. */
+  function pickChannel(next: string) {
+    const toEmail = next === "email";
+    if (toEmail !== isEmail && body) setBody(toEmail ? textToHtml(body) : htmlToText(body));
+    setChannel(next);
+  }
 
   async function draft() {
     if (!customerKey || drafting) return;
@@ -108,30 +124,27 @@ export function ThreadComposer({
   return (
     <div className="border-t bg-card p-2.5">
       {sourceChannel && !OUTBOUND_CHANNELS.includes(sourceChannel as (typeof OUTBOUND_CHANNELS)[number]) ? (
-        <div className="mb-2 flex items-start gap-1.5 rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug text-amber-700 dark:text-amber-400">
+        <div
+          className={cn(
+            "mb-2 flex items-start gap-1.5 rounded-[7px] border px-2 py-1.5 text-[11px] leading-snug",
+            TONE_TINT.warn,
+            TONE_TEXT.warn,
+          )}
+        >
           <RiInformationLine className="mt-px size-3.5 shrink-0" />
           <span>
             {chan(sourceChannel).label} messages can’t be sent from here — your reply will go out by {chan(channel).label}.
           </span>
         </div>
       ) : null}
-      <div className="mb-2 flex flex-wrap items-center gap-1">
-        {channels.map((c) => {
-          const meta = chan(c);
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setChannel(c)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors",
-                channel === c ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
-              )}
-            >
-              <meta.Icon className="size-3.5" /> {meta.label}
-            </button>
-          );
-        })}
+      <div className="mb-2 flex flex-wrap items-start gap-1">
+        <ChannelChips
+          channels={OUTBOUND_CHANNELS}
+          value={channel}
+          onChange={pickChannel}
+          state={channelState}
+          size="xs"
+        />
         <div className="ml-auto flex items-center gap-1">
           {customerKey ? (
             <Button variant="ghost" size="xs" onClick={draft} disabled={drafting}>
@@ -153,7 +166,13 @@ export function ThreadComposer({
       ) : null}
 
       {isEmail ? (
-        <RichTextEditor value={body} onChange={setBody} minHeight="6rem" placeholder="Write an email…" />
+        <RichTextEditor
+          value={body}
+          onChange={setBody}
+          minHeight="6rem"
+          placeholder="Write an email…"
+          onSubmitShortcut={send}
+        />
       ) : (
         <textarea
           value={body}
@@ -172,7 +191,7 @@ export function ThreadComposer({
           {chan(channel).label}
           {customerKey ? "" : " · ad-hoc recipient"} · ⌘⏎ to send
         </span>
-        <Button size="sm" onClick={send} disabled={sending}>
+        <Button size="sm" onClick={send} disabled={sending || blocked}>
           {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
           Send
         </Button>

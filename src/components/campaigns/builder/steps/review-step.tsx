@@ -1,6 +1,6 @@
 "use client";
 
-import { RiPencilLine, RiSendPlaneLine, RiLoader4Line, RiAlertLine, RiInformationLine } from "@/lib/icons/remix-shim";
+import { RiPencilLine, RiSendPlaneLine, RiLoader4Line, RiAlertLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 import { channelMeta } from "@/lib/channels";
 import type { CampaignChannel } from "@/lib/campaigns/types";
@@ -51,15 +51,11 @@ export function ReviewStep({
   fromName,
   preview,
   previewVars,
-  sendMode,
-  setSendMode,
-  scheduledAt,
-  setScheduledAt,
+  scheduleLabel,
   warnings,
   testing,
   sendTest,
   onJump,
-  scheduleNote,
 }: {
   isResend: boolean;
   audienceLabel: string;
@@ -71,15 +67,13 @@ export function ReviewStep({
   fromName: string;
   preview: PreviewState;
   previewVars: Record<string, string>;
-  sendMode: "now" | "later";
-  setSendMode: (m: "now" | "later") => void;
-  scheduledAt: string;
-  setScheduledAt: (v: string) => void;
+  /** Read-only here: the ONE schedule control lives in the Send plan rail, so
+   *  the two can never disagree about when this goes out. */
+  scheduleLabel: string;
   warnings: string[];
   testing: boolean;
   sendTest: () => void;
   onJump: (k: StepKey) => void;
-  scheduleNote?: string | null;
 }) {
   const emailChannel = channel === "email";
   return (
@@ -99,40 +93,19 @@ export function ReviewStep({
           </ReviewCard>
         ) : null}
         <ReviewCard label="When it goes out" stepKey={null} onJump={onJump}>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name="sendmode" checked={sendMode === "now"} onChange={() => setSendMode("now")} />
-              <span className="font-medium">Send now</span>
-            </label>
-            <label className="flex flex-wrap items-center gap-2 text-sm">
-              <input type="radio" name="sendmode" checked={sendMode === "later"} onChange={() => setSendMode("later")} />
-              <span className="font-medium">Schedule for</span>
-              <input
-                type="datetime-local"
-                value={scheduledAt}
-                onChange={(e) => {
-                  setScheduledAt(e.target.value);
-                  setSendMode("later");
-                }}
-                className="rounded-md border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            {scheduleNote ? <p className="text-xs text-muted-foreground">{scheduleNote}</p> : null}
-          </div>
+          <span className="font-medium">{scheduleLabel}</span>
+          <div className="mt-1 text-xs text-muted-foreground">Change it in the Send plan.</div>
         </ReviewCard>
       </div>
 
+      {/* The "opted-out contacts are skipped" note that used to sit here now
+          lives in the Send plan caption, which says it WITH the count. */}
       {warnings.map((w) => (
         <div key={w} className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
           <RiAlertLine className="mt-0.5 size-4 shrink-0" />
           <span>{w}</span>
         </div>
       ))}
-
-      <div className="flex items-start gap-2 rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
-        <RiInformationLine className="mt-0.5 size-4 shrink-0" />
-        <span>Contacts who&rsquo;ve opted out of this channel are skipped automatically at send time.</span>
-      </div>
 
       {body.trim() ? (
         <div className="space-y-2">

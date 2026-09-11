@@ -361,8 +361,13 @@ export async function buildTemplateVars(customerKey: string): Promise<Record<str
     company: string | null;
     city: string | null;
     country: string | null;
+    recency_days: number | null;
   }>(
-    `select cm.first_name, cm.last_name, cm.email, cc.company, cc.city, cc.country
+    // recency_days is one more column on a row this query already reads — the
+    // alternative, a join against customer_product_stats for a "usual products"
+    // list, would be a per-recipient extra query inside the send loop and is
+    // deliberately not here.
+    `select cm.first_name, cm.last_name, cm.email, cm.recency_days, cc.company, cc.city, cc.country
        from customer_metrics cm
        left join customer_contact cc on cc.customer_key = cm.customer_key
       where cm.customer_key = $1`,
@@ -383,6 +388,10 @@ export async function buildTemplateVars(customerKey: string): Promise<Record<str
     company,
     city: r?.city?.trim() ?? "",
     country: r?.country?.trim() ?? "",
+    // Blank rather than "0" when they have never ordered: renderTemplate then
+    // falls back to whatever the copy asked for ("{days_since_order|a while}"),
+    // where a literal 0 would read as "ordered today".
+    days_since_order: r?.recency_days == null ? "" : String(r.recency_days),
   };
 }
 

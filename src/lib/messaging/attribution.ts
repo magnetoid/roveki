@@ -186,6 +186,26 @@ export async function attributedOrders(
   };
 }
 
+/**
+ * Every customer this campaign can claim an order from, as a lookup set.
+ *
+ * The report's recipient table marks the rows that went click → order, and
+ * `attributedOrders()` cannot answer that: it returns the latest 10 ORDERS,
+ * so a buyer whose order fell off page one would silently render as "clicked"
+ * only. This is the same wins CTE reduced to its distinct keys — one extra
+ * query rather than a per-row lookup, and bounded by the attribution window
+ * like everything else here.
+ */
+export async function attributedBuyerKeys(campaignId: number, opts?: AttributionOpts): Promise<Set<string>> {
+  const days = await windowDays(opts);
+  const { rows } = await getClient().query<{ customerKey: string }>(
+    `WITH wins AS (${winsCte()})
+     SELECT DISTINCT customer_key AS "customerKey" FROM wins WHERE campaign_id = $4`,
+    [days, paid(), defaultSince(), campaignId],
+  );
+  return new Set(rows.map((r) => r.customerKey));
+}
+
 /** Campaigns-page KPI: campaign-attributed revenue/orders, last 30 days. */
 export async function attributionKpis(opts?: AttributionOpts): Promise<{ revenue30d: string; orders30d: number }> {
   const days = await windowDays(opts);

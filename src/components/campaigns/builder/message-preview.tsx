@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { RiEyeLine } from "@/lib/icons/remix-shim";
 import { cn } from "@/lib/utils";
 import { renderTemplate } from "@/lib/messaging/templates";
+import { TONE_TEXT, TONE_TINT } from "@/components/briefing/tone";
 
 /**
  * Live message preview shared by the Content and Review steps (and only by
@@ -60,7 +61,16 @@ function toPreviewText(html: string): string {
     .trim();
 }
 
-/** Inbox-style email preview (from + subject + body iframe) or an SMS bubble. */
+/** What the preview says happens to this message on the way out — the
+ * unsubscribe/tracking line, and the amber version of it when there is no
+ * public URL. Composed by lib/campaigns/send-plan.ts, never here. */
+export interface PreviewFooterNote {
+  text: string;
+  warn?: boolean;
+}
+
+/** Inbox-style email preview (from + subject + body iframe) or an SMS bubble.
+ * `size="rail"` is the 340px column variant: the same card, shorter viewport. */
 export function MessagePreview({
   emailChannel,
   subject,
@@ -69,6 +79,8 @@ export function MessagePreview({
   previewVars,
   previewDark,
   previewWidth = "desktop",
+  size = "full",
+  footerNote,
 }: {
   emailChannel: boolean;
   subject: string;
@@ -77,34 +89,50 @@ export function MessagePreview({
   previewVars: Record<string, string>;
   previewDark: boolean;
   previewWidth?: PreviewWidth;
+  size?: "full" | "rail";
+  footerNote?: PreviewFooterNote;
 }) {
   if (!emailChannel) {
     return (
-      <div className="rounded-lg border bg-muted/20 p-4">
+      <div className="rounded-[10px] border bg-muted/20 p-4">
         <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-emerald-600 px-3.5 py-2 text-sm text-white shadow-sm">
           {renderTemplate(body, previewVars)}
         </div>
+        {footerNote ? <FooterNote note={footerNote} /> : null}
       </div>
     );
   }
   const mobile = previewWidth === "mobile";
+  const rail = size === "rail";
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border transition-[max-width]",
+        "overflow-hidden rounded-[10px] border bg-card transition-[max-width]",
         previewDark ? "bg-neutral-900" : "",
         mobile ? "mx-auto max-w-[390px]" : "",
       )}
     >
       {/* Inbox row — how it lands in a mailbox, tokens filled */}
-      <div className={cn("border-b px-3 py-2", previewDark ? "border-neutral-800 bg-neutral-900" : "bg-muted/40")}>
-        <div className={cn("text-xs font-semibold", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</div>
-        <div className={cn("truncate text-sm font-medium", previewDark ? "text-neutral-200" : "text-foreground")}>
+      <div className={cn("border-b px-3 py-[11px]", previewDark ? "border-neutral-800 bg-neutral-900" : "bg-muted/40")}>
+        {/* "From" stays muted and the name black: the sender is the line, the
+            word is only the grammar holding it. */}
+        <div className={cn("text-[11px]", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
+          From <span className={cn("font-black", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</span>
+        </div>
+        <div
+          className={cn(
+            "mt-[3px] truncate font-black",
+            rail ? "text-[12.5px]" : "text-sm",
+            previewDark ? "text-neutral-200" : "text-foreground",
+          )}
+        >
           {renderTemplate(subject, previewVars) || "(no subject)"}
         </div>
-        <div className={cn("truncate text-xs", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
-          {toPreviewText(renderTemplate(body, previewVars)).slice(0, 120) || "—"}
-        </div>
+        {rail ? null : (
+          <div className={cn("truncate text-xs", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
+            {toPreviewText(renderTemplate(body, previewVars)).slice(0, 120) || "—"}
+          </div>
+        )}
       </div>
       <iframe
         title="Email preview"
@@ -114,9 +142,25 @@ export function MessagePreview({
             ? `<div style="background:#171717;color:#e5e5e5;padding:8px;min-height:100%">${renderTemplate(body, previewVars)}</div>`
             : renderTemplate(body, previewVars)
         }
-        className={cn("w-full", mobile ? "h-[480px]" : "h-80", previewDark ? "bg-neutral-900" : "bg-white")}
+        className={cn("w-full", mobile ? "h-[480px]" : rail ? "h-64" : "h-80", previewDark ? "bg-neutral-900" : "bg-white")}
       />
+      {footerNote ? <FooterNote note={footerNote} /> : null}
     </div>
+  );
+}
+
+/** The line under the preview saying what the send pipeline adds — or, when
+ * there is no public URL, what it will be unable to add. */
+function FooterNote({ note }: { note: PreviewFooterNote }) {
+  return (
+    <p
+      className={cn(
+        "border-t px-3 py-2 text-[10.5px] leading-[1.45]",
+        note.warn ? cn("font-bold", TONE_TEXT.warn, TONE_TINT.warn) : "text-muted-foreground",
+      )}
+    >
+      {note.text}
+    </p>
   );
 }
 
@@ -192,14 +236,26 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
   );
 }
 
-/** Persona picker + light/dark + desktop/mobile toggles for the live preview.
- * Dark and width toggles only render for email (SMS bubbles have no chrome). */
-export function PreviewControls({ state, email }: { state: PreviewState; email: boolean }) {
-  const { sampleIdx, setSampleIdx, previewDark, setPreviewDark, previewWidth, setPreviewWidth, realContact, setRealContact } = state;
+/** Who the preview is rendered AS: a sample persona or a real contact's
+ * send-time vars. Email also gets the width/theme toggles inline — except in
+ * `compact`, where they move to their own row (see PreviewToggles). */
+export function PreviewControls({
+  state,
+  email,
+  compact = false,
+}: {
+  state: PreviewState;
+  email: boolean;
+  /** Rail variant: the persona picker alone, on one 11.5px line. The width and
+   *  theme toggles move to their own row under the card (PreviewToggles) — at
+   *  340px all three on one line wrap into three. */
+  compact?: boolean;
+}) {
+  const { sampleIdx, setSampleIdx, realContact, setRealContact } = state;
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
+    <div className={cn("flex flex-wrap items-center gap-2", compact ? "text-[11.5px]" : "text-xs")}>
       <span className="inline-flex items-center gap-1 text-muted-foreground">
-        <RiEyeLine className="size-3.5" /> Preview as
+        {compact ? "as" : <><RiEyeLine className="size-3.5" /> Preview as</>}
       </span>
       {realContact ? (
         <span className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2 py-1 font-medium">
@@ -212,7 +268,11 @@ export function PreviewControls({ state, email }: { state: PreviewState; email: 
         <select
           value={sampleIdx}
           onChange={(e) => setSampleIdx(Number(e.target.value))}
-          className="rounded-md border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Preview as"
+          className={cn(
+            "rounded-md border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            compact ? "max-w-[170px] truncate text-[11.5px]" : "text-xs",
+          )}
         >
           {SAMPLES.map((s, i) => (
             <option key={s.label} value={i}>
@@ -222,42 +282,54 @@ export function PreviewControls({ state, email }: { state: PreviewState; email: 
         </select>
       )}
       <RealContactSearch onPick={setRealContact} />
-      {email ? (
-        <div className="ml-auto flex items-center gap-1.5">
-          <div className="inline-flex overflow-hidden rounded-md border">
-            {(["Desktop", "Mobile"] as const).map((mode) => {
-              const w: PreviewWidth = mode === "Mobile" ? "mobile" : "desktop";
-              const on = previewWidth === w;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setPreviewWidth(w)}
-                  className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
-                >
-                  {mode}
-                </button>
-              );
-            })}
-          </div>
-          <div className="inline-flex overflow-hidden rounded-md border">
-            {(["Light", "Dark"] as const).map((mode) => {
-              const dark = mode === "Dark";
-              const on = previewDark === dark;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setPreviewDark(dark)}
-                  className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
-                >
-                  {mode}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+      {email && !compact ? <PreviewToggles state={state} className="ml-auto" /> : null}
+    </div>
+  );
+}
+
+/**
+ * Desktop/mobile + light/dark, on their own row. Email-only — an SMS bubble has
+ * no chrome to theme. Split out of PreviewControls when the preview moved into
+ * the 340px rail: the mockup's rail showed only the persona picker, but a dark
+ * and a mobile email preview are the two checks people actually make before
+ * sending, so they moved rather than disappeared.
+ */
+export function PreviewToggles({ state, className }: { state: PreviewState; className?: string }) {
+  const { previewDark, setPreviewDark, previewWidth, setPreviewWidth } = state;
+  return (
+    <div className={cn("flex items-center gap-1.5 text-[11px]", className)}>
+      <div className="inline-flex overflow-hidden rounded-md border">
+        {(["Desktop", "Mobile"] as const).map((mode) => {
+          const w: PreviewWidth = mode === "Mobile" ? "mobile" : "desktop";
+          const on = previewWidth === w;
+          return (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setPreviewWidth(w)}
+              className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+            >
+              {mode}
+            </button>
+          );
+        })}
+      </div>
+      <div className="inline-flex overflow-hidden rounded-md border">
+        {(["Light", "Dark"] as const).map((mode) => {
+          const dark = mode === "Dark";
+          const on = previewDark === dark;
+          return (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setPreviewDark(dark)}
+              className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+            >
+              {mode}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { listConversations, inboxChannelCounts, listUnknownMessages } from "@/lib/messaging/inbox";
+import { listConversations, inboxChannelCounts, listUnknownMessages, inboxMailHealth } from "@/lib/messaging/inbox";
+import { mailFreshness } from "@/lib/messaging/inbox-copy";
 import { annotateConversations } from "@/lib/messaging/inbox-state";
-import { isAiConfigured } from "@/lib/settings";
+import { isAiConfigured, isTwilioConfigured, isTelegramConfigured } from "@/lib/settings";
+import { isEmailConfigured } from "@/lib/messaging";
 import { requirePageUser } from "@/lib/session";
 import { personalMailboxViewer, type MailboxViewer } from "@/lib/email/accounts";
 import { listCalls, countCalls } from "@/lib/calls/calls";
 import { isPluginEnabled } from "@/lib/plugins";
+import { ROLE_SETS } from "@/lib/roles";
+import { storeCurrency } from "@/lib/analytics/queries";
 import { PageHeader } from "@/components/page-header";
 import { PluginDisabled } from "@/components/plugin-disabled";
 import { Communications } from "@/components/inbox/communications";
@@ -112,12 +116,23 @@ export default async function InboxPage({
     );
   }
 
-  const [rawConversations, counts, callCount, aiOn] = await Promise.all([
-    listConversations(viewer, {}),
-    inboxChannelCounts(viewer),
-    callsEnabled ? countCalls() : Promise.resolve(0),
-    isAiConfigured(),
-  ]);
+  const [rawConversations, counts, callCount, aiOn, mail, currency, emailOk, twilioOk, telegramOk] =
+    await Promise.all([
+      listConversations(viewer, {}),
+      inboxChannelCounts(viewer),
+      callsEnabled ? countCalls() : Promise.resolve(0),
+      isAiConfigured(),
+      inboxMailHealth(viewer),
+      storeCurrency(),
+      // Which providers are actually connected. These are credential reads, so
+      // the composers — all client components — can never ask them directly;
+      // they travel as a prop, the way the campaign builder already receives
+      // `channelReady`. Without it a disconnected mailbox or an absent Twilio
+      // was only discovered as a 502 after the message had been written.
+      isEmailConfigured(),
+      isTwilioConfigured(),
+      isTelegramConfigured(),
+    ]);
   // Annotate with triage state (unread / open-done / assignee) for this viewer.
   const conversations = await annotateConversations(rawConversations, me.id);
   // Call message rows join the hub as a normal channel chip when the plugin is
@@ -133,6 +148,17 @@ export default async function InboxPage({
       callsCount={callCount}
       me={{ id: me.id, name: me.name ?? me.email }}
       aiConfigured={aiOn}
+      // SMS and WhatsApp are the same Twilio connection — one credential set,
+      // two senders — so they are ready or not together.
+      channelReady={{ email: emailOk, sms: twilioOk, whatsapp: twilioOk, telegram: telegramOk }}
+      currency={currency}
+      // Same set /orders/drafts guards itself with, so the rail never advertises
+      // a quote the reader would be redirected away from.
+      canSeeDrafts={(ROLE_SETS.commerceSalesUp as string[]).includes(me.role)}
+      // The verdict, not the raw timestamps: the list lives inside a client
+      // component, and deciding freshness there would both drift across
+      // hydration and read the clock in a render body.
+      mailHealth={mailFreshness(mail)}
     />
   );
 }
