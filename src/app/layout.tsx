@@ -18,7 +18,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
-import { cookies } from "next/headers";
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorReporter } from "@/components/error-reporter";
@@ -158,13 +157,6 @@ export default async function RootLayout({
   // Density/font/text-size are applied SSR-side (no flash) from the user's saved
   // preference; Settings → Account → Appearance updates them live. Theme is
   // handled by next-themes' script.
-  // Read the sidebar cookie SERVER-side and seed the provider with it. The
-  // primitive writes this cookie on every toggle but never reads it back, so a
-  // collapsed rail sprang open again on the next navigation. Reading it on the
-  // client instead would still render expanded first and snap narrow after
-  // hydration, on every page.
-  const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
-
   const density = userPrefs?.density === "compact" ? "compact" : "comfortable";
   const fontChoice = userPrefs?.fontChoice ?? "lato";
   const textSize = userPrefs?.textSize ?? "md";
@@ -190,7 +182,6 @@ export default async function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             <AppShell
-              sidebarOpen={sidebarOpen}
               user={user ? { name: user.name, email: user.email, role: user.role } : null}
               companyName={prefs.companyName}
               taskBadge={taskBadge}

@@ -10,7 +10,11 @@ import { getOmnisendStatus, refreshOmnisendStatus } from "@/lib/omnisend/enrich"
 import { audit } from "@/lib/audit";
 import type { MessageChannel } from "@/lib/messaging";
 
-export type ContactReason = "do_not_contact" | "unsubscribed";
+// Re-exported, not redefined: the pure half lives in ./consent-reason so that
+// client components can name a reason without importing this module, which
+// pulls in @/db and therefore node-postgres. See that file's comment.
+export { contactReasonMessage, type ContactReason } from "./consent-reason";
+import type { ContactReason } from "./consent-reason";
 
 /** The tag that represents an opt-out; `canContact` blocks on it for every channel. */
 export const DO_NOT_CONTACT_TAG = "Do not contact";
@@ -149,8 +153,4 @@ export async function canContact(customerKey: string, channel: ContactChannel): 
 }
 
 /** A user-facing sentence for a blocked-contact reason (for API error responses). */
-export function contactReasonMessage(reason: ContactReason): string {
-  return reason === "unsubscribed"
-    ? "This customer is unsubscribed from email."
-    : "This customer is tagged “Do not contact”. Remove the tag to message them.";
-}
+

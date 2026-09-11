@@ -204,7 +204,6 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
  */
 export function AppShell({
   children,
-  sidebarOpen,
   user,
   companyName,
   taskBadge,
@@ -218,9 +217,6 @@ export function AppShell({
   branding,
 }: {
   children: React.ReactNode;
-  /** The sidebar's last state, read from its cookie on the server so a collapsed
-   *  rail stays collapsed across navigations instead of springing open. */
-  sidebarOpen?: boolean;
   user: SessionUser | null;
   companyName?: string;
   taskBadge?: { overdue: number; today: number } | null;
@@ -296,7 +292,7 @@ export function AppShell({
 
   return (
     <BrandingProvider value={branding}>
-    <SidebarProvider defaultOpen={sidebarOpen ?? true}>
+    <SidebarProvider>
       <UpdateNotifier current={appVersion} />
       {user && enabledPlugins?.includes("calls") ? <CallHud /> : null}
       {adminChrome ? (

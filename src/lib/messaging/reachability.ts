@@ -25,7 +25,10 @@
  * change between opening a composer and pressing Send, and only the route is
  * allowed to be authoritative about it.
  */
-import { contactReasonMessage, type ContactReason } from "@/lib/messaging/consent";
+// From consent-reason, NOT consent: this module is imported by client
+// components, and consent.ts reaches @/db -> pg, which cannot be bundled for
+// the browser.
+import { contactReasonMessage, type ContactReason } from "@/lib/messaging/consent-reason";
 
 export interface ChannelReach {
   ok: boolean;

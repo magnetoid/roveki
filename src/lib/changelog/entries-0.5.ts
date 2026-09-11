@@ -4,6 +4,17 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.287",
+    date: "2026-09-12",
+    title: "Fixed the deploy that had been failing since the inbox rebuild",
+    changes: [
+      "**The last two releases never reached the server.** The build failed, so the running app stayed on older code while looking perfectly healthy — the container refuses to start on a bad build, and the previous one kept serving.",
+      "The cause was one import. The inbox composer needed a type and a sentence from the consent module, and although both are pure, that module talks to the database — so the database driver was dragged into the browser bundle, which cannot be built. Those two now live in their own module that imports nothing.",
+      "**The check that catches this now runs during the deploy.** It already existed and named the problem exactly, but it needs a finished build to inspect, so it sat in a command nothing called.",
+      "No behaviour changes. This release is what makes the previous two actually ship.",
+    ],
+  },
+  {
     version: "0.5.286",
     date: "2026-09-12",
     title: "The sidebar collapses to icons, and stays that way",

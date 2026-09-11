@@ -20,7 +20,7 @@ import {
   unreachableSummary,
   type ChannelReach,
 } from "@/lib/messaging/reachability";
-import type { ContactReason } from "@/lib/messaging/consent";
+import type { ContactReason } from "@/lib/messaging/consent-reason";
 import { looksEmail, looksPhone } from "@/lib/validate";
 import { textToHtml, htmlToText } from "@/lib/html";
 import { AiEditMenu } from "./ai-edit-menu";

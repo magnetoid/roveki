@@ -74,8 +74,15 @@ ENV NODE_OPTIONS=--max-old-space-size=4096
 # is hermetic and cannot touch live data. AUTH_SECRET gets a placeholder for the
 # same reason: the crypto guards fail closed when it is absent, and a prerender
 # must not need the real one.
+# check:bundle runs HERE, between the build and the image, because it is the
+# only place it can: it inspects the finished client chunks for server-only
+# code, so it needs a completed build and cannot live in `pnpm test`. Left out,
+# a "use client" component that imports a module reaching @/db silently pulls
+# node-postgres into the browser bundle — which is not silent at all, it fails
+# the Next build on a Node built-in. Failing here names the cause instead.
 RUN DATABASE_URL= AUTH_SECRET=build-placeholder pnpm db:migrate \
  && DATABASE_URL= AUTH_SECRET=build-placeholder pnpm build \
+ && pnpm check:bundle \
  && mkdir -p /migrate-nm \
  && cp -RL node_modules/drizzle-orm /migrate-nm/drizzle-orm
 
