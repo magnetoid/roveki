@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.286",
+    date: "2026-09-12",
+    title: "The sidebar collapses to icons, and stays that way",
+    changes: [
+      "**Collapsing the sidebar now narrows it to a rail of icons** rather than hiding it altogether. Each icon names itself on hover, so the rail is still navigable.",
+      "**It remembers.** The collapsed state was already being saved but never read back, so the sidebar sprang open again on the next page. It is now read before the page renders, which also means no flash of the full-width nav on the way to the rail.",
+      "The brand mark stays in the rail; the name and strapline beside it step aside.",
+    ],
+  },
+  {
     version: "0.5.285",
     date: "2026-09-12",
     title: "The last six screens, rebuilt to say what they mean",

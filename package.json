@@ -1,6 +1,6 @@
 {
   "name": "roveki",
-  "version": "0.5.285",
+  "version": "0.5.286",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",

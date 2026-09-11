@@ -126,6 +126,10 @@ export function AppSidebar({
       <SidebarMenuButton
         render={<Link href={item.href} />}
         isActive={isActive(item.href)}
+        // In icon mode the <span> below is hidden, so this tooltip IS the label.
+        // Without it a collapsed rail is ten unnamed glyphs. Shown only while
+        // collapsed — the primitive suppresses it when the label is visible.
+        tooltip={item.avatar ? aiName || item.title : item.title}
         className="transition-all duration-200 ease-out hover:translate-x-0.5"
       >
         {item.avatar ? (
@@ -155,11 +159,15 @@ export function AppSidebar({
   };
 
   return (
-    <Sidebar className="print:hidden">
+    // collapsible="icon" rather than the default "offcanvas": collapsing should
+    // narrow the nav to a rail of icons, not remove it. Offcanvas hides the app's
+    // only means of navigation, so the way back is a control that is itself no
+    // longer on screen.
+    <Sidebar collapsible="icon" className="print:hidden">
       <SidebarHeader>
         {brandLogo ? (
           // Full-width white-label logo, with an optional tagline underneath.
-          <div className="px-2 py-1.5">
+          <div className="px-2 py-1.5 group-data-[collapsible=icon]:hidden">
             {/* Light logo in light theme; dark-mode variant (or the same logo) in dark
                 theme. Both render; CSS toggles by the html.dark class so there's no flash. */}
             {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
@@ -171,11 +179,15 @@ export function AppSidebar({
             ) : null}
           </div>
         ) : (
-          <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="flex size-8 items-center justify-center rounded-md bg-primary font-semibold text-primary-foreground">
+          <div className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:px-0">
+            <div
+              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-semibold text-primary-foreground"
+              title={displayName}
+            >
               {(displayName[0] ?? "D").toUpperCase()}
             </div>
-            <div className="leading-tight">
+            {/* The mark survives the rail; the name and strapline beside it do not. */}
+            <div className="leading-tight group-data-[collapsible=icon]:hidden">
               <div className="text-sm font-semibold">{displayName}</div>
               <div className="text-xs text-muted-foreground">Customer 360 CRM</div>
             </div>
