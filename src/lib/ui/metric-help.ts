@@ -13,19 +13,24 @@ export const METRIC_HELP = {
   // ---- Customers / shared ----
   customerName:
     "The customer, identified by email. Guest and registered orders are merged by email into one customer.",
-  orders: "Total number of the customer's paid orders (completed or processing).",
+  // `orders_count` is COALESCE(orders_all, paid_orders_count) in recompute — it
+  // counts EVERY order on file, not just the paid ones. This said "paid orders"
+  // and so disagreed with the number beside it for anyone with a cancelled or
+  // refunded order; the column is prominent enough now that the gap would show.
+  orders:
+    "Every order on file for this customer, whatever its status. Spend, band and reorder timing count only the paid ones (completed or processing).",
   spent:
     "Total the customer has spent, ex-VAT — the sum of line-item totals before tax (excludes shipping & tax).",
   rfm: "RFM segment — a grade from Recency (how recently they bought), Frequency (how often) and Monetary (how much). E.g. Champions, At Risk, Lost.",
   lifecycle:
     "Where the customer is in their journey, based on how long since their last order: New, Active, At-Risk, Lapsed, Churned.",
   recency:
-    "Days since the customer's last paid order — lower is more recent. The 'R' in RFM and the strongest predictor of buying again.",
+    "How long since the customer's last paid order — shown as a date on the contacts list and as a day count elsewhere. The 'R' in RFM and the strongest predictor of buying again.",
   band: "Frequency band by paid order count: one-time, occasional (2–3), regular (4–8), or frequent/VIP (9+).",
   nextOrder:
     "Predicted date of the next order = last order + the customer's median gap between orders. Blank for one-time buyers (no interval yet).",
   reorder:
-    "Whether the customer is due for a repeat order — overdue, due soon, coming up, or not yet — based on their own typical cadence.",
+    "How far the customer is from their own predicted reorder date — overdue, due now, or due in N days — based on their own typical cadence. Reads 'not enough data' until they have at least two paid orders with a steady gap between them.",
 
   // ---- Products / categories ----
   category: "Product category from WooCommerce.",

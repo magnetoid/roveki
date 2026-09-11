@@ -13,17 +13,21 @@ import {
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { RiListCheck2, RiArrowDownSLine, RiArrowUpSLine, RiArrowUpDownLine, RiCheckLine, RiRefreshLine, RiFlowChart, RiFileCopyLine } from "@/lib/icons/remix-shim";
+import { RiListCheck2, RiArrowDownSLine, RiArrowUpSLine, RiArrowUpDownLine, RiCheckLine, RiRefreshLine, RiFlowChart, RiFileCopyLine, RiPhoneLine } from "@/lib/icons/remix-shim";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { QuickEditRowButton } from "@/components/customers/quick-edit-contact";
 import { LogCallButton } from "@/components/customers/log-call-button";
+import { useContactsSelection } from "@/components/customers/contacts-selection";
 import { RemoveMemberButton } from "@/components/segments/manual-members";
 import { Badge } from "@/components/ui/badge";
 import { MetricHint } from "@/components/metric-hint";
+import { MicroBar } from "@/components/briefing/bars";
+import { StatusDot } from "@/components/briefing/chips";
+import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { METRIC_HELP } from "@/lib/ui/metric-help";
-import { formatCurrency, formatNumber, formatDate, formatDays } from "@/lib/format";
-import { FREQUENCY_BAND_LABELS, REORDER_LABELS, lifecycleBadgeClass, reorderBadgeClass } from "@/lib/ui/labels";
+import { formatCurrency, formatNumber, formatDate, formatDays, formatRelative, toNumber } from "@/lib/format";
+import { FREQUENCY_BAND_SHORT, REORDER_LABELS, lifecycleBadgeClass } from "@/lib/ui/labels";
 import { CONTACT_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
 import {
   DEAL_STAGES,
@@ -43,9 +47,32 @@ const HEALTH_DOT: Record<string, string> = {
   Churned: "bg-zinc-400",
 };
 
+/**
+ * How a row names itself.
+ *
+ * On a B2B store the CLINIC is the account — "Aurora Skin Clinic" is what a rep
+ * recognises and what every other screen calls it — so the company leads and the
+ * person sits beneath it. Each part falls back rather than blanking: a row with
+ * no company is titled by its person, then by its email, and last by its key, so
+ * there is no such thing as an untitled row.
+ *
+ * The sub-line never repeats the title, and it says "No contact name" rather
+ * than "Unassigned" — on this screen that word means the account has no OWNER,
+ * and reusing it for a missing person would make the two unreadable together.
+ */
+function identity(r: CustomerListRow): { title: string; sub: string | null } {
+  const org = r.company?.trim() || null;
+  const person = `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim() || r.contactName?.trim() || null;
+  const email = r.email?.trim() || null;
+  const title = org || person || email || r.customerKey;
+  const bits: string[] = [];
+  if (org) bits.push(person ?? "No contact name");
+  if (email && email !== title) bits.push(email);
+  return { title, sub: bits.join(" · ") || null };
+}
+
 function name(r: CustomerListRow): string {
-  const n = `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
-  return n || r.email || r.customerKey;
+  return identity(r).title;
 }
 
 function churnClass(risk: number): string {
@@ -53,6 +80,15 @@ function churnClass(risk: number): string {
   if (risk < 67) return "bg-amber-500/10 text-amber-700 dark:text-amber-400";
   return "bg-rose-500/10 text-rose-700 dark:text-rose-400";
 }
+
+/** Reorder timing in the shared tone vocabulary: late is a risk, approaching is
+ *  a warning, and on-cycle is simply fine. */
+const REORDER_TONE: Record<string, Tone> = {
+  overdue: "risk",
+  due_soon: "warn",
+  on_track: "ok",
+  not_due: "neutral",
+};
 
 const dash = <span className="text-muted-foreground">—</span>;
 
@@ -169,8 +205,15 @@ function OpenDealBadge({ customerKey, deal }: { customerKey: string; deal: OpenD
 
 /** Contacts-list "Call" cell: the contact's phone as a click-to-dial link plus a
  * copy button. The Log-call action lives as an icon next to quick-edit in the
- * Customer column (feedback #13). */
-function ContactCallCell({ phone }: { phone: string | null }) {
+ * Customer column (feedback #13).
+ *
+ * `compact` is the same two affordances at icon size, pinned inside the Contact
+ * cell. The full column is now OFF by default (the redesigned list shows eight
+ * columns, and a phone number is not one a manager scans) — but click-to-dial is
+ * the single most-used control on this page for a rep, so it does not leave the
+ * row when the column does. Turning the column back on in Columns restores the
+ * readable number. */
+function ContactCallCell({ phone, compact = false }: { phone: string | null; compact?: boolean }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -182,6 +225,20 @@ function ContactCallCell({ phone }: { phone: string | null }) {
     } catch {
       toast.error("Couldn't copy the number");
     }
+  }
+
+  if (compact) {
+    if (!phone) return null;
+    return (
+      <a
+        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+        title={`Call ${phone}`}
+        aria-label={`Call ${phone}`}
+        className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+      >
+        <RiPhoneLine className="size-3.5" />
+      </a>
+    );
   }
 
   return (
@@ -223,7 +280,18 @@ interface Column {
   /** When set, the header gets a high/low sort control that drives ?sort=&dir=
    * (server-side sort). Value = the key listCustomers' SORT_COLUMNS understands. */
   sortKey?: string;
-  cell: (r: CustomerListRow, currency: string) => ReactNode;
+  cell: (r: CustomerListRow, currency: string, ctx: CellContext) => ReactNode;
+}
+
+/**
+ * Facts about the PAGE a cell is being drawn on, for cells that show a share
+ * rather than a value. The spend bar is scaled to the biggest spender on the
+ * current page, not to the whole book: a page of small accounts should still
+ * show its own shape, and scaling to a store-wide maximum would flatten every
+ * row on every page after the first into an invisible sliver.
+ */
+interface CellContext {
+  maxSpent: number;
 }
 
 /** Column registry in fixed display order. Keys mirror CONTACT_COLUMN_KEYS. The
@@ -237,7 +305,7 @@ const COLUMNS: Column[] = [
       <div className="flex items-center gap-2">
         <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="block min-w-0 flex-1 hover:underline">
           <div className="font-medium">
-            {name(r)}
+            {identity(r).title}
             {r.source === "manual" || r.source === "subscriber" ? (
               <Badge
                 variant="outline"
@@ -249,7 +317,7 @@ const COLUMNS: Column[] = [
               </Badge>
             ) : null}
           </div>
-          <div className="text-xs text-muted-foreground">{r.email}</div>
+          <div className="text-xs text-muted-foreground">{identity(r).sub}</div>
         </Link>
         {/* Inline row actions — quick-edit + log-call, borderless icons. Quick-edit
             lazily loads the contact's fields so a save never clobbers hidden values. */}
@@ -293,7 +361,21 @@ const COLUMNS: Column[] = [
     thClass: "text-right",
     tdClass: "text-right tabular-nums",
     sortKey: "totalSpent",
-    cell: (r, currency) => formatCurrency(r.totalSpent, currency),
+    cell: (r, currency, ctx) => {
+      // toNumber returns null for an unparseable value; a row with no spend is
+      // a zero-width bar, not a crash.
+      const spent = toNumber(r.totalSpent) ?? 0;
+      return (
+        <div className="flex flex-col items-end gap-1">
+          <span>{formatCurrency(r.totalSpent, currency)}</span>
+          <MicroBar
+            className="h-[3px] w-16"
+            pct={ctx.maxSpent > 0 ? (spent / ctx.maxSpent) * 100 : 0}
+            title={`Share of the biggest spender on this page`}
+          />
+        </div>
+      );
+    },
   },
   {
     key: "clv",
@@ -365,7 +447,7 @@ const COLUMNS: Column[] = [
     thClass: "text-right",
     tdClass: "text-right text-sm",
     sortKey: "last_contacted",
-    cell: (r) => (r.lastContactedAt ? formatDate(r.lastContactedAt) : dash),
+    cell: (r) => (r.lastContactedAt ? formatRelative(r.lastContactedAt) : dash),
   },
   {
     // Requested by Harry (feedback #22): Chelsie logs an outcome on every call
@@ -398,7 +480,7 @@ const COLUMNS: Column[] = [
     label: "Band",
     help: METRIC_HELP.band,
     tdClass: "text-sm",
-    cell: (r) => (r.frequencyBand ? FREQUENCY_BAND_LABELS[r.frequencyBand] ?? r.frequencyBand : "—"),
+    cell: (r) => (r.frequencyBand ? FREQUENCY_BAND_SHORT[r.frequencyBand] ?? r.frequencyBand : "—"),
   },
   {
     key: "nextOrder",
@@ -414,7 +496,12 @@ const COLUMNS: Column[] = [
     help: METRIC_HELP.reorder,
     cell: (r) =>
       r.reorderStatus && r.reorderStatus !== "unknown" ? (
-        <Badge className={reorderBadgeClass(r.reorderStatus)}>{REORDER_LABELS[r.reorderStatus] ?? r.reorderStatus}</Badge>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <StatusDot tone={REORDER_TONE[r.reorderStatus] ?? "neutral"} />
+          <span className={TONE_TEXT[REORDER_TONE[r.reorderStatus] ?? "neutral"]}>
+            {REORDER_LABELS[r.reorderStatus] ?? r.reorderStatus}
+          </span>
+        </span>
       ) : (
         dash
       ),
@@ -559,6 +646,10 @@ export function ContactsTable({
   emptyMessage?: string;
 }) {
   const { visible } = useColumns();
+  // Null on screens that render this table without a selection provider — the
+  // segment members list, for one, which has its own per-row remove button and
+  // no bulk actions to offer.
+  const sel = useContactsSelection();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -578,11 +669,34 @@ export function ContactsTable({
 
   const shownCols = useMemo(() => COLUMNS.filter((c) => visible.has(c.key)), [visible]);
 
+  // Scale for the spend bars. Recomputed per page, which is exactly the scope
+  // the bar claims to describe.
+  const cellCtx = useMemo<CellContext>(
+    () => ({ maxSpent: rows.reduce((m, r) => Math.max(m, toNumber(r.totalSpent) ?? 0), 0) }),
+    [rows],
+  );
+
+  const pageKeys = useMemo(() => rows.map((r) => r.customerKey), [rows]);
+  const allOnPageSelected = sel != null && pageKeys.length > 0 && pageKeys.every((k) => sel.selected.has(k));
+  // Extra leading/trailing columns the empty row has to span.
+  const extraCols = (sel ? 1 : 0) + (removeFromSegmentId != null ? 1 : 0);
+
   return (
     <div className="overflow-x-auto rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
+            {sel ? (
+              <TableHead className="w-9">
+                <input
+                  type="checkbox"
+                  className="size-3.5 align-middle accent-foreground"
+                  checked={allOnPageSelected}
+                  onChange={() => (allOnPageSelected ? sel.clear() : sel.replace(pageKeys))}
+                  aria-label={allOnPageSelected ? "Clear selection" : "Select every contact on this page"}
+                />
+              </TableHead>
+            ) : null}
             {shownCols.map((c) => {
               const labelNode = c.help ? <MetricHint label={c.label} help={c.help} /> : <span>{c.label}</span>;
               if (!c.sortKey) {
@@ -620,7 +734,7 @@ export function ContactsTable({
           {rows.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={(colSpanWhenEmpty ?? shownCols.length) + (removeFromSegmentId != null ? 1 : 0)}
+                colSpan={(colSpanWhenEmpty ?? shownCols.length) + extraCols}
                 className="h-24 text-center text-muted-foreground"
               >
                 {emptyMessage ?? "No customers. Sync your store and recompute analytics."}
@@ -628,10 +742,21 @@ export function ContactsTable({
             </TableRow>
           ) : (
             rows.map((r) => (
-              <TableRow key={r.customerKey}>
+              <TableRow key={r.customerKey} data-selected={sel?.selected.has(r.customerKey) || undefined}>
+                {sel ? (
+                  <TableCell className="w-9">
+                    <input
+                      type="checkbox"
+                      className="size-3.5 align-middle accent-foreground"
+                      checked={sel.selected.has(r.customerKey)}
+                      onChange={() => sel.toggle(r.customerKey)}
+                      aria-label={`Select ${identity(r).title}`}
+                    />
+                  </TableCell>
+                ) : null}
                 {shownCols.map((c) => (
                   <TableCell key={c.key} className={c.tdClass}>
-                    {c.cell(r, currency)}
+                    {c.cell(r, currency, cellCtx)}
                   </TableCell>
                 ))}
                 {removeFromSegmentId != null ? (

@@ -19,7 +19,7 @@ export function ComplaintsCard({
   currency: string;
 }) {
   return canAssign || complaints.length > 0 || issues.length > 0 ? (
-    <Card className="mt-4 border-rose-200 dark:border-rose-500/20">
+    <Card className="border-rose-200 dark:border-rose-500/20">
       <CardHeader>
         <CardTitle className="text-base">
           Complaints &amp; issues{" "}

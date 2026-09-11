@@ -11,7 +11,7 @@ Now that staff can create real store orders from CRM drafts (piece 2), measure t
 
 ## Definition (the anchor)
 
-- **Assisted order** = a paid `woo_orders` row that has a matching `order_drafts` row, joined on `order_drafts.wooOrderId = woo_orders.id` (1:1, already `order_drafts_woo_order_uniq`). The `_derma_draft_id` order meta is NOT synced, so this CRM-side join is the authoritative signal.
+- **Assisted order** = a paid `woo_orders` row that has a matching `order_drafts` row, joined on `order_drafts.wooOrderId = woo_orders.id` (1:1, already `order_drafts_woo_order_uniq`). The `_roveki_draft_id` order meta is NOT synced, so this CRM-side join is the authoritative signal.
 - **Organic order** = a paid order with no matching draft.
 - **Paid / revenue convention:** reuse the existing analytics convention — `status = ANY(config.paidStatuses)`, revenue = inc-VAT `woo_orders.total`, windowed by `date_created`, Europe/London day boundaries (mirrors `salesChannelMix`, `pulse.ts`). Numbers reconcile with Pulse/Sales.
 

@@ -2,21 +2,36 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  AUTH_CTA,
+  AUTH_FIELD,
+  AUTH_LINK,
+  AuthCard,
+  AuthError,
+  AuthField,
+} from "@/components/auth/auth-card";
+import { MIN_PASSWORD, passwordProblem, resetStageCopy } from "./reset-copy";
 
-const MIN_PASSWORD = 8;
-
+/**
+ * The password-reset card. Shares /login's shell so the two screens a locked-out
+ * user bounces between look like one product rather than two.
+ *
+ * The `mfaRequired` branch is the reason this cannot simply redirect home: a
+ * user with two-factor on has, at this point, a valid password and an MFA
+ * challenge cookie but no session, so the journey finishes on /login's
+ * two-factor step.
+ */
 export function ResetForm({
   token,
-  brandName = null,
+  displayName,
   brandLogo = null,
   brandLogoDark = null,
 }: {
   token: string | null;
-  brandName?: string | null;
+  /** White-label name, resolved against APP_NAME on the server. */
+  displayName: string;
   brandLogo?: string | null;
   brandLogoDark?: string | null;
 }) {
@@ -27,17 +42,18 @@ export function ResetForm({
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
+  const brand = { name: displayName, logo: brandLogo, logoDark: brandLogoDark };
+  const stage = !token ? "no-token" : done ? "done" : "form";
+  const copy = resetStageCopy(stage);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const problem = passwordProblem(password, confirm, MIN_PASSWORD);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError(null);
-    if (password.length < MIN_PASSWORD) {
-      setError(`Password must be at least ${MIN_PASSWORD} characters.`);
-      return;
-    }
-    if (password !== confirm) {
-      setError("Passwords don't match.");
-      return;
-    }
     setLoading(true);
     try {
       const res = await fetch("/api/auth/reset", {
@@ -67,64 +83,49 @@ export function ResetForm({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          {brandLogo ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-              <img src={brandLogo} alt="" className="mb-1 h-8 w-auto dark:hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-              <img src={brandLogoDark ?? brandLogo} alt="" className="mb-1 hidden h-8 w-auto dark:block" />
-            </>
-          ) : null}
-          <CardTitle className="text-xl">{brandName || "Roveki CRM"}</CardTitle>
-          <CardDescription>Choose a new password for your account.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!token ? (
-            <div className="grid gap-4">
-              <p className="text-sm text-destructive">This reset link is missing or invalid.</p>
-              <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full" })}>
-                Back to sign in
-              </a>
-            </div>
-          ) : done ? (
-            <p className="text-sm text-muted-foreground">Password updated — taking you in…</p>
-          ) : (
-            <form onSubmit={onSubmit} className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="password">New password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoFocus
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="confirm">Confirm password</Label>
-                <Input
-                  id="confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  required
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters.</p>
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
-              <Button type="submit" disabled={loading} className="w-full">
-                {loading ? "Saving…" : "Set new password"}
-              </Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <AuthCard
+      brand={brand}
+      title={copy.title}
+      description={copy.description}
+      footer={
+        stage === "done" ? null : (
+          <a href="/login" className={AUTH_LINK}>
+            Back to sign in
+          </a>
+        )
+      }
+    >
+      {stage !== "form" ? null : (
+        <form onSubmit={onSubmit} className="flex flex-col gap-2.5">
+          <AuthField id="password" label="New password">
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              required
+              className={AUTH_FIELD}
+            />
+          </AuthField>
+          <AuthField id="confirm" label="Confirm password">
+            <Input
+              id="confirm"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+              className={AUTH_FIELD}
+            />
+          </AuthField>
+          <AuthError>{error}</AuthError>
+          <Button type="submit" disabled={loading} className={AUTH_CTA}>
+            {loading ? "Saving…" : "Set new password"}
+          </Button>
+        </form>
+      )}
+    </AuthCard>
   );
 }

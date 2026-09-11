@@ -26,6 +26,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-label: var(--label);
+  --color-delta-up: var(--delta-up);
+  --color-delta-down: var(--delta-down);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -70,6 +73,14 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  /* Briefing language (dashboard/analytics redesign). `--label` is the strong
+   * secondary grey that names a number; it sits between --foreground and
+   * --muted-foreground so a label reads as structure, not as a caption.
+   * --delta-up/down colour a comparison, and are deliberately darker than
+   * --chart-2/-5 because they carry TEXT, which needs contrast a fill does not. */
+  --label: oklch(0.42 0 0);
+  --delta-up: oklch(0.52 0.16 162.48);
+  --delta-down: oklch(0.51 0.2 16.439);
   /* Analytics palette — multi-hue, ordered series colors used by every chart
      (donut, line, bar, area, category…). Values are the Tailwind-500 oklch
      shades so they line up with any bg-blue-500-style classes in the set. */
@@ -115,6 +126,10 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  /* Briefing language, lightened for the dark card. */
+  --label: oklch(0.78 0 0);
+  --delta-up: oklch(0.76 0.16 163.22);
+  --delta-down: oklch(0.72 0.19 13.43);
   /* Brighter (Tailwind-400) shades so series stay vivid against the dark card. */
   --chart-1: oklch(0.707 0.165 254.624); /* blue    */
   --chart-2: oklch(0.765 0.177 163.223); /* emerald */

@@ -12,7 +12,7 @@ export function ClinicCard({
   currency: string;
 }) {
   return clinicMates.length > 0 ? (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Clinic / account</CardTitle>
       </CardHeader>

@@ -18,7 +18,7 @@ rules:
 # ADR 0007: WooCommerce access is strictly read-only
 
 ## Context
-Derma syncs from the live dermadirect.co.uk store. Any write to WooCommerce risks corrupting real customer/order data. The store is the source of truth owned outside this app.
+Roveki syncs from the live Roveki.co.uk store. Any write to WooCommerce risks corrupting real customer/order data. The store is the source of truth owned outside this app.
 
 ## Decision
 The app issues only GET requests to the WooCommerce REST API. The Woo client (src/lib/woo/) never POSTs/PUTs/PATCHes/DELETEs. Order rows store specific extracted columns (raw stays null); detail enrichment is a fields-only read re-sync.

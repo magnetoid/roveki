@@ -14,7 +14,7 @@ import { STORE_EVENT_LABELS, storeEventTone } from "@/lib/woo/store-event-labels
 export function StoreActivityCard({ events }: { events: StoreEvent[] }) {
   if (!events.length) return null;
   return (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Store activity</CardTitle>
         <CardDescription>

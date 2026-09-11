@@ -87,11 +87,11 @@ export function computeOpportunities(
   }
 
   // Tag-driven prospects
-  if (tags.includes("Prodermis prospect") && !doNotContact) {
+  if (tags.includes("Roveki prospect") && !doNotContact) {
     out.push({
       level: "medium",
-      title: "Potential Prodermis customer",
-      action: "Send Prodermis education and offer a sample to support trial.",
+      title: "Potential Roveki customer",
+      action: "Send Roveki education and offer a sample to support trial.",
     });
   }
   if (tags.includes("Needs training") && !doNotContact) {
@@ -102,13 +102,13 @@ export function computeOpportunities(
     });
   }
 
-  // Buys (competitor) filler but not Prodermis (§5 competitor-switching, §11) —
-  // a filler buyer who hasn't moved to our own Prodermis line.
-  if (tags.includes("Filler buyer") && !tags.includes("Prodermis user") && !doNotContact) {
+  // Buys (competitor) filler but not Roveki (§5 competitor-switching, §11) —
+  // a filler buyer who hasn't moved to our own Roveki line.
+  if (tags.includes("Filler buyer") && !tags.includes("Roveki user") && !doNotContact) {
     out.push({
       level: "medium",
-      title: "Filler buyer — not on Prodermis",
-      action: "Buys filler but hasn't switched to Prodermis. Pitch Prodermis as a switch and offer a sample.",
+      title: "Filler buyer — not on Roveki",
+      action: "Buys filler but hasn't switched to Roveki. Pitch Roveki as a switch and offer a sample.",
     });
   }
 

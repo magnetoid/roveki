@@ -68,7 +68,7 @@ async function seedSearchFixture() {
     ('bob@x.com', 'bob@x.com', 'Roberta', 'Smythe')`);
   await pg.query(`INSERT INTO customer_contact (customer_key, company) VALUES
     ('bob@x.com',                'Highbury Skin'),
-    ('ghost@only-contact.com',   'DermaClinic Annex')`);
+    ('ghost@only-contact.com',   'Bright Skin Clinic Annex')`);
   await pg.query(`INSERT INTO woo_orders (id, number, email_normalized, first_name, last_name, status, total, date_created) VALUES
     (1, 'W-1001', 'bob@x.com',              'Bob',  'Smith', 'completed', 10, now()),
     (2, 'W-1002', 'ghost@only-contact.com', NULL,   NULL,    'completed', 20, now()),

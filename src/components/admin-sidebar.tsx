@@ -4,23 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   RiArrowLeftLine,
-  RiDownloadCloud2Line,
-  RiErrorWarningLine,
-  RiFeedbackLine,
-  RiFileList2Line,
-  RiGlobalLine,
-  RiHeartPulseLine,
-  RiKey2Line,
-  RiLockLine,
-  RiPaletteLine,
-  RiPlugLine,
-  RiPulseLine,
-  RiServerLine,
-  RiStackLine,
   RiShieldCheckLine,
-  RiTeamLine,
   type RemixiconComponentType,
 } from "@/lib/icons/remix-shim";
+import { ADMIN_AREAS } from "@/lib/admin/areas";
 import {
   Sidebar,
   SidebarContent,
@@ -43,22 +30,13 @@ interface AdminNavItem {
 
 const overview: AdminNavItem[] = [{ title: "Overview", href: "/admin", icon: RiShieldCheckLine }];
 
-const config: AdminNavItem[] = [
-  { title: "Users & roles", href: "/settings/users", icon: RiTeamLine },
-  { title: "Roles & access", href: "/admin/roles", icon: RiLockLine },
-  { title: "API keys", href: "/settings/api", icon: RiKey2Line },
-  { title: "Plugins", href: "/admin/plugins", icon: RiPlugLine },
-  { title: "Google", href: "/admin/google", icon: RiGlobalLine },
-  { title: "White-label", href: "/admin/white-label", icon: RiPaletteLine },
-  { title: "System", href: "/admin/system", icon: RiPulseLine },
-  { title: "App health", href: "/admin/health", icon: RiHeartPulseLine },
-  { title: "Server & app", href: "/admin/server", icon: RiServerLine },
-  { title: "Cache", href: "/admin/cache", icon: RiStackLine },
-  { title: "Errors", href: "/admin/errors", icon: RiErrorWarningLine },
-  { title: "Feedback", href: "/admin/feedback", icon: RiFeedbackLine },
-  { title: "Backups", href: "/admin/backups", icon: RiDownloadCloud2Line },
-  { title: "Audit log", href: "/settings/audit", icon: RiFileList2Line },
-];
+/**
+ * The sidebar and the /admin directory read the SAME registry. They used to keep
+ * two hand-written lists, which had already drifted — the sidebar hid MCP server
+ * and the page hid App health and Cache, so which screens existed depended on
+ * which piece of chrome you were looking at.
+ */
+const config: AdminNavItem[] = ADMIN_AREAS.map((a) => ({ title: a.title, href: a.href, icon: a.icon }));
 
 /** Routes that should render the admin chrome instead of the main app sidebar. */
 export const ADMIN_ROUTES = ["/admin", ...config.map((c) => c.href)];

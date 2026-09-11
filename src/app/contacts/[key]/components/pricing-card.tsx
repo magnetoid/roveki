@@ -16,7 +16,7 @@ export function PricingCard({ rows, currency }: { rows: ClinicProductPrice[]; cu
   if (!rows.length) return null;
 
   return (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">What they pay</CardTitle>
         <CardDescription>

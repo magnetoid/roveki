@@ -76,6 +76,22 @@ test("each job's stated interval matches its cron expression", () => {
   assert.equal(checked, JOBS.length, "every schedule shape must be understood, not skipped");
 });
 
+test("every job can be named in a sentence and says what it takes down with it", () => {
+  // The health screen narrates a failure ("the nightly pipeline has not
+  // completed. Until it does, Analytics, AI Insights and Store Pulse are …"),
+  // and that sentence is assembled from these two fields. A job registered
+  // without them would render a verdict that names nothing and warns about
+  // nothing — which is the hardcoded sentence this replaced.
+  for (const j of JOBS) {
+    assert.match(j.label, /^[a-z]/, `${j.path}: label must start lower-case so it reads mid-clause`);
+    assert.ok(!j.label.includes("/"), `${j.path}: label must be prose, not the cron path`);
+    assert.ok(j.affects.length > 0, `${j.path}: a job nothing depends on should not be scheduled`);
+    for (const a of j.affects) assert.ok(a.trim().length > 0, `${j.path}: blank blast-radius entry`);
+  }
+  // Distinct labels, or the verdict would name the same thing twice.
+  assert.equal(new Set(JOBS.map((j) => j.label)).size, JOBS.length, "two jobs share a label");
+});
+
 test("every cron route records a heartbeat", () => {
   // The registry can be complete while a route forgets to call withHeartbeat —
   // which looks exactly like a job that stopped running. Scanned rather than
@@ -104,8 +120,14 @@ test("every cron route records a heartbeat", () => {
 /* Classification — the rules, without a database                      */
 /* ------------------------------------------------------------------ */
 
-const daily: JobSpec = { path: "/x", schedule: "0 2 * * *", what: "", everySeconds: 24 * HOUR };
-const fast: JobSpec = { path: "/y", schedule: "*/5 * * * *", what: "", everySeconds: 300 };
+const daily: JobSpec = {
+  path: "/x", schedule: "0 2 * * *", what: "", everySeconds: 24 * HOUR,
+  label: "the daily job", affects: ["something"],
+};
+const fast: JobSpec = {
+  path: "/y", schedule: "*/5 * * * *", what: "", everySeconds: 300,
+  label: "the fast job", affects: ["something else"],
+};
 
 test("a job that succeeded on schedule is healthy", () => {
   const r = classify(daily, { lastSuccessAt: "2026-08-07T02:00:00Z", consecutiveFailures: 0, staleSeconds: 3 * HOUR });

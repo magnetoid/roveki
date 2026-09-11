@@ -49,9 +49,13 @@ export function toCanvas(nodes: FlowNode[], edges: Edge[]): AutomationCanvas {
  * node never sits above its parent), siblings spread within each level, centred
  * on x=0, snapped to the 8px grid. Returns id → position. */
 export function autoLayout(nodes: FlowNode[], edges: Edge[]): Map<string, { x: number; y: number }> {
-  const NODE_W = 224;
+  // Card geometry, kept in step with NodeShell in components/automation/nodes.tsx:
+  // a 336px card so a three-counter row fits on one line, and a 200px vertical
+  // step so the tallest card (header + body + counters + branch footer) still
+  // leaves an edge visible between two levels.
+  const NODE_W = 336;
   const H_GAP = 56;
-  const V_STEP = 150;
+  const V_STEP = 200;
   const out = new Map<string, string[]>();
   const indeg = new Map<string, number>();
   nodes.forEach((n) => indeg.set(n.id, 0));

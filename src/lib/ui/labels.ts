@@ -5,6 +5,16 @@ export const FREQUENCY_BAND_LABELS: Record<string, string> = {
   frequent_vip: "Frequent / VIP",
 };
 
+/** The same bands at column width. "Frequent / VIP" is the honest full name and
+ * stays the label in every picker; a 90px table cell truncates it to "Frequent
+ * /…", which reads as a different band. Short forms only — never a new meaning. */
+export const FREQUENCY_BAND_SHORT: Record<string, string> = {
+  one_time: "One-time",
+  occasional: "Occasional",
+  regular: "Regular",
+  frequent_vip: "VIP",
+};
+
 export const REORDER_LABELS: Record<string, string> = {
   overdue: "Overdue",
   due_soon: "Due soon",
@@ -77,6 +87,31 @@ export function orderStatusBadgeClass(status: string | null | undefined): string
     default:
       return "border border-border bg-muted text-muted-foreground";
   }
+}
+
+/** Woo order statuses, spelled the way a person says them. The raw slugs are
+ * store-internal ("on-hold", "checkout-draft"); `capitalize` on the slug renders
+ * "On-hold", which reads as a system value rather than a state of the order.
+ * Anything not listed falls back to a de-slugged form so a status WooCommerce
+ * (or a plugin) adds later still appears, rather than vanishing from the UI. */
+export const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: "Pending",
+  processing: "Processing",
+  "on-hold": "On hold",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  refunded: "Refunded",
+  failed: "Failed",
+  trash: "Trashed",
+  "checkout-draft": "Checkout draft",
+};
+
+export function orderStatusLabel(status: string | null | undefined): string {
+  if (!status) return "—";
+  return (
+    ORDER_STATUS_LABELS[status] ??
+    status.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase())
+  );
 }
 
 export function labelize(value: string | null | undefined): string {

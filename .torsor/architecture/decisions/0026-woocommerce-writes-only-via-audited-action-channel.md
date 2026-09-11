@@ -9,7 +9,7 @@ links:
 - 0021-omnisend-writes-only-through-push.md
 rules:
 - kind: forbid_pattern
-  target: wp-json/derma-crm/v1
+  target: wp-json/roveki-crm/v1
   scope: src/app/*
   severity: error
   message: "Store commands go through src/lib/wp/actions (wpAction), never a raw POST from a route handler (ADR 0026)"
@@ -39,7 +39,7 @@ read-only charter globally, we carve one contained, audited exception.
 - **The one write path is the WP action channel** (`src/lib/wp/actions/`), which
   lives deliberately outside `src/lib/woo/`. The app never calls the Woo REST API
   to write. It POSTs an **HMAC-signed** command to the plugin's own REST route
-  (`/wp-json/derma-crm/v1/order`); the plugin performs the mutation **natively
+  (`/wp-json/roveki-crm/v1/order`); the plugin performs the mutation **natively
   inside WordPress** (`wc_create_order`, native shipping/tax) and returns a
   customer pay-link. Only route handlers in `src/lib/wp/actions/` may address that
   URL — the structural rule above forbids a raw POST from anywhere under `src/app`.
@@ -73,7 +73,7 @@ pay-link, secret from a WP option (never baked), and no Woo REST write literal.
 An adversarial review (2026-07-29) shaped the shipped safety model — atomic
 draft claim (no double-create/orphan/dead-quote send), domain-separated write
 signature (the public hourly track-token can no longer be replayed as a write
-signature), leak-proof idempotency lookup (post-verify the `_derma_draft_id`
+signature), leak-proof idempotency lookup (post-verify the `_roveki_draft_id`
 meta), commerce role-gate (crm is barred), mixed-draft refusal, and no cartless
 shipping rating.
 
@@ -89,7 +89,7 @@ shipping rating.
   `POST /api/connections/wp/pair`). Outside a window the secret is never released.
 - **Replay guard — DONE (v0.5.184).** Signed commands carry a `_ts` send time; the
   plugin rejects a missing or >5-min-old command (defence-in-depth over the
-  per-draft `_derma_draft_id` dedup).
+  per-draft `_roveki_draft_id` dedup).
 - **DB unique index — DONE (v0.5.184).** Partial unique index
   `order_drafts_woo_order_uniq` (migration 0090) guarantees one store order links
   to at most one draft, atop the atomic claim.
@@ -107,7 +107,7 @@ a route authenticated only by the PUBLISHABLE site key the storefront embeds:
   `checkWpTransport` now returns the configured store URL, and `create-order`
   additionally drops a returned pay-link whose origin isn't the store's.
 - **Only a SIGNED check-in counts.** The plugin signs its health body
-  (`derma:health:v1:` + body) and the route records `verifiedAt` /
+  (`roveki:health:v1:` + body) and the route records `verifiedAt` /
   `verifiedPluginVersion` / `verifiedWooActive` only for a valid signature. The
   write gate reads exclusively those fields, so an unsigned poster can neither arm
   the channel (fake freshness/version) nor disarm it (claim `woo:false`). Unsigned
@@ -128,8 +128,8 @@ a route authenticated only by the PUBLISHABLE site key the storefront embeds:
 - **No silent short-shipping.** Every requested line must resolve to a live
   product or the whole command is refused (`unknown_product`); a deleted product
   used to be dropped, producing a pay-link cheaper than the quote.
-- **Interrupted builds resume instead of duplicating.** `_derma_draft_id` is
-  stamped and saved immediately after creation and `_derma_build_done` marks a
+- **Interrupted builds resume instead of duplicating.** `_roveki_draft_id` is
+  stamped and saved immediately after creation and `_roveki_build_done` marks a
   finished build, so a fatal partway through leaves a findable, resumable order.
   App-side, a store **5xx is now `store_ambiguous`**: the draft stays claimed
   ('sending') and the operator is told to check the store, because a stuck draft is

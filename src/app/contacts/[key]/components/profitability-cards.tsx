@@ -15,7 +15,7 @@ export function ProfitabilityCards({
 }) {
   return profitability ? (
     <>
-      <div className="dc-stagger mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="dc-stagger grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <StatCard
           label="Gross profit (lifetime)"
           value={formatCurrency(profitability.grossProfit, currency)}
@@ -52,7 +52,7 @@ export function ProfitabilityCards({
         />
       </div>
       {productMargins.length > 0 ? (
-        <Card className="mt-4">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Product profitability</CardTitle>
           </CardHeader>
@@ -63,7 +63,7 @@ export function ProfitabilityCards({
       ) : null}
     </>
   ) : (
-    <p className="mt-3 text-xs text-muted-foreground">
+    <p className="text-xs text-muted-foreground">
       Load product costs (Settings → Product costs) to see gross profit &amp; margin.
     </p>
   );

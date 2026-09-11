@@ -16,7 +16,7 @@ beforeEach(async () => {
   await resetTestDb();
   await pg.query(
     `INSERT INTO woo_products (id, name, sku, status, price, regular_price, total_sales, raw) VALUES
-     (1, 'Prodermis Serum', 'PS-30', 'publish', 24.5, 30, 120,
+     (1, 'Roveki Serum', 'PS-30', 'publish', 24.5, 30, 120,
       '{"permalink":"https://shop.example/p/serum","images":[{"src":"https://shop.example/i/serum.jpg"}]}'::jsonb),
      (2, 'Renewal Cream',  'RC-50', 'publish', 40, NULL, 300, '{"images":[]}'::jsonb),
      (3, 'Old Draft Oil',  'OD-10', 'draft',   10, NULL, 999, '{}'::jsonb)`,

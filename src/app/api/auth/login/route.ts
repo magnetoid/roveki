@@ -80,7 +80,14 @@ export async function POST(req: Request) {
   // entirely when the workspace policy is "off" (even for enrolled users).
   const mfaPolicy = await getMfaPolicy();
   if (mfaPolicy !== "off" && user.mfaEnabled) {
-    const res = NextResponse.json({ mfaRequired: true });
+    // Report WHY the second step appeared so the login card can explain itself
+    // (ADR 0011) without /login reading the policy at render time — doing that
+    // would disclose the workspace's 2FA posture to any anonymous visitor. It
+    // is safe to say here: the password has already verified.
+    const res = NextResponse.json({
+      mfaRequired: true,
+      mfaReason: mfaPolicy === "required" ? "policy" : "account",
+    });
     res.cookies.set(MFA_COOKIE, await createMfaChallenge(user.id), {
       httpOnly: true,
       secure,

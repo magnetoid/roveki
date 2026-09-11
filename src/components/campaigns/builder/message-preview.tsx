@@ -21,7 +21,7 @@ export const SAMPLES: { label: string; vars: Record<string, string> }[] = [
     vars: {
       name: "Sarah", first_name: "Sarah", last_name: "Doyle", full_name: "Sarah Doyle",
       company: "The Skin Clinic", clinic: "The Skin Clinic", email: "sarah@theskinclinic.co",
-      city: "Manchester", country: "United Kingdom", product: "Prodermis Serum",
+      city: "Manchester", country: "United Kingdom", product: "Roveki Serum",
     },
   },
   {

@@ -51,6 +51,25 @@ export const CONNECTORS: ConnectorDef[] = [
     },
     configured: isWooConfigured,
     test: validateWoo,
+    ingest: {
+      // First: the store is the spine. Everything downstream — metrics,
+      // segments, the Omnisend enrichment pass — keys off the customers this
+      // import creates.
+      order: 10,
+      // The rebuild reads woo_orders. A half-written batch must not reach it.
+      blocksRecompute: true,
+      pull: async ({ type, trigger, budgetMs }) => {
+        // Imported lazily so the Connectors settings page and /api/connectors
+        // don't drag the whole sync engine in just to render a card.
+        const { runSync, syncContacts } = await import("@/lib/woo/sync");
+        const r = await runSync({ type, trigger, budgetMs });
+        // A FULL refresh also re-pulls billing → customer_contact for the whole
+        // window, so contact details/addresses populate for newly-imported
+        // history. Second Woo pass (heavy), so full only — never the cron tick.
+        if (type === "full" && r.status === "success") await syncContacts();
+        return { status: r.status === "success" ? "success" : "error", detail: r.status };
+      },
+    },
   },
   {
     id: "omnisend",
@@ -78,6 +97,26 @@ export const CONNECTORS: ConnectorDef[] = [
     },
     configured: isOmnisendConfigured,
     test: validateOmnisend,
+    ingest: {
+      // After the store, so `enrichFromOmnisend` — which by contract only
+      // updates emails that match an EXISTING customer — has customers to match
+      // against. It still runs when there is no store at all: importing
+      // subscribers is the half that does not need one.
+      order: 20,
+      // An Omnisend outage must never block the rebuild; it does not write the
+      // tables the rebuild reads.
+      blocksRecompute: false,
+      pull: async ({ trigger }) => {
+        const { runOmnisendPull, isOmnisendPullRunning } = await import("@/lib/omnisend/pull");
+        // A manual admin pull may already be in flight; two concurrent pulls
+        // double the API load for the same result.
+        if (isOmnisendPullRunning()) return { status: "skipped", detail: "a pull is already running" };
+        const r = await runOmnisendPull({ trigger });
+        return r.errors.length
+          ? { status: "error", detail: r.errors.join("; ") }
+          : { status: "success" };
+      },
+    },
   },
   {
     id: "ga4",

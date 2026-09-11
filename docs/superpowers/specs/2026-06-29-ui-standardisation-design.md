@@ -5,7 +5,7 @@
 
 ## Problem & goal
 
-The Derma 360 CRM UI has drifted as features were added. Concretely:
+The Roveki 360 CRM UI has drifted as features were added. Concretely:
 
 - **Page wrappers are inconsistent** — newer pages use `<div className="space-y-6">`; older ones (Overview, Customers, Win-back) use a bare `<div>` with manual `mb-*` on each child, and a couple (dashboard) re-declare `max-w-[1600px]` that the app shell already applies.
 - **Two competing chip styles** — status pills (`lifecycleBadgeClass`, `reorderBadgeClass`) use **solid** fills (`bg-emerald-600 text-white`); the newer segment chips use **subtle tints** (`bg-violet-500/10 text-violet-700`).

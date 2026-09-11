@@ -4,7 +4,7 @@
  * changed/deleted rows); it does NOT remove rows created after the snapshot or
  * revert schema/migrations. Reads whatever DB the app is configured for.
  *
- *   pnpm db:restore:local backups/local/derma-database-full-YYYY-MM-DD_HH-MM-SS.json.gz
+ *   pnpm db:restore:local backups/local/roveki-database-full-YYYY-MM-DD_HH-MM-SS.json.gz
  */
 import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";

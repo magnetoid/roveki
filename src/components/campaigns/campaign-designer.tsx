@@ -82,7 +82,7 @@ const SAMPLE_VARS: Record<string, string> = {
   email: "alex@example.com",
   city: "London",
   country: "United Kingdom",
-  product: "Prodermis Serum",
+  product: "Roveki Serum",
 };
 
 /**

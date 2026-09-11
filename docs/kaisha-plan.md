@@ -1,7 +1,7 @@
 # Kaisha: Code Execution + Self-Learning Memory — Implementation Plan
 
 **Status:** Draft for owner approval. No code written yet.
-**Author:** Tech lead (Derma CRM)
+**Author:** Tech lead (Roveki CRM)
 **Date:** 2026-07-05
 **Scope:** Evolve the copilot into "Kaisha" with (1) sandboxed Python/JS code execution and (2) continuous self-learning memory — both plugin-gated, graceful-off, and inside our existing propose→approve culture.
 

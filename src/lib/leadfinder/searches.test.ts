@@ -30,8 +30,8 @@ const place = (id: string): PlaceResult => ({
 });
 
 test("upsert dedupes by normalized query — same query (diff casing/spacing) updates one thread", async () => {
-  await searches.upsertSearch({ query: "Derma Clinics London", minRating: null, results: [place("a")], nextPageToken: null }, 1);
-  await searches.upsertSearch({ query: "  derma   clinics   LONDON ", minRating: 4, results: [place("a"), place("b")], nextPageToken: "tok" }, 2);
+  await searches.upsertSearch({ query: "Roveki Clinics London", minRating: null, results: [place("a")], nextPageToken: null }, 1);
+  await searches.upsertSearch({ query: "  roveki   clinics   LONDON ", minRating: 4, results: [place("a"), place("b")], nextPageToken: "tok" }, 2);
   const list = await searches.listSearches();
   assert.equal(list.length, 1, "same normalized query → one row");
   assert.equal(list[0].resultCount, 2, "results replaced with the newer run");
@@ -49,5 +49,5 @@ test("results are deduped by placeId inside a single upsert", async () => {
 test("a genuinely different query creates a separate thread", async () => {
   await searches.upsertSearch({ query: "Aesthetics Manchester", minRating: null, results: [place("c")], nextPageToken: null }, 1);
   const list = await searches.listSearches();
-  assert.equal(list.length, 3); // derma london + vets leeds + aesthetics manchester
+  assert.equal(list.length, 3); // roveki london + vets leeds + aesthetics manchester
 });

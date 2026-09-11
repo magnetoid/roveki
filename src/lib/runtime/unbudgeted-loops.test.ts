@@ -168,12 +168,16 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     // hours — and it cannot be reached on the platform at all.
     inFile: "app/api/sync/route.ts",
     by: /type === "full" && process\.env\.VERCEL/,
-    why: "full re-imports are REFUSED on Vercel (api/sync/route.ts) and pushed off-platform to `pnpm backfill`; the incremental branch is modified_after-filtered and checkpointed per page via onProgress, so a kill resumes",
+    why: "full re-imports are REFUSED on Vercel (api/sync/route.ts) and pushed off-platform to `pnpm backfill`; the incremental branch is modified_after-filtered and checkpointed per page via onProgress, so a kill resumes. The refusal now also requires WooCommerce to BE configured — when it is not, this loop is never reached at all, so the bound is narrowed in the only direction that cannot reintroduce the risk",
   },
   "woo/sync.ts:syncContacts": {
-    inFile: "lib/pipeline.ts",
-    by: /type === "full" && sync\.status === "success"/,
-    why: "runs on FULL only — pipeline.ts gates it explicitly and says so: 'a second Woo pass (heavy), so it runs on full only — never on the incremental cron tick'",
+    // The bound MOVED when the pipeline stopped naming WooCommerce and started
+    // iterating the connector registry: the Woo ingest step now owns it. Same
+    // gate, same reason, new address — which is precisely what this test exists
+    // to notice.
+    inFile: "lib/connectors/connector-defs.ts",
+    by: /type === "full" && r\.status === "success"/,
+    why: "runs on FULL only — the WooCommerce connector's ingest step gates it explicitly and says so: 'a second Woo pass (heavy), so full only — never the cron tick'",
   },
   "woo/sync.ts:syncOrderDetails": {
     by: /_fields: ORDER_DETAIL_FIELDS/,

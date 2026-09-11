@@ -74,7 +74,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       <section className="rounded-xl border bg-card p-5">
         <label className={label}>Brand name</label>
         <p className={hint}>Shown in the sidebar, on the login screen and in the browser tab. Leave blank to keep the default.</p>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Prodermis CRM" className="mt-2" maxLength={80} />
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme CRM" className="mt-2" maxLength={80} />
       </section>
 
       <section className="rounded-xl border bg-card p-5">

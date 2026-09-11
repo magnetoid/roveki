@@ -1,4 +1,5 @@
 import { getTurnstileConfig, getGoogleCalendarConfig, getBranding } from "@/lib/settings";
+import { APP_NAME } from "@/lib/brand";
 import { LoginForm } from "./login-form";
 
 // Reads the (publishable) Turnstile site key per-request from the credentials
@@ -24,7 +25,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <LoginForm
       turnstileSiteKey={turnstile.configured ? turnstile.siteKey : null}
       googleEnabled={google.verified}
-      brandName={branding.brandName}
+      // Resolved here, not in the client form: APP_NAME lives in @/lib/brand,
+      // which reaches the database driver and must not cross into the browser.
+      displayName={branding.brandName || APP_NAME}
       brandLogo={branding.brandLogo}
       brandLogoDark={branding.brandLogoDark}
       initialStage={sp.mfa === "1" ? "mfa" : "password"}

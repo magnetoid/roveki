@@ -4,7 +4,7 @@ import type { ProfileSummary } from "@/lib/crm/customer-profile";
 
 export function Predictions({ s, currency }: { s: ProfileSummary; currency: string }) {
   return s.predictedClv != null || s.churnRisk != null ? (
-    <div className="dc-stagger mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <div className="dc-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <StatCard
         label="Predicted value (12m)"
         value={s.predictedClv != null ? formatCurrency(s.predictedClv, currency) : "—"}

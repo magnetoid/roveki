@@ -45,7 +45,7 @@ export interface MessageTemplate {
 export const DEFAULT_TEMPLATES: MessageTemplate[] = [
   { key: "reorder", label: "Reorder reminder", channel: "any", category: "Retention", body: "Hi {name}, it's about time to restock at {clinic}. Shall I get your usual order ready?" },
   { key: "sample", label: "Sample follow-up", channel: "any", category: "Sales", body: "Hi {name}, did you get a chance to try the sample? Happy to answer any questions." },
-  { key: "prodermis", label: "Prodermis intro", channel: "email", category: "Sales", subject: "A quick idea for {clinic}", body: "Hi {name}, I think Prodermis would be a great fit for {clinic}. Can I send over some info and a sample?" },
+  { key: "roveki", label: "Roveki intro", channel: "email", category: "Sales", subject: "A quick idea for {clinic}", body: "Hi {name}, I think Roveki would be a great fit for {clinic}. Can I send over some info and a sample?" },
   { key: "winback", label: "Lapsed / win-back", channel: "any", category: "Retention", body: "Hi {name}, we've missed you at {clinic}! Here's a little something to welcome you back." },
   { key: "vip", label: "VIP thank-you", channel: "any", category: "Relationship", body: "Hi {name}, thank you for being one of our most valued clinics. Let me know if there's anything you need." },
   { key: "training", label: "Training invite", channel: "email", category: "Relationship", subject: "Product training for {clinic}", body: "Hi {name}, we're running a product training session soon — would {clinic} like a place?" },

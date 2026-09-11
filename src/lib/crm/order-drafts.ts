@@ -546,6 +546,26 @@ export async function listDraftViews(opts?: { status?: DraftStatus }): Promise<D
   });
 }
 
+/**
+ * Which of these store orders started life as a CRM draft.
+ *
+ * There is no `created_via` value for it — an order our own plugin creates
+ * arrives tagged `rest-api` like any other integration, so provenance can only
+ * be read back through the link the draft itself holds. `order_drafts.wooOrderId`
+ * has a partial unique index over its non-null rows, so this is one index scan
+ * over the ids on the page, not a table scan.
+ */
+export async function draftOriginForOrders(orderIds: number[]): Promise<Set<number>> {
+  const ids = [...new Set(orderIds.filter((id) => Number.isInteger(id)))];
+  if (!ids.length) return new Set();
+  const db = await getDb();
+  const rows = await db
+    .select({ wooOrderId: orderDrafts.wooOrderId })
+    .from(orderDrafts)
+    .where(inArray(orderDrafts.wooOrderId, ids));
+  return new Set(rows.map((r) => r.wooOrderId).filter((v): v is number => v != null));
+}
+
 /* ------------------------- store-order reconciliation ------------------------ */
 
 /** Store statuses that mean the customer paid. Mirrors the analytics config's

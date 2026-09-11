@@ -43,12 +43,29 @@ async function storeCurrencyUncached(): Promise<string> {
 // them via this module pulls the analytics engine into the browser bundle.
 export { LIFECYCLE_STAGES, FREQUENCY_BANDS, RFM_SEGMENTS, REORDER_STATUSES } from "./constants";
 
+/**
+ * The instant the current month starts in Europe/London, as a SQL fragment.
+ *
+ * The store's calendar is the UK business calendar, so "new this month" is the
+ * London month — a bare `date_trunc('month', now())` would open the month at UTC
+ * midnight, which during BST is 01:00 London and silently drops the first hour
+ * of the 1st. Same shape as LOCAL_TODAY_START in `@/lib/crm/time-sql`, one
+ * granularity up; it lives here because both the list filter below and the chip
+ * counts in `contacts-views.ts` must cut the month at exactly the same instant.
+ */
+export const LONDON_MONTH_START = `(date_trunc('month', now() AT TIME ZONE 'Europe/London') AT TIME ZONE 'Europe/London')`;
+
 export interface CustomerFilter {
   search?: string;
   lifecycle?: string;
   band?: string;
   rfm?: string;
+  /** A stored reorder_status, or the pseudo-value "due" = overdue + due soon. */
   reorder?: string;
+  /** "month" = first paid order falls in the current London calendar month. */
+  joined?: string;
+  /** "none" = no account owner assigned; otherwise a user id. */
+  owner?: string;
   segmentId?: number;
   /** Manual tag (§13). */
   tag?: string;
@@ -97,6 +114,13 @@ export interface CustomerListRow extends CustomerMetric {
   /** Contact phone (from customer_contact billing), for click-to-call / log-call
    * straight from the list. Null when we have no number on file. */
   phone: string | null;
+  /** Clinic / business name (customer_contact.company). On a B2B store this is
+   * the account's real handle, so the list renders it as the row title with the
+   * person beneath — null falls back to the person, then the email. */
+  company: string | null;
+  /** Billing name from customer_contact — the fallback when customer_metrics has
+   * no first/last name (guest orders often carry one but not the other). */
+  contactName: string | null;
 }
 
 const SORT_COLUMNS: Record<string, AnyColumn> = {
@@ -120,13 +144,51 @@ function buildFilters(f: CustomerFilter): SQL | undefined {
         ilike(customerMetrics.email, like),
         ilike(customerMetrics.firstName, like),
         ilike(customerMetrics.lastName, like),
+        // The clinic IS the account on this store, and the row title the list
+        // renders is `customer_contact.company` — searching only the metrics
+        // table meant typing the name you can see on screen returned nothing.
+        // customer_contact is primary-keyed on customer_key, so the EXISTS is an
+        // index probe per candidate row, not a second scan.
+        sql`exists (select 1 from customer_contact cc
+                     where cc.customer_key = ${customerMetrics.customerKey}
+                       and (cc.company ilike ${like} or cc.name ilike ${like}))`,
       ),
     );
   }
   if (f.lifecycle) conds.push(eq(customerMetrics.lifecycleStage, f.lifecycle));
   if (f.band) conds.push(eq(customerMetrics.frequencyBand, f.band));
   if (f.rfm) conds.push(eq(customerMetrics.rfmSegment, f.rfm));
-  if (f.reorder) conds.push(eq(customerMetrics.reorderStatus, f.reorder));
+  if (f.reorder) {
+    // "due" is a VIEW, not a stored status: the reorder queue everything else in
+    // the app counts (briefingQueues, riskHealth) is overdue + due_soon together.
+    // The individual statuses stay addressable — ?reorder=overdue is what the
+    // home page's queue card links to.
+    conds.push(
+      f.reorder === "due"
+        ? sql`${customerMetrics.reorderStatus} in ('overdue', 'due_soon')`
+        : eq(customerMetrics.reorderStatus, f.reorder),
+    );
+  }
+  // Deliberately NOT ?lifecycle=New: that is a tenure band (new for N days AND
+  // at most 2 orders), which is a different question from "arrived this month".
+  if (f.joined === "month") conds.push(sql`${customerMetrics.firstOrderAt} >= ${sql.raw(LONDON_MONTH_START)}`);
+  if (f.owner === "none") {
+    // A missing ownership row counts as unassigned, which is why this is NOT
+    // EXISTS rather than a join on a null assignee.
+    conds.push(
+      sql`not exists (select 1 from customer_ownership o
+                       where o.customer_key = ${customerMetrics.customerKey}
+                         and o.assigned_user_id is not null)`,
+    );
+  } else if (f.owner) {
+    const ownerId = Number(f.owner);
+    if (Number.isInteger(ownerId) && ownerId > 0)
+      conds.push(
+        sql`exists (select 1 from customer_ownership o
+                     where o.customer_key = ${customerMetrics.customerKey}
+                       and o.assigned_user_id = ${ownerId})`,
+      );
+  }
   if (f.tag)
     conds.push(
       sql`exists (select 1 from customer_tags ct where ct.customer_key = ${customerMetrics.customerKey} and ct.tag = ${f.tag})`,
@@ -225,8 +287,12 @@ async function attachRowExtras(rows: CustomerMetric[], withDeals = false): Promi
           [keys],
         )
       : Promise.resolve(noDeals),
-    client.query<{ customer_key: string; phone: string | null }>(
-      `select customer_key, phone from customer_contact where customer_key = any($1::text[]) and phone is not null`,
+    // No `and phone is not null` predicate: this row also carries the clinic
+    // name the list renders as its TITLE, so filtering on the phone would have
+    // left every contact with a company but no number showing an email where
+    // their clinic name should be.
+    client.query<{ customer_key: string; phone: string | null; company: string | null; name: string | null }>(
+      `select customer_key, phone, company, name from customer_contact where customer_key = any($1::text[])`,
       [keys],
     ),
     // Most recent LOGGED call per contact. `outcome is not null` is what
@@ -245,14 +311,16 @@ async function attachRowExtras(rows: CustomerMetric[], withDeals = false): Promi
   const lastMap = new Map(lc.map((r) => [r.customer_key, r.last]));
   const stageMap = new Map(ps.map((r) => [r.customer_key, r.pipeline_stage]));
   const dealMap = new Map(dl.map((r) => [r.customer_key, { id: r.id, stage: r.stage, title: r.title }]));
-  const phoneMap = new Map(ph.map((r) => [r.customer_key, r.phone]));
+  const contactMap = new Map(ph.map((r) => [r.customer_key, r]));
   const callMap = new Map(cl.map((r) => [r.customer_key, { outcome: r.outcome, at: r.at }]));
   return rows.map((r) => ({
     ...r,
     lastContactedAt: lastMap.get(r.customerKey) ?? null,
     pipelineStage: stageMap.get(r.customerKey) ?? null,
     openDeal: dealMap.get(r.customerKey) ?? null,
-    phone: phoneMap.get(r.customerKey) ?? null,
+    phone: contactMap.get(r.customerKey)?.phone ?? null,
+    company: contactMap.get(r.customerKey)?.company ?? null,
+    contactName: contactMap.get(r.customerKey)?.name ?? null,
     lastCall: callMap.get(r.customerKey) ?? null,
   }));
 }

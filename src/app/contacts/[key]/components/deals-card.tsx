@@ -16,7 +16,7 @@ export function DealsCard({
   currency: string;
 }) {
   return dealsOn ? (
-    <Card id="deals" className="mt-4 scroll-mt-20">
+    <Card id="deals" className="scroll-mt-20">
       <CardContent className="pt-6">
         <DealsPanel customerKey={customerKey} deals={deals} currency={currency} />
       </CardContent>

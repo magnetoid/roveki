@@ -5,20 +5,45 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignInWithGoogle } from "@/components/sign-in-with-google";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  AUTH_CTA,
+  AUTH_FIELD,
+  AUTH_LINK,
+  AuthCard,
+  AuthDivider,
+  AuthError,
+  AuthField,
+} from "@/components/auth/auth-card";
+import { CodeInput } from "@/components/auth/code-input";
+import { cn } from "@/lib/utils";
 import { TurnstileWidget } from "./turnstile-widget";
+import {
+  canSubmitCode,
+  forgotStageCopy,
+  mfaFooterCopy,
+  mfaStageCopy,
+  passwordStageCopy,
+  type CodeMode,
+  type MfaReason,
+} from "./login-copy";
 
+/**
+ * The sign-in card — one card at a time, three stages deep.
+ *
+ * The artboard draws two cards side by side; they are two STATES of this one
+ * screen (password, then two-factor), not two panes. The third stage, forgot
+ * password, is drawn only as a link but is kept in place: it is the sole caller
+ * of POST /api/auth/forgot and the only way into /reset-password.
+ *
+ * Every sentence on the card comes from ./login-copy, which is unit-tested —
+ * the reset acknowledgement in particular must stay non-enumerating, and the
+ * "this workspace requires…" clause must only be said when the server told us
+ * the policy (not the account's own enrolment) forced the step.
+ */
 export function LoginForm({
   turnstileSiteKey,
   googleEnabled = false,
-  brandName = null,
+  displayName,
   brandLogo = null,
   brandLogoDark = null,
   initialStage = "password",
@@ -27,11 +52,14 @@ export function LoginForm({
   turnstileSiteKey: string | null;
   /** The workspace Google OAuth app is verified working — show "Sign in with Google". */
   googleEnabled?: boolean;
-  /** White-label name + logo for the login screen. */
-  brandName?: string | null;
+  /** White-label brand name, already resolved against APP_NAME on the server.
+   *  Resolved there because `@/lib/brand` reaches the database driver, which
+   *  must never be pulled into this client bundle. */
+  displayName: string;
   brandLogo?: string | null;
   brandLogoDark?: string | null;
-  /** Start on the MFA step (Google sign-in redirects here with ?mfa=1 for enrolled users). */
+  /** Start on the MFA step (Google sign-in and a completed password reset both
+   *  redirect here with ?mfa=1 for enrolled users). */
   initialStage?: "password" | "mfa";
   initialError?: string | null;
 }) {
@@ -40,6 +68,13 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
+  // Which credential the two-factor step is collecting. Recovery codes are
+  // redeemed by the SAME endpoint, so this changes the field's shape, not the
+  // destination.
+  const [codeMode, setCodeMode] = useState<CodeMode>("otp");
+  // Why the two-factor step appeared, as reported by POST /api/auth/login.
+  // Stays null when we arrived by redirect, and the copy then omits the clause.
+  const [mfaReason, setMfaReason] = useState<MfaReason>(null);
   const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
@@ -55,6 +90,8 @@ export function LoginForm({
     setWidgetNonce((n) => n + 1);
   }, []);
 
+  const brand = { name: displayName, logo: brandLogo, logoDark: brandLogoDark };
+
   // Read the post-login target from the URL written by the proxy. Only allow
   // same-origin absolute paths — reject protocol-relative ("//evil.com") and
   // backslash forms that would otherwise navigate off-site after sign-in.
@@ -63,6 +100,14 @@ export function LoginForm({
     const safeNext = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
     router.replace(safeNext);
     router.refresh();
+  }
+
+  function backToSignIn() {
+    setStage("password");
+    setError(null);
+    setCode("");
+    setCodeMode("otp");
+    setForgotSent(false);
   }
 
   async function onPassword(e: React.FormEvent) {
@@ -75,7 +120,11 @@ export function LoginForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, turnstileToken }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; mfaRequired?: boolean };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        mfaRequired?: boolean;
+        mfaReason?: string;
+      };
       if (!res.ok) {
         setError(data.error ?? "Sign in failed.");
         setLoading(false);
@@ -86,6 +135,8 @@ export function LoginForm({
       if (data.mfaRequired) {
         setStage("mfa");
         setCode("");
+        setCodeMode("otp");
+        setMfaReason(data.mfaReason === "policy" || data.mfaReason === "account" ? data.mfaReason : null);
         setLoading(false);
         return;
       }
@@ -122,15 +173,16 @@ export function LoginForm({
     }
   }
 
-  async function onMfa(e: React.FormEvent) {
-    e.preventDefault();
+  /** Shared by the Verify button and by the sixth box filling itself. */
+  async function submitMfa(value: string) {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/auth/mfa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code: value.trim() }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -145,149 +197,165 @@ export function LoginForm({
     }
   }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          {brandLogo ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-              <img src={brandLogo} alt="" className="mb-1 h-8 w-auto dark:hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-              <img src={brandLogoDark ?? brandLogo} alt="" className="mb-1 hidden h-8 w-auto dark:block" />
-            </>
-          ) : null}
-          <CardTitle className="text-xl">{brandName || "Roveki CRM"}</CardTitle>
-          <CardDescription>
-            {stage === "password"
-              ? "Sign in to your workspace."
-              : stage === "forgot"
-                ? "Reset your password by email."
-                : "Enter the code from your authenticator app."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {stage === "password" ? (
-            <>
-              <form onSubmit={onPassword} className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              </div>
-              {turnstileSiteKey ? (
-                <TurnstileWidget key={widgetNonce} siteKey={turnstileSiteKey} onToken={onToken} onError={resetTurnstile} />
-              ) : null}
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
-              <Button type="submit" disabled={loading || (needsTurnstile && !turnstileToken)} className="w-full">
-                {loading ? "Signing in…" : "Sign in"}
-              </Button>
-              </form>
+  if (stage === "mfa") {
+    const copy = mfaStageCopy({ reason: mfaReason, mode: codeMode });
+    const footer = mfaFooterCopy(codeMode);
+    return (
+      <AuthCard
+        brand={brand}
+        title={copy.title}
+        description={copy.description}
+        footer={
+          <>
+            <p>
+              {footer.prompt}{" "}
               <button
                 type="button"
                 onClick={() => {
-                  setStage("forgot");
-                  setError(null);
-                  setForgotSent(false);
-                }}
-                className="mt-3 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-              >
-                Forgot your password?
-              </button>
-              {googleEnabled ? (
-                <>
-                  <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-                  </div>
-                  <SignInWithGoogle href="/api/auth/google/start" className="w-full" />
-                </>
-              ) : null}
-            </>
-          ) : stage === "forgot" ? (
-            forgotSent ? (
-              <div className="grid gap-4">
-                <p className="text-sm text-muted-foreground">
-                  If an account exists for that email, we&apos;ve sent a link to reset your password. It expires in 1 hour.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStage("password");
-                    setError(null);
-                  }}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  Back to sign in
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={onForgot} className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="forgot-email">Email</Label>
-                  <Input
-                    id="forgot-email"
-                    type="email"
-                    autoComplete="username"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoFocus
-                    required
-                  />
-                </div>
-                {error ? <p className="text-sm text-destructive">{error}</p> : null}
-                <Button type="submit" disabled={loading || !email} className="w-full">
-                  {loading ? "Sending…" : "Email me a reset link"}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStage("password");
-                    setError(null);
-                  }}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  Back to sign in
-                </button>
-              </form>
-            )
-          ) : (
-            <form onSubmit={onMfa} className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="code">Verification code</Label>
-                <Input
-                  id="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="123456"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  autoFocus
-                  required
-                />
-                <p className="text-xs text-muted-foreground">Lost your device? Enter one of your recovery codes.</p>
-              </div>
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
-              <Button type="submit" disabled={loading || code.length < 6} className="w-full">
-                {loading ? "Verifying…" : "Verify"}
-              </Button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStage("password");
-                  setError(null);
+                  // Same endpoint, different credential — nothing navigates.
+                  setCodeMode((m) => (m === "otp" ? "recovery" : "otp"));
                   setCode("");
+                  setError(null);
                 }}
-                className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="text-foreground underline underline-offset-2 hover:no-underline"
               >
-                Back to sign in
+                {footer.action}
               </button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+            </p>
+            {/* The artboard drops this. Without it, anyone who mistyped their
+                email is stranded on a card that cannot help them. */}
+            <button type="button" onClick={backToSignIn} className={cn(AUTH_LINK, "mt-2 inline-block")}>
+              Back to sign in
+            </button>
+          </>
+        }
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitMfa(code);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <CodeInput
+            id="code"
+            mode={codeMode}
+            value={code}
+            onChange={setCode}
+            onComplete={(v) => void submitMfa(v)}
+            disabled={loading}
+            autoFocus
+            aria-label={codeMode === "recovery" ? "Recovery code" : "Six-digit verification code"}
+          />
+          <AuthError>{error}</AuthError>
+          <Button type="submit" disabled={loading || !canSubmitCode(code, codeMode)} className={AUTH_CTA}>
+            {loading ? "Verifying…" : "Verify"}
+          </Button>
+        </form>
+      </AuthCard>
+    );
+  }
+
+  if (stage === "forgot") {
+    const copy = forgotStageCopy(forgotSent);
+    return (
+      <AuthCard
+        brand={brand}
+        title={copy.title}
+        description={copy.description}
+        footer={
+          <button type="button" onClick={backToSignIn} className={AUTH_LINK}>
+            Back to sign in
+          </button>
+        }
+      >
+        {forgotSent ? null : (
+          <form onSubmit={onForgot} className="flex flex-col gap-2.5">
+            <AuthField id="forgot-email" label="Email">
+              <Input
+                id="forgot-email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoFocus
+                required
+                className={AUTH_FIELD}
+              />
+            </AuthField>
+            <AuthError>{error}</AuthError>
+            <Button type="submit" disabled={loading || !email} className={AUTH_CTA}>
+              {loading ? "Sending…" : "Email me a reset link"}
+            </Button>
+          </form>
+        )}
+      </AuthCard>
+    );
+  }
+
+  const copy = passwordStageCopy();
+  return (
+    <AuthCard
+      brand={brand}
+      title={copy.title}
+      description={copy.description}
+      footer={
+        <button
+          type="button"
+          onClick={() => {
+            setStage("forgot");
+            setError(null);
+            setForgotSent(false);
+          }}
+          className={AUTH_LINK}
+        >
+          Forgot password?
+        </button>
+      }
+    >
+      <form onSubmit={onPassword} className="flex flex-col gap-2.5">
+        <AuthField id="email" label="Email">
+          <Input
+            id="email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoFocus
+            required
+            className={AUTH_FIELD}
+          />
+        </AuthField>
+        <AuthField id="password" label="Password">
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className={AUTH_FIELD}
+          />
+        </AuthField>
+        {/* Only rendered when Turnstile is actually configured. The artboard's
+            dashed "appears when configured" box is an annotation, not UI — and
+            `configured` also needs a production target, so it is legitimately
+            absent in dev and preview. The nonce key forces a fresh, single-use
+            token after a failed attempt. */}
+        {turnstileSiteKey ? (
+          <TurnstileWidget key={widgetNonce} siteKey={turnstileSiteKey} onToken={onToken} onError={resetTurnstile} />
+        ) : null}
+        <AuthError>{error}</AuthError>
+        <Button type="submit" disabled={loading || (needsTurnstile && !turnstileToken)} className={AUTH_CTA}>
+          {loading ? "Signing in…" : "Continue"}
+        </Button>
+      </form>
+      {googleEnabled ? (
+        <div className="mt-2.5 flex flex-col gap-2.5">
+          <AuthDivider />
+          <SignInWithGoogle href="/api/auth/google/start" className="w-full rounded-[7px]" />
+        </div>
+      ) : null}
+    </AuthCard>
   );
 }

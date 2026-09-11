@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-29
 **Status:** Approved (design); pending spec review → implementation plan
-**Source:** "Derma Direct — Customer 360 CRM Developer Brief" (25 sections)
+**Source:** "Roveki — Customer 360 CRM Developer Brief" (25 sections)
 
 ## Problem & goal
 

@@ -1,4 +1,4 @@
-# Formal Bug Analysis Report: derma CRM
+# Formal Bug Analysis Report: Roveki CRM
 
 ## Static & Dynamic Analysis — 2026-07-05
 
@@ -49,7 +49,7 @@ Low:      2
 | 14 | **MEDIUM** | GTasks Sync | `src/app/api/connectors/gtasks/sync/route.ts` | 22 | Same — silent failure to write `tasksSyncError` to DB |
 | 15 | **MEDIUM** | Export routes | 5 files in `src/app/api/*/export/` | — | Uncaught DB errors re-thrown → generic 500 instead of JSON response |
 | 16 | **MEDIUM** | Backup | `src/lib/backup/drive.ts` | 160 | Silent failure to delete probe files → orphan Drive files accumulate |
-| 17 | **LOW** | Push VAPID | `src/lib/push/index.ts` | 28 | Hardcoded `mailto:info@dermadirect.co.uk` fallback — wrong domain for non-prod |
+| 17 | **LOW** | Push VAPID | `src/lib/push/index.ts` | 28 | Hardcoded `mailto:info@roveki.co.uk` fallback — wrong domain for non-prod |
 | 18 | **LOW** | SuperForm | `src/components/admin/superpayments-plugin-form.tsx` | 85 | `d.mode` accessed without optional chaining — shows `undefined` if API omits field |
 
 ---
@@ -212,7 +212,7 @@ Low:      2
 
 ### Bug #17 — Hardcoded VAPID Fallback Email
 - **File:** `src/lib/push/index.ts`, line 28
-- **Root cause:** `"mailto:info@dermadirect.co.uk"` is embedded as a VAPID subject fallback. Non-production deployments (staging, dev) silently send pushes attributed to this domain.
+- **Root cause:** `"mailto:info@roveki.co.uk"` is embedded as a VAPID subject fallback. Non-production deployments (staging, dev) silently send pushes attributed to this domain.
 - **Impact:** Pushes from staging appear to come from the production domain.
 - **Remediation:** Use `vapidSubject` from credentials/config instead, or derive from `APP_URL`.
 

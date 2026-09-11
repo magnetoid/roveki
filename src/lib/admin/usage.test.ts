@@ -72,3 +72,24 @@ test("getUsageOverview counts active users, events, top actions and per-user act
   assert.equal(bob.events30d, 1);
   assert.ok(ann.lastActive && bob.lastActive, "last-active timestamps present");
 });
+
+test("each daily point carries a machine-readable London day alongside its axis label", async () => {
+  await db.insert(schema.users).values([
+    { id: 1, email: "a@x.com", emailNormalized: "a@x.com", passwordHash: "x", name: "Ann", role: "admin", active: true },
+  ]);
+  await db.insert(schema.auditLog).values([
+    { userId: 1, action: "note.create", createdAt: ago(1_000) },
+    { userId: 1, action: "note.create", createdAt: ago(3 * DAY) },
+  ]);
+
+  const { daily } = await getUsageOverview();
+  assert.equal(daily.length, 2, "two distinct London days");
+
+  for (const p of daily) {
+    // `x` is for the chart axis; `iso` is what the usage narration reasons over
+    // to decide which points are weekends. Re-parsing "Aug 09" would be guessing.
+    assert.match(p.iso, /^\d{4}-\d{2}-\d{2}$/, "iso is a YYYY-MM-DD London day");
+    assert.ok(!Number.isNaN(Date.parse(`${p.iso}T12:00:00Z`)), "iso parses as a date");
+  }
+  assert.ok(daily[0].iso < daily[1].iso, "points stay in chronological order");
+});

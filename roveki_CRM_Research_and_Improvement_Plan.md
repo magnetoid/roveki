@@ -1,16 +1,16 @@
-# Derma CRM: Strategic Research & Improvement Framework (2024-2026)
+# Roveki CRM: Strategic Research & Improvement Framework (2024-2026)
 
 ## 1. Executive Summary
 
-This document presents a comprehensive audit of the **derma CRM** platform alongside a data-driven framework for targeted improvements. Originally architected as an internal B2B Customer 360 CRM for a skincare/aesthetics supplier, the platform has developed robust capabilities in omnichannel marketing, margin analytics, and segmentation. However, as industry demands converge on clinical utility and patient-centric care, there is a strategic imperative to bridge the gap between B2B account management and clinical dermatology practice management. 
+This document presents a comprehensive audit of the **Roveki CRM** platform alongside a data-driven framework for targeted improvements. Originally architected as an internal B2B Customer 360 CRM for a skincare/aesthetics supplier, the platform has developed robust capabilities in omnichannel marketing, margin analytics, and segmentation. However, as industry demands converge on clinical utility and patient-centric care, there is a strategic imperative to bridge the gap between B2B account management and clinical dermatology practice management. 
 
-By analyzing the latest 2024-2025 industry trends—such as AI-powered diagnostics, conversational EHRs, and integrated telehealth—this report outlines a prioritized roadmap to transform derma CRM into a comprehensive, clinical-ready platform that drives patient retention, operational efficiency, and modernized clinical care.
+By analyzing the latest 2024-2025 industry trends—such as AI-powered diagnostics, conversational EHRs, and integrated telehealth—this report outlines a prioritized roadmap to transform Roveki CRM into a comprehensive, clinical-ready platform that drives patient retention, operational efficiency, and modernized clinical care.
 
 ---
 
-## 2. Current derma CRM Feature Audit
+## 2. Current Roveki CRM Feature Audit
 
-A full audit of the existing codebase (Next.js 16, Drizzle ORM, Postgres) reveals the current state of derma CRM across the requested functional categories.
+A full audit of the existing codebase (Next.js 16, Drizzle ORM, Postgres) reveals the current state of Roveki CRM across the requested functional categories.
 
 ### 2.1 Clinical Practice Management
 - **Current State**: Limited. The platform maintains a `clinic-panel.tsx` and tracks customer (clinic) interactions, notes, and tasks. 
@@ -57,14 +57,14 @@ Based on recent industry analyses from sources including *EasyClinic*, *Healthca
 
 ## 4. Gap Assessment & Feature Matrix
 
-The following matrix compares derma CRM's current capabilities against top dermatology-specific CRMs (e.g., ModMed, Nextech, EZDERM, Pabau).
+The following matrix compares Roveki CRM's current capabilities against top dermatology-specific CRMs (e.g., ModMed, Nextech, EZDERM, Pabau).
 
-| Feature Category | Derma CRM Current Capability | Top Competitor Benchmark | Identified Gap |
+| Feature Category | Roveki CRM Current Capability | Top Competitor Benchmark | Identified Gap |
 | :--- | :--- | :--- | :--- |
 | **Clinical Documentation** | Basic Notes & Tasks | AI Ambient Scribes, 3D Body Maps | **Critical** |
 | **Diagnostic Imaging** | Blob Document Uploads | Multi-spectral imaging, AI Risk Assessment | **Critical** |
 | **Patient Engagement** | Inbox, AI Drafts, Winback | Patient Portals, Telehealth | **High** |
-| **Marketing & Segments** | Cohorts, Omnisend, Custom Tags | Local Patient Reactivation | **Low** (Derma leads in B2B) |
+| **Marketing & Segments** | Cohorts, Omnisend, Custom Tags | Local Patient Reactivation | **Low** (Roveki leads in B2B) |
 | **Analytics & Reporting** | Margins, Activity Heatmaps | Clinical Outcome Tracking | **Medium** |
 | **Billing & Insurance** | WooCommerce Read-Only | Claim Scrubbing, RCM | **Critical** |
 
@@ -134,9 +134,9 @@ Low Impact   | [7] Advanced SEO Marketing   | [8] Custom Consents
 
 ## 7. Conclusion
 
-The derma CRM platform currently possesses a world-class foundation in analytics, omnichannel marketing, and workflow automation, successfully driving B2B retention and sales follow-ups. However, to capture the broader dermatology practice management market, the platform must evolve from a sales-centric Customer 360 tool into a clinical-first ecosystem. 
+The Roveki CRM platform currently possesses a world-class foundation in analytics, omnichannel marketing, and workflow automation, successfully driving B2B retention and sales follow-ups. However, to capture the broader dermatology practice management market, the platform must evolve from a sales-centric Customer 360 tool into a clinical-first ecosystem. 
 
-By strategically investing in AI-driven clinical documentation, diagnostic imaging, and robust RCM capabilities—as validated by 2024-2025 industry trends—derma CRM can transform into a comprehensive, next-generation practice management solution that meets the real-world operational needs of modern dermatologists.
+By strategically investing in AI-driven clinical documentation, diagnostic imaging, and robust RCM capabilities—as validated by 2024-2025 industry trends—Roveki CRM can transform into a comprehensive, next-generation practice management solution that meets the real-world operational needs of modern dermatologists.
 
 ---
 *Sources Cited:*

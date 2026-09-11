@@ -1,12 +1,12 @@
-# Derma Product Feature Analysis And Improvement Strategy
+# Roveki Product Feature Analysis And Improvement Strategy
 
 **Date:** 2026-06-26  
-**Product:** Derma CRM  
+**Product:** Roveki CRM  
 **Prepared for:** Internal product, engineering, and operations stakeholders
 
 ## Executive Summary
 
-Derma already has a strong product foundation: a differentiated analytics engine, a usable Customer 360 workflow, operational dashboards for sales and support, segmentation and activation tooling, and a credible first-generation messaging and AI assistant layer. The product is strongest when it converts commerce and engagement data into prioritized operator actions such as reorder follow-up, VIP risk intervention, win-back outreach, and segment activation.
+Roveki already has a strong product foundation: a differentiated analytics engine, a usable Customer 360 workflow, operational dashboards for sales and support, segmentation and activation tooling, and a credible first-generation messaging and AI assistant layer. The product is strongest when it converts commerce and engagement data into prioritized operator actions such as reorder follow-up, VIP risk intervention, win-back outreach, and segment activation.
 
 The main opportunity is not to add more surface area indiscriminately. It is to reduce setup friction, close action loops, unify fragmented workflows, and evolve the current analytics-heavy CRM into a more operationally complete system. Across the current product, three themes recur:
 
@@ -94,7 +94,7 @@ The Customer 360 is the product center of gravity. It consolidates contact and c
 - Customer list exposes spend, orders, lifecycle, recency, RFM, health score, predicted next order, and reorder status.
 - The profile page surfaces profitability and margin when costs are available.
 - Opportunity prompts and reorder cadence are already operationalized as account-level guidance.
-- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/customers/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/customers/[key]/page.tsx)
+- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/customers/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/customers/[key]/page.tsx)
 
 ### User Feedback Signals And Pain Points
 
@@ -184,7 +184,7 @@ The operational dashboard provides triage for assigned customers, open and overd
 - Dashboard metrics include assigned customers, open tasks, overdue tasks, reorder opportunities, and at-risk VIPs.
 - Pipeline includes weighted forecast framing and deal stages.
 - Empty states are handled across dashboard queues, which suggests an explicit focus on operational readiness.
-- Evidence: [dashboard.ts](file:///Users/magnetoid/Documents/trae_projects/derma/src/lib/crm/dashboard.ts), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/dashboard/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/pipeline/page.tsx)
+- Evidence: [dashboard.ts](file:///Users/magnetoid/Documents/trae_projects/roveki/src/lib/crm/dashboard.ts), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/dashboard/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/pipeline/page.tsx)
 
 ### User Feedback Signals And Pain Points
 
@@ -260,14 +260,14 @@ The operational dashboard provides triage for assigned customers, open and overd
 
 ### Current Functionality
 
-Derma supports a unified inbox across email, SMS, WhatsApp, and Telegram, plus a separate live chat area for widget-driven conversations. Users can compose outbound messages, use templates, and respond in channel context. The system also supports inbound configuration via webhooks and IMAP.
+Roveki supports a unified inbox across email, SMS, WhatsApp, and Telegram, plus a separate live chat area for widget-driven conversations. Users can compose outbound messages, use templates, and respond in channel context. The system also supports inbound configuration via webhooks and IMAP.
 
 ### Current Metrics And Performance Signals
 
 - Connection validation includes latency.
 - Push and some channel send paths expose sent, failed, and subscriber-linked counts.
 - Delivery status is tracked for supported channels.
-- Evidence: [composer.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/components/inbox/composer.tsx), [index.ts](file:///Users/magnetoid/Documents/trae_projects/derma/src/lib/messaging/index.ts), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/inbox/page.tsx)
+- Evidence: [composer.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/components/inbox/composer.tsx), [index.ts](file:///Users/magnetoid/Documents/trae_projects/roveki/src/lib/messaging/index.ts), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/inbox/page.tsx)
 
 ### User Feedback Signals And Pain Points
 
@@ -426,14 +426,14 @@ Segments can be built, installed, previewed, exported, and pushed to Omnisend. S
 
 ### Current Functionality
 
-Analytics is one of Derma’s strongest areas. The product provides Store Pulse, deep-dive analytics, cohorts, customer/product insights, reorder cadence, margin and profitability views, website analytics, and a wide set of visual components. Importantly, the product has already responded to an identified need to explain widgets, not just render them.
+Analytics is one of Roveki’s strongest areas. The product provides Store Pulse, deep-dive analytics, cohorts, customer/product insights, reorder cadence, margin and profitability views, website analytics, and a wide set of visual components. Importantly, the product has already responded to an identified need to explain widgets, not just render them.
 
 ### Current Metrics And Performance Signals
 
 - Pulse covers KPIs, trends, VIP risk, revenue, orders, channels, and recent activity.
 - Deep dive includes retention, acquisition, cadence, AOV, product/brand performance, funnel, top customers, and RFM.
 - Website analytics includes events, visitors, identified rate, top pages, product views, and funnel conversion.
-- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/analytics/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/analytics/website/page.tsx)
+- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/analytics/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/analytics/website/page.tsx)
 
 ### User Feedback Signals And Pain Points
 
@@ -513,7 +513,7 @@ Analytics is one of Derma’s strongest areas. The product provides Store Pulse,
 
 ### Current Functionality
 
-Derma supports tracking snippet installation, event capture, identified visitor analytics, popup management, and web push setup with subscriber reporting and sends. This creates a meaningful on-site engagement layer for a CRM-centered product.
+Roveki supports tracking snippet installation, event capture, identified visitor analytics, popup management, and web push setup with subscriber reporting and sends. This creates a meaningful on-site engagement layer for a CRM-centered product.
 
 ### Current Metrics And Performance Signals
 
@@ -688,7 +688,7 @@ The platform includes user and role management, account settings, audit log, cre
 - Connection validation exposes latency and status.
 - Admin/system pages surface usage and recent runs.
 - Audit log provides searchable action history.
-- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/settings/audit/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/admin/system/page.tsx), [index.ts](file:///Users/magnetoid/Documents/trae_projects/derma/src/lib/connections/index.ts)
+- Evidence: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/settings/audit/page.tsx), [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/admin/system/page.tsx), [index.ts](file:///Users/magnetoid/Documents/trae_projects/roveki/src/lib/connections/index.ts)
 
 ### User Feedback Signals And Pain Points
 
@@ -765,7 +765,7 @@ The platform includes user and role management, account settings, audit log, cre
 
 ### Competitor Pattern Matrix
 
-| Capability Pattern | Derma Today | Category Leaders | Gap |
+| Capability Pattern | Roveki Today | Category Leaders | Gap |
 | --- | --- | --- | --- |
 | Action-oriented AI | Suggests notes/tasks/tags with approval | Embedded agents that classify, act, resolve, and orchestrate | Medium-High |
 | Unified conversation model | Strong inbox plus live chat, but fragmented push and some channel inconsistency | Unified cross-channel history and action workflows | Medium |
@@ -776,7 +776,7 @@ The platform includes user and role management, account settings, audit log, cre
 | Setup and diagnostics UX | Functional but admin-heavy | Guided setup, health centers, proactive diagnostics | High |
 | Mobile and field readiness | Minimal | Offline-first, low-tap, AI-assisted field workflows | High |
 
-### What Derma Already Does Well
+### What Roveki Already Does Well
 
 - Rich, differentiated analytics tied to real account workflows
 - Strong Customer 360 orientation
@@ -924,33 +924,33 @@ gantt
 
 ## Conclusion
 
-Derma is already a serious internal product with a differentiated core. Its advantage is not generic CRM coverage. Its advantage is the combination of commerce intelligence, lifecycle visibility, and action-oriented account management. The next stage of product maturity should focus on making that advantage easier to activate, more closed-loop in execution, and more resilient across roles, channels, and configurations.
+Roveki is already a serious internal product with a differentiated core. Its advantage is not generic CRM coverage. Its advantage is the combination of commerce intelligence, lifecycle visibility, and action-oriented account management. The next stage of product maturity should focus on making that advantage easier to activate, more closed-loop in execution, and more resilient across roles, channels, and configurations.
 
-The most important near-term move is to reduce friction and unify action. The most important strategic move is to prepare Derma for governed automation, self-service workflows, and mobile execution. If the team executes those two moves well, the product can become materially more professional, faster to adopt, and more aligned with 2026 market expectations without losing its current strengths.
+The most important near-term move is to reduce friction and unify action. The most important strategic move is to prepare Roveki for governed automation, self-service workflows, and mobile execution. If the team executes those two moves well, the product can become materially more professional, faster to adopt, and more aligned with 2026 market expectations without losing its current strengths.
 
 ## Appendix A: Internal Evidence References
 
-- Product charter: [charter.md](file:///Users/magnetoid/Documents/trae_projects/derma/.torsor/charter.md)
-- North-star goals: [0002-crm-north-star-the-five-customer-outcome-goals.md](file:///Users/magnetoid/Documents/trae_projects/derma/.torsor/architecture/decisions/0002-crm-north-star-the-five-customer-outcome-goals.md)
-- Customer 360 strategy: [0004-customer-360-profile-is-the-product-s-center-of-gravity.md](file:///Users/magnetoid/Documents/trae_projects/derma/.torsor/architecture/decisions/0004-customer-360-profile-is-the-product-s-center-of-gravity.md)
-- Next best action strategy: [0009-surface-the-next-best-action-not-just-data.md](file:///Users/magnetoid/Documents/trae_projects/derma/.torsor/architecture/decisions/0009-surface-the-next-best-action-not-just-data.md)
-- Analytics explainability: [0011-every-analytics-widget-must-explain-itself.md](file:///Users/magnetoid/Documents/trae_projects/derma/.torsor/architecture/decisions/0011-every-analytics-widget-must-explain-itself.md)
-- Product overview: [README.md](file:///Users/magnetoid/Documents/trae_projects/derma/README.md)
-- Store Pulse: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/page.tsx)
-- Deep-dive analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/analytics/page.tsx)
-- Website analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/analytics/website/page.tsx)
-- Dashboard: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/dashboard/page.tsx)
-- Customers list: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/customers/page.tsx)
-- Customer 360: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/customers/[key]/page.tsx)
-- Inbox: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/inbox/page.tsx)
-- Live chat: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/chat/page.tsx)
-- Pipeline: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/pipeline/page.tsx)
-- Segments: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/segments/page.tsx)
-- Segment detail: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/segments/[id]/page.tsx)
-- Product analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/products/page.tsx)
-- Product detail: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/products/[id]/page.tsx)
-- Copilot: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/copilot/page.tsx)
-- Connections and settings: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/derma/src/app/settings/connections/page.tsx)
+- Product charter: [charter.md](file:///Users/magnetoid/Documents/trae_projects/roveki/.torsor/charter.md)
+- North-star goals: [0002-crm-north-star-the-five-customer-outcome-goals.md](file:///Users/magnetoid/Documents/trae_projects/roveki/.torsor/architecture/decisions/0002-crm-north-star-the-five-customer-outcome-goals.md)
+- Customer 360 strategy: [0004-customer-360-profile-is-the-product-s-center-of-gravity.md](file:///Users/magnetoid/Documents/trae_projects/roveki/.torsor/architecture/decisions/0004-customer-360-profile-is-the-product-s-center-of-gravity.md)
+- Next best action strategy: [0009-surface-the-next-best-action-not-just-data.md](file:///Users/magnetoid/Documents/trae_projects/roveki/.torsor/architecture/decisions/0009-surface-the-next-best-action-not-just-data.md)
+- Analytics explainability: [0011-every-analytics-widget-must-explain-itself.md](file:///Users/magnetoid/Documents/trae_projects/roveki/.torsor/architecture/decisions/0011-every-analytics-widget-must-explain-itself.md)
+- Product overview: [README.md](file:///Users/magnetoid/Documents/trae_projects/roveki/README.md)
+- Store Pulse: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/page.tsx)
+- Deep-dive analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/analytics/page.tsx)
+- Website analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/analytics/website/page.tsx)
+- Dashboard: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/dashboard/page.tsx)
+- Customers list: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/customers/page.tsx)
+- Customer 360: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/customers/[key]/page.tsx)
+- Inbox: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/inbox/page.tsx)
+- Live chat: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/chat/page.tsx)
+- Pipeline: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/pipeline/page.tsx)
+- Segments: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/segments/page.tsx)
+- Segment detail: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/segments/[id]/page.tsx)
+- Product analytics: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/products/page.tsx)
+- Product detail: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/products/[id]/page.tsx)
+- Copilot: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/copilot/page.tsx)
+- Connections and settings: [page.tsx](file:///Users/magnetoid/Documents/trae_projects/roveki/src/app/settings/connections/page.tsx)
 
 ## Appendix B: External Research Sources
 

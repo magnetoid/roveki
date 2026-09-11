@@ -28,10 +28,23 @@ export interface StepStat {
   stepIndex: number;
   /** Canvas node id this step compiled from (null for linear-only automations). */
   nodeId: string | null;
+  /** Every action row this step has ever produced, whatever became of it —
+   * the denominator the per-node counters read as "drafted". */
+  drafted: number;
   sent: number;
   failed: number;
   skipped: number;
   pendingApproval: number;
+  /** Drafts a PERSON approved. `claimed_at` is stamped only by approveAction,
+   * so engine auto-sends (which leave it null) are cleanly excluded. */
+  approved: number;
+  /** Drafts a person skipped by hand. Engine suppressions also land on
+   * 'skipped' with approved_by set (the approval path re-checks consent), but
+   * they carry payload.reason — so a rejection is a skip with no reason. */
+  rejected: number;
+  /** Median seconds a draft waited for a person, or null when none has been
+   * claimed. Auto-sent rows have no claim and are excluded, not counted as 0. */
+  medianApprovalSeconds: number | null;
   /** Enrollments currently parked on this step (waiting or blocked). */
   waitingHere: number;
   /** Split steps only: how many rolled each branch. */
@@ -64,12 +77,31 @@ export async function getStepStats(automationId: number): Promise<AutomationStep
   const client = getClient();
   const [automation, actions, parked, engagement, totals] = await Promise.all([
     getAutomation(automationId),
-    client.query<{ stepIndex: number; sent: number; failed: number; skipped: number; pendingApproval: number; branchA: number; branchB: number }>(
+    client.query<{
+      stepIndex: number;
+      drafted: number;
+      sent: number;
+      failed: number;
+      skipped: number;
+      pendingApproval: number;
+      approved: number;
+      rejected: number;
+      medianApprovalSeconds: number | null;
+      branchA: number;
+      branchB: number;
+    }>(
       `select step_index as "stepIndex",
+              count(*) filter (where kind <> 'split')::int as drafted,
               count(*) filter (where status = 'sent' and kind <> 'split')::int as sent,
               count(*) filter (where status = 'failed')::int as failed,
               count(*) filter (where status = 'skipped')::int as skipped,
               count(*) filter (where status = 'pending_approval')::int as "pendingApproval",
+              count(*) filter (where claimed_at is not null)::int as approved,
+              count(*) filter (where status = 'skipped' and approved_by is not null
+                                 and payload->>'reason' is null)::int as rejected,
+              (percentile_cont(0.5) within group (order by extract(epoch from (claimed_at - created_at)))
+                 filter (where claimed_at is not null and created_at is not null))::float8
+                as "medianApprovalSeconds",
               count(*) filter (where kind = 'split' and payload->>'branch' = 'a')::int as "branchA",
               count(*) filter (where kind = 'split' and payload->>'branch' = 'b')::int as "branchB"
          from automation_actions
@@ -118,10 +150,16 @@ export async function getStepStats(automationId: number): Promise<AutomationStep
     return {
       stepIndex: i,
       nodeId: order[i] ?? null,
+      drafted: a?.drafted ?? 0,
       sent: a?.sent ?? 0,
       failed: a?.failed ?? 0,
       skipped: a?.skipped ?? 0,
       pendingApproval: a?.pendingApproval ?? 0,
+      approved: a?.approved ?? 0,
+      rejected: a?.rejected ?? 0,
+      // A numeric coming back as a string (pg's default for numeric) would
+      // silently become NaN downstream — coerce once, here.
+      medianApprovalSeconds: a?.medianApprovalSeconds == null ? null : Number(a.medianApprovalSeconds),
       waitingHere: parkedBy.get(i) ?? 0,
       branchA: a?.branchA ?? 0,
       branchB: a?.branchB ?? 0,

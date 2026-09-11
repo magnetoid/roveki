@@ -37,13 +37,13 @@ before(async () => {
 beforeEach(async () => {
   await resetTestDb();
   await pg.query(`INSERT INTO customer_metrics (customer_key, email, first_name, last_name, total_spent) VALUES
-    ('sarah@dermaclinic.co.uk', 'sarah@dermaclinic.co.uk', 'Sarah', 'Jones', 900),
+    ('sarah@bright skin clinic.co.uk', 'sarah@bright skin clinic.co.uk', 'Sarah', 'Jones', 900),
     ('coonly@x.com',            'coonly@x.com',            'Chris', 'Ng',    700),
     ('phoneonly@x.com',         'phoneonly@x.com',         'Pat',   'Nolan', 800),
     ('nil@x.com',               NULL,                      NULL,    NULL,    500),
     ('pct_%_user@x.com',        'pct_%_user@x.com',        'Per',   'Cent',  600)`);
   await pg.query(`INSERT INTO customer_contact (customer_key, phone, company) VALUES
-    ('sarah@dermaclinic.co.uk', '07700 900123',      'DermaClinic Ltd'),
+    ('sarah@bright skin clinic.co.uk', '07700 900123',      'Bright Skin Clinic Ltd'),
     ('coonly@x.com',            NULL,                'Bloomsbury Aesthetics'),
     ('phoneonly@x.com',         '+44 (0)7911 654321', NULL),
     ('orphan@nowhere.com',      '07000 000000',      'Bloomsbury Annex')`);
@@ -80,16 +80,16 @@ test("finds a contact reachable ONLY by phone", async () => {
 });
 
 test("a contact matching on BOTH sides appears exactly once", async () => {
-  // Sarah's email contains "dermaclinic" AND her company is "DermaClinic Ltd",
+  // Sarah's email contains "bright skin clinic" AND her company is "Bright Skin Clinic Ltd",
   // so she comes back from both arms of the UNION. With UNION ALL she is
   // returned twice and burns two of the six result slots. This is the test that
   // pins UNION (distinct) — the /orders filter uses UNION ALL deliberately, and
   // the two are one careless "consistency" edit apart.
-  const rows = await search.searchContactsForPalette("%dermaclinic%", 6);
-  assert.deepEqual(keys(rows), ["sarah@dermaclinic.co.uk"]);
+  const rows = await search.searchContactsForPalette("%bright skin clinic%", 6);
+  assert.deepEqual(keys(rows), ["sarah@bright skin clinic.co.uk"]);
 
-  const picked = await search.searchCustomersForPicker("dermaclinic");
-  assert.deepEqual(pickerKeys(picked), ["sarah@dermaclinic.co.uk"]);
+  const picked = await search.searchCustomersForPicker("bright skin clinic");
+  assert.deepEqual(pickerKeys(picked), ["sarah@bright skin clinic.co.uk"]);
 });
 
 test("a customer_contact row with no customer_metrics row never appears", async () => {
@@ -131,7 +131,7 @@ test("a phone search needs at least five digits to count as one", async () => {
   assert.deepEqual(pickerKeys(picked), [], "four digits is not a phone search");
 
   const enough = await search.searchCustomersForPicker("900123");
-  assert.deepEqual(pickerKeys(enough), ["sarah@dermaclinic.co.uk"]);
+  assert.deepEqual(pickerKeys(enough), ["sarah@bright skin clinic.co.uk"]);
 });
 
 test("results are ranked by spend, highest first", async () => {

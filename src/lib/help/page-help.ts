@@ -148,17 +148,24 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   "/analytics": {
     title: "Analytics",
     summary:
-      "A deeper look at your sales and customers over any dates you like — the story behind the headline numbers on Store Pulse.",
+      "Deep-dive reporting behind the day-to-day. Cohorts and the RFM grid stay all-time by design — they need every customer's full history.",
     howTo: [
-      "Set the date range; the metrics and breakdowns re-derive for it.",
-      "Use it to spot trends behind the Store Pulse headline numbers.",
+      "Use the rail on the left to jump between Money, Acquisition & retention, Products, Customers and Store activity.",
+      "Each section opens with one computed sentence — the finding — and the panels beneath it are the working.",
+      "Set the date range; every windowed figure re-derives for it. Add a comparison to turn the KPI strip into deltas.",
+      "Margin is not shown anywhere: cost of goods is switched off store-wide, so the figure would be blank rather than wrong.",
     ],
   },
   "/analytics/sales": {
     title: "Sales analytics",
     summary:
-      "How your deals are really doing — win rate, where they tend to get stuck, and whether it's all improving over time.",
-    howTo: ["Compare stages to find where deals stall.", "Filter by period to track improvement."],
+      "How your deals are really doing — whether the pipeline is filling faster than it clears, what your win rate is, and why deals are being lost.",
+    // No date picker exists on this route: the strip is all-time and the flow
+    // chart is a fixed six months, so "filter by period" was never true.
+    howTo: [
+      "Read the sentence at the top first — it is the verdict the numbers add up to.",
+      "Check the loss reasons: they are free text, so blanks show up as 'No reason recorded'.",
+    ],
   },
   "/analytics/website": {
     title: "Website",
@@ -179,7 +186,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   "/orders": {
     title: "Orders",
     summary:
-      "Every order imported from your WooCommerce store — who bought, what it came to, and where each order stands.",
+      "Every order imported from your WooCommerce store — who bought and what it came to.",
     howTo: [
       "Search by order number, customer, email or company; filter by status with the chips.",
       "Pick an Order date range to see just that period — the counts update with it.",

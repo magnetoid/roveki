@@ -12,7 +12,7 @@ export function OrderHistoryCard({
   canOrder?: boolean;
 }) {
   return (
-    <Card id="order-history" className="scroll-mt-20 lg:col-span-2">
+    <Card id="order-history" className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="text-base">
           Order history <span className="text-sm font-normal text-muted-foreground">({orders.length})</span>

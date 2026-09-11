@@ -40,6 +40,27 @@ export interface JobSpec {
   what: string;
   /** Scheduled interval in seconds, derived from `schedule`. */
   everySeconds: number;
+  /**
+   * How this job is referred to in a SENTENCE — "the nightly pipeline", not
+   * "/api/cron". Lower-case and article-first so it drops into narrated copy
+   * mid-clause; the health screen capitalises the first letter itself.
+   *
+   * `what` cannot do this job. It is a comma-separated inventory of steps
+   * ("Woo sync + recompute, digests, automations, backups, …") written to be
+   * read in a table cell, and pasting it into a verdict sentence produces
+   * something nobody would say out loud.
+   */
+  label: string;
+  /**
+   * What stops being true when this job stops running — the blast radius.
+   *
+   * It lives in the registry rather than in the page because it is a fact about
+   * the JOB, and because the alternative is what the health screen used to do:
+   * one hardcoded sentence naming the nightly pipeline's consequences, printed
+   * whichever job had actually broken. Each entry is a surface as the app names
+   * it in the sidebar, so a reader can go and look at the thing being described.
+   */
+  affects: readonly string[];
 }
 
 const MIN = 60;
@@ -60,30 +81,40 @@ export const JOBS: readonly JobSpec[] = [
     schedule: "0 2 * * *",
     what: "Woo sync + recompute, digests, automations, backups, Google sync, retention",
     everySeconds: 24 * HOUR,
+    label: "the nightly pipeline",
+    affects: ["Analytics", "AI Insights", "Store Pulse"],
   },
   {
     path: "/api/cron/campaigns",
     schedule: "*/5 * * * *",
     what: "Campaign sends, automation fast tick, catch-up recompute, watchdogs",
     everySeconds: 5 * MIN,
+    label: "the campaign tick",
+    affects: ["campaign sends", "automations", "the catch-up rebuild"],
   },
   {
     path: "/api/cron/imap-poll",
     schedule: "*/10 * * * *",
     what: "Pull unseen email from the shared and private mailboxes",
     everySeconds: 10 * MIN,
+    label: "the mail poller",
+    affects: ["Conversations"],
   },
   {
     path: "/api/cron/auto-tasks",
     schedule: "0 7 * * *",
     what: "Auto-generated follow-up tasks",
     everySeconds: 24 * HOUR,
+    label: "the task generator",
+    affects: ["today's follow-up tasks"],
   },
   {
     path: "/api/cron/backup",
     schedule: "0 */6 * * *",
     what: "Drive backup: weekly full, 6-hourly incremental",
     everySeconds: 6 * HOUR,
+    label: "the Drive backup",
+    affects: ["Drive backups"],
   },
 ];
 

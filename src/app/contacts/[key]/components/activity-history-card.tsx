@@ -12,7 +12,7 @@ export function ActivityHistoryCard({
   actionActors: ActionHistoryProps["actors"];
 }) {
   return (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Activity history</CardTitle>
         <CardDescription>

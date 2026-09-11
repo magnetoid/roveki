@@ -403,7 +403,7 @@ other.
 |---|---|---|
 | **WooCommerce** | **Read-only** | Orders, customers, products, categories. Never written to (ADR 0007). |
 | **WordPress plugin** | Out (signed) | Our own plugin, reached by HMAC-signed command for order creation. Off by default (ADR 0026). |
-| **Omnisend** | Read + gated write | Writes are `seg:*` tags and `derma_*` properties only, and never touch consent (ADR 0008/0021). |
+| **Omnisend** | Read + gated write | Writes are `seg:*` tags and `roveki_*` properties only, and never touch consent (ADR 0008/0021). |
 | **Gmail / any mailbox** | Both | SMTP send + IMAP receive. |
 | **Resend** | Out | Serverless fallback + daily digests. |
 | **Twilio** | Both | SMS, WhatsApp, and Voice with recording. |
@@ -496,7 +496,7 @@ cp .env.example .env.local
 pnpm db:migrate
 
 # 4. Create your first admin user
-pnpm user:create --email you@derma.co --password '••••••' --role admin --name 'You'
+pnpm user:create --email you@roveki.co --password '••••••' --role admin --name 'You'
 
 # 5. (Optional) load synthetic demo data
 pnpm seed

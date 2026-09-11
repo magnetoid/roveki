@@ -3,6 +3,7 @@ import { getAutomation, listPendingActions, listEnrollments } from "@/lib/automa
 import { getStepStats } from "@/lib/automation/stats";
 import { attributionForAutomation } from "@/lib/messaging/attribution";
 import { getProjectPreferences } from "@/lib/crm/project-preferences";
+import { formatCurrency, toNumber } from "@/lib/format";
 import { listSegments } from "@/lib/segments/service";
 import { listTemplates } from "@/lib/messaging/templates-store";
 import { BuilderShell } from "@/components/automation/builder-shell";
@@ -41,10 +42,14 @@ export default async function AutomationBuildPage({ params }: { params: Promise<
   for (const s of stats.steps) {
     if (s.nodeId) {
       statsByNode[s.nodeId] = {
+        drafted: s.drafted,
         sent: s.sent,
         failed: s.failed,
         skipped: s.skipped,
         pendingApproval: s.pendingApproval,
+        approved: s.approved,
+        rejected: s.rejected,
+        medianApprovalSeconds: s.medianApprovalSeconds,
         waitingHere: s.waitingHere,
         branchA: s.branchA,
         branchB: s.branchB,
@@ -53,6 +58,12 @@ export default async function AutomationBuildPage({ params }: { params: Promise<
       };
     }
   }
+
+  // Money is formatted HERE, where the project's currency and "show pennies"
+  // setting live — the builder is a client tree and has neither. Nothing
+  // attributed means no figure at all, not "£0.00".
+  const attributedRevenue =
+    (toNumber(attribution.revenue) ?? 0) > 0 ? formatCurrency(attribution.revenue, prefs.currency) : null;
 
   return (
     <BuilderShell
@@ -65,6 +76,7 @@ export default async function AutomationBuildPage({ params }: { params: Promise<
       totals={stats.totals}
       attribution={attribution}
       currency={prefs.currency}
+      attributedRevenue={attributedRevenue}
       locked={stats.totals.active > 0}
     />
   );

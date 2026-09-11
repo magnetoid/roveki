@@ -1,33 +1,37 @@
-import { RiAlertLine, RiInformationLine, RiLightbulbLine } from "@/lib/icons/remix-shim";
+import { DotList } from "@/components/briefing/rows";
+import type { Tone } from "@/components/briefing/tone";
 import type { Opportunity, OppLevel } from "@/lib/crm/opportunities";
 
-const STYLE: Record<OppLevel, { ring: string; fg: string; icon: typeof RiInformationLine }> = {
-  high: { ring: "bg-rose-100 dark:bg-rose-500/15", fg: "text-rose-600 dark:text-rose-400", icon: RiAlertLine },
-  medium: { ring: "bg-amber-100 dark:bg-amber-500/15", fg: "text-amber-600 dark:text-amber-400", icon: RiLightbulbLine },
-  info: { ring: "bg-blue-100 dark:bg-blue-500/15", fg: "text-blue-600 dark:text-blue-400", icon: RiInformationLine },
-};
+/** The rule engine's three levels in the shared tone vocabulary. */
+const LEVEL_TONE: Record<OppLevel, Tone> = { high: "risk", medium: "warn", info: "info" };
 
-export function OpportunitiesPanel({ opportunities }: { opportunities: Opportunity[] }) {
-  if (opportunities.length === 0) {
-    return <p className="text-sm text-muted-foreground">No outstanding prompts — this account looks healthy.</p>;
-  }
+/**
+ * The deterministic commercial prompts for one contact, as a rail list.
+ *
+ * Was a stack of 24px-icon rows sized for a full-width card; in a 320px rail
+ * that treatment spent more pixels on icons than on the prompts. The dot carries
+ * the level, the bold line carries the claim, and the muted line carries what to
+ * do about it — the same three facts, a third of the height.
+ *
+ * The list is already sorted high → medium → info by `computeOpportunities`, so
+ * capping it keeps the ones that matter.
+ */
+export function OpportunitiesPanel({ opportunities, max = 4 }: { opportunities: Opportunity[]; max?: number }) {
+  const shown = opportunities.slice(0, max);
   return (
-    <ul className="space-y-2.5">
-      {opportunities.map((o, i) => {
-        const s = STYLE[o.level];
-        const Icon = s.icon;
-        return (
-          <li key={i} className="flex items-start gap-3">
-            <span className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${s.ring}`}>
-              <Icon className={`size-3.5 ${s.fg}`} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-medium">{o.title}</div>
-              <div className="text-sm text-muted-foreground">{o.action}</div>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <DotList
+      items={shown.map((o, i) => ({
+        key: `${o.level}-${i}-${o.title}`,
+        tone: LEVEL_TONE[o.level],
+        title: o.title,
+        detail: o.action,
+      }))}
+      empty="No outstanding prompts — this account looks healthy."
+      footer={
+        opportunities.length > shown.length
+          ? `${opportunities.length - shown.length} more prompt${opportunities.length - shown.length === 1 ? "" : "s"} below this threshold.`
+          : undefined
+      }
+    />
   );
 }

@@ -1,4 +1,4 @@
-# Derma CRM: Power-Up Strategic Roadmap
+# Roveki CRM: Power-Up Strategic Roadmap
 **Holistic Performance & User-Centric AI Experience Plan**
 
 > **Document classification:** Strategy & execution roadmap
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This document outlines a 12-month strategic roadmap to elevate the Derma CRM from a robust analytics tool into a highly performant, intuitive, and AI-native platform.
+This document outlines a 12-month strategic roadmap to elevate the Roveki CRM from a robust analytics tool into a highly performant, intuitive, and AI-native platform.
 
 The platform currently leverages a dual-mode database architecture (PGlite/Neon), a custom analytics engine, and an AI Copilot that operates under strict guardrails. To remain competitive against 2026 enterprise CRM standards (Salesforce, HubSpot Breeze, Microsoft Dynamics Copilot), we must **reduce interaction friction, close the loop between insight and action, and ensure our AI operates with measurable business ROI**.
 
@@ -53,7 +53,7 @@ The platform currently uses Next.js 16 (App Router) on Vercel with PGlite locall
 - **Type Safety:** Remove `any` from API routes; use Zod schemas for runtime validation of Woo, Omnisend, and AI responses.
 
 ### 2.3 Scalability Improvements
-- **Multi-tenancy Boundary:** Even though Derma is internal, the database schema should add `orgId` to all CRM tables to prevent future multi-tenant collision.
+- **Multi-tenancy Boundary:** Even though Roveki is internal, the database schema should add `orgId` to all CRM tables to prevent future multi-tenant collision.
 - **Read Replicas:** Push dashboard analytics queries to a read replica so heavy operations don't block transactional customer updates.
 - **Edge Functions:** Move API keys validation, masking, and geocoding to Vercel Edge runtime for sub-50ms response.
 
@@ -225,11 +225,11 @@ Based on code evidence (e.g., empty states, ADR comments about widget opacity):
 
 ## 9. Conclusion
 
-Derma CRM has a strong foundation: a sophisticated analytics engine, a thoughtful AI Copilot, and a robust B2B workflow layer. To evolve into a market-leading, AI-native platform, we must invest in **performance, embedded AI, and user experience**.
+Roveki CRM has a strong foundation: a sophisticated analytics engine, a thoughtful AI Copilot, and a robust B2B workflow layer. To evolve into a market-leading, AI-native platform, we must invest in **performance, embedded AI, and user experience**.
 
 This roadmap focuses on measurable outcomes — faster loads, higher adoption, and clearer ROI on AI spend. By phasing investment across four quarters, the team can deliver tangible wins while de-risking the broader AI transformation.
 
-The combination of improved infrastructure, redesigned workflows, and governed AI autonomy will position Derma as a next-generation Customer 360 platform that doesn't just *report* on customer health — it actively *protects and grows* it.
+The combination of improved infrastructure, redesigned workflows, and governed AI autonomy will position Roveki as a next-generation Customer 360 platform that doesn't just *report* on customer health — it actively *protects and grows* it.
 
 ---
 **Appendices:**

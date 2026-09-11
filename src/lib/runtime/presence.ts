@@ -7,7 +7,11 @@
  */
 import { redisCmd, redisConfigured } from "@/lib/redis";
 
-const TTL_SECONDS = 60; // a heartbeat keeps a visitor "online" this long
+/** A heartbeat keeps a visitor "online" this long. Exported because the Live
+ *  board narrates the real cadence ("drops off 60 seconds after their last
+ *  beat") and a hardcoded 60 in that sentence would drift the day this moves. */
+export const PRESENCE_TTL_SECONDS = 60;
+const TTL_SECONDS = PRESENCE_TTL_SECONDS;
 const IDX = "presence:idx";
 const detailKey = (k: string) => `presence:d:${k}`;
 
@@ -22,17 +26,52 @@ export interface Presence {
   anon: boolean;
   /** ms epoch of the last heartbeat. */
   at: number;
+  /**
+   * ms epoch of the FIRST heartbeat of this continuous visit — what "6 min on
+   * site" is measured from. Carried forward by `recordPresence` because a
+   * heartbeat overwrites the whole record, so without it every visitor looks
+   * like they arrived 20 seconds ago.
+   *
+   * Optional: records written before this field existed (and any already sitting
+   * in Redis) have no first-seen time, and the board drops the duration clause
+   * rather than inventing one.
+   */
+  firstAt?: number;
 }
 
 // Per-instance fallback when Redis isn't configured.
 const mem = new Map<string, Presence>();
 
-export async function recordPresence(p: Omit<Presence, "at">): Promise<void> {
-  const rec: Presence = { ...p, at: Date.now() };
+/**
+ * Carry the visit's start forward across heartbeats. A gap longer than the TTL
+ * is a NEW visit, not a continuing one — the visitor was off the board in
+ * between, and claiming "47 min on site" for someone who left and came back
+ * would be a fabricated number.
+ */
+function continuedFirstAt(prev: Presence | null, now: number): number {
+  if (!prev || prev.at < now - TTL_SECONDS * 1000) return now;
+  return prev.firstAt ?? prev.at;
+}
+
+export async function recordPresence(p: Omit<Presence, "at" | "firstAt">): Promise<void> {
+  const now = Date.now();
   if (!redisConfigured()) {
+    const rec: Presence = { ...p, at: now, firstAt: continuedFirstAt(mem.get(p.key) ?? null, now) };
     mem.set(rec.key, rec);
     return;
   }
+  // Read-before-write: the detail key holds the only copy of `firstAt`, and the
+  // key's own EX window means a hit is by definition inside the TTL.
+  let prev: Presence | null = null;
+  const prevRaw = (await redisCmd(["GET", detailKey(p.key)])) as string | null;
+  if (prevRaw) {
+    try {
+      prev = JSON.parse(prevRaw) as Presence;
+    } catch {
+      /* a corrupt entry just starts the visit over */
+    }
+  }
+  const rec: Presence = { ...p, at: now, firstAt: continuedFirstAt(prev, now) };
   await redisCmd(["SET", detailKey(rec.key), JSON.stringify(rec), "EX", TTL_SECONDS]);
   await redisCmd(["ZADD", IDX, rec.at, rec.key]);
   // Self-trim on write so the index doesn't grow unbounded when nobody is reading

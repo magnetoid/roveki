@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { RiShieldCheckLine, RiLogoutBoxRLine } from "@/lib/icons/remix-shim";
+import { RiLogoutBoxRLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
+import { AUTH_CONTROL, AUTH_CTA, AuthCard, type BrandIdentity } from "@/components/auth/auth-card";
 
 /**
  * Stable terminal screen for the (rare) case where the edge's MFA policy is
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
  * an ERR_TOO_MANY_REDIRECTS: "Try again" (works once Edge Config reconciles) and
  * "Sign out". The server has already best-effort re-synced Edge Config to the DB.
  */
-export function MfaMisconfigured() {
+export function MfaMisconfigured({ brand = null }: { brand?: BrandIdentity | null }) {
   const router = useRouter();
 
   async function signOut() {
@@ -22,27 +23,19 @@ export function MfaMisconfigured() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <div className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-amber-500 text-white">
-            <RiShieldCheckLine className="size-5" />
-          </span>
-          <h1 className="font-heading text-lg font-semibold">Two-factor setup unavailable</h1>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          This workspace&apos;s two-factor settings are being updated. If this doesn&apos;t clear in a moment, ask
-          an admin to review the two-factor policy.
-        </p>
-        <div className="flex gap-2">
-          <Button className="flex-1" onClick={() => router.replace("/")}>
-            Try again
-          </Button>
-          <Button variant="outline" onClick={signOut}>
-            <RiLogoutBoxRLine className="size-4" /> Sign out
-          </Button>
-        </div>
+    <AuthCard
+      brand={brand}
+      title="Two-factor setup unavailable"
+      description="This workspace's two-factor settings are mid-update. Try again in a moment — if it doesn't clear, ask an admin to review the two-factor policy."
+    >
+      <div className="flex flex-col gap-2">
+        <Button className={AUTH_CTA} onClick={() => router.replace("/")}>
+          Try again
+        </Button>
+        <Button variant="outline" className={AUTH_CONTROL} onClick={signOut}>
+          <RiLogoutBoxRLine className="size-4" /> Sign out
+        </Button>
       </div>
-    </div>
+    </AuthCard>
   );
 }

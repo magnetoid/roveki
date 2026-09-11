@@ -99,7 +99,7 @@ export function NewDealDialog({
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. First Prodermis order — Skin Clinic London"
+                  placeholder="e.g. First Roveki order — Skin Clinic London"
                   className={inputCls + " mt-1"}
                   autoFocus
                 />
@@ -148,7 +148,7 @@ export function NewDealDialog({
                 <input
                   value={productsInterest}
                   onChange={(e) => setProductsInterest(e.target.value)}
-                  placeholder="e.g. Prodermis, Lumi Eyes"
+                  placeholder="e.g. Roveki, Lumi Eyes"
                   className={inputCls + " mt-1"}
                 />
               </div>

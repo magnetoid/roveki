@@ -3,22 +3,38 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiShieldCheckLine, RiClipboardLine } from "@/lib/icons/remix-shim";
+import { RiClipboardLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  AUTH_CTA,
+  AuthCard,
+  type BrandIdentity,
+} from "@/components/auth/auth-card";
+import { CodeInput } from "@/components/auth/code-input";
+import { MFA_SETUP_CODE_LENGTH, mfaSetupCopy, mfaSetupStep } from "@/components/auth/mfa-setup-copy";
+import { TONE_TEXT, TONE_TINT } from "@/components/briefing/tone";
+import { cn } from "@/lib/utils";
 
 /**
  * Full-screen enrollment shown when the workspace policy REQUIRES two-factor and
  * the current user hasn't set it up. It walks setup → verify → recovery codes and
  * only reveals the app (router.refresh) once the user confirms they've saved the
  * codes — so a forced enrolment never hides the recovery codes behind the app.
+ *
+ * Rendered from two places: /mfa-setup (a server page, which can pass the
+ * white-label brand) and the app shell (which cannot). `brand` is therefore
+ * optional — no branding fetched means no lockup, rather than stamping the
+ * product's own name over a white-labelled workspace.
  */
-export function MfaRequiredGate() {
+export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
   const [code, setCode] = useState("");
   const [recovery, setRecovery] = useState<string[] | null>(null);
+
+  const step = mfaSetupStep({ hasKey: setup !== null, hasRecoveryCodes: recovery !== null });
+  const copy = mfaSetupCopy(step);
 
   async function post(url: string, body?: unknown) {
     const res = await fetch(url, {
@@ -40,10 +56,11 @@ export function MfaRequiredGate() {
     }
   }
 
-  async function confirm() {
+  async function confirm(value: string) {
+    if (busy) return;
     setBusy(true);
     try {
-      const { ok, data } = await post("/api/account/mfa/enable", { code });
+      const { ok, data } = await post("/api/account/mfa/enable", { code: value });
       if (!ok) return toast.error((data.error as string) ?? "That code didn't match");
       setRecovery(data.recoveryCodes as string[]); // stay on this screen until the user saves them
     } finally {
@@ -52,57 +69,86 @@ export function MfaRequiredGate() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <div className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <RiShieldCheckLine className="size-5" />
-          </span>
-          <h1 className="font-heading text-lg font-semibold">Set up two-factor authentication</h1>
+    <AuthCard brand={brand} title={copy.title} description={copy.description}>
+      {recovery ? (
+        <div className="space-y-3">
+          <div className={cn("space-y-2 rounded-lg border p-3", TONE_TINT.warn)}>
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-[13px]">
+              {recovery.map((c) => (
+                <span key={c} className="rounded bg-background px-2 py-1 tabular-nums">
+                  {c}
+                </span>
+              ))}
+            </div>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() =>
+                navigator.clipboard.writeText(recovery.join("\n")).then(
+                  () => toast.success("Copied"),
+                  () => {},
+                )
+              }
+            >
+              <RiClipboardLine className="size-3.5" /> Copy codes
+            </Button>
+          </div>
+          <Button className={AUTH_CTA} onClick={() => router.refresh()}>
+            I&apos;ve saved these — continue
+          </Button>
         </div>
-
-        {recovery ? (
-          <div className="space-y-3">
-            <div className="space-y-2 rounded-lg border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-500/10">
-              <p className="text-sm font-medium text-amber-800 dark:text-amber-300">Save your recovery codes</p>
-              <p className="text-xs text-amber-700 dark:text-amber-400/90">Each works once if you lose your authenticator. They won&apos;t be shown again.</p>
-              <div className="grid grid-cols-2 gap-1.5 font-mono text-sm">
-                {recovery.map((c) => (
-                  <span key={c} className="rounded bg-background px-2 py-1 tabular-nums">{c}</span>
-                ))}
-              </div>
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => navigator.clipboard.writeText(recovery.join("\n")).then(() => toast.success("Copied"), () => {})}
-              >
-                <RiClipboardLine className="size-3.5" /> Copy codes
-              </Button>
-            </div>
-            <Button className="w-full" onClick={() => router.refresh()}>I&apos;ve saved these — continue</Button>
+      ) : setup ? (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <code className="flex-1 break-all rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-[13px] tracking-wider">
+              {setup.secret}
+            </code>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() =>
+                navigator.clipboard.writeText(setup.secret).then(
+                  () => toast.success("Copied"),
+                  () => {},
+                )
+              }
+            >
+              <RiClipboardLine className="size-3.5" /> Copy
+            </Button>
           </div>
-        ) : setup ? (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Add this key to an authenticator app, then enter the 6-digit code it shows.</p>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 break-all rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-sm tracking-wider">{setup.secret}</code>
-              <Button size="xs" variant="outline" onClick={() => navigator.clipboard.writeText(setup.secret).then(() => toast.success("Copied"), () => {})}>
-                <RiClipboardLine className="size-3.5" /> Copy
-              </Button>
-            </div>
-            <a href={setup.uri} className="block text-xs text-primary hover:underline">Open in an authenticator app</a>
-            <div className="flex gap-2">
-              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" autoFocus />
-              <Button disabled={busy || code.length < 6} onClick={confirm}>Verify</Button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Your workspace requires two-factor authentication. Set it up now to continue.</p>
-            <Button className="w-full" disabled={busy} onClick={begin}>Start setup</Button>
-          </div>
-        )}
-      </div>
-    </div>
+          <a href={setup.uri} className="block text-[12px] text-primary hover:underline">
+            Open in an authenticator app
+          </a>
+          <CodeInput
+            value={code}
+            onChange={setCode}
+            length={MFA_SETUP_CODE_LENGTH}
+            onComplete={(v) => void confirm(v)}
+            disabled={busy}
+            autoFocus
+            aria-label="Six-digit setup code"
+          />
+          <Button
+            className={AUTH_CTA}
+            disabled={busy || code.length < MFA_SETUP_CODE_LENGTH}
+            onClick={() => void confirm(code)}
+          >
+            Verify
+          </Button>
+        </div>
+      ) : (
+        <Button className={AUTH_CTA} disabled={busy} onClick={begin}>
+          {busy ? "Starting…" : "Start setup"}
+        </Button>
+      )}
+      {/* The gate must never imply there is a way past it — the policy is
+          workspace-wide, so the only exit is enrolment. Dropped once the codes
+          are on screen: at that point setup has succeeded. */}
+      {step === "recovery" ? null : (
+        <p className={cn("mt-3 text-[11.5px]", TONE_TEXT.neutral)}>
+          Ask an admin if you cannot use an authenticator app.
+        </p>
+      )}
+    </AuthCard>
   );
 }

@@ -292,7 +292,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
-              placeholder="Title — e.g. Back in stock: Prodermis"
+              placeholder="Title — e.g. Back in stock: Roveki"
               className="w-full rounded-md border bg-background px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>

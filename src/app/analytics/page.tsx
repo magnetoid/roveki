@@ -1,16 +1,15 @@
 import { PageHeader } from "@/components/page-header";
 import { DataAge } from "@/components/data-age";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { StatCard } from "@/components/tremor/stat";
 import { StoreEventsCard } from "@/components/analytics/store-events-card";
 import { storeEventCounts } from "@/lib/woo/store-events";
 import { BarList } from "@/components/tremor/bar-list";
 import { AreaChart } from "@/components/tremor/area-chart";
-import { CohortHeatmap } from "@/components/tremor/cohort-heatmap";
+import { CohortHeatmap, type HeatRow } from "@/components/tremor/cohort-heatmap";
 import { Histogram } from "@/components/tremor/histogram";
 import { LeaderboardTable } from "@/components/tremor/leaderboard-table";
 import { FunnelChart } from "@/components/tremor/funnel-chart";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   retentionCohorts,
   acquisitionByMonth,
@@ -21,7 +20,7 @@ import {
   profitabilityTotals,
   topCustomers,
   regionBreakdown,
-  rfmGrid,
+  rfmBandGrid,
   hasWin,
   type Win,
 } from "@/lib/analytics/deepdive";
@@ -31,8 +30,38 @@ import { crossSellOpportunities } from "@/lib/analytics/cross-sell";
 import { CrossSellBoard } from "@/components/analytics/cross-sell-board";
 import { ExplainChart } from "@/components/analytics/explain-chart";
 import { storeCurrency } from "@/lib/analytics/queries";
-import { formatCurrency, formatNumber } from "@/lib/format";
+import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 import { requireCommerceUser } from "@/lib/session";
+import { personalMailboxViewer } from "@/lib/email/accounts";
+import { londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
+import {
+  salesChannelMix,
+  pushActivity,
+  storeActivityFeed,
+  riskHealth,
+  type PulseWindow,
+} from "@/lib/analytics/pulse";
+import { DonutChart } from "@/components/tremor/donut-chart";
+import { StoreOrdersWidget } from "@/components/analytics/store-orders-widget";
+import { ActivityFeed } from "@/components/analytics/activity-feed";
+import { Panel, StatStrip, type Stat } from "@/components/briefing/primitives";
+import { BarRows, SplitBar, type BarRow } from "@/components/briefing/bars";
+import { SectionFinding } from "@/components/briefing/notices";
+import { Chip } from "@/components/briefing/chips";
+import { pctChange } from "@/lib/analytics/briefing-copy";
+import {
+  acquisitionFinding,
+  assistedCaption,
+  crossSellCaption,
+  customersFinding,
+  discountRate,
+  draftFunnelCaption,
+  moneyFinding,
+  monthLabel,
+  productsFinding,
+  rfmGridCaption,
+} from "@/lib/analytics/analytics-copy";
+import { SectionNav } from "./components/section-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +93,38 @@ function compareWindow(from: string, to: string, mode: CompareMode): Win {
   return { from: shiftISO(from, -days), to: shiftISO(from, -1) };
 }
 
+/**
+ * The rail, and the reading order of the page. "Store activity" is not in the
+ * artboard: the redesign shows four analysis sections and silently drops eight
+ * live blocks (the push log, the order table, the store-event counts, the
+ * channel mix and the activity feed). They are still the only surface some of
+ * those things have, so they keep a named home at the foot rather than being
+ * deleted — see the note on the section itself.
+ */
+const SECTIONS = [
+  { id: "money", label: "Money" },
+  { id: "acquisition", label: "Acquisition & retention" },
+  { id: "products", label: "Products" },
+  { id: "customers", label: "Customers" },
+  { id: "activity", label: "Store activity" },
+];
+
+/** The three figures under the assisted/organic bar. Page-local composition of
+ *  the briefing type scale, not a new primitive — one panel needs this shape. */
+function Figures({ items }: { items: { key: string; label: string; value: string; note: string }[] }) {
+  return (
+    <div className="mt-3.5 flex flex-wrap gap-x-7 gap-y-3">
+      {items.map((f) => (
+        <div key={f.key} className="min-w-0">
+          <div className="text-[12px] text-muted-foreground">{f.label}</div>
+          <div className="text-[16px] font-black tabular-nums text-foreground">{f.value}</div>
+          <div className="text-[11.5px] text-muted-foreground">{f.note}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function AnalyticsDashboardPage({
   searchParams,
 }: {
@@ -72,7 +133,7 @@ export default async function AnalyticsDashboardPage({
   // A deactivated user keeps a valid signed cookie for ~30 days; the proxy admits
   // it but getCurrentUser() returns null. Block here so customer PII and revenue
   // aren't rendered to an offboarded account (mirrors contacts/page.tsx).
-  await requireCommerceUser();
+  const me = await requireCommerceUser();
 
   const sp = await searchParams;
   const win: Win = { from: safeDay(sp.from), to: safeDay(sp.to) };
@@ -87,6 +148,20 @@ export default async function AnalyticsDashboardPage({
   // for the whole batch just to start that one query cost a serial round trip.
   // storeCurrency is itself cached, so this is effectively free.
   const currency = await storeCurrency();
+
+  // Moved down from the home page in the Briefing redesign: the push log, the
+  // order table and the activity feed are reference material, not a decision,
+  // so they belong a level below the thing that opens with one.
+  const now = new Date();
+  const storeWin: PulseWindow = {
+    from: londonDayStart(sp.from) ?? new Date(now.getTime() - 90 * 86_400_000),
+    to: londonDayAfter(sp.to) ?? now,
+  };
+  const [salesChannel, pushLog, feed] = await Promise.all([
+    salesChannelMix(storeWin),
+    pushActivity(),
+    storeActivityFeed(20, personalMailboxViewer(me)),
+  ]);
   const [
     cohorts,
     acquisition,
@@ -106,6 +181,7 @@ export default async function AnalyticsDashboardPage({
     assistedFn,
     assistedPipe,
     storeEventStats,
+    risk,
   ] = await Promise.all([
     retentionCohorts(),
     acquisitionByMonth(win),
@@ -116,7 +192,7 @@ export default async function AnalyticsDashboardPage({
     profitabilityTotals(win),
     topCustomers(10, win),
     regionBreakdown(win),
-    rfmGrid(),
+    rfmBandGrid(),
     pipelineByStage(),
     crossSellOpportunities(12),
     cmpWin ? profitabilityTotals(cmpWin) : null,
@@ -125,307 +201,484 @@ export default async function AnalyticsDashboardPage({
     assistedFunnel(win),
     assistedPipeline(currency),
     storeEventCounts(30),
+    riskHealth(),
   ]);
 
   const fmtMoney = (n: number) => formatCurrency(n, currency, 0);
 
-  const compareTag = compareMode === "prev" ? "previous period" : "last year";
+  const compareTag = compareMode === "prev" ? "the previous period" : "last year";
   const compareLabel = compareMode === "prev" ? "Previous period" : "Last year";
-  const deltaSub = (cur: number, prev: number): string => {
-    if (!prev) return `— vs ${compareTag}`;
-    const pct = ((cur - prev) / Math.abs(prev)) * 100;
-    return `${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}% vs ${compareTag}`;
-  };
 
   // Overlay the comparison series aligned by bucket index (bucket 1..N of each
   // window) so the curves are visually comparable; x labels stay on the current
   // window's buckets.
-  const acquisitionSeries = cmpAcquisition
+  const aligned = cmpAcquisition
     ? Array.from({ length: Math.max(acquisition.length, cmpAcquisition.length) }, (_, i) => ({
         x: acquisition[i]?.x ?? cmpAcquisition[i]?.x ?? "",
         y: acquisition[i]?.y,
         y2: cmpAcquisition[i]?.y,
       }))
-    : acquisition;
+    : acquisition.map((p) => ({ x: p.x, y: p.y }));
+  const acquisitionSeries = aligned.map((p) => ({ ...p, x: monthLabel(p.x) }));
+
+  /* ---- findings — computed, never written at request time (ADR 0016) ----- */
+
+  const money = moneyFinding({
+    net: profit.net,
+    netPrior: cmpProfit?.net ?? null,
+    netLabel: fmtMoney(profit.net),
+    gross: profit.gross,
+    discounts: profit.discounts,
+    grossPrior: cmpProfit?.gross ?? null,
+    discountsPrior: cmpProfit?.discounts ?? null,
+    comparePhrase: compareTag,
+  });
+
+  const productRows = products.map((p) => ({
+    product: String(p.product ?? "—"),
+    units: Number(p.units) || 0,
+    revenue: Number(p.revenue) || 0,
+    repeat: Number(p.repeat) || 0,
+  }));
+  const productFind = productsFinding(productRows);
+
+  const acquisitionFind = acquisitionFinding({
+    months: acquisition,
+    // cells[3] is month 3 — cells[0] is the join month itself and is always 100%.
+    cohorts: cohorts.rows.map((r) => ({ label: r.label, m3: r.cells[3] ?? null })),
+  });
+
+  // The grid is fixed at 3 recency bands × 4 frequency bands, so these indices
+  // are the bands themselves: [0][3] = ordered inside 30 days with 10+ orders,
+  // [2][3] = 10+ orders and silent for over 90 days.
+  const cantLose = rfm.counts[0]?.[3] ?? 0;
+  const cantLoseDrifting = rfm.overdue[0]?.[3] ?? 0;
+  const lapsedFrequent = rfm.counts[2]?.[3] ?? 0;
+  const customerFind = customersFinding({ cantLose, drifting: cantLoseDrifting, total: rfm.total });
+  const rfmCaption = rfmGridCaption({ lapsedFrequent, total: rfm.total });
+
+  /* ---- money strip ------------------------------------------------------ */
+
+  const rate = discountRate(profit.discounts, profit.gross);
+  const priorRate = cmpProfit ? discountRate(cmpProfit.discounts, cmpProfit.gross) : null;
+  const compared = (cur: number, prior: number | undefined): Pick<Stat, "pct" | "priorLabel" | "sub"> =>
+    prior == null
+      ? {}
+      : { pct: pctChange(cur, prior), priorLabel: `vs ${fmtMoney(prior)}` };
+
+  const stats: Stat[] = [
+    { key: "net", label: "Net revenue", value: fmtMoney(profit.net), sub: "Gross order value less refunds", ...compared(profit.net, cmpProfit?.net) },
+    { key: "refunds", label: "Refunds", value: fmtMoney(profit.refunds), sub: "Every refund issued in this range", ...compared(profit.refunds, cmpProfit?.refunds) },
+    { key: "discounts", label: "Discounts", value: fmtMoney(profit.discounts), sub: "Coupons and cart discounts given", ...compared(profit.discounts, cmpProfit?.discounts) },
+    {
+      key: "discount-rate",
+      label: "Discount rate",
+      value: rate == null ? "—" : `${rate}%`,
+      sub:
+        rate == null
+          ? "No paid orders in this range"
+          : priorRate == null
+            ? "of gross order value"
+            : `of gross; ${priorRate}% in ${compareTag}`,
+    },
+  ];
+
+  /* ---- assisted vs organic ---------------------------------------------- */
+
+  const assistedTotal = assistedSplit.assisted.revenue + assistedSplit.organic.revenue;
+
+  /* ---- draft funnel ------------------------------------------------------ */
+
+  const funnelRows: BarRow[] = [
+    {
+      label: "Drafts created",
+      value: formatNumber(assistedFn.created),
+      pct: 100,
+      colorVar: "var(--chart-1)",
+    },
+    {
+      label: "Sent to store",
+      value: formatNumber(assistedFn.sent),
+      pct: assistedFn.created ? (assistedFn.sent / assistedFn.created) * 100 : 0,
+      colorVar: "color-mix(in oklch, var(--chart-1) 70%, transparent)",
+    },
+    {
+      label: "Paid",
+      value: formatNumber(assistedFn.paid),
+      pct: assistedFn.created ? (assistedFn.paid / assistedFn.created) * 100 : 0,
+      colorVar: "var(--delta-up)",
+    },
+  ];
+
+  /* ---- cohorts ----------------------------------------------------------- */
+
+  // Column 0 is the join month, always 100% for every cohort — a sixth of the
+  // grid's width spent on a constant.
+  const cohortRows: HeatRow[] = cohorts.rows.map((r) => ({
+    label: monthLabel(r.label),
+    baseCount: r.baseCount,
+    cells: r.cells.slice(1),
+  }));
+
+  /* ---- customers --------------------------------------------------------- */
+
+  const topSpend = Math.max(...customers.map((c) => Number(c.spend) || 0), 1);
+  const accountRows: BarRow[] = customers.map((c) => ({
+    label: String(c.customer ?? "—"),
+    value: `${fmtMoney(Number(c.spend) || 0)} · ${formatNumber(Number(c.orders) || 0)}`,
+    pct: ((Number(c.spend) || 0) / topSpend) * 100,
+    colorVar: "var(--chart-1)",
+  }));
+
+  // Two cells are tone-coded rather than tinted by size, because they mean
+  // something a darker blue cannot say: a ten-plus-order account silent for
+  // three months is not a big number, it is a loss in progress.
+  const RFM_TONES: (HeatRow["tones"] & object)[] = [
+    ["info", "info", "info", "info"],
+    ["info", "info", "info", "warn"],
+    ["neutral", "neutral", "risk", "risk"],
+  ];
+  const rfmRows: HeatRow[] = rfm.rowLabels.map((label, r) => ({
+    label,
+    cells: rfm.counts[r],
+    intensity: rfm.counts[r].map((v) => (rfm.max > 0 ? v / rfm.max : 0)),
+    tones: RFM_TONES[r],
+  }));
+
+  /* ---- cross-sell -------------------------------------------------------- */
+
+  const latentTotal = crossSell.reduce((a, r) => a + (r.latentRevenue ?? 0), 0);
+  const crossSellText = crossSellCaption({
+    pairs: crossSell.length,
+    latentLabel: latentTotal > 0 ? fmtMoney(latentTotal) : null,
+  });
+
+  const freshness = risk.lastSync
+    ? `Data synced ${formatRelative(risk.lastSync)} from WooCommerce.`
+    : "No WooCommerce sync has run yet — every figure below is empty until one does.";
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Analytics"
-        description="Deep-dive reporting behind your day-to-day work: retention cohorts, acquisition, spend distribution, leaderboards and the RFM grid. Pick a date range to re-derive the period charts from raw orders — leave it clear for all-time."
-      >
+    <div>
+      {/* The H1 and the standing description come from PAGE_HELP["/analytics"],
+          rendered by <PageIntro>; PageHeader therefore contributes only the
+          controls on this route. */}
+      <PageHeader title="Analytics">
         <DateRangePicker label="Order date" withCompare />
       </PageHeader>
 
-      <DataAge />
-
-      {windowed ? (
-        <p className="-mt-2 text-xs text-muted-foreground">
-          Showing orders in the selected range. Retention cohorts and the RFM grid stay all-time by design —
-          they need every customer’s full order history to be meaningful.
-          {cmpWin ? ` KPIs and the acquisition chart compare against ${compareTag} (${cmpWin.from} – ${cmpWin.to}).` : ""}
-        </p>
-      ) : null}
-
-      {/* Profitability strip */}
-      <div className="dc-stagger grid grid-cols-2 gap-4 md:grid-cols-3">
-        <StatCard
-          label="Net revenue"
-          value={fmtMoney(profit.net)}
-          sub={cmpProfit ? deltaSub(profit.net, cmpProfit.net) : undefined}
-        />
-        <StatCard
-          label="Refunds"
-          value={fmtMoney(profit.refunds)}
-          sub={cmpProfit ? deltaSub(profit.refunds, cmpProfit.refunds) : undefined}
-        />
-        <StatCard
-          label="Discounts"
-          value={fmtMoney(profit.discounts)}
-          sub={cmpProfit ? deltaSub(profit.discounts, cmpProfit.discounts) : undefined}
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <DataAge />
+        {cmpWin ? (
+          <Chip tone="info" why={`Comparing against ${cmpWin.from} – ${cmpWin.to}`}>
+            vs {compareLabel.toLowerCase()}
+          </Chip>
+        ) : null}
       </div>
-      <p className="-mt-3 text-xs text-muted-foreground">
-        Gross order value (inc. VAT) less refunds, and how much you give back as refunds and discounts. <strong>How to use:</strong> watch
-        refunds and discounts as a share of net — if they creep up, tighten returns handling or discount rules.
-      </p>
 
-      <StoreEventsCard counts={storeEventStats} days={30} />
+      <div className="grid gap-6 lg:grid-cols-[186px_1fr] lg:gap-7">
+        <SectionNav sections={SECTIONS} freshness={freshness} />
 
-      {/* CRM-assisted sales — how much of store revenue the CRM drives, + the draft funnel */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">CRM-assisted sales</CardTitle>
-          <CardDescription>
-            Net paid revenue from orders your team created in the CRM (a draft that became a store order) vs organic
-            store orders, over the selected range — plus how order drafts convert. <strong>How to use:</strong> track the
-            assisted share and the draft → paid conversion to see the CRM’s contribution to sales.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <StatCard label="Assisted revenue" value={fmtMoney(assistedSplit.assisted.revenue)} sub={`${formatNumber(assistedSplit.assisted.orders)} orders`} />
-            <StatCard label="Organic revenue" value={fmtMoney(assistedSplit.organic.revenue)} sub={`${formatNumber(assistedSplit.organic.orders)} orders`} />
-            <StatCard label="Assisted share" value={`${assistedSplit.assistedPct}%`} sub="of paid revenue" />
-            <StatCard label="Open pipeline" value={fmtMoney(assistedPipe.pipelineValue)} sub={`${formatNumber(assistedPipe.openDrafts)} open drafts (now)`} />
-          </div>
-          <div>
-            <div className="mb-2 text-xs font-medium text-muted-foreground">
-              Draft funnel — drafts created in the range, and how far they got
+        <div className="flex min-w-0 flex-col gap-7">
+          {/* ------------------------------------------------------ money --- */}
+          <section className="flex flex-col gap-3.5">
+            <SectionFinding id="money" eyebrow="Money" lead={money.lead}>
+              {money.rest}
+            </SectionFinding>
+
+            <StatStrip stats={stats} />
+            <p className="text-[12px] leading-[1.5] text-muted-foreground">
+              Net revenue is gross order value (inc. VAT) less refunds. Refunds counts every refund issued in this
+              range, including on orders that flipped to refunded — deliberately a wider figure than the refunds
+              subtracted from net. Discount rate is discounts as a share of gross.
+            </p>
+
+            <div className="grid gap-3.5 lg:grid-cols-[1fr_340px]">
+              <Panel
+                title="CRM-assisted vs organic"
+                caption={assistedCaption({
+                  assistedPct: assistedSplit.assistedPct,
+                  assistedRevenue: assistedSplit.assisted.revenue,
+                  organicRevenue: assistedSplit.organic.revenue,
+                })}
+                action={
+                  assistedTotal > 0 ? (
+                    <span className="text-[12px] text-muted-foreground">of {fmtMoney(assistedTotal)} net paid</span>
+                  ) : null
+                }
+              >
+                {assistedTotal > 0 ? (
+                  <SplitBar
+                    segments={[
+                      { key: "assisted", label: "Assisted", pct: assistedSplit.assistedPct, colorVar: "var(--chart-1)", onDark: true },
+                      { key: "organic", label: "Organic", pct: 100 - assistedSplit.assistedPct, colorVar: "var(--muted)" },
+                    ]}
+                  />
+                ) : null}
+                <Figures
+                  items={[
+                    {
+                      key: "assisted",
+                      label: "Assisted",
+                      value: fmtMoney(assistedSplit.assisted.revenue),
+                      note: `${formatNumber(assistedSplit.assisted.orders)} orders`,
+                    },
+                    {
+                      key: "organic",
+                      label: "Organic",
+                      value: fmtMoney(assistedSplit.organic.revenue),
+                      note: `${formatNumber(assistedSplit.organic.orders)} orders`,
+                    },
+                    {
+                      key: "pipeline",
+                      label: "Open pipeline",
+                      value: fmtMoney(assistedPipe.pipelineValue),
+                      // The one live figure on a windowed page — say so, or it
+                      // reads as part of the same range as everything beside it.
+                      note: `${formatNumber(assistedPipe.openDrafts)} open drafts (now)`,
+                    },
+                  ]}
+                />
+              </Panel>
+
+              <Panel title="Draft funnel" caption="Drafts created in this range, and how far each one got.">
+                {assistedFn.created > 0 ? <BarRows rows={funnelRows} /> : null}
+                <p className="mt-3 text-[12px] leading-[1.5] text-muted-foreground">
+                  {draftFunnelCaption(assistedFn)}
+                </p>
+              </Panel>
             </div>
-            {assistedFn.created > 0 ? (
-              <FunnelChart
-                data={[
-                  { label: "Drafts created", value: assistedFn.created },
-                  { label: "Sent to store", value: assistedFn.sent },
-                  { label: "Paid", value: assistedFn.paid },
+
+            <div className="grid gap-3.5 lg:grid-cols-2">
+              <Panel
+                title="Order value distribution"
+                caption="How order values spread out. A long right tail means a few big baskets carry the period — set free-shipping or bulk thresholds just above the main cluster."
+              >
+                <Histogram data={aov} color="var(--chart-2)" />
+              </Panel>
+              <Panel
+                title="Open deals by stage"
+                caption="Deals still open, by stage. A stage where they pile up and stop is the bottleneck — a live snapshot, not this date range."
+              >
+                <FunnelChart data={pipeline.map((s) => ({ label: s.label, value: s.count }))} />
+              </Panel>
+            </div>
+          </section>
+
+          <div className="h-px bg-border" />
+
+          {/* ---------------------------------- acquisition & retention --- */}
+          <section className="flex flex-col gap-3.5">
+            <SectionFinding id="acquisition" eyebrow="Acquisition &amp; retention" lead={acquisitionFind.lead}>
+              {acquisitionFind.rest}
+            </SectionFinding>
+
+            <div className="grid gap-3.5 lg:grid-cols-2">
+              <Panel
+                title="New customers per month"
+                caption="First-time buyers, counted in the month of their first paid order."
+                action={
+                  <span className="text-[11.5px] text-muted-foreground">{windowed ? "in range" : "last 12 months"}</span>
+                }
+              >
+                <AreaChart data={acquisitionSeries} compareLabel={cmpAcquisition ? compareLabel : undefined} />
+                <ExplainChart kind="acquisition" title="New customer acquisition" data={acquisition} />
+              </Panel>
+
+              <Panel
+                title="Retention cohorts"
+                caption="Each row is a join-month cohort; a cell is the percentage of that cohort still ordering N months later. The join month itself is omitted — it is always 100%."
+                action={<span className="text-[11.5px] text-muted-foreground">all-time</span>}
+              >
+                <CohortHeatmap
+                  rows={cohortRows}
+                  colLabels={cohorts.colLabels.slice(1)}
+                  valueFormatter={(r) => String(Math.round(r * 100))}
+                  emptyCell="—"
+                  empty="No cohort has completed a month yet."
+                />
+              </Panel>
+            </div>
+
+            <Panel
+              title="Purchase cadence"
+              caption="Days between one order and the same customer's next. The peak is your typical reorder window — schedule replenishment nudges at about 80% of it."
+            >
+              <Histogram data={cadence} />
+            </Panel>
+          </section>
+
+          <div className="h-px bg-border" />
+
+          {/* --------------------------------------------------- products --- */}
+          <section className="flex flex-col gap-3.5">
+            <SectionFinding id="products" eyebrow="Products" lead={productFind.lead}>
+              {productFind.rest}
+            </SectionFinding>
+
+            <Panel
+              title="Top products"
+              caption="Best sellers by net revenue in this range, with the units behind each and how many buyers came back. Margin is deliberately absent: cost of goods is switched off store-wide, so the column would be blank on every row."
+              className="p-0"
+            >
+              <LeaderboardTable
+                rank={false}
+                empty="No product sold in this range."
+                rows={products}
+                columns={[
+                  { key: "product", label: "Product", sub: "brand" },
+                  { key: "units", label: "Units", bar: "track", width: "150px", format: formatNumber },
+                  { key: "revenue", label: "Revenue", align: "right", width: "110px", format: fmtMoney },
+                  { key: "repeat", label: "Repeat", align: "right", width: "84px", format: (n) => `${n}%` },
                 ]}
-                valueFormatter={(n) => formatNumber(n)}
               />
-            ) : (
-              <div className="rounded-md border border-dashed bg-muted/20 px-3 py-6 text-center text-xs text-muted-foreground">
-                No order drafts were created in this range.
+              <div className="px-3 pb-1">
+                <ExplainChart kind="products" title="Top products" data={products} />
               </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            </Panel>
 
-      {/* Retention cohort heatmap */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">Retention cohorts</CardTitle>
-          <CardDescription>
-            Each row is a join-month cohort; cells show the % still ordering N months later. <strong>How to use:</strong> read down a column to
-            see whether newer cohorts retain better than older ones — falling columns mean retention is slipping.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CohortHeatmap rows={cohorts.rows} colLabels={cohorts.colLabels} />
-        </CardContent>
-      </Card>
+            <Panel
+              title="Cross-sell left on the table"
+              caption={crossSellText}
+              action={
+                latentTotal > 0 ? (
+                  <span className="text-[12px] text-muted-foreground">
+                    {fmtMoney(latentTotal)} latent across {crossSell.length} pairs
+                  </span>
+                ) : null
+              }
+            >
+              <CrossSellBoard rows={crossSell} currency={currency} />
+              <ExplainChart kind="crosssell" title="Cross-sell opportunities" data={crossSell} />
+            </Panel>
 
-      {/* Acquisition by month */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">
-            New customer acquisition{windowed ? "" : " — last 12 months"}
-          </CardTitle>
-          <CardDescription>
-            First-time customers won each month. <strong>How to use:</strong> judge whether marketing is growing the base or just replacing churn —
-            compare the trend against your retention cohorts above.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AreaChart data={acquisitionSeries} compareLabel={cmpAcquisition ? compareLabel : undefined} />
-          <ExplainChart kind="acquisition" title="New customer acquisition" data={acquisition} />
-        </CardContent>
-      </Card>
+            <Panel
+              title="Brand performance"
+              caption="Net revenue by brand in this range — your leverage in supplier conversations, and where range expansion pays."
+            >
+              <BarList data={brands} color="blue" valueFormatter={fmtMoney} />
+              <ExplainChart kind="brands" title="Brand performance" data={brands} />
+            </Panel>
+          </section>
 
-      {/* Histograms */}
-      <div className="animate-rise grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Purchase cadence (days)</CardTitle>
-            <CardDescription>
-              Distribution of days between repeat orders. <strong>How to use:</strong> the peak is your typical reorder window — schedule
-              replenishment reminders at ~80% of it.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Histogram data={cadence} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Average order value distribution</CardTitle>
-            <CardDescription>
-              How order values spread out. <strong>How to use:</strong> a long right tail means a few big orders carry revenue — set free-shipping or
-              bulk-discount thresholds just above the main cluster to nudge bigger baskets.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Histogram data={aov} color="var(--chart-2)" />
-          </CardContent>
-        </Card>
-      </div>
+          <div className="h-px bg-border" />
 
-      {/* Product leaderboard */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">Top products</CardTitle>
-          <CardDescription>
-            Best sellers by units, with revenue, margin and repeat rate. <strong>How to use:</strong> a high-volume but low-margin line is a candidate
-            for a price or cost-of-goods review; a high repeat rate is a safe bet to promote.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <LeaderboardTable
-            rows={products}
-            columns={[
-              { key: "product", label: "Product" },
-              {
-                key: "units",
-                label: "Units",
-                bar: true,
-                align: "right",
-                format: formatNumber,
-              },
-              { key: "revenue", label: "Revenue", align: "right", format: fmtMoney },
-              { key: "margin", label: "Margin", align: "right", format: (n) => `${n}%` },
-              { key: "repeat", label: "Repeat", align: "right", format: (n) => `${n}%` },
-            ]}
-          />
-          <ExplainChart kind="products" title="Top products" data={products} />
-        </CardContent>
-      </Card>
+          {/* -------------------------------------------------- customers --- */}
+          <section className="flex flex-col gap-3.5">
+            <SectionFinding id="customers" eyebrow="Customers" lead={customerFind.lead}>
+              {customerFind.rest}
+            </SectionFinding>
 
-      {/* Cross-sell opportunities (market-basket) */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">Cross-sell opportunities</CardTitle>
-          <CardDescription>
-            Where the market basket says there’s money left on the table: accounts that buy the first product but
-            rarely the strongly-associated second one. <strong>Lift</strong> is how many times more likely the pair is
-            than chance; <strong>attach rate</strong> is how often anchor-buyers also take the partner; latent revenue
-            is an estimate (unbought accounts × partner price). <strong>How to use:</strong> work the top rows into
-            reorder conversations or a targeted, consented campaign — the nudge drafts from each customer’s profile.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-0">
-          <CrossSellBoard rows={crossSell} currency={currency} />
-          <div className="px-4">
-            <ExplainChart kind="crosssell" title="Cross-sell opportunities" data={crossSell} />
-          </div>
-        </CardContent>
-      </Card>
+            <div className="grid gap-3.5 lg:grid-cols-2">
+              <Panel
+                title="Top accounts by spend"
+                caption="Highest-spending accounts in this range — ex-VAT and net of refunds. Bars are relative to the top account; the second figure is paid orders."
+              >
+                {accountRows.length > 0 ? (
+                  <BarRows rows={accountRows} />
+                ) : (
+                  <p className="text-[12.5px] text-muted-foreground">No account spent anything in this range.</p>
+                )}
+                <ExplainChart kind="top_customers" title="Top customers" data={customers} />
+              </Panel>
 
-      {/* Brands & Pipeline */}
-      <div className="animate-rise grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Brand performance</CardTitle>
-            <CardDescription>
-              Revenue by brand. <strong>How to use:</strong> see which suppliers actually drive the business — your leverage in supplier negotiations and
-              where to focus range expansion.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BarList data={brands} color="blue" />
-            <ExplainChart kind="brands" title="Brand performance" data={brands} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Pipeline funnel</CardTitle>
-            <CardDescription>
-              Open deals by stage. <strong>How to use:</strong> a stage where deals pile up and stop is your bottleneck — work those before chasing new
-              leads.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FunnelChart data={pipeline.map((s) => ({ label: s.label, value: s.count }))} />
-          </CardContent>
-        </Card>
-      </div>
+              <Panel
+                title="RFM grid"
+                caption="Every customer placed by how recently they last ordered and how many paid orders they have placed. Cells are customer counts, not shares."
+                action={<span className="text-[11.5px] text-muted-foreground">recency × frequency · all-time</span>}
+              >
+                {rfm.total > 0 ? (
+                  <CohortHeatmap rows={rfmRows} colLabels={rfm.colLabels} valueFormatter={formatNumber} />
+                ) : null}
+                <p className="mt-3 text-[12px] leading-[1.5] text-muted-foreground">{rfmCaption}</p>
+              </Panel>
+            </div>
 
-      {/* Top customers */}
-      <Card className="animate-rise">
-        <CardHeader>
-          <CardTitle className="text-base">Top customers</CardTitle>
-          <CardDescription>
-            Highest-spending accounts. <strong>How to use:</strong> these are your VIPs — make sure each has an owner, a reorder plan, and isn&apos;t
-            drifting overdue (cross-check the customer health score).
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <LeaderboardTable
-            rows={customers}
-            columns={[
-              { key: "customer", label: "Customer" },
-              { key: "spend", label: "Spend", bar: true, align: "right", format: fmtMoney },
-              {
-                key: "orders",
-                label: "Paid orders",
-                align: "right",
-                format: formatNumber,
-              },
-            ]}
-          />
-          <ExplainChart kind="top_customers" title="Top customers" data={customers} />
-        </CardContent>
-      </Card>
+            <Panel
+              title="Customers by region"
+              caption="Where the base is concentrated — rep territories, local training events and regional campaigns all follow this."
+            >
+              <BarList data={regions} color="violet" />
+            </Panel>
+          </section>
 
-      {/* Region & RFM */}
-      <div className="animate-rise grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Customers by region</CardTitle>
-            <CardDescription>
-              Where customers are concentrated. <strong>How to use:</strong> plan rep territories, local training events and regional campaigns around
-              your densest areas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BarList data={regions} color="violet" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">RFM grid (recency × frequency)</CardTitle>
-            <CardDescription>
-              Customers bucketed by how recently (rows) and how often (columns) they buy; each cell&apos;s % is its size relative to the busiest bucket (the largest = 100%). <strong>How to use:</strong>
-              top-right = champions to protect, bottom-left = lapsed to win back, recent-but-infrequent = nurture toward a second order.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CohortHeatmap
-              rows={rfm.rows}
-              colLabels={rfm.colLabels}
-              valueFormatter={(r) => `${Math.round(r * 100)}%`}
-            />
-          </CardContent>
-        </Card>
+          <div className="h-px bg-border" />
+
+          {/* --------------------------------------------- store activity --- */}
+          <section className="flex flex-col gap-3.5">
+            <SectionFinding
+              id="activity"
+              eyebrow="Store activity"
+              lead="Reference material, not a finding."
+            >
+              What the shop and the app have reported lately: raw counts, the channel mix, the push log and the
+              order table. Nothing here is derived — it is the record the sections above are computed from.
+            </SectionFinding>
+
+            <StoreEventsCard counts={storeEventStats} days={30} />
+
+            <div className="grid gap-3.5 lg:grid-cols-2">
+              <Panel
+                title="Sales channel mix"
+                caption="Where orders were placed — storefront, admin, checkout blocks or the REST API."
+              >
+                <DonutChart data={salesChannel} centerLabel="orders" />
+              </Panel>
+
+              <Panel
+                title="Omnisend push log"
+                caption="Segment pushes the app has sent. Reads only; writes stay behind the master switch and never touch subscription or consent."
+              >
+                {pushLog.length === 0 ? (
+                  <p className="text-[12.5px] text-muted-foreground">No push activity yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-[12.5px]">
+                      <thead>
+                        <tr className="border-b text-left text-[10.5px] font-black uppercase tracking-[0.07em] text-muted-foreground">
+                          <th className="pb-[7px] pr-4">Segment</th>
+                          <th className="pb-[7px] pr-4">Action</th>
+                          <th className="pb-[7px] pr-4 text-right">Tagged</th>
+                          <th className="pb-[7px] pr-4">Status</th>
+                          <th className="pb-[7px]">When</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pushLog.map((row, i) => (
+                          <tr key={i} className="border-b last:border-0">
+                            <td className="py-[9px] pr-4 font-bold text-foreground">{row.segment}</td>
+                            <td className="py-[9px] pr-4 text-label">{row.action}</td>
+                            <td className="py-[9px] pr-4 text-right tabular-nums text-label">
+                              {formatNumber(row.tagged)}
+                            </td>
+                            <td className="py-[9px] pr-4">
+                              {/error|fail/i.test(row.status) ? (
+                                <Chip tone="risk">{row.status}</Chip>
+                              ) : (
+                                <span className="text-muted-foreground">{row.status}</span>
+                              )}
+                            </td>
+                            <td className="py-[9px] text-muted-foreground">{formatRelative(row.when)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Panel>
+            </div>
+
+            <StoreOrdersWidget currency={currency} />
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Recent activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ActivityFeed items={feed} />
+              </CardContent>
+            </Card>
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
-# Derma CRM Executive Brief
+# Roveki CRM Executive Brief
 **Board-Ready Summary Of The Power-Up Strategy**
 
-> **Purpose:** Support executive decision-making on Derma CRM performance, AI, and UX investment  
+> **Purpose:** Support executive decision-making on Roveki CRM performance, AI, and UX investment  
 > **Planning horizon:** 12 months  
 > **Decision type:** Strategic investment and phased execution approval
 
@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-Derma CRM has a strong foundation: differentiated analytics, a credible Customer 360 model, and early AI-assisted workflows. However, the platform is not yet operating at the level expected of a modern AI-native CRM. The main constraints are performance friction, fragmented user journeys, setup dependency, and limited AI execution inside daily workflows.
+Roveki CRM has a strong foundation: differentiated analytics, a credible Customer 360 model, and early AI-assisted workflows. However, the platform is not yet operating at the level expected of a modern AI-native CRM. The main constraints are performance friction, fragmented user journeys, setup dependency, and limited AI execution inside daily workflows.
 
 This proposal recommends a 12-month power-up program focused on four priorities:
 
@@ -32,7 +32,7 @@ If executed in phases, this plan is expected to:
 
 ### Current Opportunity
 
-Derma already helps staff identify high-risk customers, reorder opportunities, and account-level actions. Its advantage is the combination of analytics and CRM workflow, not commodity contact management.
+Roveki already helps staff identify high-risk customers, reorder opportunities, and account-level actions. Its advantage is the combination of analytics and CRM workflow, not commodity contact management.
 
 ### Current Constraint
 
@@ -45,7 +45,7 @@ The platform still behaves more like an analytics-enhanced internal tool than a 
 
 ### Strategic Risk Of Inaction
 
-If we do not invest now, Derma risks:
+If we do not invest now, Roveki risks:
 
 - Lower staff adoption of advanced CRM and AI features
 - Slower execution versus enterprise benchmarks
@@ -226,8 +226,8 @@ Within the next 30 days, leadership should confirm:
 
 ## Conclusion
 
-Derma is already strategically valuable, but it needs a deliberate upgrade to become faster, easier to use, and meaningfully AI-native. This is not a speculative transformation. It is a focused effort to improve operational throughput, increase staff adoption, and create measurable return from AI investment.
+Roveki is already strategically valuable, but it needs a deliberate upgrade to become faster, easier to use, and meaningfully AI-native. This is not a speculative transformation. It is a focused effort to improve operational throughput, increase staff adoption, and create measurable return from AI investment.
 
 The recommended path is to fund the roadmap in phases, hold teams accountable to KPI gates, and treat AI as an embedded, governed capability rather than a standalone experiment.
 
-With disciplined execution, Derma can evolve from a strong internal CRM into a high-leverage, board-worthy operating platform.
+With disciplined execution, Roveki can evolve from a strong internal CRM into a high-leverage, board-worthy operating platform.

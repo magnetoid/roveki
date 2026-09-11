@@ -43,7 +43,7 @@ interface FormState {
   enabled: boolean;
 }
 const EMPTY: FormState = { name: "", channel: "email", category: "", subject: "", body: "", format: "plain", enabled: true };
-const SAMPLE = { name: "Dr Smith", clinic: "Bonnie Aesthetics", product: "Prodermis" };
+const SAMPLE = { name: "Dr Smith", clinic: "Bonnie Aesthetics", product: "Roveki" };
 
 export function TemplatesManager({ initial }: { initial: Row[] }) {
   const router = useRouter();

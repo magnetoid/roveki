@@ -7,7 +7,7 @@ tags: [charter]
 # Project Charter
 
 ## What we are building
-**Derma** is an internal **Customer 360 CRM** for dermadirect.co.uk (B2B skincare / aesthetics
+**Roveki** is an internal **Customer 360 CRM** for Roveki.co.uk (B2B skincare / aesthetics
 supplier). It began as a read-only WooCommerce analytics + segmentation tool and was pivoted into a
 multi-user system-of-record: clickable customer profiles with notes, tasks, tags, deals/pipeline,
 AI summaries, opportunity prompts, a comms timeline, profitability/margin, contact details, and a

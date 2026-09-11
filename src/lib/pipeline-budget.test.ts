@@ -98,10 +98,25 @@ test("the pipeline actually routes the sync's budget through that function", () 
   // The arithmetic being right is worth nothing if runPipeline stops calling it.
   // Cheaper and more direct than a spy — ES module namespaces are read-only, so
   // the usual mocking trick is unavailable here anyway.
-  const src = readFileSync(join(process.cwd(), "src/lib/pipeline.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
-  const call = /runSync\(\{[^}]*\}\)/.exec(src);
-  assert.ok(call, "expected runPipeline to call runSync — the scan must not go blind");
-  assert.match(call[0], /budgetMs:\s*syncBudgetFor\(/, "the sync's budget must come from syncBudgetFor");
+  //
+  // The chain has TWO links now that the pipeline iterates the connector
+  // registry instead of naming WooCommerce: the pipeline derives the ingest
+  // budget, and the Woo connector spends it. Both are asserted, because a break
+  // in either one silently restores the unbudgeted sync this file exists for.
+  const strip = (f: string) => readFileSync(join(process.cwd(), f), "utf8").replace(/^\s*\/\/.*$/gm, "");
+
+  const src = strip("src/lib/pipeline.ts");
+  assert.match(
+    src,
+    /ingestBudget\s*=\s*syncBudgetFor\(/,
+    "the ingest budget must still come from syncBudgetFor — the scan must not go blind",
+  );
+  assert.match(src, /pull\(\{[^}]*budgetMs[^}]*\}\)/, "and it must be handed to each source's pull()");
+
+  const defs = strip("src/lib/connectors/connector-defs.ts");
+  const call = /runSync\(\{[^}]*\}\)/.exec(defs);
+  assert.ok(call, "expected the WooCommerce connector to call runSync — the scan must not go blind");
+  assert.match(call[0], /budgetMs/, "and to spend the budget it was given, not ignore it");
 });
 
 test("THE INVARIANT: a slow store still ends with a rebuilt set of figures", async () => {
@@ -128,7 +143,10 @@ test("a failed sync stops the rebuild, because half-written orders are worse tha
   await configureWoo();
 
   const result = await pipeline.runPipeline({ type: "incremental", trigger: "scheduled", budgetMs: 90_000 });
-  assert.notEqual(result.sync?.status, "success");
+  // The store result now arrives as its registry entry rather than a single
+  // `sync` field, since the pipeline pulls every configured source.
+  const woo = result.ingest.find((i) => i.id === "woocommerce");
+  assert.notEqual(woo?.status, "success");
   assert.equal(result.recompute.status, "skipped");
   assert.ok(
     result.skipped.some((s) => s.includes("recompute")),

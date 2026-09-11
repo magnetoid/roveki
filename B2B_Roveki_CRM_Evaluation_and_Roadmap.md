@@ -1,7 +1,7 @@
-# B2B Derma CRM: Strategic Evaluation and Enhancement Roadmap
+# B2B Roveki CRM: Strategic Evaluation and Enhancement Roadmap
 
 ## Executive Summary
-This document provides a comprehensive evaluation of the existing B2B derma CRM utilized for managing clinic partnerships, order workflows, and customer relationships. By analyzing the current codebase (Next.js, Drizzle, PostgreSQL, WooCommerce read-only integration) and mapping it against the complex demands of B2B medical aesthetics and dermatology product supply, this roadmap outlines strategic enhancements to evolve the platform into a robust, compliant, and mobile-ready enterprise solution.
+This document provides a comprehensive evaluation of the existing B2B Roveki CRM utilized for managing clinic partnerships, order workflows, and customer relationships. By analyzing the current codebase (Next.js, Drizzle, PostgreSQL, WooCommerce read-only integration) and mapping it against the complex demands of B2B medical aesthetics and dermatology product supply, this roadmap outlines strategic enhancements to evolve the platform into a robust, compliant, and mobile-ready enterprise solution.
 
 ---
 

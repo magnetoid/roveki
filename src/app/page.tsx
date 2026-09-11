@@ -8,32 +8,32 @@ import {
   revenueOrdersTrend,
   newVsReturning,
   orderStatusMix,
-  salesChannelMix,
-  pushActivity,
   riskHealth,
-  storeActivityFeed,
   parseGrain,
 } from "@/lib/analytics/pulse";
+import { briefingQueues, newCustomersKpi } from "@/lib/analytics/briefing";
+import { briefingHeadline, pctChange } from "@/lib/analytics/briefing-copy";
 import { storeCurrency } from "@/lib/analytics/queries";
-import { computeStoreInsights } from "@/lib/analytics/insights-ai";
 import type { PulseWindow } from "@/lib/analytics/pulse";
 import { GranularityPicker } from "@/components/analytics/granularity-picker";
 import { requireCommerceUser } from "@/lib/session";
 import { londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
-import { personalMailboxViewer } from "@/lib/email/accounts";
 import { PageHeader } from "@/components/page-header";
-import { DataAge } from "@/components/data-age";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { StatCard } from "@/components/tremor/stat";
-import { SparkKpi } from "@/components/tremor/spark-kpi";
-import { LineChart } from "@/components/tremor/line-chart";
-import { DonutChart } from "@/components/tremor/donut-chart";
-import { StoreOrdersWidget } from "@/components/analytics/store-orders-widget";
 import { ComboChart } from "@/components/tremor/combo-chart";
-import { ActivityFeed } from "@/components/analytics/activity-feed";
-import { StoreInsights } from "@/components/analytics/store-insights";
 import { SyncButton } from "@/components/sync-button";
 import { SyncStatus } from "@/components/sync-status";
+import {
+  Answer,
+  BarRows,
+  DataHealth,
+  Panel,
+  QueueCard,
+  StatStrip,
+  type BarRow,
+  type HealthRow,
+  type Stat,
+} from "@/components/briefing/primitives";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
@@ -43,6 +43,21 @@ export const dynamic = "force-dynamic";
 // Picker days resolve to LONDON midnights (londonDayStart/After) so the window
 // aligns with every London-bucketed pulse query — server-local `new Date(...)`
 // midnights were 01:00 London during BST, cutting the first hour of the range.
+
+/** Short money for the prose ("£18.4k"), where the exact pound is noise. */
+function compactMoney(n: number, currency: string) {
+  if (Math.abs(n) < 1000) return formatCurrency(n, currency);
+  return `${formatCurrency(Math.round(n / 100) / 10, currency).replace(/\.0$/, "")}k`;
+}
+
+/** How stale is too stale. A sync that has not run in a day is not "recent". */
+function freshness(when: Date | string | null, warnHours: number): HealthRow["state"] {
+  if (!when) return "stale";
+  const age = Date.now() - new Date(when).getTime();
+  if (age > warnHours * 2 * 3_600_000) return "stale";
+  if (age > warnHours * 3_600_000) return "warn";
+  return "ok";
+}
 
 export default async function OverviewPage({
   searchParams,
@@ -55,7 +70,6 @@ export default async function OverviewPage({
   const me = await requireCommerceUser();
   const sp = await searchParams;
   const grain = parseGrain(sp.grain);
-  const grainLabel = { day: "daily", week: "weekly", month: "monthly" }[grain];
   const db = await getDb();
   const [[orders]] = await Promise.all([db.select({ c: sql<number>`count(*)::int` }).from(wooOrders)]);
   const hasData = orders.c > 0;
@@ -101,29 +115,24 @@ export default async function OverviewPage({
   // The picker writes ?from=&to= (yyyy-MM-dd). Default to the last 90 days.
   // `to` is exclusive: the day AFTER the selected end-day, so that day is included.
   const now = new Date();
-  const viewer = personalMailboxViewer(me);
   const win: PulseWindow = {
     from: londonDayStart(sp.from) ?? new Date(now.getTime() - 90 * 86_400_000),
     to: londonDayAfter(sp.to) ?? now,
   };
+  const windowDays = Math.max(1, Math.round((win.to.getTime() - win.from.getTime()) / 86_400_000));
 
-  const [kpis, revTrend, nvr, orderStatus, salesChannel, pushLog, risk, feed, currency, insights] =
-    await Promise.all([
-      pulseKpis(win),
-      revenueOrdersTrend(win, grain),
-      newVsReturning(win, grain),
-      orderStatusMix(win),
-      salesChannelMix(win),
-      pushActivity(),
-      riskHealth(),
-      storeActivityFeed(20, viewer),
-      storeCurrency(),
-      computeStoreInsights(win),
-    ]);
+  const [kpis, revTrend, nvr, orderStatus, risk, currency, queues, newCust] = await Promise.all([
+    pulseKpis(win),
+    revenueOrdersTrend(win, grain),
+    newVsReturning(win, grain),
+    orderStatusMix(win),
+    riskHealth(),
+    storeCurrency(),
+    briefingQueues(me.id),
+    newCustomersKpi(win),
+  ]);
 
-  // Respect the app-wide "Show pennies" setting (Settings → Project preferences)
-  // instead of forcing whole pounds — the Store Pulse KPIs were hard-coding 0
-  // decimals, so pennies never showed here even with the setting on.
+  // Respect the app-wide "Show pennies" setting (Settings → Project preferences).
   const fmtMoney = (n: number) => formatCurrency(n, currency);
 
   // Drill-downs carry the current period to the destination where it's supported.
@@ -133,180 +142,236 @@ export default async function OverviewPage({
   const periodSuffix = periodQs.toString() ? `?${periodQs.toString()}` : "";
   const analyticsHref = `/analytics${periodSuffix}`;
 
+  /* ---- the answer ------------------------------------------------------ */
+
+  const revenue = kpis.find((k) => k.key === "revenue");
+  const returningOrders = nvr.reduce((a, r) => a + r.returning, 0);
+  const newOrders = nvr.reduce((a, r) => a + r.new, 0);
+  const head = briefingHeadline({
+    revenueCurrent: revenue?.current ?? 0,
+    revenuePrior: revenue?.prior ?? 0,
+    returningOrders,
+    newOrders,
+    newCustomersCurrent: newCust.current,
+    newCustomersPrior: newCust.prior,
+    windowDays,
+  });
+  const gain = (revenue?.current ?? 0) - (revenue?.prior ?? 0);
+  const moveClass =
+    head.direction === "up" ? "text-delta-up" : head.direction === "down" ? "text-delta-down" : "text-foreground";
+
+  const rangeLabel = `${win.from.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(
+    win.to.getTime() - 86_400_000,
+  ).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+
+  /* ---- data health ----------------------------------------------------- */
+
+  const health: HealthRow[] = [
+    {
+      label: "WooCommerce orders",
+      age: risk.lastSync ? formatRelative(risk.lastSync) : "never",
+      state: freshness(risk.lastSync, 6),
+    },
+  ];
+  const staleNote =
+    health[0].state === "stale"
+      ? "The last store sync is well past its window. Figures below may be a day stale."
+      : undefined;
+
+  /* ---- stats ----------------------------------------------------------- */
+
+  const stats: Stat[] = [
+    ...kpis.map<Stat>((k) => ({
+      key: k.key,
+      label: k.label,
+      value: k.money ? fmtMoney(k.value) : formatNumber(k.value),
+      pct: pctChange(k.current, k.prior),
+      priorLabel: `vs ${k.money ? fmtMoney(k.prior) : formatNumber(k.prior)}`,
+      spark: k.spark,
+      href: analyticsHref,
+    })),
+    {
+      key: "new-customers",
+      label: "New customers",
+      value: formatNumber(newCust.current),
+      pct: pctChange(newCust.current, newCust.prior),
+      priorLabel: `vs ${formatNumber(newCust.prior)}`,
+      spark: newCust.spark,
+      href: "/contacts?lifecycle=New",
+    },
+  ];
+
+  /* ---- order mix ------------------------------------------------------- */
+
+  const totalOrders = returningOrders + newOrders;
+  const sourceRows: BarRow[] = [
+    {
+      label: "Returning",
+      value: `${formatNumber(returningOrders)} · ${totalOrders ? Math.round((returningOrders / totalOrders) * 100) : 0}%`,
+      pct: totalOrders ? (returningOrders / totalOrders) * 100 : 0,
+      colorVar: "var(--chart-1)",
+    },
+    {
+      label: "New",
+      value: `${formatNumber(newOrders)} · ${totalOrders ? Math.round((newOrders / totalOrders) * 100) : 0}%`,
+      pct: totalOrders ? (newOrders / totalOrders) * 100 : 0,
+      colorVar: "var(--chart-2)",
+    },
+  ];
+  const statusTotal = orderStatus.reduce((a, s) => a + s.value, 0);
+  const STATUS_COLOR: Record<string, string> = {
+    completed: "var(--chart-2)",
+    processing: "var(--chart-4)",
+    refunded: "var(--chart-5)",
+    cancelled: "var(--chart-5)",
+  };
+  const statusRows: BarRow[] = orderStatus.slice(0, 4).map((s) => ({
+    label: s.name.charAt(0).toUpperCase() + s.name.slice(1),
+    value: `${statusTotal ? Math.round((s.value / statusTotal) * 100) : 0}%`,
+    pct: statusTotal ? (s.value / statusTotal) * 100 : 0,
+    colorVar: STATUS_COLOR[s.name.toLowerCase()] ?? "var(--chart-3)",
+  }));
+
+  /* ---- render ---------------------------------------------------------- */
+
   return (
     <div className="space-y-6">
-      <PageHeader title="Store Pulse" description="Revenue is gross order value (inc. VAT + shipping), matching WooCommerce/Omnisend; customer-level spend elsewhere is ex-VAT. KPIs, trend and mixes reflect the selected period (default: last 90 days).">
+      <PageHeader
+        title="Store Pulse"
+        description="Revenue is gross order value (inc. VAT + shipping), matching WooCommerce/Omnisend; customer-level spend elsewhere is ex-VAT."
+      >
         <DateRangePicker label="Period" emptyLabel="Last 90 days" />
         <SyncButton type="incremental" />
       </PageHeader>
 
-      <DataAge />
-
       <SyncStatus />
 
-      {/* AI "what changed & why" for the selected period */}
-      <StoreInsights data={insights} currency={currency} from={sp.from} to={sp.to} />
+      {/* The page opens with a decision, not a chart. */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-6">
+        <Answer
+          eyebrow={`Where the store stands · ${rangeLabel}`}
+          lead={
+            <>
+              Revenue <span className={moveClass}>{head.movePhrase}</span> on the prior {head.windowDays} days
+              {head.carriedBy ? `, ${head.carriedBy}` : ""}. {head.acquisition}
+            </>
+          }
+          support={
+            head.support ? (
+              <>
+                {head.direction !== "flat" && gain !== 0 ? (
+                  <>Repeat purchases moved {compactMoney(Math.abs(gain), currency)} of the change. </>
+                ) : null}
+                {head.support}
+              </>
+            ) : null
+          }
+        />
+        <div className="hidden w-px self-stretch bg-border sm:block" aria-hidden />
+        <DataHealth rows={health} note={staleNote} />
+      </div>
 
-      {/* KPI sparkline row */}
-      <div className="dc-stagger grid grid-cols-2 gap-4 md:grid-cols-3">
-        {kpis.map((k) => (
-          <SparkKpi
-            key={k.key}
-            label={k.label}
-            value={k.money ? fmtMoney(k.value) : formatNumber(k.value)}
-            spark={k.spark}
-            current={k.current}
-            prior={k.prior}
-            href={analyticsHref}
+      {/* Ranked by what is at stake, not by how many rows are in each queue. */}
+      <section className="flex flex-col gap-2.5">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-[15px] font-black tracking-[-0.01em] text-foreground">Needs you today</h2>
+          <span className="text-[12.5px] text-muted-foreground">ranked by value at stake</span>
+        </div>
+        <div className="grid gap-3 lg:grid-cols-3">
+          <QueueCard
+            tone="risk"
+            title="At risk"
+            stake={fmtMoney(queues.atRisk.stake)}
+            count={formatNumber(queues.atRisk.count)}
+            headline="VIP accounts drifting"
+            detail={
+              queues.atRisk.topName && queues.atRisk.topSilentDays != null
+                ? `Lifecycle at-risk on the VIP band. Longest silent: ${queues.atRisk.topName}, ${queues.atRisk.topSilentDays} days.`
+                : "Lifecycle at-risk on the VIP band."
+            }
+            actions={[
+              { label: "Open queue", href: "/contacts?lifecycle=At-Risk", primary: true },
+              { label: "Push segment", href: "/segments" },
+            ]}
           />
-        ))}
+          <QueueCard
+            tone="due"
+            title="Due to reorder"
+            stake={fmtMoney(queues.reorder.stake)}
+            count={formatNumber(queues.reorder.count)}
+            headline="Clinics past their cycle"
+            detail={`${formatNumber(queues.reorder.overdue)} overdue, ${formatNumber(queues.reorder.dueSoon)} due soon.${
+              queues.reorder.medianCycleDays ? ` Median cycle ${queues.reorder.medianCycleDays} days.` : ""
+            }`}
+            actions={[
+              { label: "Open queue", href: "/contacts?reorder=overdue", primary: true },
+              { label: "Export", href: "/contacts?reorder=overdue&export=1" },
+            ]}
+          />
+          <QueueCard
+            tone="task"
+            title="Your tasks"
+            stake={`${formatNumber(queues.tasks.doneToday)} of ${formatNumber(queues.tasks.total)} done`}
+            count={formatNumber(queues.tasks.overdue)}
+            countSuffix={queues.tasks.overdue > 0 ? "overdue" : undefined}
+            headline={
+              queues.tasks.dueToday > 0 ? `${formatNumber(queues.tasks.dueToday)} more due today` : "Nothing else due today"
+            }
+            detail={
+              queues.tasks.nextTitle
+                ? `Next: ${queues.tasks.nextTitle}${queues.tasks.nextWho ? ` — ${queues.tasks.nextWho}` : ""}.`
+                : "No open tasks assigned to you."
+            }
+            actions={[
+              { label: "Start the list", href: "/tasks", primary: true },
+              { label: "Add task", href: "/tasks?new=1" },
+            ]}
+          />
+        </div>
+      </section>
+
+      {/* Every number carries its comparison. */}
+      <StatStrip stats={stats} />
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_330px]">
+        <Panel
+          title="Revenue, weekly"
+          caption="Bars are revenue for each bucket; the line is order count over the same period."
+          action={<GranularityPicker />}
+        >
+          {/* `currency` (a string) instead of formatter functions — this is a server
+              page and function props can't cross the RSC boundary. */}
+          <ComboChart
+            data={revTrend}
+            index="x"
+            bars={[{ key: "revenue", name: "Revenue" }]}
+            lines={[{ key: "orders", name: "Orders" }]}
+            currency={currency}
+            barsAsLines
+          />
+        </Panel>
+
+        <Panel title="Where orders come from" caption={`${formatNumber(totalOrders)} orders this period`}>
+          <div className="flex flex-col gap-4">
+            <BarRows rows={sourceRows} />
+            {statusRows.length > 0 ? (
+              <>
+                <div className="h-px bg-border" />
+                <BarRows rows={statusRows} />
+              </>
+            ) : null}
+          </div>
+        </Panel>
       </div>
 
-      {/* Risk strip */}
-      <div className="animate-rise grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Due for reorder"
-          value={formatNumber(risk.dueReorder)}
-          sub="overdue or due soon"
-          dotClass={risk.dueReorder > 0 ? "bg-amber-500" : undefined}
-          href="/contacts?reorder=overdue"
-        />
-        <StatCard
-          label="At-risk VIP"
-          value={formatNumber(risk.atRiskVip)}
-          sub="lifecycle at_risk + VIP band"
-          dotClass={risk.atRiskVip > 0 ? "bg-rose-500" : undefined}
-          href="/contacts?lifecycle=At-Risk"
-        />
-        <StatCard
-          label="Last sync"
-          value={risk.lastSync ? formatRelative(risk.lastSync) : "—"}
-          sub={risk.lastSyncStatus ?? undefined}
-        />
-      </div>
-
-      {/* Revenue + orders trend */}
-      <div className="animate-rise">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-            <CardTitle className="text-base">Revenue &amp; orders · {grainLabel}</CardTitle>
-            <GranularityPicker />
-          </CardHeader>
-          <CardContent>
-            {/* `currency` (a string) instead of formatter functions — this is a server
-                page and function props can't cross the RSC boundary. */}
-            <ComboChart
-              data={revTrend}
-              index="x"
-              bars={[{ key: "revenue", name: "Revenue" }]}
-              lines={[{ key: "orders", name: "Orders" }]}
-              currency={currency}
-              barsAsLines
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* New vs returning */}
-      <div className="animate-rise">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">New vs returning customers · {grainLabel}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <LineChart
-              data={nvr}
-              series={[
-                { key: "new", name: "New" },
-                { key: "returning", name: "Returning" },
-              ]}
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Order status + sales channel donuts */}
-      <div className="animate-rise grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Order status mix</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DonutChart data={orderStatus} centerLabel="orders" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Sales channel mix</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DonutChart data={salesChannel} centerLabel="orders" />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Orders widget — own date window + per-status toggles */}
-      <div className="animate-rise">
-        <StoreOrdersWidget currency={currency} />
-      </div>
-
-      {/* Omnisend push activity */}
-      <div className="animate-rise">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Omnisend push log</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {pushLog.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No push activity yet.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-left text-xs text-muted-foreground">
-                      <th className="pb-2 pr-4 font-medium">Segment</th>
-                      <th className="pb-2 pr-4 font-medium">Action</th>
-                      <th className="pb-2 pr-4 font-medium">Tagged</th>
-                      <th className="pb-2 pr-4 font-medium">Status</th>
-                      <th className="pb-2 font-medium">When</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pushLog.map((row, i) => (
-                      <tr key={i} className="border-b transition-colors last:border-0 hover:bg-muted/40">
-                        <td className="py-2.5 pr-4 font-medium">{row.segment}</td>
-                        <td className="py-2.5 pr-4 text-muted-foreground">{row.action}</td>
-                        <td className="py-2.5 pr-4 tabular-nums">{formatNumber(row.tagged)}</td>
-                        <td className="py-2.5 pr-4">
-                          {/error|fail/i.test(row.status) ? (
-                            <span className="inline-flex items-center rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-400">
-                              {row.status}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">{row.status}</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 text-muted-foreground">{formatRelative(row.when)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Activity feed */}
-      <div className="animate-rise">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ActivityFeed items={feed} />
-          </CardContent>
-        </Card>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <span className="text-[12.5px] text-muted-foreground">
+          Push log, the order table and the activity feed live under{" "}
+          <span className="font-bold text-foreground">Analytics</span>.
+        </span>
+        <Link href={analyticsHref} className="text-[12.5px] font-bold text-foreground hover:underline">
+          Full analytics →
+        </Link>
       </div>
     </div>
   );

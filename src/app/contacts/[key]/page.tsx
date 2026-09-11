@@ -1,8 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { resolveCustomerAlias, listMergedIdentities } from "@/lib/crm/merge";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
 import { getOmnisendStatus } from "@/lib/omnisend/enrich";
 import { getCustomerProfile } from "@/lib/crm/customer-profile";
+import { getContactContext } from "@/lib/crm/contact-context";
+import { contactBrief } from "@/lib/crm/contact-brief";
 import { getCustomCustomerTypes } from "@/lib/crm/project-preferences";
 import { londonToday, londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
 import { resolveShippingAddress, formatAddressLine } from "@/lib/crm/shipping-address";
@@ -18,18 +19,14 @@ import { mailboxViewer } from "@/lib/email/accounts";
 import { audit } from "@/lib/audit";
 import { clinicPricing } from "@/lib/analytics/pricing";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
-import { BackLink } from "@/components/back-link";
-import { TagsPanel } from "@/components/customers/tags-panel";
-import { AiSummaryCard } from "@/components/customers/ai-summary-card";
-import { PriorityRail } from "@/components/customers/priority-rail";
+import { ActionBrief } from "@/components/briefing/notices";
+import { TabBar } from "@/components/briefing/chips";
+import { TONE_TEXT } from "@/components/briefing/tone";
 import { buildActionHistory, actorsOf, listPushSends } from "@/lib/crm/action-history";
 import { listDealsForCustomer } from "@/lib/crm/deals";
 import { storeEventsForCustomer } from "@/lib/woo/store-events";
 import { computeOpportunities } from "@/lib/crm/opportunities";
-import { ProfileAttributes } from "@/components/customers/profile-attributes";
-import { QuickEditContact } from "@/components/customers/quick-edit-contact";
 import { customerEvents } from "@/lib/crm/tracking";
-import { QuickActions } from "@/components/customers/quick-actions";
 import { SendMessagePanel } from "@/components/customers/send-message-panel";
 import { isEmailConfigured } from "@/lib/messaging";
 import { credentialsStatus } from "@/lib/settings";
@@ -40,18 +37,14 @@ import { listSamples } from "@/lib/crm/samples";
 import { listTraining } from "@/lib/growth/training";
 import { listSegments, listCustomerSegments } from "@/lib/segments/service";
 import { listComplaints, recentComplaintCount } from "@/lib/crm/complaints";
-import { contactDisplayName, toNumber } from "@/lib/format";
+import { contactDisplayName, formatDate, toNumber } from "@/lib/format";
 import { engagementBand, hasEngagementSignal } from "@/lib/crm/engagement";
 import { IdentityHeader } from "./components/identity-header";
-import { ContactMeta } from "./components/contact-meta";
-import { StatusBadges } from "./components/status-badges";
-import { MemberSegments } from "./components/member-segments";
-import { OpportunitiesCard } from "./components/opportunities-card";
-import { KpiHealth } from "./components/kpi-health";
+import { ContactRail } from "./components/contact-rail";
+import { OverviewTab } from "./components/overview-tab";
 import { Predictions } from "./components/predictions";
 import { ProfitabilityCards } from "./components/profitability-cards";
 import { ComplaintsCard } from "./components/complaints-card";
-import { ReorderOverdueAlert } from "./components/reorder-overdue-alert";
 import { OrderHistoryCard } from "./components/order-history-card";
 import { ContactIntel } from "./components/contact-intel";
 import { ReorderCadence } from "./components/reorder-cadence";
@@ -59,7 +52,6 @@ import { ProductIntelligenceCard } from "./components/product-intelligence-card"
 import { PricingCard } from "./components/pricing-card";
 import { WebsiteActivitySection } from "./components/website-activity-section";
 import { OmnisendSection } from "./components/omnisend-section";
-import { ClinicCard } from "./components/clinic-card";
 import { MergedIdentitiesBanner } from "./components/merged-identities-banner";
 import { PossibleDuplicatesBanner } from "./components/possible-duplicates-banner";
 import { NotesTasks } from "./components/notes-tasks";
@@ -72,12 +64,32 @@ import { FooterBreadcrumbs } from "./components/footer-breadcrumbs";
 
 export const dynamic = "force-dynamic";
 
+const DAY = 86_400_000;
+
+/**
+ * The 360's tabs.
+ *
+ * `?tab=` rather than client state, for three reasons that all matter here: the
+ * whole page stays a server component (the base-ui Tabs in components/ui is
+ * "use client" and would drag the header, the brief and the rail across the
+ * boundary); every tab is linkable, so "see their pricing" is a URL; and each
+ * tab can fetch only its own data, which is what turns 25 queries per render
+ * into roughly a dozen.
+ */
+const TABS = ["overview", "orders", "products", "notes", "activity", "marketing", "documents", "deals"] as const;
+type TabKey = (typeof TABS)[number];
+
 export default async function CustomerProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ key: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const customerKey = decodeURIComponent((await params).key);
+  const sp = await searchParams;
+  const asked = typeof sp.tab === "string" ? sp.tab : "overview";
+
   // Merged-away identity → land on the surviving contact (its banner explains).
   const aliasTarget = await resolveCustomerAlias(customerKey);
   if (aliasTarget) redirect(`/contacts/${encodeURIComponent(aliasTarget)}`);
@@ -85,7 +97,7 @@ export default async function CustomerProfilePage({
   // and scopes private-mailbox email in the timeline (listMessages).
   const currentUser = await requirePageUser();
   const viewer = mailboxViewer(currentUser);
-  // Deals & pipeline is a plugin — with it off, skip the fetch and hide the panel.
+  // Deals & pipeline is a plugin — with it off, skip the fetch and hide the tab.
   //
   // The plugin flag says the FEATURE exists, not that this caller may see it.
   // `support` (rank 1) is refused by /deals, /pipeline and /api/deals, and ⌘K
@@ -93,9 +105,53 @@ export default async function CustomerProfilePage({
   // names this exact omission as a bug it fixed) — but this page gated on the
   // flag alone, so walking the contact list turned the 360 into an unrestricted
   // pipeline reader for the one role barred from the pipeline everywhere else.
-  // Same expression as ⌘K, on purpose.
+  // Same expression as ⌘K, on purpose. The Deals TAB inherits it: an unknown or
+  // forbidden tab falls back to Overview rather than 404ing a bookmark.
   const dealsOn = (await isPluginEnabled("deals")) && atLeastRole(currentUser.role, "sales");
-  const [profile, currency, allUsers, notes, tasks, tags, aiSummary, deals, creds, docs, aiOn, messages, omnisend, events, segments, pushSends, samples, training, memberSegments, complaints, recentComplaints, mergedIdentities, customTypes, storeActivity, pricing] = await Promise.all([
+  const wanted = (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : "overview";
+  const tab: TabKey = wanted === "deals" && !dealsOn ? "overview" : wanted;
+
+  const canAssign = currentUser.role === "admin" || currentUser.role === "sales";
+
+  /*
+   * One round of fetches, split into what the shell always needs and what only
+   * the open tab needs.
+   *
+   * The page used to fire 25 queries on every render and hand most of the
+   * results to cards the reader could not see. Documents, samples, training,
+   * Omnisend, store events, push sends and clinic pricing are now paid for only
+   * by the tab that shows them — which is the point of the tabs, and is what
+   * stops a tab CLICK from costing a full 360 rebuild.
+   */
+  const [
+    profile,
+    currency,
+    allUsers,
+    notes,
+    tasks,
+    tags,
+    aiSummary,
+    deals,
+    creds,
+    docs,
+    aiOn,
+    messages,
+    events,
+    segments,
+    memberSegments,
+    recentComplaints,
+    mergedIdentities,
+    customTypes,
+    ctx,
+    emailConfigured,
+    complaints,
+    pricing,
+    storeActivity,
+    pushSends,
+    samples,
+    training,
+    omnisend,
+  ] = await Promise.all([
     getCustomerProfile(customerKey),
     storeCurrency(),
     listUsers(),
@@ -108,27 +164,36 @@ export default async function CustomerProfilePage({
     listDocuments(customerKey),
     aiConfigured(),
     listMessages(customerKey, viewer),
-    getOmnisendStatus(customerKey),
     customerEvents(customerKey, 25),
     listSegments(),
-    listPushSends(customerKey),
-    listSamples(customerKey),
-    listTraining(customerKey),
     listCustomerSegments(customerKey),
-    listComplaints(customerKey),
     recentComplaintCount(customerKey),
     listMergedIdentities(customerKey),
     getCustomCustomerTypes(),
-    storeEventsForCustomer(customerKey, 25),
-    clinicPricing(customerKey, { limit: 12 }),
+    getContactContext(customerKey),
+    isEmailConfigured(),
+    // Tab-scoped from here down.
+    tab === "orders" || tab === "activity" ? listComplaints(customerKey) : Promise.resolve([]),
+    tab === "products" ? clinicPricing(customerKey, { limit: 12 }) : Promise.resolve([]),
+    tab === "activity" ? storeEventsForCustomer(customerKey, 25) : Promise.resolve([]),
+    tab === "activity" ? listPushSends(customerKey) : Promise.resolve([]),
+    tab === "notes" ? listSamples(customerKey) : Promise.resolve([]),
+    tab === "notes" ? listTraining(customerKey) : Promise.resolve([]),
+    tab === "marketing" ? getOmnisendStatus(customerKey) : Promise.resolve(null),
   ]);
 
   if (!profile) notFound();
-  const emailConfigured = await isEmailConfigured();
-  const currentUserId = currentUser?.id ?? 0;
-  const isAdmin = currentUser?.role === "admin";
+
+  const currentUserId = currentUser.id;
+  const isAdmin = currentUser.role === "admin";
   // §19 — record who viewed this customer record (append-only; never throws).
-  await audit({ userId: currentUser?.id ?? null, action: "customer.view", entity: "customer", entityId: customerKey });
+  // Gated to the landing tab: this page is force-dynamic, so auditing every
+  // render would write an audit row for each tab CLICK and bury the one fact the
+  // log is for — that this person opened this customer's record.
+  if (tab === "overview") {
+    await audit({ userId: currentUser.id, action: "customer.view", entity: "customer", entityId: customerKey });
+  }
+
   const opportunities = computeOpportunities(profile, tags, recentComplaints);
   const { summary: s, contact, orders, products, brands, health, profitability, productMargins, crossSell, clinicMates, possibleDuplicates } = profile;
 
@@ -156,12 +221,11 @@ export default async function CustomerProfilePage({
   const users = allUsers
     .filter((u) => u.active)
     .map((u) => ({ id: u.id, name: u.name, email: u.email }));
-  const canAssign = !!currentUser && (currentUser.role === "admin" || currentUser.role === "sales");
   // Ordering is a different permission from editing the contact. This page has no
   // commerce gate of its own (a crm or support seat can open it), so the order
   // actions must match what the order APIs actually allow — otherwise the button
   // is there and the request 403s.
-  const canOrder = !!currentUser && (ROLE_SETS.commerceSalesUp as readonly string[]).includes(currentUser.role);
+  const canOrder = (ROLE_SETS.commerceSalesUp as readonly string[]).includes(currentUser.role);
   const segmentIdByName = new Map(segments.map((segment) => [segment.name, segment.id] as const));
   const segmentIdBySlug = new Map(segments.map((segment) => [segment.slug, segment.id] as const));
   const lifecycleSegmentId = s.lifecycleStage ? segmentIdByName.get(s.lifecycleStage) ?? null : null;
@@ -189,14 +253,13 @@ export default async function CustomerProfilePage({
     .sort((a, b) => (a.dueStatus === "overdue" ? -1 : 0) - (b.dueStatus === "overdue" ? -1 : 0))
     .slice(0, 10);
 
-  const isOverdue = s.reorderStatus === "overdue" || cadence.some((p) => p.dueStatus === "overdue");
-
   const storeBaseUrl = creds.wooStoreUrl ?? null;
   const topProduct = products[0]
     ? { id: products[0].productId, slug: null as string | null, name: products[0].productName }
     : null;
   const reorderTpl = DEFAULT_TEMPLATES.find((t) => t.key === "reorder")?.body ?? "";
-  const firstNameForMsg = contactDisplayName(s, s.customerKey).split(" ")[0] || contactDisplayName(s, s.customerKey);
+  const person = contactDisplayName(s, s.customerKey);
+  const firstNameForMsg = person.split(" ")[0] || person;
   const cadenceSuggestions = new Map(
     cadence.map((p) => {
       const text = renderTemplate(reorderTpl, {
@@ -218,124 +281,284 @@ export default async function CustomerProfilePage({
   // badge would imply "Not engaging" for an account we've simply never synced.
   const band = hasEngagementSignal(engInput) ? engagementBand(engInput) : null;
 
-  // Unified action history (Rec 2) — merge every source into one filterable stream.
-  const actionEvents = buildActionHistory({ orders, notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency });
-  const actionActors = actorsOf(actionEvents);
-
-  // Priority rail (Rec 1) — the "what to do now" summary, computed once on the
-  // server. Day boundaries are Europe/London (the store clock), not server-local
-  // UTC, so "overdue"/"today" match what the user sees (audit #25).
+  /* ---- the brief ---------------------------------------------------------- */
+  // Day boundaries are Europe/London (the store clock), not server-local UTC, so
+  // "overdue"/"today" match what the user sees (audit #25).
   const today = londonToday();
   const startOfDay = londonDayStart(today)?.getTime() ?? 0;
-  const endOfDay = londonDayAfter(today)?.getTime() ?? startOfDay + 86_400_000;
+  const endOfDay = londonDayAfter(today)?.getTime() ?? startOfDay + DAY;
   const openTasks = tasks.filter((t) => t.status === "open");
   const overdueTaskCount = openTasks.filter((t) => t.dueAt && new Date(t.dueAt).getTime() < startOfDay).length;
-  const todayTaskCount = openTasks.filter((t) => {
-    if (!t.dueAt) return false;
-    const due = new Date(t.dueAt).getTime();
-    return due >= startOfDay && due < endOfDay;
-  }).length;
-  const nextOpenTask = openTasks[0] ?? null;
-  const channelLabelOf = (c: string) =>
-    (({ sms: "SMS", whatsapp: "WhatsApp", email: "Email", telegram: "Telegram", chat: "Live chat" }) as Record<string, string>)[c] ?? c;
-  const contactCandidates: { label: string; ts: number; iso: string }[] = [];
+
+  // "Last contact" is the newer of the last thing they SENT us and the last time
+  // they were on the site. Outbound is deliberately excluded: a marketing email
+  // we sent is not evidence that anyone has spoken to this account.
+  const ms = (v: string | Date | null | undefined) => (v ? new Date(v).getTime() : 0);
   const lastInbound = messages.find((m) => m.direction === "in" && m.createdAt);
-  if (lastInbound?.createdAt) {
-    const dt = new Date(lastInbound.createdAt);
-    contactCandidates.push({ label: `${channelLabelOf(lastInbound.channel)} received`, ts: dt.getTime(), iso: dt.toISOString() });
-  }
   const lastWebEvent = events.find((e) => e.createdAt);
-  if (lastWebEvent?.createdAt) {
-    const dt = new Date(lastWebEvent.createdAt);
-    contactCandidates.push({ label: lastWebEvent.type === "pageview" ? "Visited site" : lastWebEvent.type.replace(/_/g, " "), ts: dt.getTime(), iso: dt.toISOString() });
-  }
-  contactCandidates.sort((a, b) => b.ts - a.ts);
-  const railData = {
-    nextAction: aiSummary?.nextAction ?? null,
-    overdueTasks: overdueTaskCount,
-    todayTasks: todayTaskCount,
-    openTasks: openTasks.length,
-    nextTask: nextOpenTask ? { title: nextOpenTask.title, dueAt: nextOpenTask.dueAt ? new Date(nextOpenTask.dueAt).toISOString() : null } : null,
+  const lastContactTs = Math.max(ms(lastInbound?.createdAt), ms(lastWebEvent?.createdAt));
+  const lastContactDays =
+    lastContactTs > 0 ? Math.max(0, Math.round((endOfDay - lastContactTs) / DAY) - 1) : null;
+
+  // The most overdue product with a cadence of its own — what the brief calls
+  // about, and what the "viewed the page" clause is tied to.
+  const overdueRows = products
+    .filter((p) => (p.intervalsCount ?? 0) >= 2 && p.dueStatus === "overdue" && p.predictedNextAt)
+    .map((p) => ({ p, late: Math.round((startOfDay - new Date(p.predictedNextAt as string).getTime()) / DAY) }))
+    .sort((a, b) => b.late - a.late);
+  const worst = overdueRows[0] ?? null;
+  const viewsOfWorst = worst
+    ? (ctx.productViews.find((v) => v.productId === worst.p.productId)?.views ?? 0)
+    : 0;
+
+  const since180 = startOfDay - 180 * DAY;
+  const recentIssues = issues.filter((o) => (o.dateCreated ? new Date(o.dateCreated).getTime() >= since180 : false)).length;
+
+  const brief = contactBrief({
+    name: contact?.company || person,
+    ordersCount: orders.length,
     reorderStatus: s.reorderStatus,
-    reorderDays: s.predictedNextOrderAt ? Math.round((new Date(s.predictedNextOrderAt).getTime() - startOfDay) / 86_400_000) : null,
+    daysUntilDue: toNumber(s.daysUntilDue),
+    cycleDays: toNumber(s.medianInterpurchaseDays),
+    recencyDays: toNumber(s.recencyDays),
+    predictedNextLabel: s.predictedNextOrderAt ? formatDate(s.predictedNextOrderAt) : null,
+    overdueProduct: worst
+      ? { name: worst.p.productName ?? `#${worst.p.productId}`, daysLate: worst.late, viewsLastWeek: viewsOfWorst }
+      : null,
     healthStatus: health.status,
-    isVip: health.status === "VIP",
-    lastContact: contactCandidates[0] ? { label: contactCandidates[0].label, ts: contactCandidates[0].iso } : null,
-    customerKey: s.customerKey,
-  };
+    lifecycleStage: s.lifecycleStage,
+    issueCount: recentIssues,
+    complaintCount: recentComplaints,
+    hasOwner: s.ownerUserId != null,
+  });
+
+  /* ---- tabs --------------------------------------------------------------- */
+  const href = (t: TabKey) => `/contacts/${encodeURIComponent(customerKey)}?tab=${t}`;
+  const tabs: { key: string; label: string; href: string; count?: number | null }[] = [
+    { key: "overview", label: "Overview", href: href("overview") },
+    { key: "orders", label: "Orders", href: href("orders"), count: orders.length },
+    { key: "products", label: "Products & cadence", href: href("products") },
+    { key: "notes", label: "Notes & tasks", href: href("notes"), count: notes.length + tasks.length },
+    { key: "activity", label: "Activity", href: href("activity") },
+    { key: "marketing", label: "Marketing", href: href("marketing") },
+  ];
+  if (blobConfigured() || docs.length > 0) {
+    tabs.push({ key: "documents", label: "Documents", href: href("documents"), count: docs.length });
+  }
+  if (dealsOn) tabs.push({ key: "deals", label: "Deals", href: href("deals"), count: deals.length });
+
+  const actionEvents =
+    tab === "activity"
+      ? buildActionHistory({ orders, notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency })
+      : [];
 
   return (
-    <div>
-      <SetBreadcrumb label={contactDisplayName(s, s.customerKey)} />
-      <BackLink
-        fallbackHref="/contacts"
-        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <RiArrowLeftLine className="size-4" /> Customers
-      </BackLink>
+    <div className="flex flex-col gap-5">
+      <SetBreadcrumb label={person} />
 
-      <IdentityHeader s={s} contact={contact} users={users} canAssign={canAssign} aiOn={aiOn} />
-
-      <ContactMeta
+      <IdentityHeader
         s={s}
         contact={contact}
-        addressLine={addressLine}
-        omnisend={omnisend}
-        band={band}
-      />
-
-      <StatusBadges
-        s={s}
+        health={health}
+        users={users}
+        canAssign={canAssign}
+        canOrder={canOrder}
         lifecycleSegmentId={lifecycleSegmentId}
         rfmSegmentId={rfmSegmentId}
         reorderSegmentId={reorderSegmentId}
         wooHref={wooHref}
+        addressLine={addressLine}
+        storeUrl={storeBaseUrl}
+        aiOn={aiOn}
       />
 
-      <MemberSegments memberSegments={memberSegments} />
+      {/* Identity alerts sit directly under the identity, on every tab — they
+          are about WHO this record is, not about anything inside a tab. */}
+      <MergedIdentitiesBanner mergedIdentities={mergedIdentities} />
+      <PossibleDuplicatesBanner possibleDuplicates={possibleDuplicates} />
 
-      <PriorityRail data={railData} />
+      <ActionBrief
+        eyebrow={brief.eyebrow}
+        sentence={
+          <>
+            <span className="font-bold">{brief.lead}</span>
+            {brief.rest ? <> {brief.rest}</> : null}
+          </>
+        }
+        cells={[
+          {
+            key: "tasks",
+            label: "Open tasks",
+            value: (
+              <>
+                {openTasks.length}
+                {overdueTaskCount > 0 ? (
+                  <span className={`ml-1.5 text-[12px] font-bold ${TONE_TEXT.risk}`}>
+                    · {overdueTaskCount} overdue
+                  </span>
+                ) : null}
+              </>
+            ),
+          },
+          {
+            key: "contact",
+            label: "Last contact",
+            value:
+              lastContactDays == null ? (
+                <a href="#send-message" className="hover:underline">
+                  Never
+                </a>
+              ) : lastContactDays === 0 ? (
+                "Today"
+              ) : (
+                `${lastContactDays} day${lastContactDays === 1 ? "" : "s"}`
+              ),
+          },
+          {
+            key: "health",
+            label: "Health",
+            value: health.status,
+            tone: health.status === "At risk" || health.status === "Churned" ? "risk" : health.status === "Needs attention" ? "warn" : "ok",
+          },
+        ]}
+      />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <ProfileAttributes
-          customerKey={s.customerKey}
-          customerType={s.customerType}
-          whatsapp={s.whatsapp}
-          agreedPricing={s.agreedPricing}
-          accountStatusOverride={s.accountStatusOverride}
-          computedStatus={s.lifecycleStage}
-          canEdit={canAssign}
+      <TabBar tabs={tabs} active={tab} />
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {tab === "overview" ? (
+            <OverviewTab
+              s={s}
+              contact={contact}
+              currency={currency}
+              profitability={profitability}
+              ctx={ctx}
+              products={products}
+              orders={orders}
+              clinicMates={clinicMates}
+              canOrder={canOrder}
+              todayMs={startOfDay}
+            />
+          ) : null}
+
+          {tab === "orders" ? (
+            <div className="flex flex-col gap-4">
+              {/* Where the goods actually go, which is not always the billing
+                  address in the header — resolved from the latest order's own
+                  shipping block, falling back to the contact record. */}
+              {shipAddressLine || addressLine ? (
+                <p className="text-[12.5px] text-muted-foreground">
+                  Ships to{" "}
+                  <span className="font-bold text-foreground">
+                    {shipContact?.company ? `${shipContact.company}, ` : ""}
+                    {shipAddressLine || addressLine}
+                  </span>
+                </p>
+              ) : null}
+              <OrderHistoryCard orders={orders} currency={currency} canOrder={canOrder} />
+              <ComplaintsCard
+                customerKey={customerKey}
+                canAssign={canAssign}
+                complaints={complaints}
+                issues={issues}
+                currency={currency}
+              />
+            </div>
+          ) : null}
+
+          {tab === "products" ? (
+            <div className="flex flex-col gap-4">
+              <ReorderCadence cadence={cadence} cadenceSuggestions={cadenceSuggestions} />
+              <ContactIntel topProducts={topProducts} topBrands={topBrands} currency={currency} />
+              <ProductIntelligenceCard products={products} crossSell={crossSell} currency={currency} />
+              <PricingCard rows={pricing} currency={currency} />
+              <ProfitabilityCards
+                profitability={profitability}
+                productMargins={productMargins}
+                currency={currency}
+              />
+              <Predictions s={s} currency={currency} />
+            </div>
+          ) : null}
+
+          {tab === "notes" ? (
+            <div className="flex flex-col gap-4">
+              <NotesTasks
+                customerKey={s.customerKey}
+                notes={notes}
+                tasks={tasks}
+                users={users}
+                currentUserId={currentUserId}
+                isAdmin={isAdmin}
+              />
+              <SamplesTraining
+                customerKey={s.customerKey}
+                samples={samples}
+                training={training}
+                canEdit={canAssign}
+              />
+            </div>
+          ) : null}
+
+          {tab === "activity" ? (
+            <div className="flex flex-col gap-4">
+              <ActivityHistoryCard actionEvents={actionEvents} actionActors={actorsOf(actionEvents)} />
+              <StoreActivityCard events={storeActivity} />
+              <WebsiteActivitySection events={events} />
+            </div>
+          ) : null}
+
+          {tab === "marketing" ? <OmnisendSection omnisend={omnisend} band={band} /> : null}
+
+          {tab === "documents" ? (
+            <DocumentsSection
+              customerKey={s.customerKey}
+              docs={docs}
+              configured={blobConfigured()}
+              canEdit={canAssign}
+            />
+          ) : null}
+
+          {tab === "deals" ? (
+            <DealsCard dealsOn={dealsOn} customerKey={s.customerKey} deals={deals} currency={currency} />
+          ) : null}
+        </div>
+
+        <ContactRail
+          s={s}
+          health={health}
+          opportunities={opportunities}
+          tasks={tasks}
+          memberSegments={memberSegments}
+          tags={tags}
+          band={band}
           customTypes={customTypes}
-        />
-        {canAssign ? (
-          // Pre-fill is fetched on click (same path as the list-row trigger) so
-          // the modal can include the contact's own name + server-decided
-          // editability — the eager snapshot here couldn't carry those.
-          <QuickEditContact customerKey={s.customerKey} name={contactDisplayName(s, s.customerKey)} />
-        ) : null}
-      </div>
-
-      <div className="mb-4">
-        <QuickActions
-          customerKey={s.customerKey}
-          email={s.email}
-          wooCustomerId={s.wooCustomerId}
-          storeUrl={creds.wooStoreUrl}
-          name={contactDisplayName(s, s.customerKey)}
-          clinic={contact?.company ?? null}
-          phone={contact?.phone ?? null}
-          canEdit={canAssign}
-          canOrder={canOrder}
+          canAssign={canAssign}
+          aiSummary={
+            aiSummary
+              ? {
+                  summary: aiSummary.summary,
+                  nextAction: aiSummary.nextAction,
+                  model: aiSummary.model,
+                  createdAt: aiSummary.createdAt ? aiSummary.createdAt.toISOString() : null,
+                }
+              : null
+          }
+          aiOn={aiOn}
+          startOfDayMs={startOfDay}
         />
       </div>
 
-      <div className="mb-4 scroll-mt-20" id="send-message">
+      {/* The header's "Message" button lands here. Kept below the tabs so it is
+          reachable from every one of them. */}
+      <div id="send-message" className="scroll-mt-32">
         <SendMessagePanel
           customerKey={s.customerKey}
           phone={contact?.phone ?? null}
           whatsapp={s.whatsapp}
           email={s.email}
-          name={contactDisplayName(s, s.customerKey)}
+          name={person}
           clinic={contact?.company ?? null}
           twilioConfigured={creds.twilioConfigured}
           emailConfigured={emailConfigured}
@@ -346,112 +569,6 @@ export default async function CustomerProfilePage({
         />
       </div>
 
-      <div className="mb-4">
-        <TagsPanel customerKey={s.customerKey} tags={tags} />
-      </div>
-
-      <div className="mb-4">
-        <AiSummaryCard
-          // Remount when a fresh summary is saved (e.g. header "Regenerate AI
-          // summary" + router.refresh()) so the card reflects the new content.
-          key={aiSummary?.createdAt ? aiSummary.createdAt.toISOString() : "none"}
-          customerKey={s.customerKey}
-          initial={
-            aiSummary
-              ? {
-                  summary: aiSummary.summary,
-                  nextAction: aiSummary.nextAction,
-                  model: aiSummary.model,
-                  createdAt: aiSummary.createdAt ? aiSummary.createdAt.toISOString() : null,
-                }
-              : null
-          }
-          configured={aiOn}
-        />
-      </div>
-
-      <OpportunitiesCard opportunities={opportunities} />
-
-      {/* KPI row + health */}
-      <KpiHealth s={s} currency={currency} health={health} />
-
-      <Predictions s={s} currency={currency} />
-
-      <ProfitabilityCards profitability={profitability} productMargins={productMargins} currency={currency} />
-
-      <ComplaintsCard
-        customerKey={customerKey}
-        canAssign={canAssign}
-        complaints={complaints}
-        issues={issues}
-        currency={currency}
-      />
-
-      {/* Next-best-action / overdue prompt */}
-      <ReorderOverdueAlert isOverdue={isOverdue} s={s} />
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        {/* Order history */}
-        <OrderHistoryCard orders={orders} currency={currency} canOrder={canOrder} />
-
-        {/* Contact + product/brand intelligence */}
-        <ContactIntel
-          contact={contact}
-          shipContact={shipContact}
-          shipAddressLine={shipAddressLine}
-          addressLine={addressLine}
-          topProducts={topProducts}
-          topBrands={topBrands}
-          currency={currency}
-        />
-      </div>
-
-      {/* Per-product reorder cadence */}
-      <ReorderCadence cadence={cadence} cadenceSuggestions={cadenceSuggestions} />
-
-      {/* Product intelligence (§5) */}
-      <ProductIntelligenceCard products={products} crossSell={crossSell} currency={currency} />
-
-      {/* What this clinic actually pays, against the market rate. */}
-      <PricingCard rows={pricing} currency={currency} />
-
-      {/* Website activity (tracking) — secondary, collapsed by default */}
-      <WebsiteActivitySection events={events} />
-
-      {/* Email marketing (Omnisend) — secondary, collapsed by default */}
-      <OmnisendSection omnisend={omnisend} band={band} />
-
-      <ClinicCard clinicMates={clinicMates} contact={contact} currency={currency} />
-
-      <MergedIdentitiesBanner mergedIdentities={mergedIdentities} />
-
-      <PossibleDuplicatesBanner possibleDuplicates={possibleDuplicates} />
-
-      {/* Notes & tasks (CRM workspace) */}
-      <NotesTasks
-        customerKey={s.customerKey}
-        notes={notes}
-        tasks={tasks}
-        users={users}
-        currentUserId={currentUserId}
-        isAdmin={isAdmin}
-      />
-
-      {/* Opportunities / pipeline (§14) — hidden when the Deals plugin is off */}
-      <DealsCard dealsOn={dealsOn} customerKey={s.customerKey} deals={deals} currency={currency} />
-
-      {/* Samples & training (§23) */}
-      <SamplesTraining customerKey={s.customerKey} samples={samples} training={training} canEdit={canAssign} />
-
-      {/* Documents (§18) — secondary, collapsed by default */}
-      <DocumentsSection customerKey={s.customerKey} docs={docs} configured={blobConfigured()} canEdit={canAssign} />
-
-      {/* Unified action history (Rec 2) */}
-      <ActivityHistoryCard actionEvents={actionEvents} actionActors={actionActors} />
-      <StoreActivityCard events={storeActivity} />
-
-      {/* Footer breadcrumbs — after a long scroll, orientation + a one-click way
-          back up the hierarchy without hunting for the sidebar. */}
       <FooterBreadcrumbs s={s} contact={contact} />
     </div>
   );

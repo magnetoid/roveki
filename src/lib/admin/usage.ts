@@ -7,7 +7,15 @@
 import { getClient } from "@/db";
 
 export interface UsagePoint {
+  /** Chart label, "Mon DD". */
   x: string;
+  /**
+   * The same London day as "YYYY-MM-DD". `x` is for the axis and cannot be
+   * reasoned about — the usage narration needs to know which points are
+   * weekends, and parsing "Aug 09" back into a date would be re-deriving what
+   * the query already knew.
+   */
+  iso: string;
   y: number;
 }
 
@@ -56,6 +64,7 @@ export async function getUsageOverview(): Promise<UsageOverview> {
     const daily = (
       await c.query(
         `select to_char(date_trunc('day', created_at at time zone 'Europe/London'), 'Mon DD') x,
+                to_char(date_trunc('day', created_at at time zone 'Europe/London'), 'YYYY-MM-DD') iso,
                 count(*)::int y
            from audit_log
           where created_at > now() - interval '30 days'
@@ -109,7 +118,7 @@ export async function getUsageOverview(): Promise<UsageOverview> {
     ).rows;
 
     return {
-      daily: daily.map((r) => ({ x: String(r.x), y: n(r.y) })),
+      daily: daily.map((r) => ({ x: String(r.x), iso: String(r.iso), y: n(r.y) })),
       activeToday: n(totals?.active_today),
       active7d: n(totals?.active_7d),
       active30d: n(totals?.active_30d),

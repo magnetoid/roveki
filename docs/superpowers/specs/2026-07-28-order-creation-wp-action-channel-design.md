@@ -88,8 +88,8 @@ wpAction(action, payload) → result
 
 - **Signing (mirror the ingest route, inverted):** app is the signer.
   `sig = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex")`
-  with `secret = getWordpressPushSecret()`, header `X-Derma-Signature`. POST to
-  `${wordpressStatus.siteUrl}/wp-json/derma-crm/v1/{action}`. If no secret →
+  with `secret = getWordpressPushSecret()`, header `X-Roveki-Signature`. POST to
+  `${wordpressStatus.siteUrl}/wp-json/roveki-crm/v1/{action}`. If no secret →
   `WpActionUnavailable` (never send unsigned — this is a write).
 - **Capability detection:** `getWordpressStatus()` gives `pluginVersion`,
   `wooActive`, and check-in freshness (healthy < ~20 min, per `connector-defs`).
@@ -104,25 +104,25 @@ wpAction(action, payload) → result
 ### The plugin route (generated PHP in `wordpress-plugin.ts`)
 
 First-ever inbound signed route on the plugin:
-`register_rest_route('derma-crm/v1', '/order', { methods:'POST',
-callback:'derma_crm_create_order', permission_callback:'derma_crm_verify_signature' })`.
+`register_rest_route('roveki-crm/v1', '/order', { methods:'POST',
+callback:'roveki_crm_create_order', permission_callback:'roveki_crm_verify_signature' })`.
 
 - `permission_callback` = **fail-closed** HMAC verify: read raw body, recompute
-  `hash_hmac('sha256', $raw, get_option('derma_crm_push_secret'))`, `hash_equals`
-  against `X-Derma-Signature`; **reject when no secret is paired** (opposite of the
+  `hash_hmac('sha256', $raw, get_option('roveki_crm_push_secret'))`, `hash_equals`
+  against `X-Roveki-Signature`; **reject when no secret is paired** (opposite of the
   outbound path, which degrades to unsigned). Secret from `get_option`, never a
   `define` (keeps the "never baked" characterization pin green).
-- `derma_crm_create_order`: `wc_create_order(['status'=>'pending', 'customer_id'=>…])`
+- `roveki_crm_create_order`: `wc_create_order(['status'=>'pending', 'customer_id'=>…])`
   → `add_product(wc_get_product($id), $qty)` per line → `set_address($billing,'billing')`
   / `set_address($shipping,'shipping')` → **native shipping**: populate `WC()->cart`
   (or build packages) and run WC's own `calculate_shipping()` + `calculate_totals()`,
   add the resulting `WC_Order_Item_Shipping` → `$order->calculate_totals()` →
-  `$order->update_meta_data('_derma_draft_id', $draftId)` → `$order->save()`. Return
+  `$order->update_meta_data('_roveki_draft_id', $draftId)` → `$order->save()`. Return
   `{ order_id, order_number, pay_url: $order->get_checkout_payment_url() }`.
 - HPOS-safe (already declared); `wc_create_order`/`wc_get_order` are HPOS-native.
 - **Idempotency:** primary guard is app-side — the draft stores `wooOrderId` after
   the first create, so "Send link" reuses it instead of re-calling. Belt-and-suspenders:
-  the plugin checks for an existing order carrying the same `_derma_draft_id` meta
+  the plugin checks for an existing order carrying the same `_roveki_draft_id` meta
   and returns it rather than creating a duplicate.
 
 ### The "Send payment link" flow

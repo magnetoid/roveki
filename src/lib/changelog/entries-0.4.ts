@@ -414,7 +414,7 @@ export const ENTRIES_0_4: ChangelogEntry[] = [
       "Store Pulse “Last 7 / 30 / 90 days” now covers exactly that many days (it had been including one extra day).",
       "The New call dialog no longer replaces a phone number while you’re typing it in.",
       "Click-to-call is safer: a number marked “Do not contact” can no longer be dialled by picking a different contact. Inbound SMS/WhatsApp webhooks now re-verify Twilio’s signature, and the public live-chat widget is rate-limited against spam.",
-      "Corrected the push-notification contact address to info@dermadirect.co.uk.",
+      "Corrected the push-notification contact address to info@roveki.co.uk.",
     ],
   },
   {
@@ -560,7 +560,7 @@ export const ENTRIES_0_4: ChangelogEntry[] = [
     title: "Hourly backups + clearer backup files",
     changes: [
       "Database backups now run automatically every hour, capturing only what changed since the last one — and skip entirely when nothing changed, so your Drive isn’t filled with empty files. A full backup still runs weekly.",
-      "Backup files now carry a clear, readable date and time and are labelled as database backups (e.g. “derma-database-incremental-2026-07-07_16-20-11.json.gz”) — ready for code backups to sit alongside them.",
+      "Backup files now carry a clear, readable date and time and are labelled as database backups (e.g. “roveki-database-incremental-2026-07-07_16-20-11.json.gz”) — ready for code backups to sit alongside them.",
     ],
   },
   {
@@ -794,7 +794,7 @@ export const ENTRIES_0_4: ChangelogEntry[] = [
     date: "2026-07-06",
     title: "White-label the workspace",
     changes: [
-      "White-label the whole workspace in Super Admin → White-label: set your product name, logo, favicon, accent colour, and the AI copilot's name and avatar — they replace the Derma defaults across the app, the login screen and the browser tab. (Your custom domain still lives in Project settings → Domain.)",
+      "White-label the whole workspace in Super Admin → White-label: set your product name, logo, favicon, accent colour, and the AI copilot's name and avatar — they replace the Roveki defaults across the app, the login screen and the browser tab. (Your custom domain still lives in Project settings → Domain.)",
       "The AI copilot's name is now yours to set — rename “Kaisha” to anything, and it updates across the chat and sidebar.",
       "The app now uses the Montserrat typeface.",
     ],

@@ -9,7 +9,7 @@ const opts = { brandColor: "#0ea5e9", currency: "GBP" };
 
 const product: CampaignProduct = {
   id: 7,
-  name: "Prodermis Serum",
+  name: "Roveki Serum",
   price: "24.5000",
   regularPrice: null,
   sku: "PS-30",
@@ -20,7 +20,7 @@ const product: CampaignProduct = {
 test("product card carries image, name, formatted price and branded button", () => {
   const mjml = productMjml(product, opts);
   assert.match(mjml, /mj-image src="https:\/\/shop\.example\.com\/wp\/serum\.jpg"/);
-  assert.match(mjml, /Prodermis Serum/);
+  assert.match(mjml, /Roveki Serum/);
   assert.match(mjml, /£24\.50/);
   assert.match(mjml, /mj-button background-color="#0ea5e9"[^>]*href="https:\/\/shop\.example\.com\/product\/serum"/);
 });

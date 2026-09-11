@@ -1,7 +1,7 @@
 /**
  * Seed DEMO inbox data so the unified Inbox (messaging channels + website chat)
  * can be previewed with realistic content. Additive and fully reversible — all
- * rows are marked (demo customer keys end in `@dermademo.test`, messages carry
+ * rows are marked (demo customer keys end in `@rovekidemo.test`, messages carry
  * external_id='demo-seed', chat sessions use a demo page_url) so a re-run or
  * `--clean` removes exactly this demo data and nothing else.
  *
@@ -14,9 +14,9 @@ import { getDb, getClient, closeDb, isHostedDb, type DB } from "@/db";
 import { customerMetrics, customerContact, customerProfile, messages, chatSessions } from "@/db/schema";
 import { randomUUID } from "node:crypto";
 
-const DEMO_EMAIL = "@dermademo.test";
+const DEMO_EMAIL = "@rovekidemo.test";
 const DEMO_EXTID = "demo-seed";
-const DEMO_PAGE = "https://dermademo.test/chat";
+const DEMO_PAGE = "https://rovekidemo.test/chat";
 const H = 3_600_000;
 const now = Date.now();
 const ago = (hours: number) => new Date(now - hours * H);

@@ -13,7 +13,7 @@ export function ReorderCadence({
   cadenceSuggestions: Map<number, { readonly text: string; readonly link: string | null }>;
 }) {
   return (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Reorder cadence by product</CardTitle>
       </CardHeader>

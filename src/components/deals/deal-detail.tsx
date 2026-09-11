@@ -172,7 +172,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           <input
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
-            placeholder="e.g. Prodermis, Lumi Eyes"
+            placeholder="e.g. Roveki, Lumi Eyes"
             className={inputCls + " mt-1"}
           />
         </div>

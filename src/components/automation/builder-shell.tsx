@@ -6,7 +6,7 @@ import { RiArrowDownSLine, RiMoreLine, RiPencilLine } from "@/lib/icons/remix-sh
 import { Button } from "@/components/ui/button";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
-import { CanvasBuilder } from "./canvas-builder";
+import { CanvasBuilder, type BuilderPanelId } from "./canvas-builder";
 import { AutomationBuilder } from "./automation-builder";
 import { ApprovalsPanel } from "./approvals-panel";
 import { EnrollmentsPanel } from "./enrollments-panel";
@@ -17,8 +17,8 @@ import type { PendingActionView, EnrollmentView } from "@/lib/automation/store";
 import type { AutomationStepStats } from "@/lib/automation/stats";
 import type { NodeStats } from "./nodes";
 
-/** What the overflow menu can open over the canvas. */
-type BuilderPanel = "sequence" | "approvals" | "enrollments" | "rename";
+/** What the overflow menu — and the canvas rail — can open over the canvas. */
+type BuilderPanel = BuilderPanelId | "rename";
 
 const PANEL_TITLES: Record<Exclude<BuilderPanel, "rename">, { title: string; description: string }> = {
   sequence: {
@@ -115,7 +115,9 @@ function BuilderMenu({
  *
  * TWO bars total, deliberately: the app-shell's top bar (whose breadcrumb
  * "Automation / {name} / Build" is both the back-link and the title) and the
- * canvas's own toolbar. This shell adds none of its own.
+ * canvas's own builder bar, which carries the flow's identity, its lifetime
+ * numbers and the two decisions (pause/activate, save). This shell adds none of
+ * its own.
  *
  * It used to add a third, carrying an editable name, a trigger summary and four
  * view tabs — all of which were redundant or misplaced. The name already reads
@@ -125,6 +127,11 @@ function BuilderMenu({
  * it from the toolbar's overflow menu. That also fixes a real trap in the old
  * tab strip: switching to Approvals unmounted the canvas, and with it the only
  * Save button, so a half-built flow could be lost by clicking a tab.
+ *
+ * The approval queue and the enrollment totals now ALSO live in the canvas's
+ * own inspector rail, which is where a person opening a live flow looks first;
+ * the menu keeps the doors that have nowhere else to be (the linear Sequence
+ * view, which is the only trigger editor, and Rename).
  */
 export function BuilderShell({
   automation,
@@ -136,6 +143,7 @@ export function BuilderShell({
   totals,
   attribution,
   currency,
+  attributedRevenue = null,
   locked,
 }: {
   automation: Automation;
@@ -147,6 +155,9 @@ export function BuilderShell({
   totals: AutomationStepStats["totals"];
   attribution?: { orders: number; revenue: string; buyers: number };
   currency?: string;
+  /** Attributed revenue already formatted on the server, where the project's
+   * currency and "show pennies" setting live. */
+  attributedRevenue?: string | null;
   locked?: boolean;
 }) {
   const [name, setName] = useState(automation.name);
@@ -222,9 +233,15 @@ export function BuilderShell({
         <CanvasBuilder
           automation={automation}
           templates={templates}
+          name={name}
+          segments={segments}
           stats={stats}
+          totals={totals}
+          attributedRevenue={attributedRevenue}
+          approvals={approvals}
           locked={locked}
           fullHeight
+          onOpenPanel={(p) => setPanel(p)}
           toolbarExtra={
             <BuilderMenu
               approvals={approvals.length}

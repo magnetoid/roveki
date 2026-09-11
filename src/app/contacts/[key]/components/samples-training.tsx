@@ -19,7 +19,7 @@ export function SamplesTraining({
   canEdit: boolean;
 }) {
   return (
-    <div className="mt-4 grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardContent className="pt-6">
           <SamplesPanel

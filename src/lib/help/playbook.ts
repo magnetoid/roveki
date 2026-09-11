@@ -72,7 +72,7 @@ export const CONCEPTS: Concept[] = [
   {
     title: "Samples → conversion",
     what: "Samples sent to an account are logged with a converted flag, so you can see which trials turned into paid orders and which are still open.",
-    why: "Sampling is how new brands like Prodermis and Lumi Eyes get into a clinic. Tracking conversion tells you which follow-ups to chase and which reps' samples actually sell.",
+    why: "Sampling is how new brands like Roveki and Lumi Eyes get into a clinic. Tracking conversion tells you which follow-ups to chase and which reps' samples actually sell.",
   },
   {
     title: "Training & eligibility",
@@ -269,7 +269,7 @@ export const PLAYS: Record<PlayKey, Play> = {
     whatItIs: "Your best, most loyal, highest-spending accounts — Champions / Loyal Customers / VIP clinics and academies.",
     whyItMatters: "A small group drives most revenue. Protect and deepen the relationship — don't train them to wait for discounts.",
     howToTarget:
-      "Recognition over markdowns: early access to new lines (Prodermis, Lumi Eyes), free samples, training places, a founder thank-you, referral asks.",
+      "Recognition over markdowns: early access to new lines (Roveki, Lumi Eyes), free samples, training places, a founder thank-you, referral asks.",
     channel: "Email (VIP tone), occasional WhatsApp for early access",
     timing: "Ongoing; around launches and post-purchase.",
     offer: "Status & perks — early access, gifts, training, referral rewards — not price cuts.",
@@ -336,13 +336,13 @@ export const PLAYS: Record<PlayKey, Play> = {
     whatItIs: "Buyers of one product, brand or category who haven't tried the natural next line.",
     whyItMatters: "Widening the number of lines an account carries is one of the strongest retention signals in distribution.",
     howToTarget:
-      "Use product affinity and brand tags to recommend the line buyers reliably reach for next (e.g. Prodermis user → Lumi Eyes; filler buyer → skin boosters); exclude what they already stock and anything they're not trained for.",
+      "Use product affinity and brand tags to recommend the line buyers reliably reach for next (e.g. Roveki user → Lumi Eyes; filler buyer → skin boosters); exclude what they already stock and anything they're not trained for.",
     channel: "Email",
     timing: "After the related purchase, or woven into regular flows.",
     offer: "Bundle or 'pairs well with' framing — sample first if it's a new brand.",
-    signals: "tags like 'Prodermis user' / 'Filler buyer' · product-affinity segments · excludes existing lines & untrained products",
+    signals: "tags like 'Roveki user' / 'Filler buyer' · product-affinity segments · excludes existing lines & untrained products",
     build: [
-      "Trigger — Tag added: 'Prodermis user' (or a product-buyers segment)",
+      "Trigger — Tag added: 'Roveki user' (or a product-buyers segment)",
       "Condition — already a 'Lumi Eyes user'? → skip to end",
       "Condition — eligible / trained for the line? → continue",
       "Send — Email: 'Pairs well with…' + an offer to send a sample",
@@ -472,7 +472,7 @@ export const AUTOMATION_RECIPES: AutomationRecipe[] = [
       "Wait — 4 days",
       "Condition — converted / ordered? → add tag 'user', else create task for the rep",
     ],
-    note: "Sampling is how Prodermis / Lumi Eyes get into a clinic — chase the converted flag, don't let trials go cold.",
+    note: "Sampling is how Roveki / Lumi Eyes get into a clinic — chase the converted flag, don't let trials go cold.",
   },
   {
     name: "At-risk VIP save",
@@ -490,7 +490,7 @@ export const AUTOMATION_RECIPES: AutomationRecipe[] = [
   {
     name: "Cross-sell / brand adoption",
     when: "A buyer of one brand hasn't tried the adjacent line.",
-    trigger: "Tag added — e.g. 'Prodermis user'",
+    trigger: "Tag added — e.g. 'Roveki user'",
     steps: [
       "Condition — already uses the next line? → end",
       "Condition — trained / eligible? → continue",

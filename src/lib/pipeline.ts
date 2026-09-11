@@ -1,13 +1,23 @@
-import { runSync, syncContacts, type SyncResult } from "@/lib/woo/sync";
+import { CONNECTORS } from "@/lib/connectors/connector-defs";
+import type { ConnectorIngestResult } from "@/lib/connectors/registry-types";
 import { runRecompute, type RecomputeResult } from "@/lib/analytics/recompute";
 import { markRecomputeSucceeded } from "@/lib/analytics/recompute-queue";
 import { materializeAll } from "@/lib/segments/service";
 import { pushAllEnabled, type PushResult } from "@/lib/omnisend/push";
-import { isWooConfigured, isOmnisendConfigured, isOmnisendWriteEnabled } from "@/lib/settings";
+import { isOmnisendConfigured, isOmnisendWriteEnabled } from "@/lib/settings";
 import { snapshotPredictions, resolveDuePredictions } from "@/lib/analytics/predictions/log";
 
+/** What each configured data source did this run, in run order. */
+export interface IngestReport extends ConnectorIngestResult {
+  id: string;
+  name: string;
+}
+
 export interface PipelineResult {
-  sync: SyncResult | null;
+  /** One entry per source that was configured and attempted, in run order.
+   *  Replaces the old single `sync` field, which could only ever describe
+   *  WooCommerce. */
+  ingest: IngestReport[];
   recompute: RecomputeResult;
   segments: { segments: number; members: number };
   push: { segments: number; results: PushResult[] } | null;
@@ -15,6 +25,87 @@ export interface PipelineResult {
    * failed — never zeroes, which would read as "ran and found nothing". */
   predictions: { logged: number; resolved: number } | null;
   skipped: string[];
+}
+
+/**
+ * Pull every configured data source, in registry order.
+ *
+ * Exported because the pipeline is not the only caller: the manual Sync button
+ * needs exactly this — the same sources, the same order, the same budget floor —
+ * without the push step that follows it in a full pipeline run.
+ */
+export async function runIngest(opts: {
+  type: "full" | "incremental";
+  trigger: "manual" | "scheduled";
+  budgetMs?: number;
+}): Promise<{ ingest: IngestReport[]; blocked: IngestReport | null; skipped: string[] }> {
+  const { type, trigger } = opts;
+  const skipped: string[] = [];
+
+  // The pipeline no longer names WooCommerce. It asks the connector registry
+  // which entries are data sources and pulls each one that is configured, so
+  // adding a source is a registry entry rather than an edit here — and so a
+  // workspace connected to one source but not another still imports.
+  const sources = CONNECTORS.filter((c) => c.ingest).sort((a, b) => a.ingest!.order - b.ingest!.order);
+
+  // Sequential, against one shared deadline, so the reserve behind them holds.
+  const ingestBudget = syncBudgetFor(opts.budgetMs);
+  const ingestDeadline = ingestBudget == null ? null : Date.now() + ingestBudget;
+
+  const ingest: IngestReport[] = [];
+  let blocked: IngestReport | null = null;
+
+  // Only the sources that will actually run count toward the floor below.
+  const due: typeof sources = [];
+  for (const c of sources) {
+    if (c.ingest!.runsOn && !c.ingest!.runsOn(type)) {
+      skipped.push(`${c.name} (not part of a ${type} run)`);
+      continue;
+    }
+    if (!(await c.configured())) {
+      skipped.push(`${c.name} (not configured)`);
+      continue;
+    }
+    due.push(c);
+  }
+
+  for (let i = 0; i < due.length; i++) {
+    const c = due[i];
+    const after = due.length - 1 - i;
+    // Leave the sources behind this one their floor, so a slow first source
+    // cannot starve them. With one source, `after` is 0 and the slice is the
+    // whole remaining budget — today's behaviour, unchanged.
+    const budgetMs =
+      ingestDeadline == null
+        ? undefined
+        : Math.max(0, ingestDeadline - Date.now() - after * INGEST_MIN_SLICE_MS);
+
+    let r: ConnectorIngestResult;
+    try {
+      r = await c.ingest!.pull({ type, trigger, budgetMs });
+    } catch (err) {
+      // One source throwing must not take the others — or the rebuild — with it.
+      console.error(`[pipeline] ${c.id} ingest threw:`, err);
+      r = { status: "error", detail: err instanceof Error ? err.message : "ingest failed" };
+    }
+    const report: IngestReport = { id: c.id, name: c.name, ...r };
+    ingest.push(report);
+    if (r.status !== "success") {
+      skipped.push(`${c.name} ingest (${r.status}${r.detail ? `: ${r.detail}` : ""})`);
+      if (r.status === "error" && c.ingest!.blocksRecompute) blocked = report;
+    }
+  }
+
+  return { ingest, blocked, skipped };
+}
+
+/** True when at least one data source has credentials — i.e. there is anything
+ *  at all to import. Used to refuse a manual sync honestly. */
+export async function hasConfiguredSource(): Promise<boolean> {
+  for (const c of CONNECTORS) {
+    if (c.ingest && (await c.configured())) return true;
+  }
+  return false;
 }
 
 /**
@@ -30,6 +121,18 @@ export interface PipelineResult {
  * overrunning its share is what stopped recompute running for a week.
  */
 export const RECOMPUTE_RESERVE_MS = 60_000;
+
+/**
+ * The smallest slice a source is left with when an earlier source could
+ * otherwise eat the whole ingest budget.
+ *
+ * Same lesson as RECOMPUTE_RESERVE_MS, one level down: the store sync runs
+ * first and is by far the heaviest, so without a floor a slow store would
+ * starve every source behind it — which is exactly the failure this pipeline
+ * was just fixed for. With a single configured source the floor is never
+ * applied, so existing installs keep the budget they have today.
+ */
+export const INGEST_MIN_SLICE_MS = 15_000;
 
 /**
  * The slice the sync is allowed, given the whole pipeline's budget.
@@ -67,29 +170,26 @@ export async function runPipeline(
   const skipped: string[] = [];
 
   const type = opts.type ?? "incremental";
-  let sync: SyncResult | null = null;
-  if (await isWooConfigured()) {
-    sync = await runSync({ type, trigger, budgetMs: syncBudgetFor(opts.budgetMs) });
-    // A FULL refresh also re-pulls billing → customer_contact for the whole
-    // window, so contact details/addresses populate for newly-imported history.
-    // This is a second Woo pass (heavy), so it runs on full only — never on the
-    // incremental cron tick.
-    if (type === "full" && sync.status === "success") {
-      await syncContacts();
-    }
-  } else {
-    skipped.push("sync (WooCommerce not configured)");
-  }
 
-  // A failed (or lock-skipped) sync can leave orders half-written — the batch
-  // deletes line items then re-inserts them with no transaction on neon-http.
-  // Deriving metrics, segment membership and Omnisend tags from that state
-  // would propagate the corruption until the next good run (up to a day on the
-  // scheduled cadence). Yesterday's derived data is correct until then.
-  if (sync && sync.status !== "success") {
-    skipped.push(`recompute + segments + push (sync ${sync.status})`);
+  const { ingest, blocked, skipped: ingestSkipped } = await runIngest({
+    type,
+    trigger,
+    budgetMs: opts.budgetMs,
+  });
+  skipped.push(...ingestSkipped);
+
+  // A failed (or lock-skipped) store sync can leave orders half-written — the
+  // batch deletes line items then re-inserts them with no transaction on
+  // neon-http. Deriving metrics, segment membership and Omnisend tags from that
+  // state would propagate the corruption until the next good run (up to a day
+  // on the scheduled cadence). Yesterday's derived data is correct until then.
+  //
+  // Keyed on the source's own `blocksRecompute` flag rather than on "was it
+  // Woo": an outage at a source the rebuild does not read must never block it.
+  if (blocked) {
+    skipped.push(`recompute + segments + push (${blocked.name} ${blocked.status})`);
     return {
-      sync,
+      ingest,
       recompute: { runId: 0, status: "skipped", durationMs: 0, counts: {} },
       segments: { segments: 0, members: 0 },
       push: null,
@@ -137,7 +237,7 @@ export async function runPipeline(
     push = await pushAllEnabled(trigger);
   }
 
-  return { sync, recompute, segments, push, predictions, skipped };
+  return { ingest, recompute, segments, push, predictions, skipped };
 }
 
 /**

@@ -151,7 +151,11 @@ export interface CompanyContact {
   customerKey: string;
   name: string;
   email: string | null;
+  /** Practitioner type kept by hand on the profile (clinic, prescriber, nurse …). */
   customerType: string | null;
+  /** Derived purchase cadence: one_time | occasional | regular | frequent_vip.
+   * Set by the recompute label pass, so it is null until one has run. */
+  frequencyBand: string | null;
   totalSpent: string | null;
   orders: number | null;
   lastOrderAt: string | Date | null;
@@ -187,6 +191,7 @@ export async function getCompany(name: string): Promise<CompanyDetail | null> {
               cc.name, cm.email, cc.customer_key
             ) AS name,
             cm.email, cp.customer_type AS "customerType",
+            cm.frequency_band AS "frequencyBand",
             cm.total_spent AS "totalSpent", cm.orders_count AS orders,
             cm.last_order_at AS "lastOrderAt", cc.phone
        FROM customer_contact cc
@@ -220,10 +225,17 @@ export async function getCompany(name: string): Promise<CompanyDetail | null> {
 export interface CompanyInsights {
   predictedClv: string; // summed 12-month forecast across members
   avgChurnRisk: number | null; // 0-100, averaged over members with a score
+  /** How many members actually carry that score. AVG ignores NULLs, so without
+   * the denominator "44%" over 1 of 4 contacts reads as the whole account. */
+  scoredContacts: number;
   openTasks: number;
   openComplaints: number;
-  revenueByMonth: { month: string; revenue: number; orders: number }[]; // last 12 months, inc-VAT
+  /** Exactly 12 continuous London months, oldest first, zero-filled — a quiet
+   * month is a zero bar, never a missing one that would misdate the axis. */
+  revenueByMonth: { month: string; revenue: number; orders: number }[]; // inc-VAT
   topProducts: { name: string; value: number }[];
+  /** Top brands plus a real residual bucket, so the segments sum to total
+   * product spend and a proportion bar over them is a true 100%. */
   brandMix: { label: string; value: number }[];
   activity: ActionEvent[]; // newest-first, shared items only (no private notes/mailboxes)
 }
@@ -239,6 +251,23 @@ export async function getCompanyInsights(name: string): Promise<CompanyInsights>
   return cached(`company:insights:${name}`, 180, () => getCompanyInsightsUncached(name));
 }
 
+/** Brand segments drawn as one proportion bar before the tail is folded away. */
+const BRAND_MIX_TOP = 4;
+
+/**
+ * Keep the biggest brands and SUM the rest into one explicit remainder, so the
+ * segments add up to total product spend.
+ *
+ * Folding a single leftover brand into "Other (1 brand)" hides a name to say
+ * nothing new, so a list only one over the cap is left whole.
+ */
+function foldBrandTail(rows: { label: string; value: number }[]): { label: string; value: number }[] {
+  if (rows.length <= BRAND_MIX_TOP + 1) return rows;
+  const tail = rows.slice(BRAND_MIX_TOP);
+  const value = tail.reduce((sum, r) => sum + (Number(r.value) || 0), 0);
+  return [...rows.slice(0, BRAND_MIX_TOP), { label: `Other (${tail.length} brands)`, value }];
+}
+
 async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights> {
   const client = getClient();
   // Case/whitespace-insensitive to match the company HEADER aggregation
@@ -249,11 +278,14 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
   const pKpis = client.query<{
     predictedClv: string;
     avgChurnRisk: number | null;
+    scoredContacts: number;
     openTasks: number;
     openComplaints: number;
   }>(
     `SELECT COALESCE(SUM(cm.predicted_clv), 0) AS "predictedClv",
             ROUND(AVG(cm.churn_risk))::int AS "avgChurnRisk",
+            -- count() of a nullable column = the rows AVG actually averaged.
+            count(cm.churn_risk)::int AS "scoredContacts",
             (SELECT count(*)::int FROM tasks t
               WHERE t.customer_key IN (${MEMBERS}) AND t.status <> 'completed') AS "openTasks",
             (SELECT count(*)::int FROM complaints c
@@ -262,15 +294,32 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
     [name],
   );
 
+  // LEFT JOINed onto a generated month spine rather than GROUP BY alone: a
+  // bare GROUP BY emits no row for a month with zero orders, so a 12-bar strip
+  // drawn from it silently drops the quiet months and shifts every label onto
+  // the wrong month. The spine makes "no orders" a zero bar, which is the truth.
   const pRevenue = client.query<{ month: string; revenue: number; orders: number }>(
-    `SELECT to_char(date_trunc('month', o.date_created AT TIME ZONE 'Europe/London'), 'YYYY-MM') AS month,
-            COALESCE(SUM(o.total), 0)::float AS revenue,
-            count(*)::int AS orders
-       FROM woo_orders o
-      WHERE o.email_normalized IN (${MEMBERS})
-        AND o.status IN ('completed','processing')
-        AND o.date_created >= ((date_trunc('month', now() AT TIME ZONE 'Europe/London') - interval '11 months') AT TIME ZONE 'Europe/London')
-      GROUP BY 1 ORDER BY 1`,
+    `WITH spine AS (
+       SELECT to_char(m, 'YYYY-MM') AS month
+         FROM generate_series(
+                date_trunc('month', now() AT TIME ZONE 'Europe/London') - interval '11 months',
+                date_trunc('month', now() AT TIME ZONE 'Europe/London'),
+                interval '1 month') AS m
+     ), actual AS (
+       SELECT to_char(date_trunc('month', o.date_created AT TIME ZONE 'Europe/London'), 'YYYY-MM') AS month,
+              COALESCE(SUM(o.total), 0)::float AS revenue,
+              count(*)::int AS orders
+         FROM woo_orders o
+        WHERE o.email_normalized IN (${MEMBERS})
+          AND o.status IN ('completed','processing')
+          AND o.date_created >= ((date_trunc('month', now() AT TIME ZONE 'Europe/London') - interval '11 months') AT TIME ZONE 'Europe/London')
+        GROUP BY 1
+     )
+     SELECT s.month,
+            COALESCE(a.revenue, 0)::float AS revenue,
+            COALESCE(a.orders, 0)::int AS orders
+       FROM spine s LEFT JOIN actual a ON a.month = s.month
+      ORDER BY s.month`,
     [name],
   );
 
@@ -282,12 +331,17 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
     [name],
   );
 
+  // Every brand, not a top-6 slice: the page draws these as ONE proportion bar,
+  // and a bar over a truncated list normalises to that list's subtotal — so a
+  // long-tail account read 58% for a brand that is 31% of its actual spend. The
+  // tail is folded into a real residual below. The NULL-brand bucket is named
+  // "Unbranded" so it cannot be mistaken for that residual.
   const pBrands = client.query<{ label: string; value: number }>(
-    `SELECT COALESCE(NULLIF(p.brand, ''), 'Other') AS label, SUM(s.total_spent)::float AS value
+    `SELECT COALESCE(NULLIF(p.brand, ''), 'Unbranded') AS label, SUM(s.total_spent)::float AS value
        FROM customer_product_stats s
        LEFT JOIN woo_products p ON p.id = s.product_id
       WHERE s.customer_key IN (${MEMBERS})
-      GROUP BY 1 ORDER BY 2 DESC NULLS LAST LIMIT 6`,
+      GROUP BY 1 ORDER BY 2 DESC NULLS LAST, 1`,
     [name],
   );
 
@@ -363,11 +417,12 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
   return {
     predictedClv: k?.predictedClv ?? "0",
     avgChurnRisk: k?.avgChurnRisk ?? null,
+    scoredContacts: k?.scoredContacts ?? 0,
     openTasks: k?.openTasks ?? 0,
     openComplaints: k?.openComplaints ?? 0,
     revenueByMonth: revenue.rows,
     topProducts: products.rows,
-    brandMix: brands.rows,
+    brandMix: foldBrandTail(brands.rows),
     activity: events,
   };
 }

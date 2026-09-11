@@ -233,7 +233,10 @@ async function productLeaderboardUncached(limit: number, w?: Win): Promise<Recor
   const c = getClient();
   if (!hasWin(w)) {
     const { rows } = await c.query<Record<string, string | number>>(
-      `SELECT pr.name AS product, pr.units_sold::int AS units, pr.revenue::float8 AS revenue,
+      // `brand` is the sub-label under the product name on the leaderboard. The
+      // column has always been here; nothing selected it, so the table showed a
+      // bare product name and the reader could not tell two suppliers apart.
+      `SELECT pr.name AS product, nullif(pr.brand,'') AS brand, pr.units_sold::int AS units, pr.revenue::float8 AS revenue,
               CASE WHEN pr.buyers_count > 0 THEN round(100.0 * pr.repeat_buyers_count / pr.buyers_count)::int ELSE 0 END AS repeat,
               -- net_units, not units_sold: revenue here is NET of refunds, so a
               -- gross unit count on the other side of the subtraction understated
@@ -267,13 +270,17 @@ async function productLeaderboardUncached(limit: number, w?: Win): Promise<Recor
       rep AS (SELECT product_id, count(*)::int AS buyers, count(*) FILTER (WHERE n > 1)::int AS repeat_buyers FROM per_buyer GROUP BY product_id),
       agg AS (SELECT product_id, max(name) AS name, sum(quantity)::int AS units,
                      sum(net_qty::numeric) AS net_units, sum(total)::float8 AS revenue FROM oi GROUP BY product_id)
-      SELECT a.name AS product, a.units, a.revenue,
+      SELECT a.name AS product, nullif(wp.brand,'') AS brand, a.units, a.revenue,
              CASE WHEN rep.buyers > 0 THEN round(100.0 * rep.repeat_buyers / rep.buyers)::int ELSE 0 END AS repeat,
              CASE WHEN pc.cost IS NOT NULL AND a.revenue::numeric > 0
                   THEN round(100.0 * (a.revenue::numeric - pc.cost::numeric * a.net_units) / a.revenue::numeric)::int END AS margin
         FROM agg a
         LEFT JOIN rep ON rep.product_id = a.product_id
         LEFT JOIN product_cost pc ON pc.product_id = a.product_id
+        -- Brand from woo_products, which is where product_replenishment.brand
+        -- (the all-time branch's source) is copied from, so the two branches
+        -- name the same supplier for the same product.
+        LEFT JOIN woo_products wp ON wp.id = a.product_id
        ORDER BY a.revenue DESC LIMIT $2`,
     [PAID, limit, ...winArgs(w)],
   );
@@ -328,11 +335,24 @@ async function brandPerformanceUncached(w?: Win): Promise<{ name: string; value:
   return rows.map((r) => ({ name: r.name, value: Number(r.value) }));
 }
 
-export async function profitabilityTotals(w?: Win): Promise<{ discounts: number; refunds: number; net: number }> {
+export interface ProfitabilityTotals {
+  discounts: number;
+  refunds: number;
+  net: number;
+  /**
+   * Gross order value (inc. VAT) of the paid orders CREATED in the window — the
+   * denominator `net` is derived from. It used to be computed and thrown away,
+   * which left the page unable to state a discount RATE: "£14,180 of discounts"
+   * is a number nobody can judge without knowing what it is a share of.
+   */
+  gross: number;
+}
+
+export async function profitabilityTotals(w?: Win): Promise<ProfitabilityTotals> {
   return cached(`analytics:profit:${winKey(w)}`, 300, () => profitabilityTotalsUncached(w));
 }
 
-async function profitabilityTotalsUncached(w?: Win): Promise<{ discounts: number; refunds: number; net: number }> {
+async function profitabilityTotalsUncached(w?: Win): Promise<ProfitabilityTotals> {
   const c = getClient();
   // Gross/discounts: paid orders CREATED in the window (inc-VAT, matching the
   // Overview revenue basis). Refunds: refunds ISSUED in the window — attributed
@@ -379,6 +399,7 @@ async function profitabilityTotalsUncached(w?: Win): Promise<{ discounts: number
     discounts: Number(r.discounts),
     refunds: Number(r.refunds),
     net: Number(r.gross) - Number(r.refunds_for_net),
+    gross: Number(r.gross),
   };
 }
 
@@ -482,35 +503,82 @@ async function regionBreakdownUncached(w?: Win): Promise<{ name: string; value: 
   return rows.map((r) => ({ name: r.name, value: Number(r.value) }));
 }
 
-export async function rfmGrid(): Promise<{
-  rows: { label: string; cells: (number | null)[] }[];
+export interface RfmBandGrid {
+  /** Recency bands, most recent first. */
+  rowLabels: string[];
+  /** Paid-order-count bands, fewest first. */
   colLabels: string[];
-}> {
-  // Guarded: the all-time branch reads a table that recompute empties mid-run,
-  // so caching during one would pin an EMPTY chart for the whole TTL — and the
-  // post-recompute bust fires BEFORE anything repopulates it.
-  if (await isRecomputeRunning()) return rfmGridUncached();
-  return cached("analytics:rfm", 900, () => rfmGridUncached());
+  /** counts[row][col] — ABSOLUTE customer counts, not shares. */
+  counts: number[][];
+  /** overdue[row][col] — of those customers, how many are flagged overdue. */
+  overdue: number[][];
+  /** Every banded customer, so an empty base is distinguishable from an empty cell. */
+  total: number;
+  /** The busiest cell, for tinting. */
+  max: number;
 }
 
-async function rfmGridUncached(): Promise<{
-  rows: { label: string; cells: (number | null)[] }[];
-  colLabels: string[];
-}> {
+/** Fixed, absolute bands — days since the last order × paid orders placed. */
+const RFM_ROW_LABELS = ["< 30d", "30–90d", "> 90d"] as const;
+const RFM_COL_LABELS = ["1 order", "2–3", "4–9", "10+"] as const;
+
+/**
+ * The RFM band grid: how many customers sit in each recency × frequency band.
+ *
+ * This replaces the old `rfmGrid()`, which bucketed by `r_score`/`f_score` —
+ * PERCENT_RANK quintiles computed by `quintileSql()` in recompute.ts — and then
+ * divided every count by the largest before returning. Two problems for a panel
+ * that has to explain itself (ADR 0011): quintiles are RELATIVE, so "R5" means
+ * "the most recent fifth of this store's customers" and moves whenever the base
+ * moves; and the cells were ratios, so the grid could not state how many people
+ * were in a band without dressing a ratio up as a headcount.
+ *
+ * Absolute bands are answerable — "> 90 days, ten or more orders" is the same
+ * question in every store — and the counts are counts.
+ *
+ * `overdue` rides along because the finding above the grid needs it: an account
+ * can be recent AND already past its own reorder cycle, and that is the cell
+ * worth acting on first.
+ */
+export async function rfmBandGrid(): Promise<RfmBandGrid> {
+  // Guarded: this reads a table that recompute empties mid-run, so caching
+  // during one would pin an EMPTY grid for the whole TTL — and the
+  // post-recompute bust fires BEFORE anything repopulates it.
+  if (await isRecomputeRunning()) return rfmBandGridUncached();
+  return cached("analytics:rfm-bands", 900, () => rfmBandGridUncached());
+}
+
+async function rfmBandGridUncached(): Promise<RfmBandGrid> {
   const c = getClient();
-  const { rows } = await c.query<{ r: number; f: number; n: number }>(
-    `SELECT r_score::int AS r, f_score::int AS f, count(*)::int AS n
-       FROM customer_metrics WHERE r_score IS NOT NULL AND f_score IS NOT NULL GROUP BY 1,2`,
+  const { rows } = await c.query<{ r: number; f: number; n: number; overdue: number }>(
+    `SELECT CASE WHEN recency_days < 30 THEN 0
+                 WHEN recency_days <= 90 THEN 1
+                 ELSE 2 END AS r,
+            CASE WHEN paid_orders_count <= 1 THEN 0
+                 WHEN paid_orders_count <= 3 THEN 1
+                 WHEN paid_orders_count <= 9 THEN 2
+                 ELSE 3 END AS f,
+            count(*)::int AS n,
+            count(*) FILTER (WHERE reorder_status = 'overdue')::int AS overdue
+       FROM customer_metrics
+      WHERE recency_days IS NOT NULL AND paid_orders_count > 0
+      GROUP BY 1, 2`,
     [],
   );
-  const data = rows.map((d) => ({ r: Number(d.r), f: Number(d.f), n: Number(d.n) }));
-  const maxN = Math.max(...data.map((d) => d.n), 1);
-  const grid = [5, 4, 3, 2, 1].map((r) => ({
-    label: `R${r}`,
-    cells: [1, 2, 3, 4, 5].map((f) => {
-      const cell = data.find((d) => d.r === r && d.f === f);
-      return cell ? cell.n / maxN : null;
-    }),
-  }));
-  return { rows: grid, colLabels: ["F1", "F2", "F3", "F4", "F5"] };
+  const counts = RFM_ROW_LABELS.map(() => RFM_COL_LABELS.map(() => 0));
+  const overdue = RFM_ROW_LABELS.map(() => RFM_COL_LABELS.map(() => 0));
+  let total = 0;
+  let max = 0;
+  for (const row of rows) {
+    const r = Number(row.r);
+    const f = Number(row.f);
+    const count = Number(row.n);
+    if (!Number.isInteger(r) || !Number.isInteger(f)) continue;
+    if (r < 0 || r >= RFM_ROW_LABELS.length || f < 0 || f >= RFM_COL_LABELS.length) continue;
+    counts[r][f] = count;
+    overdue[r][f] = Number(row.overdue);
+    total += count;
+    if (count > max) max = count;
+  }
+  return { rowLabels: [...RFM_ROW_LABELS], colLabels: [...RFM_COL_LABELS], counts, overdue, total, max };
 }

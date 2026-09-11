@@ -13,6 +13,30 @@
  * Pure data and types only.
  */
 
+/**
+ * One saved view on the contacts list: a name and the query string that
+ * reproduces it.
+ *
+ * Stored in the user's preferences blob rather than a table on purpose. A saved
+ * view is a bookmark, not a record — nothing else joins to it, it is private to
+ * one person, and it is worth exactly as much as the URL it holds. `users.preferences`
+ * is already a jsonb blob with a partial-update API, so this needs no migration
+ * and no new access rules.
+ */
+export interface ContactView {
+  /** Stable id so a rename or a delete can address one view. */
+  id: string;
+  name: string;
+  /** The search string WITHOUT a leading "?" and without `page`. */
+  query: string;
+}
+
+/** Caps on the saved-view list — a bookmark bar, not a storage system. Enforced
+ *  server-side in the preferences route, which is the only writer. */
+export const MAX_CONTACT_VIEWS = 8;
+export const MAX_CONTACT_VIEW_NAME = 60;
+export const MAX_CONTACT_VIEW_QUERY = 500;
+
 export interface UserPreferences {
   receiveDigest?: boolean; // email me the daily task/reorder digest
   defaultChannel?: string; // default reply channel: email | sms | whatsapp | telegram
@@ -39,6 +63,9 @@ export interface UserPreferences {
   // Companies table — same idea (keys from COMPANY_COLUMN_KEYS); "company" is
   // always shown regardless.
   companyColumns?: string[];
+  // Contacts list — this user's own saved views, shown as chips beside the
+  // built-in ones. Undefined = none saved yet.
+  contactViews?: ContactView[];
   // Note: theme (light/dark/system) is intentionally NOT stored here — next-themes
   // owns it per-device (its own localStorage), so it never round-trips the server.
 }

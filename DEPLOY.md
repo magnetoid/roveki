@@ -27,7 +27,7 @@ The 100k-order pull is too long for any serverless function, so run it locally p
 ```bash
 # .env.local
 DATABASE_URL=postgresql://…neon.tech/neondb?sslmode=require
-WOO_STORE_URL=https://dermadirect.co.uk
+WOO_STORE_URL=https://roveki.co.uk
 WOO_CONSUMER_KEY=ck_…        # read-only key
 WOO_CONSUMER_SECRET=cs_…
 
@@ -46,7 +46,7 @@ Set these in **Vercel → Project → Settings → Environment Variables** (Prod
 | `DATABASE_URL` | Neon connection string (auto-added by the Neon integration) |
 | `CRON_SECRET` | `openssl rand -hex 32` — protects `/api/cron` |
 | `AUTH_SECRET` | `openssl rand -hex 32` — **required**, signs session cookies |
-| `WOO_STORE_URL` | `https://dermadirect.co.uk` |
+| `WOO_STORE_URL` | `https://roveki.co.uk` |
 | `WOO_CONSUMER_KEY` | read-only Woo key |
 | `WOO_CONSUMER_SECRET` | read-only Woo secret |
 | `OMNISEND_API_KEY` | Omnisend write key (optional; can also be set in Settings UI) |
@@ -69,7 +69,7 @@ Optional feature keys (each degrades gracefully if unset):
 Login is required for every route, so create at least one account (run locally against Neon, same as the backfill — `DATABASE_URL` set):
 
 ```bash
-pnpm user:create --email you@derma.co --password 'strong-password' --role admin --name 'Your Name'
+pnpm user:create --email you@roveki.co --password 'strong-password' --role admin --name 'Your Name'
 ```
 
 Then manage everyone else in the app: **System → Users** (add staff, roles, reset passwords), and change your own password via the header → **Your account**. Admins also get **Product costs** (margin import, §16) and **Audit log** (§19).

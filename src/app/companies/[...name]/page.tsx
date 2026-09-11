@@ -1,39 +1,58 @@
+/**
+ * Company 360 — the account view.
+ *
+ * The screen answers one question: what is this account worth, and which of its
+ * people are behind that. So it opens with the six whole-company figures in ONE
+ * bordered band (not six loose cards — they describe one account, so they read
+ * as one object), then the two shapes that explain the band (revenue over time,
+ * brand mix), then the members with their individual states.
+ *
+ * Every cell of the band carries its basis, because the band deliberately mixes
+ * bases: Orders counts every status, Total spend is paid-only ex-VAT net of
+ * refunds, the revenue bars are gross inc-VAT, and Predicted 12m is a recompute
+ * heuristic. The wording for all of it is computed in `@/lib/crm/company-copy`
+ * (ADR 0016) and unit-tested there, not typed inline here.
+ *
+ * Read-only: every source on this page is a SELECT against our own Postgres.
+ */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  RiBuilding2Line,
-  RiMapPinLine,
-  RiStickyNoteLine,
-  RiTargetLine,
-} from "@/lib/icons/remix-shim";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { QuickNoteButton } from "@/components/notes/quick-note-button";
 import { ActionHistory } from "@/components/customers/action-history";
-import { StatCard } from "@/components/tremor/stat";
-import { ChartCard } from "@/components/tremor/chart-card";
-import { BarChart } from "@/components/tremor/bar-chart";
 import { BarList } from "@/components/tremor/bar-list";
 import { CategoryBar } from "@/components/tremor/category-bar";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Panel, StatStrip, type Stat } from "@/components/briefing/primitives";
+import { Chip } from "@/components/briefing/chips";
+import type { Tone } from "@/components/briefing/tone";
 import { getCompany, getCompanyInsights } from "@/lib/crm/companies";
 import { listDealsForCompany } from "@/lib/crm/deals";
 import { listAllNotes } from "@/lib/crm/notes";
 import { actorsOf } from "@/lib/crm/action-history";
-import { dealStageLabel, isDealTerminal } from "@/lib/crm/constants";
+import { isDealTerminal } from "@/lib/crm/constants";
+import { companyCopy } from "@/lib/crm/company-copy";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
 import { isPluginEnabled } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { htmlToText } from "@/lib/html";
 import { formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
+import { MembersTable } from "./components/members-table";
+import { DealsList } from "./components/deals-list";
+import { RevenueStrip, type RevenueBar } from "./components/revenue-strip";
 
 export const dynamic = "force-dynamic";
 
-const monthLabel = (ym: string) =>
-  new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
+/** "2026-09" → "Sep 26". Pinned to UTC because the key is a UTC instant: in a
+ *  behind-UTC render zone an unpinned formatter rolls midnight back a day and
+ *  labels every bucket with the PREVIOUS month — and the strip now carries only
+ *  two labels, so there is nothing else to catch the slip. */
+const MONTH_FMT = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+const monthLabel = (ym: string) => MONTH_FMT.format(new Date(`${ym}-01T00:00:00Z`));
 
-const churnDot = (risk: number) => (risk < 34 ? "bg-emerald-500" : risk < 67 ? "bg-amber-500" : "bg-red-500");
+/** Churn risk in the shared five-tone vocabulary — the same thresholds the page
+ *  has always used, spoken in the language every other screen uses. */
+const churnTone = (risk: number): Tone => (risk < 34 ? "ok" : risk < 67 ? "warn" : "risk");
 
 export default async function CompanyDetailPage({ params }: { params: Promise<{ name: string[] }> }) {
   // Catch-all segment: company names can contain "/" ("C/o Simon Henry", "N/A").
@@ -64,6 +83,9 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   // handed that role the pipeline for every company in the book. Same expression
   // as ⌘K and the contact 360. (Found by looking for the other instances of the
   // defect the sweep reported on the CONTACT 360; this one it did not report.)
+  // The redesign shows Deals unconditionally; that is a mockup, not a spec —
+  // when the gate is shut the right column is simply Brand mix alone, never an
+  // empty placeholder that reveals the plugin exists.
   const dealsOn = dealsPluginOn && atLeastRole(me.role, "sales");
 
   // Use the canonical stored name from getCompany for every downstream lookup, so
@@ -83,250 +105,177 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   const aov = company.paidOrders > 0 ? Number(company.totalSpent) / company.paidOrders : null;
   const openDeals = deals.filter((d) => !isDealTerminal(d.stage));
   const openDealValue = openDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
-  const revenueData = insights.revenueByMonth.map((r) => ({ month: monthLabel(r.month), revenue: r.revenue }));
-  // Drill-downs: order-backed cards open this company's orders (filterable, each
-  // order clickable through to its detail); people-backed cards jump to members.
+
+  // The series arrives zero-filled to 12 continuous London months, so bar i and
+  // label i always name the same month even when nothing was ordered in it.
+  const revenueBars: RevenueBar[] = insights.revenueByMonth.map((r) => ({
+    key: r.month,
+    label: monthLabel(r.month),
+    value: r.revenue,
+    valueLabel: formatCurrency(r.revenue, currency, 0),
+  }));
+
+  const copy = companyCopy({
+    contacts: company.contacts,
+    orders: company.orders,
+    paidOrders: company.paidOrders,
+    openTasks: insights.openTasks,
+    openComplaints: insights.openComplaints,
+    aov: aov != null ? formatCurrency(aov, currency) : null,
+    lastOrderDate: company.lastOrderAt ? formatDate(company.lastOrderAt) : null,
+    hasForecast: Number(insights.predictedClv) > 0,
+    churnRisk: insights.avgChurnRisk,
+    scoredContacts: insights.scoredContacts,
+    openDeals: openDeals.length,
+    openDealValue: formatCurrency(openDealValue, currency, 0),
+    totalDeals: deals.length,
+  });
+
+  // Drill-downs: order-backed cells open this company's orders (filterable, each
+  // order clickable through to its detail); people-backed cells jump to members.
   const ordersHref = `/orders?company=${encodeURIComponent(company.name)}`;
+  const stats: Stat[] = [
+    { key: "contacts", label: "Contacts", value: formatNumber(company.contacts), sub: copy.contactsSub, href: "#members" },
+    { key: "orders", label: "Orders", value: formatNumber(company.orders), sub: copy.ordersSub, href: ordersHref },
+    {
+      key: "spend",
+      label: "Total spend",
+      value: formatCurrency(company.totalSpent, currency),
+      sub: copy.spendSub,
+      href: ordersHref,
+    },
+    {
+      key: "last-order",
+      label: "Last order",
+      value: company.lastOrderAt ? formatRelative(company.lastOrderAt) : "—",
+      sub: copy.lastOrderSub,
+      href: ordersHref,
+    },
+    {
+      key: "predicted",
+      label: "Predicted 12m",
+      value: formatCurrency(insights.predictedClv, currency),
+      sub: copy.predictedSub,
+      href: "#members",
+    },
+    {
+      key: "churn",
+      label: "Churn risk",
+      value: insights.avgChurnRisk != null ? `${insights.avgChurnRisk}%` : "—",
+      sub: copy.churnSub,
+      dot: insights.avgChurnRisk != null ? churnTone(insights.avgChurnRisk) : undefined,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SetBreadcrumb label={company.name} />
 
-      {/* Header */}
+      {/* Header: where you came from, what you are looking at, what you can add. */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
-              <RiBuilding2Line className="size-5" />
-            </span>
-            {company.name}
-          </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-3 text-sm">
-            <Link href="/companies" className="text-muted-foreground hover:underline">← All companies</Link>
+          <Link href="/companies" className="text-[12.5px] text-muted-foreground hover:underline">
+            ← All companies
+          </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <h1 className="font-heading text-[23px] font-black leading-none tracking-[-0.02em] text-foreground">
+              {company.name}
+            </h1>
+            {/* city/country are MAX() across members, so a multi-site account
+                shows one of its addresses, not a head office. */}
             {location ? (
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
-                <RiMapPinLine className="size-3.5" /> {location}
+              <span
+                title="Taken from the billing address on this account's orders."
+                className="inline-flex items-center rounded-full border px-2.5 py-[2px] text-[11.5px] font-bold text-label"
+              >
+                {location}
               </span>
             ) : null}
-          </p>
+          </div>
         </div>
-        <QuickNoteButton entity={{ type: "company", id: company.name, label: company.name }} />
-      </div>
-
-      {/* KPI strip */}
-      <div className="dc-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Contacts" value={company.contacts} accentClass="before:bg-sky-500" href="#members" />
-        <StatCard
-          label="Orders"
-          value={formatNumber(company.orders)}
-          sub={insights.openTasks > 0 ? `${insights.openTasks} open task${insights.openTasks === 1 ? "" : "s"}` : undefined}
-          accentClass="before:bg-violet-500"
-          href={ordersHref}
-        />
-        <StatCard
-          label="Total spend"
-          value={formatCurrency(company.totalSpent, currency)}
-          sub={aov != null ? `AOV ${formatCurrency(aov, currency)}` : undefined}
-          accentClass="before:bg-emerald-500"
-          href={ordersHref}
-        />
-        <StatCard
-          label="Last order"
-          value={company.lastOrderAt ? formatRelative(company.lastOrderAt) : "—"}
-          accentClass="before:bg-amber-500"
-          href={ordersHref}
-        />
-        <StatCard
-          label="Predicted value 12m"
-          value={formatCurrency(insights.predictedClv, currency)}
-          sub="sum across contacts"
-          accentClass="before:bg-teal-500"
-          href="#members"
-        />
-        <StatCard
-          label="Churn risk"
-          value={insights.avgChurnRisk != null ? `${insights.avgChurnRisk}%` : "—"}
-          sub={
-            insights.openComplaints > 0
-              ? `${insights.openComplaints} open complaint${insights.openComplaints === 1 ? "" : "s"}`
-              : undefined
-          }
-          dotClass={insights.avgChurnRisk != null ? churnDot(insights.avgChurnRisk) : undefined}
+        <QuickNoteButton
+          entity={{ type: "company", id: company.name, label: company.name }}
+          label="Quick note"
         />
       </div>
 
-      {/* Revenue trend */}
-      <ChartCard
-        title="Revenue by month"
-        subtitle="Completed + processing order totals (inc VAT) across every contact at this company, last 12 months."
-      >
-        <BarChart data={revenueData} index="month" series={[{ key: "revenue", name: "Revenue" }]} currency={currency} height={220} />
-      </ChartCard>
+      <StatStrip stats={stats} cols={6} />
 
-      {/* Products + brand mix */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Top products</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <BarList
-              data={insights.topProducts}
-              color="violet"
-              valueFormatter={(n) => formatCurrency(n, currency, 0)}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Brand mix</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {insights.brandMix.length ? (
+        <Panel
+          title="Revenue by month"
+          caption={copy.revenueCaption}
+          action={<span className="text-[11px] text-muted-foreground">{copy.revenueMeta}</span>}
+        >
+          <RevenueStrip bars={revenueBars} empty={copy.revenueEmpty} />
+        </Panel>
+
+        <div className="flex flex-col gap-4">
+          <Panel title="Brand mix" caption={copy.brandCaption}>
+            {insights.brandMix.length === 0 ? (
+              <p className="text-[12.5px] leading-[1.5] text-muted-foreground">{copy.brandEmpty}</p>
+            ) : (
               <CategoryBar
                 values={insights.brandMix.map((b) => b.value)}
                 labels={insights.brandMix.map((b) => b.label)}
                 valueFormatter={(n) => formatCurrency(n, currency, 0)}
               />
-            ) : (
-              <p className="text-sm text-muted-foreground">No purchases yet.</p>
             )}
-          </CardContent>
-        </Card>
+          </Panel>
+
+          {dealsOn ? (
+            <Panel
+              title="Deals"
+              caption={copy.dealsCaption}
+              action={<span className="text-[11px] text-muted-foreground">{copy.dealsMeta}</span>}
+            >
+              <DealsList deals={deals} currency={currency} empty={copy.dealsEmpty} />
+            </Panel>
+          ) : null}
+        </div>
       </div>
 
-      {/* Deals */}
-      {dealsOn && deals.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RiTargetLine className="size-4 text-muted-foreground" /> Deals
-              <span className="text-xs font-normal text-muted-foreground">
-                {openDeals.length} open · {formatCurrency(openDealValue, currency, 0)} in play
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Deal</th>
-                  <th className="px-4 py-2 font-medium">Stage</th>
-                  <th className="hidden px-4 py-2 font-medium sm:table-cell">Contact</th>
-                  <th className="hidden px-4 py-2 font-medium md:table-cell">Owner</th>
-                  <th className="px-4 py-2 text-right font-medium">Value</th>
-                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">Expected close</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {deals.map((d) => (
-                  <tr key={d.id} className="transition-colors hover:bg-muted/40">
-                    <td className="max-w-[240px] px-4 py-2.5">
-                      <Link href={`/deals/${d.id}`} className="truncate font-medium hover:underline">
-                        {d.title}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <Badge
-                        variant={d.stage === "converted" ? "default" : "outline"}
-                        className={d.stage === "lost" ? "text-muted-foreground line-through" : ""}
-                      >
-                        {dealStageLabel(d.stage)}
-                      </Badge>
-                    </td>
-                    <td className="hidden max-w-[180px] truncate px-4 py-2.5 text-muted-foreground sm:table-cell">
-                      {d.customerName ?? "—"}
-                    </td>
-                    <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">{d.ownerName ?? "—"}</td>
-                    <td className="px-4 py-2.5 text-right font-medium tabular-nums">
-                      {d.value ? formatCurrency(d.value, currency, 0) : "—"}
-                    </td>
-                    <td className="hidden px-4 py-2.5 text-right text-xs text-muted-foreground lg:table-cell">
-                      {d.expectedCloseAt ? formatDate(d.expectedCloseAt) : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+      <MembersTable members={company.members} currency={currency} basis={copy.membersBasis} />
+
+      {/* Below the redesign's frame, which stops at Members. These are not
+          dropped: Top products is the only account-level product view, the notes
+          block the only place company-scoped notes surface outside /notes, and
+          the activity feed the only account-level timeline anywhere. Each still
+          renders only when it has something to say. */}
+      {insights.topProducts.length > 0 ? (
+        <Panel title="Top products" caption={copy.productsCaption}>
+          <BarList
+            data={insights.topProducts}
+            color="violet"
+            valueFormatter={(n) => formatCurrency(n, currency, 0)}
+          />
+        </Panel>
       ) : null}
 
-      {/* Company notes */}
       {notes.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RiStickyNoteLine className="size-4 text-muted-foreground" /> Company notes
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <Panel title="Company notes" caption={copy.notesCaption}>
+          <div className="flex flex-col gap-3">
             {notes.map((n) => (
-              <div key={n.id} className="rounded-lg border bg-muted/20 p-3">
-                <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-                  {n.pinned ? <Badge variant="outline" className="text-[10px]">Pinned</Badge> : null}
+              <div key={n.id} className="rounded-[8px] border bg-muted/20 p-3">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+                  {n.pinned ? <Chip why="Kept at the top of this account's notes.">Pinned</Chip> : null}
                   <span>{n.authorName ?? "Unknown"}</span>
                   {n.createdAt ? <span>· {formatRelative(n.createdAt)}</span> : null}
                 </div>
-                <p className="whitespace-pre-wrap text-sm">{htmlToText(n.body)}</p>
+                <p className="whitespace-pre-wrap text-[12.5px] leading-[1.55] text-foreground">
+                  {htmlToText(n.body)}
+                </p>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </Panel>
       ) : null}
 
-      {/* Activity timeline */}
       {insights.activity.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ActionHistory events={insights.activity} actors={actorsOf(insights.activity)} />
-          </CardContent>
-        </Card>
+        <Panel title="Recent activity" caption={copy.activityCaption}>
+          <ActionHistory events={insights.activity} actors={actorsOf(insights.activity)} />
+        </Panel>
       ) : null}
-
-      {/* Members */}
-      <div id="members" className="scroll-mt-20 overflow-hidden rounded-lg border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2 font-medium">Contact</th>
-              <th className="hidden px-4 py-2 font-medium sm:table-cell">Type</th>
-              <th className="hidden px-4 py-2 font-medium md:table-cell">Phone</th>
-              <th className="px-4 py-2 text-right font-medium">Orders</th>
-              <th className="px-4 py-2 text-right font-medium">Spend</th>
-              <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">Last order</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {company.members.map((m) => (
-              <tr key={m.customerKey} className="transition-colors hover:bg-muted/40">
-                <td className="max-w-[240px] px-4 py-2.5">
-                  <Link href={`/contacts/${encodeURIComponent(m.customerKey)}`} className="hover:underline">
-                    <div className="truncate font-medium">{m.name}</div>
-                    {m.email ? <div className="truncate text-xs text-muted-foreground">{m.email}</div> : null}
-                  </Link>
-                </td>
-                <td className="hidden px-4 py-2.5 sm:table-cell">
-                  {m.customerType ? (
-                    <Badge variant="outline" className="text-[10px] capitalize">{m.customerType}</Badge>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </td>
-                <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">{m.phone || "—"}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums">{m.orders ?? 0}</td>
-                <td className="px-4 py-2.5 text-right font-medium tabular-nums">{formatCurrency(m.totalSpent, currency)}</td>
-                <td className="hidden px-4 py-2.5 text-right text-xs text-muted-foreground lg:table-cell">
-                  {m.lastOrderAt ? formatRelative(m.lastOrderAt) : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }

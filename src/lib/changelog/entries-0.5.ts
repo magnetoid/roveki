@@ -4,29 +4,64 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.281",
+    date: "2026-09-11",
+    title: "Pages now open with an answer, not a chart",
+    changes: [
+      "**Contacts, Analytics, Sales analytics, Super Admin, App health and Live have been rebuilt** around the same idea as the home page: a written answer at the top, every number carrying the comparison that gives it meaning, and the things needing your attention above the charts.",
+      "**Contacts gains saved views.** One-click rows for Due to reorder, At-risk VIPs, New this month and Unassigned, each showing its live count, plus your own saved filters. Search now also matches the clinic name, and the list is titled by the clinic with the person beneath.",
+      "**Select contacts and act on them together** — add a tag, add to a segment or assign an owner without opening each one. Selection covers the page you are on and clears when you change the list, so an action can never hit rows you can no longer see.",
+      "**A contact's page now opens with what to do about them.** The clinic name is the heading, the state sits beside it, and seven tabs replace one long column — each loading only its own data. Orders, the company view, the automation builder, landing pages and the sign-in screens follow the same pattern.",
+      "**Orders, landing pages and the company view now lead with what needs attention** rather than a table: failed and on-hold orders stop hiding in a row of equal-looking chips, and a landing page says how many leads became contacts.",
+      "Every sentence on these pages is computed from the figures themselves, so they say the same thing whether or not AI is switched on, and an empty queue is left unmentioned rather than reported as zero.",
+      "Reads only. None of this writes back to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
+    version: "0.5.280",
+    date: "2026-09-11",
+    title: "Every connected source is imported, not just the store",
+    changes: [
+      "**Omnisend now imports on a schedule.** It previously only ran when an admin pressed the button on Settings → Connectors, so a workspace connected to Omnisend but not to WooCommerce never imported anything automatically.",
+      "**Sync no longer refuses when there is no store.** The button used to fail with \u201cWooCommerce is not configured\u201d even when another source was connected; it now refuses only when nothing at all is connected.",
+      "Sources are pulled one after another with a guaranteed minimum share of the run, so a slow store cannot use up the whole window and leave the others with nothing.",
+      "Reads only. Nothing about this writes back to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
+    version: "0.5.279",
+    date: "2026-09-11",
+    title: "Cleared the last of the old brand names",
+    changes: [
+      "**Suggested tags, message templates, sample copy and placeholders now use the Roveki name.** The two product tags are now “Roveki prospect” and “Roveki user”, and the product-intro message template matches.",
+      "Contacts already tagged with the old names keep their tag text, so the two next-best-action suggestions that read those tags will skip them until the tags are renamed on the contacts.",
+      "Nothing on the wire changed — cookies, Woo REST paths, HMAC headers, order meta and the mailbox encryption salt are untouched, so the store plugin and stored secrets keep working.",
+    ],
+  },
+  {
     version: "0.5.278",
     date: "2026-09-09",
     title: "Product name is now Roveki CRM",
     changes: [
-      "**Login, sidebar, browser tab, PWA, emails and authenticator now say Roveki CRM.** White-label still overrides the name if you set one. Stored “Roveki” / Dermadirect company names are shown as Roveki CRM until you save a new one.",
+      "**Login, sidebar, browser tab, PWA, emails and authenticator now say Roveki CRM.** White-label still overrides the name if you set one. A company name left over from the previous brand is shown as Roveki CRM until you save a new one.",
       "Wire names are unchanged — cookies, Woo REST, HMAC headers and the WordPress plugin slug still use `roveki_*`, so the live store plugin does not need re-pairing.",
     ],
   },
   {
     version: "0.5.277",
     date: "2026-09-09",
-    title: "Removed the Dermadirect store name from the product",
+    title: "Removed the legacy store name from the product",
     changes: [
-      "**Company name, sender name and AI copy no longer say Dermadirect.** Defaults and placeholders are Roveki. A stored “Dermadirect” / “Derma Direct” company name is shown as Roveki until you save a new one.",
+      "**Company name, sender name and AI copy no longer carry the previous store name.** Defaults and placeholders are Roveki. A company name left over from the previous brand is shown as Roveki until you save a new one.",
       "Customer-facing fallbacks (email subject, automations, message templates, web-push title) follow the same name.",
     ],
   },
   {
     version: "0.5.276",
     date: "2026-09-09",
-    title: "Renamed remaining Derma identifiers to Roveki",
+    title: "Renamed remaining legacy identifiers to Roveki",
     changes: [
-      "**Cookies, Woo REST, Omnisend properties and the WordPress plugin internals are now Roveki.** Session cookie, HMAC headers, `/wp-json/roveki/v1`, order meta and `roveki_*` contact properties replace the old derma_ names.",
+      "**Cookies, Woo REST, Omnisend properties and the WordPress plugin internals are now Roveki.** Session cookie, HMAC headers, `/wp-json/roveki/v1`, order meta and `roveki_*` contact properties replace the previous names.",
       "The generated WordPress plugin is 1.18.0 (`roveki-connector`). Re-download it from Connectors and re-pair once — the old plugin’s REST path and option names no longer match.",
       "Mailbox encryption salt is unchanged, so stored IMAP passwords keep decrypting.",
     ],
@@ -36,8 +71,8 @@ export const ENTRIES_0_5: ChangelogEntry[] = [
     date: "2026-09-09",
     title: "Rebranded the product to Roveki",
     changes: [
-      "**The product is now Roveki.** Login, the sidebar, browser tab, PWA name, emails, authenticator issuer and the WordPress plugin’s visible name all say Roveki instead of Derma CRM.",
-      "White-label still overrides the name if you set one. Existing Google Tasks lists named “Derma CRM” keep working; a new list is created as Roveki only when none exists.",
+      "**The product is now Roveki.** Login, the sidebar, browser tab, PWA name, emails, authenticator issuer and the WordPress plugin’s visible name all say Roveki.",
+      "White-label still overrides the name if you set one. Google Tasks lists created under the previous name keep working; a new list is created as Roveki only when none exists.",
       "Wire names were left alone on purpose — session cookies, Woo REST paths, order meta and Omnisend properties — so the live store plugin and data keep matching.",
     ],
   },
@@ -935,7 +970,7 @@ export const ENTRIES_0_5: ChangelogEntry[] = [
       "Every past order has a Reorder button on that page too — open the order to see what was in it, then rebuild it as a new one in a click.",
       "Orders started this way arrive with the customer's delivery address already filled in, taken from their order history. This is not just typing saved: the address is what your store works VAT out against, so an order without one is priced against your shop's own address and can change at checkout.",
       "Reorders keep the address as well. Until now a reorder copied the products but not the address, so it could be taxed differently from the order it was copied from.",
-      "You can find a customer by company name or phone number when starting an order, not just their name and email — so “Sarah from DermaClinic” and an inbound phone number both find the right person. Matching results show the company and number so you can tell people apart.",
+      "You can find a customer by company name or phone number when starting an order, not just their name and email — so “Sarah from Bright Skin Clinic” and an inbound phone number both find the right person. Matching results show the company and number so you can tell people apart.",
       "Phone search ignores formatting: 07700 900123 finds the same customer whether your store stored it as +447700900123 or (07700) 900123.",
     ],
   },

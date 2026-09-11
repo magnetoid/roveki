@@ -1,7 +1,7 @@
 # AI Analytics Upgrade — Design & Strategy
 
 **Date:** 2026-07-04
-**Author:** Derma 360 engineering (research + design spec)
+**Author:** Roveki 360 engineering (research + design spec)
 **Audience:** Product owner (non-ML) — for review and greenlight
 **Status:** Proposal. No application code has been changed to produce this document.
 
@@ -9,7 +9,7 @@
 
 ## 1. Executive summary
 
-Derma 360 already computes a deep, correct analytics foundation — RFM, lifecycle, replenishment cadence, cohorts and market-basket affinity — but it presents almost all of it as static charts. The next leap is not more charts; it is **intelligence on top of the numbers we already trust**: a churn-risk probability instead of a coarse "At-Risk" label, a *predictive* customer lifetime value instead of a copy of past spend, a revenue forecast, automatic "what changed and why" commentary beside every chart, plain-English answers to "ask your data", and the cross-sell recommendations we already calculate but barely surface.
+Roveki 360 already computes a deep, correct analytics foundation — RFM, lifecycle, replenishment cadence, cohorts and market-basket affinity — but it presents almost all of it as static charts. The next leap is not more charts; it is **intelligence on top of the numbers we already trust**: a churn-risk probability instead of a coarse "At-Risk" label, a *predictive* customer lifetime value instead of a copy of past spend, a revenue forecast, automatic "what changed and why" commentary beside every chart, plain-English answers to "ask your data", and the cross-sell recommendations we already calculate but barely surface.
 
 The guiding principle is strict: **every number is computed deterministically in SQL; the LLM only explains, narrates and prioritises — it never invents a figure.** AI proposes; a human approves anything that writes or sends. WooCommerce stays read-only. We keep the ex-VAT (customer spend) vs inc-VAT (revenue) distinction the app is already careful about. Delivered in four phases, this turns a reporting tool into a decision assistant a non-technical owner can act on daily.
 
@@ -67,7 +67,7 @@ The guiding principle is strict: **every number is computed deterministically in
 
 ## 3. Gap analysis
 
-| Capability | Best-in-class does (2025–26) | Derma today | Gap |
+| Capability | Best-in-class does (2025–26) | Roveki today | Gap |
 |---|---|---|---|
 | **Predictive CLV** | Forecast 6–24 month value per customer (BG/NBD + Gamma-Gamma, or ML) [1][2] | `clv` = copy of past spend | No forward value; can't rank future worth |
 | **Churn / at-risk probability** | Continuous P(active)/P(churn) per account [3][4] | Hard "At-Risk" bucket + heuristic health | No calibrated probability, no ranking |

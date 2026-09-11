@@ -1,52 +1,95 @@
-import { ProgressCircle } from "@/components/tremor/progress-circle";
-import { StatCard } from "@/components/tremor/stat";
-import { Card } from "@/components/ui/card";
-import { formatCurrency, formatDays, formatNumber, formatRelative } from "@/lib/format";
-import type { HealthScore, ProfileSummary } from "@/lib/crm/customer-profile";
+import { StatStrip, type Stat } from "@/components/briefing/primitives";
+import { TONE_TEXT } from "@/components/briefing/tone";
+import { formatCurrency, formatNumber, toNumber } from "@/lib/format";
+import type { ContactContext } from "@/lib/crm/contact-context";
+import type { ProfileProfitability, ProfileSummary } from "@/lib/crm/customer-profile";
 
-const HEALTH_COLOR: Record<string, string> = {
-  VIP: "text-violet-500",
-  Healthy: "text-emerald-500",
-  "Needs attention": "text-amber-500",
-  "At risk": "text-orange-500",
-  Churned: "text-rose-500",
-};
-
-export function KpiHealth({
+/**
+ * The four numbers that say what kind of account this is.
+ *
+ * Every cell carries its comparison (ADR 0011): a lifetime total means nothing
+ * without the book it sits in, an average order means nothing without the
+ * store's, a cycle means nothing without the days since the last order. The
+ * previous version of this strip printed four bare figures and a health ring,
+ * and the one question a reader actually had — "is that a lot?" — was answered
+ * by none of them.
+ *
+ * Both money cells are ex-VAT, and say so, because `customer_metrics` is ex-VAT
+ * while the order totals further down the page are inc-VAT. Two bases on one
+ * screen is fine; two bases and no labels is how the profit panels came to
+ * disagree.
+ */
+export function OverviewStats({
   s,
   currency,
-  health,
+  profitability,
+  ctx,
 }: {
   s: ProfileSummary;
   currency: string;
-  health: HealthScore;
+  profitability: ProfileProfitability | null;
+  ctx: Pick<ContactContext, "spendRank" | "rankedContacts" | "storeAov">;
 }) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-4">
-      <div className="dc-stagger grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 lg:col-span-3 lg:grid-cols-4">
-        <StatCard
-          label="Total spend (ex-VAT)"
-          value={formatCurrency(s.totalSpent, currency)}
-          sub={`${formatNumber(s.paidOrdersCount)} paid orders`}
-          accentClass="before:bg-blue-500"
-        />
-        <StatCard label="Orders" value={formatNumber(s.ordersCount)} sub="all statuses" />
-        <StatCard label="Avg order (ex-VAT)" value={formatCurrency(s.aov, currency)} />
-        <StatCard
-          label="Recency"
-          value={formatDays(s.recencyDays)}
-          sub={s.lastOrderAt ? `last ${formatRelative(s.lastOrderAt)}` : undefined}
-        />
-      </div>
-      <Card className="flex flex-col items-center justify-center gap-2 py-4">
-        <ProgressCircle value={health.score} colorClass={HEALTH_COLOR[health.status]}>
-          <span className="text-xl font-semibold tabular-nums">{health.score}</span>
-        </ProgressCircle>
-        <div className="text-center">
-          <div className={`text-sm font-medium ${HEALTH_COLOR[health.status]}`}>{health.status}</div>
-          <div className="text-xs text-muted-foreground">Health score</div>
-        </div>
-      </Card>
-    </div>
-  );
+  const cycle = toNumber(s.medianInterpurchaseDays);
+  const recency = toNumber(s.recencyDays);
+  const paidOrders = toNumber(s.paidOrdersCount) ?? 0;
+
+  // A rank over a handful of contacts is arithmetic, not a standing. Below the
+  // floor the strip says how many orders the total is made of instead.
+  const rankable = ctx.spendRank != null && ctx.rankedContacts >= 25;
+  const topPct = rankable ? Math.max(1, Math.round((1 - (ctx.spendRank as number)) * 100)) : null;
+
+  const overdue = cycle != null && recency != null && recency > cycle;
+  const coverage = profitability?.coverage ?? 1;
+
+  const stats: Stat[] = [
+    {
+      key: "spend",
+      label: "Lifetime spend",
+      value: formatCurrency(s.totalSpent, currency),
+      sub:
+        topPct != null
+          ? `ex-VAT · top ${topPct}% of ${formatNumber(ctx.rankedContacts)} contacts`
+          : `ex-VAT · across ${formatNumber(paidOrders)} paid order${paidOrders === 1 ? "" : "s"}`,
+    },
+    {
+      key: "aov",
+      label: "Avg order",
+      value: formatCurrency(s.aov, currency),
+      sub:
+        ctx.storeAov != null
+          ? `ex-VAT · store average ${formatCurrency(ctx.storeAov, currency)}`
+          : "ex-VAT · no store average to compare against yet",
+    },
+    {
+      key: "cycle",
+      label: "Order cycle",
+      value: cycle != null ? `${Math.round(cycle)} days` : "—",
+      sub:
+        cycle == null ? (
+          "Needs two paid orders before a cycle can be measured."
+        ) : recency == null ? (
+          "No last-order date on file."
+        ) : (
+          <span className={overdue ? TONE_TEXT.risk : undefined}>
+            {Math.round(recency)} days since the last order
+          </span>
+        ),
+    },
+    {
+      key: "margin",
+      label: "Margin",
+      value: profitability?.marginPct != null ? `${profitability.marginPct.toFixed(1)}%` : "—",
+      sub: profitability ? (
+        <>
+          {formatCurrency(profitability.grossProfit, currency)} gross
+          {coverage < 0.999 ? ` · ${Math.round(coverage * 100)}% of lines costed` : null}
+        </>
+      ) : (
+        "Load product costs in Settings → Product costs to see margin."
+      ),
+    },
+  ];
+
+  return <StatStrip stats={stats} cols={4} />;
 }

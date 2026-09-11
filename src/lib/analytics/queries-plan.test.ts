@@ -50,7 +50,7 @@ const WIN = { from: "2026-01-01", to: "2026-12-31" };
  */
 const CALLS: Record<string, { args: unknown[]; windowed: boolean }> = {
   retentionCohorts: { args: [], windowed: false },
-  rfmGrid: { args: [], windowed: false },
+  rfmBandGrid: { args: [], windowed: false },
   acquisitionByMonth: { args: [], windowed: true },
   cadenceHistogram: { args: [], windowed: true },
   aovHistogram: { args: [], windowed: true },

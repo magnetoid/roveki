@@ -10,11 +10,11 @@ const fallback: ProfileContact = {
 
 test("normalises a Woo shipping JSONB (snake_case keys) into ProfileContact shape", () => {
   const shipping = {
-    company: "Derma Clinic", address_1: "10 New Road", address_2: "Unit 4",
+    company: "Bright Skin Clinic", address_1: "10 New Road", address_2: "Unit 4",
     city: "London", state: "", postcode: "EC1 2AB", country: "GB", phone: "020 7000",
   };
   const r = resolveShippingAddress(shipping, fallback)!;
-  assert.equal(r.company, "Derma Clinic");
+  assert.equal(r.company, "Bright Skin Clinic");
   assert.equal(r.address1, "10 New Road");
   assert.equal(r.address2, "Unit 4");
   assert.equal(r.city, "London");

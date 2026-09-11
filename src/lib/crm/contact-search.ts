@@ -104,7 +104,7 @@ export interface PickerCustomer {
  *
  * Matches on email, name, COMPANY and PHONE. The last two matter because of who
  * is actually on the phone: a B2B caller announces themselves as "Sarah from
- * DermaClinic", and an inbound call arrives as a number, not an address.
+ * Bright Skin Clinic", and an inbound call arrives as a number, not an address.
  * Searching those by hand meant leaving the call to go and look.
  *
  * Phone is compared digits-only. Stores hold the same number as "07700 900123",

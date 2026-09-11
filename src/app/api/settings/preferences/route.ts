@@ -13,6 +13,10 @@ import {
   TEXT_SIZES,
   CONTACT_COLUMN_KEYS,
   COMPANY_COLUMN_KEYS,
+  MAX_CONTACT_VIEWS,
+  MAX_CONTACT_VIEW_NAME,
+  MAX_CONTACT_VIEW_QUERY,
+  type ContactView,
   type UserPreferences,
 } from "@/lib/crm/preferences";
 
@@ -76,6 +80,28 @@ export async function POST(req: Request) {
       // Same rules as contactColumns; "company" is the mandatory column here.
       const clean = [...new Set(["company", ...arr.filter((k): k is string => typeof k === "string" && valid.includes(k))])];
       next.companyColumns = clean;
+    }
+
+    if ("contactViews" in b) {
+      // A saved view is a name plus a query string, and both arrive from the
+      // browser — so both are bounded and scrubbed here rather than trusted.
+      // The query keeps only its own text: it is fed back through
+      // `new URLSearchParams(...)` on the next render, never eval'd or
+      // interpolated into SQL, and every filter it names is re-validated by
+      // buildFilters like any other URL.
+      const arr = Array.isArray(b.contactViews) ? b.contactViews : [];
+      const clean: ContactView[] = [];
+      for (const raw of arr.slice(0, MAX_CONTACT_VIEWS)) {
+        if (typeof raw !== "object" || raw === null) continue;
+        const v = raw as Record<string, unknown>;
+        const name = typeof v.name === "string" ? v.name.trim().slice(0, MAX_CONTACT_VIEW_NAME) : "";
+        const query = typeof v.query === "string" ? v.query.trim().slice(0, MAX_CONTACT_VIEW_QUERY) : "";
+        const id = typeof v.id === "string" && v.id.trim() ? v.id.trim().slice(0, 40) : null;
+        if (!name || !query || !id) continue;
+        if (clean.some((c) => c.id === id)) continue;
+        clean.push({ id, name, query });
+      }
+      next.contactViews = clean;
     }
 
     await saveUserPreferences(user.id, next);

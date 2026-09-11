@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { runSync, isSyncRunning, type SyncType } from "@/lib/woo/sync";
-import { recomputeAndMaterialize } from "@/lib/pipeline";
+import { isSyncRunning, type SyncType } from "@/lib/woo/sync";
+import { recomputeAndMaterialize, runIngest, hasConfiguredSource } from "@/lib/pipeline";
 import { isWooConfigured } from "@/lib/settings";
 import { guardRole } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
@@ -20,12 +20,17 @@ const syncSchema = z
 export async function POST(req: NextRequest) {
   const denied = await guardRole(...ROLE_SETS.managerUp);
   if (denied) return denied;
-  if (!(await isWooConfigured())) {
+  // Refuse only when there is genuinely NOTHING to import. This used to check
+  // WooCommerce alone, which meant a workspace connected to Omnisend but not to
+  // a store got a hard 400 from the one button that imports anything — the
+  // user-facing half of "Omnisend data is never pulled in".
+  if (!(await hasConfiguredSource())) {
     return NextResponse.json(
-      { error: "WooCommerce is not configured. Add REST keys in Settings." },
+      { error: "No data source is configured. Add WooCommerce or Omnisend credentials in Settings → Connectors." },
       { status: 400 },
     );
   }
+  const wooConfigured = await isWooConfigured();
   if (isSyncRunning()) {
     return NextResponse.json({ started: false, alreadyRunning: true });
   }
@@ -38,7 +43,7 @@ export async function POST(req: NextRequest) {
   // A full re-import of a 100k-order store cannot finish inside a serverless
   // function — it dies at maxDuration leaving a stuck 'running' row. Refuse
   // up front instead of failing silently (see scripts/backfill.ts).
-  if (type === "full" && process.env.VERCEL) {
+  if (type === "full" && process.env.VERCEL && wooConfigured) {
     return NextResponse.json(
       {
         error:
@@ -54,8 +59,11 @@ export async function POST(req: NextRequest) {
   // maxDuration) — a full 100k backfill won't fit there, so use `pnpm backfill`.
   const work = (async () => {
     try {
-      const result = await runSync({ type, trigger: "manual" });
-      if (result.status === "success") await recomputeAndMaterialize("manual");
+      // Every configured source, in registry order — the same routine the
+      // scheduled pipeline runs, minus the push step (this button imports; it
+      // must never write back to a source as a side effect).
+      const { blocked } = await runIngest({ type, trigger: "manual" });
+      if (!blocked) await recomputeAndMaterialize("manual");
     } catch (err) {
       console.error("[sync] background pipeline failed:", err);
     }

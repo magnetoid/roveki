@@ -111,14 +111,14 @@ export function DealsPanel({
         <div className="space-y-2 rounded-lg border p-3">
           <input
             className="w-full rounded-md border bg-background px-2 py-2 text-sm"
-            placeholder="Deal title (e.g. Prodermis trial order)"
+            placeholder="Deal title (e.g. Roveki trial order)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
           />
           <input
             className="w-full rounded-md border bg-background px-2 py-2 text-sm"
-            placeholder="Products of interest (e.g. Prodermis, Pro Eye)"
+            placeholder="Products of interest (e.g. Roveki, Pro Eye)"
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
           />

@@ -12,7 +12,7 @@ export function ProductIntelligenceCard({
   currency: string;
 }) {
   return (
-    <Card className="mt-4">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Product intelligence</CardTitle>
         <CardDescription>

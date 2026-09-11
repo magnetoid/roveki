@@ -6,7 +6,7 @@ type MergedIdentity = Awaited<ReturnType<typeof listMergedIdentities>>[number];
 
 export function MergedIdentitiesBanner({ mergedIdentities }: { mergedIdentities: MergedIdentity[] }) {
   return mergedIdentities.length > 0 ? (
-    <div className="mt-4 flex items-start gap-3 rounded-xl border border-sky-300 bg-sky-50 p-4 text-sm dark:border-sky-500/30 dark:bg-sky-500/10">
+    <div className="flex items-start gap-3 rounded-xl border border-sky-300 bg-sky-50 p-4 text-sm dark:border-sky-500/30 dark:bg-sky-500/10">
       <RiGitMergeLine className="mt-0.5 size-4 shrink-0 text-sky-600" />
       <div className="min-w-0">
         <span className="font-medium">Merged contact.</span> This record also includes everything from{" "}

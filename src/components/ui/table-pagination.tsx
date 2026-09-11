@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * The one pagination row for offset/page-based lists (contacts, orders, …):
@@ -16,6 +17,7 @@ export function TablePagination({
   nextDisabled = false,
   pageSize,
   pageSizeHref,
+  variant = "standalone",
 }: {
   summary: React.ReactNode;
   prevHref: string;
@@ -27,9 +29,23 @@ export function TablePagination({
   /** Link for a given size — the caller owns the URL shape, and must reset the
    * offset (a page-3 offset is meaningless once the page size changes). */
   pageSizeHref?: (size: number) => string;
+  /**
+   * `"footer"` seats the row INSIDE the table's own card as its last band —
+   * top rule, muted ground, the card's own gutters, no outer margin. Same
+   * controls, same links: the row picker stays four server-rendered <Link>s
+   * rather than becoming a dropdown, because a client island buys nothing here.
+   */
+  variant?: "standalone" | "footer";
 }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-2 text-muted-foreground",
+        variant === "footer"
+          ? "border-t bg-muted/30 px-[18px] py-3 text-[12.5px]"
+          : "mt-4 text-sm",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-3">
         <span>{summary}</span>
         {pageSize && pageSizeHref ? (
