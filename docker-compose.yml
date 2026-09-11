@@ -1,0 +1,98 @@
+# Roveki CRM on Coolify (or any Docker host).
+#
+# Two services: the app, and the Postgres it owns. Coolify builds the app image
+# from the Dockerfile, injects the environment, and routes a domain at port 3000.
+#
+# Pointing at Supabase, Neon or any other managed Postgres instead? Delete the
+# `db` service and the `depends_on` block, drop the `postgres-data` volume, and
+# set DATABASE_URL to the provider's connection string. The app picks its driver
+# from that URL — see src/db/index.ts. Nothing else changes.
+#
+# The scheduled pipeline is NOT here. It runs as a Coolify scheduled task; see
+# DEPLOY.md for the exact commands and cadence.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        # Not just "started": Postgres accepts connections only after its init
+        # finishes, and the entrypoint migrates before serving. Waiting for
+        # healthy turns a first-boot race into an ordered start.
+        condition: service_healthy
+    environment:
+      # --- required ---------------------------------------------------------
+      # In-cluster Postgres. `db` is the service name on the compose network.
+      DATABASE_URL: postgres://${POSTGRES_USER:-roveki}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-roveki}
+      # Signs session cookies and encrypts stored credentials (mailbox
+      # passwords, MFA secrets, Google tokens). Generate: openssl rand -hex 32
+      # Changing it logs everyone out AND makes stored secrets undecryptable.
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+      # --- strongly recommended --------------------------------------------
+      # Authenticates the scheduled pipeline. Without it /api/cron refuses to
+      # run in production rather than exposing an unauthenticated endpoint.
+      CRON_SECRET: ${CRON_SECRET:-}
+      # Absolute public URL of this deployment, no trailing slash.
+      # On Vercel this was inferred from VERCEL_PROJECT_PRODUCTION_URL; nothing
+      # injects it here, so unset means publicAppUrl() is "" and every absolute
+      # URL the app builds is broken: dashboard links in outbound email, Twilio
+      # status callbacks, and the embed/tracking/download URLs the WordPress
+      # plugin reads from publicBaseUrl().
+      APP_URL: ${APP_URL:-}
+      # --- optional integrations (each is graceful-off when absent) ---------
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      NOTIFY_FROM: ${NOTIFY_FROM:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # --- runtime ----------------------------------------------------------
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      TZ: ${TZ:-Europe/London}
+    expose:
+      - "3000"
+    healthcheck:
+      # /login is the one page that is public by design, so this proves the
+      # server is routing and rendering without opening a new anonymous
+      # endpoint just for monitoring.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      # Generous: the first start applies migrations before the port opens.
+      start_period: 90s
+      retries: 5
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-roveki}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-roveki}
+      # Postgres only applies this on first init, when the data directory is
+      # created. It cannot be changed later by editing this file.
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      TZ: ${TZ:-Europe/London}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -U matters: without it pg_isready checks the root role, which does not
+      # exist here, and the container never reports healthy.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-roveki} -d ${POSTGRES_DB:-roveki}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # Deliberately not published to the host. Reach it with
+    # `docker compose exec db psql -U roveki` rather than opening 5432 to the
+    # internet, which is how self-hosted Postgres usually gets compromised.
+    expose:
+      - "5432"
+
+volumes:
+  postgres-data:
+    # The only stateful thing here. Everything else is rebuilt on deploy, so
+    # this volume IS the backup surface — see DEPLOY.md.
+    driver: local

@@ -4,6 +4,18 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.282",
+    date: "2026-09-11",
+    title: "Runs as a container, so a full re-import finally fits",
+    changes: [
+      "**Sync \u2192 Full re-import now works from the button.** It used to refuse, because a 100k-order store cannot finish inside a serverless function's time limit and would leave a job stuck at \u201crunning\u201d. On a long-running server there is no such limit, so the refusal is gone and the job simply runs to completion.",
+      "**The app can now run on any Postgres**, not only Neon. Connections are made over the standard protocol when the address is an ordinary database server, and over Neon's own when it is Neon \u2014 chosen from the address, with an override if you need one.",
+      "Migrations run once at startup, before the server accepts its first request, so a half-migrated database can never serve a page.",
+      "Set `APP_URL` to your public address. The previous host supplied it automatically and nothing does now; without it, links in outbound email, delivery-status callbacks and the store plugin's embed URLs are all built from an empty address.",
+      "Reads only. None of this changes what the app sends to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
     version: "0.5.281",
     date: "2026-09-11",
     title: "Pages now open with an answer, not a chart",

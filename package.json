@@ -1,6 +1,6 @@
 {
   "name": "roveki",
-  "version": "0.5.281",
+  "version": "0.5.282",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
@@ -70,6 +70,7 @@
     "node-cron": "^4.5.0",
     "nodemailer": "^9.0.3",
     "papaparse": "^5.5.4",
+    "pg": "^8.23.0",
     "react": "19.2.4",
     "react-day-picker": "^10.0.1",
     "react-dom": "19.2.4",
@@ -88,6 +89,7 @@
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.1",
     "@types/papaparse": "^5.5.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",

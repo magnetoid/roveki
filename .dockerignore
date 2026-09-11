@@ -1,14 +1,45 @@
-.git
-.github
-.next
-.pgdata
-.torsor
-.vercel
-backups
-docs
-node_modules
-*.md
-!README.md
+# Everything the build does not need, or must never reach an image.
+#
+# The secrets block is the important one: .env.local holds the Woo keys, the
+# Omnisend key, AUTH_SECRET and the mailbox encryption inputs. A COPY . . with
+# these present bakes them into a layer that survives even if the file is
+# deleted in a later step, and anyone who can pull the image can read them.
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Build output and caches — regenerated inside the image, and copying a host
+# .next in would mix architectures.
+.next
+node_modules
+.turbo
+out
+dist
+
+# Local database and backups. .pgdata is the dev PGlite store; in a container
+# the app talks to real Postgres and this would only confuse the driver choice.
+.pgdata
+backups
+
+# Version control and tooling
+.git
+.github
+.githooks
+.vercel
+.claude
+.torsor
+
+# Tests, docs and design sources: none of it is served.
+**/*.test.ts
+**/*.test.tsx
+docs
+coverage
+
+# Editor / OS noise
+.vscode
+.idea
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*

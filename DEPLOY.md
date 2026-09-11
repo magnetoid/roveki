@@ -1,112 +1,174 @@
-# Deploying to Vercel
+# Deploying Roveki CRM
 
-This app runs in **two modes** from one codebase:
+One codebase, three ways to run it. The database driver is chosen from
+`DATABASE_URL` at boot, so nothing but configuration changes between them.
 
-| | Local dev | Vercel (production) |
-|---|---|---|
-| Database | Embedded **PGlite** (`./.pgdata`) | Hosted **Neon** Postgres |
-| Selected by | `DATABASE_URL` **unset** | `DATABASE_URL` **set** |
-| Scheduler | in-process `node-cron` | **Vercel Cron** → `/api/cron` |
-| Full backfill | `pnpm backfill` / Sync UI | `pnpm backfill` (run locally) |
-| Incremental sync | scheduler / Sync UI | Vercel Cron + Sync UI |
+| | Local dev | **Coolify / Docker** | Vercel |
+|---|---|---|---|
+| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** over TCP (container, Supabase, RDS…) | **Neon** over HTTP |
+| Selected by | `DATABASE_URL` unset | `DATABASE_URL` set, host is not `*.neon.tech` | `DATABASE_URL` set, host is `*.neon.tech` |
+| Scheduler | in-process `node-cron` | **Coolify scheduled task** → `/api/cron` | **Vercel Cron** → `/api/cron` |
+| Full backfill | `pnpm backfill` / Sync UI | **Sync UI or `pnpm backfill`** | `pnpm backfill` from your machine only |
 
-Why this split: Vercel functions are **stateless and time-limited**, so PGlite (a file on disk) can't persist there and a 30–40 min full sync can't run in one invocation. Neon provides durable Postgres; the heavy one-time backfill runs from your machine; Vercel only does fast incremental syncs.
+Override the driver with `DATABASE_DRIVER=pg|neon` when the hostname cannot
+settle it — a Neon instance behind a proxy, say.
+
+**Why the container can do more than Vercel could.** A serverless function is
+stateless and time-limited, so a 30–40 minute full re-import could not finish in
+one invocation and the app refuses to start one there. A container is a
+long-running process: **Full sync from the UI works on Coolify.** The refusal
+you may remember is gated on `process.env.VERCEL` and simply does not apply.
 
 ---
 
-## 1. Create the Neon database
+# A. Coolify
 
-1. In the **Vercel dashboard → Storage → Create Database → Neon** (or neon.tech directly).
-2. Copy the **connection string** (looks like `postgresql://user:pass@ep-xxx.region.aws.neon.tech/neondb?sslmode=require`).
-   - If you create it via Vercel's integration, `DATABASE_URL` is added to your project's env vars automatically.
+## 1. Create the application
 
-## 2. Backfill history into Neon (from your machine)
+In Coolify: **+ New → Application → Docker Compose**, point it at this
+repository, and select `docker-compose.yml`. Coolify builds the image from the
+`Dockerfile` and manages both services.
 
-The 100k-order pull is too long for any serverless function, so run it locally pointed at Neon:
+The compose file defines two: `app` (this CRM) and `db` (Postgres 17 with a
+named volume). Port 3000 is exposed to Coolify's proxy, not to the host.
 
-```bash
-# .env.local
-DATABASE_URL=postgresql://…neon.tech/neondb?sslmode=require
-WOO_STORE_URL=https://roveki.co.uk
-WOO_CONSUMER_KEY=ck_…        # read-only key
-WOO_CONSUMER_SECRET=cs_…
+## 2. Set the environment
 
-pnpm db:migrate     # create the schema on Neon (DATABASE_URL is set → targets Neon)
-pnpm backfill       # full sync + analytics + segments into Neon (can take 30+ min)
-```
+In **Coolify → your app → Environment Variables**. The compose file fails fast
+if either required value is missing, rather than booting a broken server.
 
-`pnpm backfill` refuses to run unless `DATABASE_URL` is set, so it can't accidentally write to your local PGlite.
+| Variable | Required | Value |
+|---|---|---|
+| `POSTGRES_PASSWORD` | **yes** | `openssl rand -hex 24` — the database password |
+| `AUTH_SECRET` | **yes** | `openssl rand -hex 32` — signs session cookies, encrypts stored credentials |
+| `CRON_SECRET` | strongly | `openssl rand -hex 32` — authenticates `/api/cron` |
+| `APP_URL` | strongly | your public URL, no trailing slash, e.g. `https://crm.example.com` |
+| `POSTGRES_USER` / `POSTGRES_DB` | no | both default to `roveki` |
+| `TZ` | no | defaults to `Europe/London` |
 
-## 3. Configure the Vercel project
+Optional integrations, each hidden rather than broken when absent:
+`RESEND_API_KEY` + `NOTIFY_FROM` (digest email), `ANTHROPIC_API_KEY` (AI
+summaries). Store credentials are better entered in **Settings → Connectors**
+in the running app, where they are encrypted at rest.
 
-Set these in **Vercel → Project → Settings → Environment Variables** (Production + Preview):
+> `APP_URL` has no platform fallback here. On Vercel the public URL was
+> inferred from `VERCEL_PROJECT_PRODUCTION_URL`; nothing injects an equivalent
+> on Coolify, so leaving it unset makes every absolute URL the app builds an
+> empty string — dashboard links in outbound email, Twilio status callbacks,
+> and the embed, tracking and download URLs the WordPress plugin reads.
 
-| Variable | Value |
-|---|---|
-| `DATABASE_URL` | Neon connection string (auto-added by the Neon integration) |
-| `CRON_SECRET` | `openssl rand -hex 32` — protects `/api/cron` |
-| `AUTH_SECRET` | `openssl rand -hex 32` — **required**, signs session cookies |
-| `WOO_STORE_URL` | `https://roveki.co.uk` |
-| `WOO_CONSUMER_KEY` | read-only Woo key |
-| `WOO_CONSUMER_SECRET` | read-only Woo secret |
-| `OMNISEND_API_KEY` | Omnisend write key (optional; can also be set in Settings UI) |
-| `OMNISEND_READONLY_API_KEY` | optional read-only key for Connections checks |
+> `AUTH_SECRET` is not rotatable in place. It encrypts mailbox passwords, MFA
+> secrets and Google tokens; changing it logs everyone out **and** makes those
+> stored secrets permanently undecryptable. Generate it once and keep it.
 
-Optional feature keys (each degrades gracefully if unset):
+## 3. Deploy
 
-| Variable | Enables |
-|---|---|
-| `ANTHROPIC_API_KEY` | AI customer summaries (§22). `AI_SUMMARY_MODEL` optionally overrides the model. |
-| `RESEND_API_KEY` + `NOTIFY_FROM` | Daily task/reorder digest emails via the cron (§9). `NOTIFY_FROM` must be a Resend-verified sender. |
-| `APP_URL` | Your deployed URL — used for dashboard links inside digest emails. |
+**The build needs ~4GB of memory.** Compiling Next with this many routes is the
+peak; a builder with less is killed with exit 137 and no error text, which looks
+like a hang rather than an out-of-memory. If your Coolify host is small, either
+give it swap or build the image elsewhere and push it to a registry — no flag
+makes the compile fit in 2GB. The *running* container is far lighter; it is only
+the build that is hungry.
 
-> Credentials can alternatively be entered in the deployed **Settings** page — they're stored in Neon. Env vars are the fallback/default.
->
-> **Security:** `AUTH_SECRET` and `CRON_SECRET` are not optional in production — without `AUTH_SECRET` sessions are signed with a known dev default (forgeable), and without `CRON_SECRET` the `/api/cron` endpoint is unauthenticated.
+Press **Deploy**. On boot the container applies migrations before it opens its
+port, so Coolify cannot route traffic at a half-migrated schema. If a migration
+fails the container exits non-zero and your previous version keeps serving.
 
-### Create the first admin user
+Then attach your domain in Coolify and let it issue the certificate.
 
-Login is required for every route, so create at least one account (run locally against Neon, same as the backfill — `DATABASE_URL` set):
+## 4. Create the first admin
 
-```bash
-pnpm user:create --email you@roveki.co --password 'strong-password' --role admin --name 'Your Name'
-```
-
-Then manage everyone else in the app: **System → Users** (add staff, roles, reset passwords), and change your own password via the header → **Your account**. Admins also get **Product costs** (margin import, §16) and **Audit log** (§19).
-
-## 4. Deploy
+Login is required on every route, so make an account:
 
 ```bash
-git push          # if connected to the Vercel Git integration
-# or
-vercel --prod
+docker compose exec app node -e "process.exit(0)"   # confirm the app container is up
 ```
 
-Build command is the default `next build`. No special config needed — `serverExternalPackages` keeps PGlite out of the serverless bundle, and the Neon driver is serverless-native.
+User creation runs through the CLI script, which needs the TypeScript sources
+the production image deliberately omits. Run it from a checkout with
+`DATABASE_URL` pointed at the same database:
 
-## 5. Scheduling (Vercel Cron)
+```bash
+DATABASE_URL='postgres://roveki:PASSWORD@YOUR_HOST:5432/roveki' \
+  pnpm user:create --email you@example.com --password 'strong-password' \
+                   --role admin --name 'Your Name'
+```
 
-`vercel.json` registers a daily cron:
+To reach the container's Postgres from outside, publish 5432 temporarily or use
+`docker compose exec db psql -U roveki`. Everyone else is managed in the app:
+**System → Users**.
+
+## 5. Scheduling
+
+Vercel Cron is gone; Coolify runs the schedule. In **Coolify → your app →
+Scheduled Tasks**, add tasks with container `app`:
+
+| Frequency | Command | Does |
+|---|---|---|
+| `0 2 * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron` | Incremental sync → recompute → segments → enabled pushes |
+| `*/10 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/imap-poll` | Pull new mailbox messages into the inbox |
+| `*/5 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/campaigns` | Send due campaign batches |
+| `0 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/auto-tasks` | Generate follow-up tasks |
+
+`-f` matters: without it curl exits 0 on a 500 and a failing job looks healthy.
+
+Unlike Vercel's Hobby plan there is no once-a-day cap and no function time
+limit, so the main pipeline can run as often as your store justifies.
+
+## 6. Backups
+
+The `postgres-data` volume is the only stateful thing here — everything else is
+rebuilt on deploy, so that volume **is** the backup surface. Coolify can back up
+a Postgres service on a schedule to S3-compatible storage; configure it, and
+test a restore before you need one.
+
+This replaces what Neon's point-in-time restore used to give you. A container
+Postgres has no PITR unless you set up WAL archiving yourself. If you would
+rather not own that, point `DATABASE_URL` at Supabase or Neon and delete the
+`db` service — see below.
+
+## 7. Using managed Postgres instead
+
+Delete the `db` service, its `depends_on` block, and the `postgres-data` volume
+from `docker-compose.yml`, then set `DATABASE_URL`:
+
+- **Supabase** — Project Settings → Database → Connection string. Use the
+  session pooler (port `5432`) rather than the transaction pooler (`6543`);
+  migrations need a session that survives more than one statement.
+- **Neon** — the HTTP driver is selected automatically from the `.neon.tech`
+  hostname.
+- **Anything else** — a normal `postgres://` URL.
+
+TLS is inferred: a bare hostname like `db` gets none, a public hostname gets
+TLS with verification off, because managed providers present CAs a slim Alpine
+image does not carry. Override with `?sslmode=disable`, `require`, or
+`verify-full` (that last one needs a CA bundle mounted into the image).
+
+---
+
+# B. Vercel
+
+Still supported and unchanged. Create a Neon database, set `DATABASE_URL`,
+`AUTH_SECRET` and `CRON_SECRET` in the project, and register the cron:
 
 ```json
 { "crons": [{ "path": "/api/cron", "schedule": "0 2 * * *" }] }
 ```
 
-- Runs the **incremental** pipeline: sync changed orders → recompute → refresh segments → push enabled segments.
-- Vercel automatically sends `Authorization: Bearer $CRON_SECRET`; the route rejects anything else.
-- **Hobby plan** runs crons at most **once per day** — the schedule above is Hobby-safe. On **Pro** you can make it more frequent (e.g. every 6 h: `0 */6 * * *`).
-- Function time budget: `/api/cron` and `/api/sync` set `maxDuration = 300` (Pro). On Hobby this is capped at 60 s — fine for incremental, but **don't run a full backfill from Vercel**; use `pnpm backfill`.
-
-## 6. Keeping it fresh after deploy
-
-- **Automatic:** Vercel Cron runs the incremental pipeline on schedule.
-- **Manual:** the **Sync now** button in the UI triggers an incremental sync (kept alive via `waitUntil`).
-- **Re-backfill / schema change:** run `pnpm db:migrate` then `pnpm backfill` locally against Neon again.
+The one limitation to remember: a full re-import cannot finish inside a
+serverless function, so run `pnpm backfill` from a machine with the Neon
+`DATABASE_URL` in `.env.local`. Incremental sync and the **Sync now** button
+work normally.
 
 ---
 
-## Security notes (unchanged on Vercel)
+# Security
 
-- WooCommerce access is **read-only** (GET only).
-- Omnisend push never alters subscription/consent (sends no `channels`).
-- Secrets live in Vercel env vars / Neon, never in git. `.env*`, `.pgdata`, `.vercel` stay gitignored.
+- WooCommerce access is **read-only** — GET only, machine-enforced.
+- Omnisend pushes never alter subscription or consent, and the write switch is
+  off until an admin enables it.
+- Secrets live in the Coolify environment, the Vercel project, or `.env.local`
+  — never in git. `.env*`, `.pgdata`, `.vercel` are gitignored, and
+  `.dockerignore` keeps them out of image layers.
+- Postgres is not published to the host in `docker-compose.yml`. Reach it with
+  `docker compose exec`, rather than opening 5432 to the internet.

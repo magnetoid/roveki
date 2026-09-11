@@ -1,3 +1,14 @@
+# Packages whose install scripts we deliberately skip. pnpm 10 treats an
+# undeclared skip as an ERROR in non-interactive installs, so a container build
+# fails on exactly the set that a local `pnpm install` merely warns about —
+# listing them here is what makes `pnpm install --frozen-lockfile` work in CI
+# and in the Dockerfile.
+#
+# None of these are needed: esbuild resolves its platform binary through an
+# optional dependency package rather than its postinstall, sharp is only used
+# by Next's image optimizer (which falls back without it), and unrs-resolver
+# ships prebuilt.
 ignoredBuiltDependencies:
+  - esbuild
   - sharp
   - unrs-resolver

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Ship a self-contained server bundle with only the node_modules actually
+  // reached at runtime. Without this a container image has to carry the whole
+  // dependency tree — hundreds of megabytes of build-time packages that never
+  // run — and `next start` needs the full install present to boot.
+  output: "standalone",
   // PGlite ships a wasm + data file and must be loaded from node_modules at
   // runtime rather than bundled by the server compiler.
   serverExternalPackages: ["@electric-sql/pglite"],
