@@ -75,7 +75,9 @@ ENV NODE_OPTIONS=--max-old-space-size=4096
 # same reason: the crypto guards fail closed when it is absent, and a prerender
 # must not need the real one.
 RUN DATABASE_URL= AUTH_SECRET=build-placeholder pnpm db:migrate \
- && DATABASE_URL= AUTH_SECRET=build-placeholder pnpm build
+ && DATABASE_URL= AUTH_SECRET=build-placeholder pnpm build \
+ && mkdir -p /migrate-nm \
+ && cp -RL node_modules/drizzle-orm /migrate-nm/drizzle-orm
 
 # --------------------------------------------------------------- runner ---
 FROM node:${NODE_VERSION} AS runner
@@ -101,9 +103,13 @@ COPY --from=builder --chown=roveki:nodejs /app/.next/standalone ./
 
 # Migrations and the runner that applies them. `drizzle/` holds the SQL Drizzle
 # replays plus the journal it checks against, so re-running an unchanged schema
-# is a no-op. The migrator is plain JS and resolves `pg` and `drizzle-orm` from
-# the standalone node_modules copied above.
+# is a no-op. The migrator is a separate Node process (`node migrate.mjs`).
+# Next standalone traces `pg` as an external package but *bundles* drizzle-orm
+# into server chunks, so `/app/node_modules` has next/pg/react/react-dom only.
+# Without copying drizzle-orm here, boot dies with ERR_MODULE_NOT_FOUND and
+# nginx on :9108 stays 502.
 COPY --from=builder --chown=roveki:nodejs /app/scripts/migrate-container.mjs ./migrate.mjs
+COPY --from=builder --chown=roveki:nodejs /migrate-nm/drizzle-orm ./node_modules/drizzle-orm
 COPY --from=builder --chown=roveki:nodejs /app/drizzle ./drizzle
 COPY --from=builder --chown=roveki:nodejs /app/docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x ./docker-entrypoint.sh

@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.284",
+    date: "2026-09-11",
+    title: "The container can apply its database updates and stay running",
+    changes: [
+      "**Login no longer returns 502 after a deploy.** The container was crashing on startup because it could not load the library that applies database updates. That library is now included in the image, so the app can finish starting and keep listening on the port the site already uses.",
+      "Reads only. None of this changes what the app sends to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
     version: "0.5.283",
     date: "2026-09-11",
     title: "The container is reachable on the server port the site already uses",
