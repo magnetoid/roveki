@@ -1,7 +1,9 @@
 # Roveki CRM on Coolify (or any Docker host).
 #
-# Two services: the app, and the Postgres it owns. Coolify builds the app image
-# from the Dockerfile, injects the environment, and routes a domain at port 3000.
+# Three services: the app, the Postgres it owns, and a Redis for rate limiting,
+# presence and the query cache. Coolify builds the app image from the Dockerfile,
+# injects the environment, and routes a domain at port 3000. Only the app is
+# reachable from outside; the two backing services are on the compose network.
 #
 # Pointing at Supabase, Neon or any other managed Postgres instead? Delete the
 # `db` service and the `depends_on` block, drop the `postgres-data` volume, and
@@ -17,11 +19,21 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
+    # Node runs as PID 1 under `exec`, and PID 1 does not get the kernel's
+    # default signal handlers. Without an init, SIGTERM on redeploy is ignored,
+    # Docker waits out the grace period and SIGKILLs — dropping in-flight
+    # requests on every deploy and leaking any child the app spawned.
+    init: true
+    # Long enough to finish a request that is already running, short enough that
+    # a stuck process does not hold a deploy open.
+    stop_grace_period: 30s
     depends_on:
       db:
         # Not just "started": Postgres accepts connections only after its init
         # finishes, and the entrypoint migrates before serving. Waiting for
         # healthy turns a first-boot race into an ordered start.
+        condition: service_healthy
+      redis:
         condition: service_healthy
     environment:
       # --- required ---------------------------------------------------------
@@ -42,17 +54,32 @@ services:
       # status callbacks, and the embed/tracking/download URLs the WordPress
       # plugin reads from publicBaseUrl().
       APP_URL: ${APP_URL:-}
+      # Rate limiting, the Live presence view and the query cache. All three
+      # fall back to a per-instance memory store when this is unset, so the app
+      # runs without it — but that fallback is per-process: it empties on every
+      # restart, and with more than one replica each replica would enforce its
+      # own login rate limit, handing an attacker one budget per replica.
+      REDIS_URL: redis://redis:6379
       # --- optional integrations (each is graceful-off when absent) ---------
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       NOTIFY_FROM: ${NOTIFY_FROM:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # --- runtime ----------------------------------------------------------
+      # Postgres connections held by this instance. Keep the total across every
+      # app replica plus the scheduled task below max_connections (100 here);
+      # the default of 10 leaves ample headroom for one instance.
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       TZ: ${TZ:-Europe/London}
     expose:
       - "3000"
+    # Tetra: Plesk/nginx aliases (crm.imbaproduction.com, crm.irvingbooks.com,
+    # crm.imbamarketing.com) proxy 127.0.0.1:9108. Coolify Traefik is not the
+    # public edge. Bind loopback only — do not publish 9108 on 0.0.0.0.
+    ports:
+      - "127.0.0.1:9108:3000"
     healthcheck:
       # /login is the one page that is public by design, so this proves the
       # server is routing and rendering without opening a new anonymous
@@ -60,9 +87,18 @@ services:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
-      # Generous: the first start applies migrations before the port opens.
-      start_period: 90s
+      # The first start applies 110 migrations before the port opens, and on a
+      # slow disk that is not quick. Failures inside start_period do not count
+      # against retries, so this costs nothing when the boot is fast.
+      start_period: 180s
       retries: 5
+    logging:
+      # Unbounded container logs are the usual way a self-hosted box runs out of
+      # disk — quietly, weeks later, taking the database down with it.
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   db:
     image: postgres:17-alpine
@@ -77,6 +113,12 @@ services:
       TZ: ${TZ:-Europe/London}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    # Docker gives a container 64MB of /dev/shm. Postgres puts parallel-query
+    # workers' shared memory there, and this app's analytics are raw SQL with
+    # window functions and CTEs over ~110k orders — exactly the shape that goes
+    # parallel. At 64MB those queries die with "could not resize shared memory
+    # segment" under load, intermittently, which reads like a bug in the query.
+    shm_size: 256mb
     healthcheck:
       # -U matters: without it pg_isready checks the root role, which does not
       # exist here, and the container never reports healthy.
@@ -90,6 +132,42 @@ services:
     # internet, which is how self-hosted Postgres usually gets compromised.
     expose:
       - "5432"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # No volume and no persistence, deliberately. Everything stored here is
+    # TTL'd and reconstructable: rate-limit counters, presence heartbeats and
+    # cached query results. Turning off both RDB and AOF removes the fork-and-
+    # write pauses and the disk entirely; a restart just starts a fresh window,
+    # which is exactly what the in-memory fallback does anyway.
+    command: >
+      redis-server
+      --save ""
+      --appendonly no
+      --maxmemory ${REDIS_MAXMEMORY:-256mb}
+      --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    # Internal only. An unauthenticated Redis reachable from the internet is
+    # trivially fatal, so it is never published and carries no password —
+    # the compose network is the boundary.
+    expose:
+      - "6379"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   postgres-data:

@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.283",
+    date: "2026-09-11",
+    title: "The container is reachable on the server port the site already uses",
+    changes: [
+      "**The app now listens on 127.0.0.1:9108** as well as inside the compose network. The public hostnames already proxy that port, so a finished Coolify deploy no longer leaves login returning 502.",
+      "Reads only. None of this changes what the app sends to WooCommerce or Omnisend, and the Omnisend write switch is untouched.",
+    ],
+  },
+  {
     version: "0.5.282",
     date: "2026-09-11",
     title: "Runs as a container, so a full re-import finally fits",
