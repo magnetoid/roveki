@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.292",
+    date: "2026-09-12",
+    title: "The app is in its own typeface again",
+    changes: [
+      "**Every screen had been rendering in the browser’s fallback serif** — Times, on most machines — instead of Lato. One line in the stylesheet defined the font variable in terms of itself, which the browser treats as a broken value, and every piece of text that read it fell back to the default. That line had been there since the initial import, so this is what the app has looked like since the rename.",
+      "It is the reason the redesigned screens did not look like their designs even though their layouts matched: the same layout in the wrong typeface, at the wrong weights, reads as a different product.",
+      "A test now scans every stylesheet for a variable defined as itself, so this cannot come back.",
+    ],
+  },
+  {
     version: "0.5.291",
     date: "2026-09-12",
     title: "The last traces of the old name are out of the code",

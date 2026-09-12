@@ -58,3 +58,6 @@ next-env.d.ts
 
 # gate/build logs from the pre-push ritual — never committed
 gate*.log
+
+# Playwright MCP session output (snapshots, screenshots)
+.playwright-mcp/

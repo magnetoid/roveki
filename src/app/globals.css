@@ -413,10 +413,13 @@ html[data-font="inter"] { --font-sans: var(--font-inter); }
 html[data-font="poppins"] { --font-sans: var(--font-poppins); }
 html[data-font="roboto"] { --font-sans: var(--font-roboto); }
 html[data-font="open-sans"] { --font-sans: var(--font-open-sans); }
-/* Lato IS the base --font-sans, so picking it is a no-op. It used to be declared
-   a second time as --font-lato, which shipped a duplicate stylesheet and preload
-   set for a typeface the page had already loaded. */
-html[data-font="lato"] { --font-sans: var(--font-sans); }
+/* Lato IS the base --font-sans (next/font sets it on <html>), so picking it needs
+   NO rule here. There used to be one — `--font-sans: var(--font-sans)` — and a
+   custom property that references itself is a cycle, which CSS resolves to
+   "invalid at computed-value time". Every `font-family: var(--font-sans)` below
+   it then fell back to the browser default, and the whole app rendered in a
+   serif for anyone on the default font choice, which is everyone. Guarded by
+   no-self-referencing-css-var.test.ts. */
 html[data-font="nunito"] { --font-sans: var(--font-nunito); }
 html[data-font="work-sans"] { --font-sans: var(--font-work-sans); }
 html[data-font="manrope"] { --font-sans: var(--font-manrope); }
