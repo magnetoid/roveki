@@ -21,7 +21,7 @@ function ReviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="group rounded-lg border p-3">
+    <div className="group rounded-xl border p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{label}</div>
         {stepKey ? (
@@ -101,7 +101,7 @@ export function ReviewStep({
       {/* The "opted-out contacts are skipped" note that used to sit here now
           lives in the Send plan caption, which says it WITH the count. */}
       {warnings.map((w) => (
-        <div key={w} className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+        <div key={w} className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
           <RiAlertLine className="mt-0.5 size-4 shrink-0" />
           <span>{w}</span>
         </div>

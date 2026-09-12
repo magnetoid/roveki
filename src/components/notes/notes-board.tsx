@@ -131,13 +131,13 @@ export function NotesBoard({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search notes…"
-              className="h-9 w-44 rounded-md border bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 w-44 rounded-lg border bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as "all" | "mine")}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
             <option value="all">All notes</option>
             <option value="mine">Mine</option>
@@ -145,7 +145,7 @@ export function NotesBoard({
           <select
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
             <option value="">Any type</option>
             <option value="contact">Contacts</option>
@@ -342,7 +342,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
     }
   }
 
-  const inputCls = "h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const inputCls = "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const dealMatches = deals.filter((d) => d.title.toLowerCase().includes(dealQ.trim().toLowerCase())).slice(0, 8);
 
   return (

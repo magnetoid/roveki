@@ -26,7 +26,7 @@ export function AudienceStep({
   return (
     <Section title="Who receives this" hint="Pick the segment this broadcast goes to. We only count people reachable on this channel who haven't opted out.">
       {isResend ? (
-        <div className="rounded-lg border bg-muted/30 p-4 text-sm">
+        <div className="rounded-xl border bg-muted/30 p-4 text-sm">
           <div className="font-bold">Non-openers of a previous campaign</div>
           <p className="mt-1 text-muted-foreground">
             This resend targets everyone who didn&rsquo;t open the source campaign. The audience is locked.
@@ -41,7 +41,7 @@ export function AudienceStep({
               const v = e.target.value ? Number(e.target.value) : null;
               onPick(v, segments.find((s) => s.id === v)?.name ?? null);
             }}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">Choose a list or segment…</option>
             {segments.some((s) => s.mode === "manual") ? (
@@ -62,7 +62,7 @@ export function AudienceStep({
             </optgroup>
           </select>
           {estimate ? (
-            <div className="rounded-lg border bg-muted/30 p-3 text-sm">
+            <div className="rounded-xl border bg-muted/30 p-3 text-sm">
               <span className="font-bold tabular-nums">{estimate.reachable}</span> reachable on {channelMeta(channel).label}
               <span className="text-muted-foreground"> of {estimate.total} in the segment</span>
             </div>

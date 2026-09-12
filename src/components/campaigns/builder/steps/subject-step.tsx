@@ -62,7 +62,7 @@ export function SubjectStep({
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-300">{resendNudge}</p>
       ) : null}
       {aiSlot}
-      <div className="rounded-lg border p-3">
+      <div className="rounded-xl border p-3">
         <label className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
             <RiFlaskLine className="size-4 text-primary" /> A/B test the subject
@@ -93,7 +93,7 @@ export function SubjectStep({
                   value={samplePct}
                   onChange={(e) => setSamplePct(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, samplePct })}
-                  className="w-16 rounded-md border bg-background px-2 py-1 text-sm"
+                  className="w-16 rounded-lg border bg-background px-2 py-1 text-sm"
                 />
                 %
               </label>
@@ -106,7 +106,7 @@ export function SubjectStep({
                     setWinnerMetric(v);
                     saveAb({ enabled: true, winnerMetric: v });
                   }}
-                  className="rounded-md border bg-background px-2 py-1 text-sm"
+                  className="rounded-lg border bg-background px-2 py-1 text-sm"
                 >
                   <option value="opens">Opens</option>
                   <option value="clicks">Clicks</option>
@@ -121,7 +121,7 @@ export function SubjectStep({
                   value={decideAfterHours}
                   onChange={(e) => setDecideAfterHours(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, decideAfterHours })}
-                  className="w-16 rounded-md border bg-background px-2 py-1 text-sm"
+                  className="w-16 rounded-lg border bg-background px-2 py-1 text-sm"
                 />
                 h
               </label>

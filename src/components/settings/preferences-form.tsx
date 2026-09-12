@@ -64,7 +64,7 @@ export function PreferencesForm({ initial }: { initial: UserPreferences }) {
             id="pref-channel"
             value={defaultChannel}
             onChange={(e) => setDefaultChannel(e.target.value)}
-            className="h-9 w-48 rounded-md border bg-background px-2 text-sm"
+            className="h-9 w-48 rounded-lg border bg-background px-2 text-sm"
           >
             <option value="email">Email</option>
             <option value="sms">SMS</option>

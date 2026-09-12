@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CONDITION_FIELDS, OP_OPTIONS } from "./defaults";
 import type { SegmentCriteria, Condition, ConditionField, Comparator } from "@/lib/segments/types";
 
-const inputCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 /** Edit a single-condition criteria (one group). Enough for automation branching.
  * `stacked` forces a single-column layout for narrow containers (canvas drawer). */

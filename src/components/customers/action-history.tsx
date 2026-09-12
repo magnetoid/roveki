@@ -108,7 +108,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
                 setActor(e.target.value);
                 setLimit(PAGE);
               }}
-              className="h-7 rounded-md border bg-background px-2 text-xs"
+              className="h-7 rounded-lg border bg-background px-2 text-xs"
               aria-label="Filter by person"
             >
               <option value="all">Anyone</option>
@@ -126,7 +126,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
               setRangeNow(Date.now());
               setLimit(PAGE);
             }}
-            className="h-7 rounded-md border bg-background px-2 text-xs"
+            className="h-7 rounded-lg border bg-background px-2 text-xs"
             aria-label="Filter by date"
           >
             {RANGES.map((r) => (

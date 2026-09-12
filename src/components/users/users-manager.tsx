@@ -10,7 +10,7 @@ import { formatRelative } from "@/lib/format";
 import { ROLES, ROLE_META, roleLabel } from "@/lib/roles";
 import { UserEditModal } from "./user-edit-modal";
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export interface ManagedUser {
   id: number;
@@ -81,7 +81,7 @@ export function UsersManager({
       </div>
 
       {open ? (
-        <div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2">
+        <div className="grid gap-2 rounded-xl border p-3 sm:grid-cols-2">
           <input className={fieldCls} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <input className={fieldCls} placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <select className={fieldCls} value={role} onChange={(e) => setRole(e.target.value)}>

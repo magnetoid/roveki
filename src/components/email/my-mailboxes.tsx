@@ -211,7 +211,7 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
           it inside the CRM — in Conversations, only you see mail on your personal mailbox.
         </div>
       ) : (
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y divide-border/60 rounded-xl border bg-card">
           {mailboxes.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
@@ -267,7 +267,7 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
                 id="mb-provider"
                 value={provider}
                 onChange={(e) => applyProvider(e.target.value)}
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+                className="h-9 rounded-lg border bg-background px-2 text-sm"
               >
                 <option value="gmail">Gmail / Google Workspace</option>
                 <option value="icloud">iCloud Mail</option>

@@ -262,7 +262,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                     value={query}
                     onChange={(e) => searchCustomers(e.target.value)}
                     placeholder="Search customers…"
-                    className="w-full rounded-md border bg-background py-2 pl-8 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   {results.length ? (
                     <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border bg-popover shadow-lg">
@@ -293,7 +293,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
               placeholder="Title — e.g. Back in stock: Roveki"
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div>
@@ -303,7 +303,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               rows={3}
               maxLength={180}
               placeholder="Message body (optional)"
-              className="w-full resize-y rounded-md border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <div className="relative">
@@ -345,7 +345,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="Link URL (optional) — https://yourstore.com/…"
-                className="min-w-[220px] flex-1 rounded-md border bg-background px-3 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-[220px] flex-1 rounded-lg border bg-background px-3 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </div>
@@ -408,7 +408,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                 onChange={(e) => setSubj(e.target.value)}
                 disabled={!isAdmin}
                 placeholder="mailto:you@company.com"
-                className="flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               />
               {isAdmin ? (
                 <Button variant="outline" size="sm" onClick={saveSubject} disabled={busy}>

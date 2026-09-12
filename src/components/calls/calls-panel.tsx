@@ -77,7 +77,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search transcripts, names, numbers…"
-            className="w-full rounded-md border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
@@ -94,7 +94,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
           </p>
         </div>
       ) : (
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y divide-border/60 rounded-xl border bg-card">
           {calls.map((c) => (
             <CallRowView
               key={c.id}

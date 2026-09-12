@@ -81,7 +81,7 @@ export function DashboardLogosForm({
           )}
         </span>
         <label className="cursor-pointer">
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
             <RiUploadLine className="size-3.5" /> Upload
           </span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0], set)} />

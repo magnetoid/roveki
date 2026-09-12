@@ -132,7 +132,7 @@ export function LogCallButton({
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 placeholder="What happened on the call?"
-                className="mt-1 w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
 
@@ -154,7 +154,7 @@ export function LogCallButton({
                   type="datetime-local"
                   value={followUpAt}
                   onChange={(e) => setFollowUpAt(e.target.value)}
-                  className="mt-1.5 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1.5 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               ) : null}
             </div>

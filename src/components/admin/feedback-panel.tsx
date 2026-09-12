@@ -147,7 +147,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
     if (needle && !`${f.body} ${f.reporter ?? ""} ${f.reporterEmail ?? ""} ${f.page ?? ""}`.toLowerCase().includes(needle)) return false;
     return true;
   });
-  const selectCls = "rounded-md border bg-background px-2 py-1 text-xs";
+  const selectCls = "rounded-lg border bg-background px-2 py-1 text-xs";
 
   return (
     <div className="space-y-3">
@@ -159,7 +159,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search text, reporter, page…"
-          className="ml-auto w-48 rounded-md border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-auto w-48 rounded-lg border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectCls} aria-label="Filter by status">
           <option value="active">Open + in progress</option>
@@ -204,7 +204,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
                 value={f.status}
                 disabled={busy === f.id}
                 onChange={(e) => setStatus(f.id, e.target.value)}
-                className="ml-auto rounded-md border bg-background px-2 py-1 text-xs"
+                className="ml-auto rounded-lg border bg-background px-2 py-1 text-xs"
               >
                 {STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -245,7 +245,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
                 onChange={(e) => setNotes((n) => ({ ...n, [f.id]: e.target.value }))}
                 rows={2}
                 placeholder="What did you do or decide? Sent to the reporter when you mark it Done or Dismissed."
-                className="mt-1 w-full resize-y rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 w-full resize-y rounded-lg border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <div className="mt-1.5">
                 <Button size="xs" variant="outline" onClick={() => saveNote(f.id)} disabled={savingNote === f.id}>

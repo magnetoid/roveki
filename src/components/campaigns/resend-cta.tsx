@@ -111,7 +111,7 @@ export function ResendCta({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
       <RiSendPlaneLine className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-bold">

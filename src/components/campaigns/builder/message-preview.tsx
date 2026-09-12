@@ -213,7 +213,7 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder="a real contact…"
-        className="w-36 rounded-md border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-36 rounded-lg border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {open && q.trim().length >= 2 && results.length > 0 ? (
         <ul className="absolute z-20 mt-1 max-h-56 w-64 overflow-auto rounded-md border bg-popover p-1 shadow-md">
@@ -270,7 +270,7 @@ export function PreviewControls({
           onChange={(e) => setSampleIdx(Number(e.target.value))}
           aria-label="Preview as"
           className={cn(
-            "rounded-md border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "rounded-lg border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
             compact ? "max-w-[170px] truncate text-11p5" : "text-xs",
           )}
         >

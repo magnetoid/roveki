@@ -8,7 +8,7 @@ import { orderStatusBadgeClass } from "@/lib/ui/labels";
 import { ReorderButton } from "@/components/orders/start-order";
 import type { ProfileOrder } from "@/lib/crm/customer-profile";
 
-const fieldCls = "h-8 rounded-md border bg-background px-2 text-xs";
+const fieldCls = "h-8 rounded-lg border bg-background px-2 text-xs";
 
 export function OrderHistory({
   orders,

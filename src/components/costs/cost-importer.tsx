@@ -53,7 +53,7 @@ export function CostImporter() {
         onChange={(e) => setCsv(e.target.value)}
         rows={8}
         placeholder={"SKU-1001,12.50\nSKU-1002,8.00\n1042,19.99"}
-        className="w-full rounded-md border bg-background p-2 font-mono text-xs"
+        className="w-full rounded-lg border bg-background p-2 font-mono text-xs"
       />
       <div className="flex items-center gap-3">
         <Button size="sm" onClick={importNow} disabled={pending || !csv.trim()}>

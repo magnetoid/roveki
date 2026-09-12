@@ -92,7 +92,7 @@ export function ProductPicker({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name or SKU…"
-            className="h-9 w-full rounded-md border bg-background pl-8 pr-2 text-sm"
+            className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
           />
           {loading ? <RiLoader4Line className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
         </div>

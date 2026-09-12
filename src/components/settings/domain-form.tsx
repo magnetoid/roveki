@@ -70,7 +70,7 @@ export function DomainForm({
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="https://crm.yourdomain.com"
-              className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button onClick={() => setConfirm({ value: domain.trim(), which: "save" })} disabled={busy !== null || domain.trim() === saved}>
               {busy === "save" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiGlobalLine className="size-4" />} Save

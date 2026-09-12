@@ -78,7 +78,7 @@ export function ChatSettings({
   }
 
   const inputCls =
-    "h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-6">
@@ -174,7 +174,7 @@ export function ChatSettings({
                 type="color"
                 value={accent}
                 onChange={(e) => setAccent(e.target.value)}
-                className="h-9 w-14 cursor-pointer rounded-md border bg-background p-1"
+                className="h-9 w-14 cursor-pointer rounded-lg border bg-background p-1"
               />
               <span className="font-mono text-sm text-muted-foreground">{accent}</span>
               {/* Live launcher preview */}

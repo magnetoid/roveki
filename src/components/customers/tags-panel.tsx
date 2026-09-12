@@ -86,7 +86,7 @@ export function TagsPanel({
             }}
             placeholder="Add tag…"
             autoFocus
-            className="h-7 w-40 rounded-md border bg-background px-2 text-xs"
+            className="h-7 w-40 rounded-lg border bg-background px-2 text-xs"
           />
           <datalist id="tag-suggestions">
             {unused.map((t) => (

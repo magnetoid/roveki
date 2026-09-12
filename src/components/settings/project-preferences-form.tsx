@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import type { ProjectPreferences } from "@/lib/crm/project-preferences";
 
-const selectCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const selectCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 const TIMEZONES = ["Europe/London", "Europe/Dublin", "UTC", "Europe/Paris", "Europe/Madrid", "America/New_York", "America/Los_Angeles"];
 const DATE_FORMATS = [
@@ -109,7 +109,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
               value={p.address}
               onChange={(e) => set("address", e.target.value)}
               placeholder="Unit 1, Example Park, London"
-              className="resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </Field>
         </CardContent>
@@ -228,7 +228,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
             </Field>
           </div>
 
-          <div className="space-y-3 rounded-lg border p-3">
+          <div className="space-y-3 rounded-xl border p-3">
             <label className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold">Automation quiet hours</span>
               <Switch
@@ -262,7 +262,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
             ) : null}
           </div>
 
-          <div className="space-y-3 rounded-lg border p-3">
+          <div className="space-y-3 rounded-xl border p-3">
             <label className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold">Automation frequency cap</span>
               <Switch

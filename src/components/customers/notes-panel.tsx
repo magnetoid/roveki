@@ -13,7 +13,7 @@ import { NOTE_TYPES, noteTypeLabel } from "@/lib/crm/constants";
 import { formatDate, formatRelative } from "@/lib/format";
 import type { NoteView } from "@/lib/crm/activity";
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function NotesPanel({
   customerKey,
@@ -90,7 +90,7 @@ export function NotesPanel({
       </div>
 
       {open ? (
-        <div className="space-y-2 rounded-lg border p-3">
+        <div className="space-y-2 rounded-xl border p-3">
           <RichTextEditor value={body} onChange={setBody} placeholder="Write a note…" minHeight="4.5rem" />
           <p className="text-11 text-muted-foreground">Type @name to notify a teammate (bell + push).</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -131,7 +131,7 @@ export function NotesPanel({
           {notes.map((n) => {
             const canEdit = n.authorId === currentUserId || isAdmin;
             return (
-              <li key={n.id} className={`rounded-lg border p-3 ${n.pinned ? "border-amber-300 bg-amber-50/50 dark:bg-amber-500/5" : ""}`}>
+              <li key={n.id} className={`rounded-xl border p-3 ${n.pinned ? "border-amber-300 bg-amber-50/50 dark:bg-amber-500/5" : ""}`}>
                 <div className="mb-1 flex items-center gap-2">
                   <Badge variant="outline">{noteTypeLabel(n.type)}</Badge>
                   {n.pinned ? <RiPushpin2Line className="size-3.5 text-amber-600" /> : null}

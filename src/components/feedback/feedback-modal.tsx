@@ -25,7 +25,7 @@ const PRIORITIES = [
 ] as const;
 
 const inputCls =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The screenshot is taken AUTOMATICALLY: the avatar menu's "Send feedback"
  * click calls beginCapture() before opening this modal, and we read the result
@@ -136,7 +136,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
           />
         </div>
 
-        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+        <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
             <RiInformationLine className="size-3.5" /> Attached automatically to help us reproduce it
           </div>

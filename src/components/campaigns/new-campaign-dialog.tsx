@@ -50,7 +50,7 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
               type="button"
               onClick={() => setMode(m.key)}
               className={cn(
-                "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center text-sm transition-colors",
+                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-sm transition-colors",
                 mode === m.key ? "border-primary bg-primary/5" : "hover:bg-muted/50",
               )}
             >

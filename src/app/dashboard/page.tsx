@@ -435,7 +435,7 @@ export default async function DashboardPage() {
                 No notes yet — use the note button in the top bar to jot the first one.
               </p>
             ) : (
-              <div className="flex flex-col divide-y divide-border/50">
+              <div className="flex flex-col divide-y divide-border/60">
                 {recentNotes.map((n) => (
                   <div key={n.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">

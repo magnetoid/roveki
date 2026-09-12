@@ -203,7 +203,7 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
 }
 
 const inputCls =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Review-and-send modal for the drafted follow-up email. Edits are local, so
  * a poll refresh mid-review never clobbers what the user typed. */

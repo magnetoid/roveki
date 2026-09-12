@@ -57,7 +57,7 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
             <ul className="space-y-2">
               {results.map((r) => (
                 <li key={r.href}>
-                  <Link href={r.href} className="block rounded-lg border p-3 transition-colors hover:bg-accent/50">
+                  <Link href={r.href} className="block rounded-xl border p-3 transition-colors hover:bg-accent/50">
                     <span className="text-11 font-black uppercase tracking-[0.07em] text-primary">{r.section}</span>
                     <span className="mt-0.5 block font-bold">{r.title}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{r.summary}</span>

@@ -143,18 +143,18 @@ export function KaishaAdvice({ path = "/insights" }: { path?: string }) {
             ))}
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-amber-300 bg-amber-50/60 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+          <div className="rounded-xl border border-amber-300 bg-amber-50/60 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
             <p>{error}</p>
             <Button variant="outline" size="sm" className="mt-2 gap-1" onClick={refresh}>
               <RiRefreshLine className="size-3.5" /> Try again
             </Button>
           </div>
         ) : data?.unavailable ? (
-          <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+          <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             <RiBookOpenLine className="mb-1 size-4" /> {aiName} isn&apos;t available here for your role.
           </div>
         ) : data && !data.configured ? (
-          <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+          <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             <RiBookOpenLine className="mb-1 size-4" />
             AI advice is off. Add a provider in{" "}
             <Link href="/settings/ai" className="font-bold text-foreground hover:underline">

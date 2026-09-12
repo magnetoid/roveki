@@ -1034,7 +1034,7 @@ function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) {
   return (
     <div ref={ref} className="absolute bottom-3 right-3 z-10">
       {open ? (
-        <div role="menu" className="absolute bottom-11 right-0 w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
+        <div role="menu" className="absolute bottom-11 right-0 w-60 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
           <div className="px-2.5 py-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">Add step</div>
           {STEP_PICKER.map((sp) => {
             const Icon = STEP_ICONS[sp.kind];

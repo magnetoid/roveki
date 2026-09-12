@@ -120,7 +120,7 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="e.g. VIP clinics that haven't ordered in 60 days"
-                className="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 disabled={!aiOn || loading}
               />
               <div className="flex flex-wrap gap-1.5">
@@ -142,7 +142,7 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
                 <label className="text-sm font-bold">Name</label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </div>
-              <div className="rounded-lg border bg-muted/20 p-3">
+              <div className="rounded-xl border bg-muted/20 p-3">
                 <div className="mb-1 flex items-center justify-between">
                   <Badge variant="outline" className="capitalize">{result.category}</Badge>
                   <span className="text-sm font-bold tabular-nums">{formatNumber(result.count)} customers match</span>

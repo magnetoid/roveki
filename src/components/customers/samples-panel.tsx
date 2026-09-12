@@ -16,7 +16,7 @@ export interface SampleItem {
   note: string | null;
 }
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function SamplesPanel({
   customerKey,
@@ -86,7 +86,7 @@ export function SamplesPanel({
       </div>
 
       {open ? (
-        <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border p-3">
           <input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Product sampled" className={`${fieldCls} flex-1`} autoFocus />
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className={`${fieldCls} flex-1`} />
           <Button size="sm" onClick={add} disabled={pending || !product.trim()}>Save</Button>

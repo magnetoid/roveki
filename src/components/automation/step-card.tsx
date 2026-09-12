@@ -21,7 +21,7 @@ import { STEP_LABELS, type AutomationStep } from "@/lib/automation/types";
 import type { MessageTemplateRow } from "@/db/schema";
 import type { MessageChannel } from "@/lib/messaging";
 
-const inputCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export const STEP_ICONS: Record<AutomationStep["kind"], RemixiconComponentType> = {
   send_message: RiSendPlaneLine,

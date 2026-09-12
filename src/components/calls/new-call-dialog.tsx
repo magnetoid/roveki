@@ -16,7 +16,7 @@ interface CustomerResult {
 }
 
 const inputCls =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Start an operator-first bridge call: your phone rings, then we dial the
  * client. Pick a customer (prefills their number) or call any number. */
@@ -145,7 +145,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
                     if (e.target.value.trim().length < 2) setResults([]);
                   }}
                   placeholder="Search customers, or skip and call any number…"
-                  className="w-full rounded-md border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
                   autoFocus
                 />
                 {results.length ? (

@@ -77,7 +77,7 @@ export function IntegrityCheck() {
       {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
 
       {result ? (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border/60 rounded-md border">
           {result.checks.map((c) => (
             <li key={c.name} className="flex items-start gap-2.5 px-3 py-2 text-sm">
               {c.ok ? (

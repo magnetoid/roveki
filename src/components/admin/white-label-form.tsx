@@ -102,7 +102,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogo)} />
@@ -128,7 +128,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogoDark)} />
@@ -154,7 +154,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 128, square: true, mime: "image/png" }, setFavicon)} />
@@ -194,7 +194,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 256, square: true, mime: "image/jpeg" }, setKaisha)} />

@@ -115,7 +115,7 @@ export default async function DataPage() {
           <p className="text-xs text-muted-foreground">No orders synced yet — run a full sync to backfill.</p>
         )}
 
-        <div className="mt-2 rounded-lg border bg-muted/20 p-4">
+        <div className="mt-2 rounded-xl border bg-muted/20 p-4">
           <div className="mb-2">
             <div className="text-sm font-bold">Order history window</div>
             <p className="text-xs text-muted-foreground">

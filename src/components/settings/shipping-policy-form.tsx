@@ -56,7 +56,7 @@ export function ShippingPolicyForm({ initial, max }: { initial: string; max: num
         onChange={(e) => setPolicy(e.target.value)}
         rows={10}
         placeholder={EXAMPLE}
-        className="w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-full resize-y rounded-lg border bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={save} disabled={saving || !dirty || over}>

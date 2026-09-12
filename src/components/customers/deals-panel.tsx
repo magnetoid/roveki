@@ -12,7 +12,7 @@ import { DEAL_STAGES, dealStageLabel } from "@/lib/crm/constants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { DealView } from "@/lib/crm/deals";
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function dealStageClass(stage: string): string {
   if (stage === "converted")
@@ -108,16 +108,16 @@ export function DealsPanel({
       </div>
 
       {open ? (
-        <div className="space-y-2 rounded-lg border p-3">
+        <div className="space-y-2 rounded-xl border p-3">
           <input
-            className="w-full rounded-md border bg-background px-2 py-2 text-sm"
+            className="w-full rounded-lg border bg-background px-2 py-2 text-sm"
             placeholder="Deal title (e.g. Roveki trial order)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
           />
           <input
-            className="w-full rounded-md border bg-background px-2 py-2 text-sm"
+            className="w-full rounded-lg border bg-background px-2 py-2 text-sm"
             placeholder="Products of interest (e.g. Roveki, Pro Eye)"
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
@@ -155,7 +155,7 @@ export function DealsPanel({
       ) : (
         <ul className="space-y-2">
           {deals.map((d) => (
-            <li key={d.id} className="rounded-lg border p-3">
+            <li key={d.id} className="rounded-xl border p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <Link href={`/deals/${d.id}`} className="text-sm font-bold hover:underline">
@@ -182,7 +182,7 @@ export function DealsPanel({
                 value={d.stage}
                 disabled={pending}
                 onChange={(e) => changeStage(d, e.target.value)}
-                className="mt-2 h-8 rounded-md border bg-background px-2 text-xs"
+                className="mt-2 h-8 rounded-lg border bg-background px-2 text-xs"
               >
                 {DEAL_STAGES.map((s) => (
                   <option key={s.value} value={s.value}>Move to: {s.label}</option>

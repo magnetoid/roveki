@@ -16,7 +16,7 @@ export interface TrainingItem {
   note: string | null;
 }
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function TrainingPanel({
   customerKey,
@@ -74,7 +74,7 @@ export function TrainingPanel({
       </div>
 
       {open ? (
-        <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border p-3">
           <input value={course} onChange={(e) => setCourse(e.target.value)} placeholder="Course / product" className={`${fieldCls} flex-1`} autoFocus />
           <input value={allowed} onChange={(e) => setAllowed(e.target.value)} placeholder="Allowed products (optional)" className={`${fieldCls} flex-1`} />
           <Button size="sm" onClick={add} disabled={pending || !course.trim()}>Save</Button>

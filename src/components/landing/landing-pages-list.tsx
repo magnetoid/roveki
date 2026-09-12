@@ -157,7 +157,7 @@ export function LandingPagesList({
                 {p.status === "published" ? (
                   <button
                     onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Public URL copied"))}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border bg-background px-2.5 text-xs font-bold hover:bg-muted"
+                    className="inline-flex h-7 items-center gap-1 rounded-lg border bg-background px-2.5 text-xs font-bold hover:bg-muted"
                   >
                     <RiFileCopyLine className="size-3.5" /> Copy URL
                   </button>

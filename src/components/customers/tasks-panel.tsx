@@ -10,7 +10,7 @@ import { TASK_TYPES, TASK_PRIORITIES, taskTypeLabel } from "@/lib/crm/constants"
 import { formatRelative } from "@/lib/format";
 import type { TaskView } from "@/lib/crm/activity";
 
-const fieldCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 const PRIORITY_DOT: Record<string, string> = {
   high: "bg-rose-500",
@@ -103,12 +103,12 @@ export function TasksPanel({
       </div>
 
       {open ? (
-        <div className="space-y-2 rounded-lg border p-3">
+        <div className="space-y-2 rounded-xl border p-3">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Task title (e.g. Call about Lumi Eyes reorder)"
-            className="w-full rounded-md border bg-background px-2 py-2 text-sm"
+            className="w-full rounded-lg border bg-background px-2 py-2 text-sm"
             autoFocus
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -177,7 +177,7 @@ export function TasksPanel({
             const overdue = t.status === "open" && t.dueAt && new Date(t.dueAt).getTime() < now;
             const done = t.status !== "open";
             return (
-              <li key={t.id} className={`rounded-lg border p-3 ${done ? "opacity-60" : ""}`}>
+              <li key={t.id} className={`rounded-xl border p-3 ${done ? "opacity-60" : ""}`}>
                 <div className="flex items-start gap-2">
                   <span className={`mt-1.5 size-2 shrink-0 rounded-full ${PRIORITY_DOT[t.priority] ?? "bg-slate-400"}`} />
                   <div className="min-w-0 flex-1">

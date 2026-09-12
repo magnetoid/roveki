@@ -13,7 +13,7 @@ import { formatRelative } from "@/lib/format";
 import { ROLES, ROLE_META } from "@/lib/roles";
 import type { ManagedUser } from "./users-manager";
 
-const fieldCls = "h-9 w-full rounded-md border bg-background px-2 text-sm";
+const fieldCls = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
 
 /** One labelled row in the Security section: title + hint on the left, action on the right. */
 function SecurityRow({

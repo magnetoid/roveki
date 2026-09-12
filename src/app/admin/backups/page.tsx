@@ -55,7 +55,7 @@ export default async function BackupsPage() {
         independent copy for everything else: download one and restore it on purpose.
       </div>
       {!configured ? (
-        <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400">
+        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400">
           Google Drive isn&apos;t connected yet. Add the service account under{" "}
           <Link href="/settings/connectors" className="underline">
             Settings → Connectors → Google Drive (Backups)

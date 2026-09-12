@@ -13,7 +13,7 @@ import { STEP_PICKER, newStep } from "./defaults";
 import type { Automation, MessageTemplateRow } from "@/db/schema";
 import type { AutomationTrigger, AutomationStep, StepKind } from "@/lib/automation/types";
 
-const inputCls = "h-9 rounded-md border bg-background px-2.5 text-sm";
+const inputCls = "h-9 rounded-lg border bg-background px-2.5 text-sm";
 
 export function AutomationBuilder({
   automation,
@@ -127,7 +127,7 @@ export function AutomationBuilder({
       <div className="space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Sequence</h3>
         {canvasOwned ? (
-          <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+          <p className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             This flow is edited on the <span className="font-bold text-foreground">Canvas</span> tab — the sequence
             below is read-only. (Name, description and trigger still save from here.)
           </p>
@@ -165,7 +165,7 @@ export function AutomationBuilder({
               <RiAddLine className="size-4" /> Add step
             </Button>
             {picking ? (
-              <div className="absolute z-20 mt-1 w-64 rounded-lg border bg-popover p-1 shadow-lg">
+              <div className="absolute z-20 mt-1 w-64 rounded-xl border bg-popover p-1 shadow-lg">
                 {STEP_PICKER.map((s) => (
                   <button key={s.kind} onClick={() => addStep(s.kind)} className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-accent">
                     <span className="text-sm font-bold">{s.label}</span>

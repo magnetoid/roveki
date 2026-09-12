@@ -34,7 +34,7 @@ function ContactCard({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-md border bg-background p-3">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg border bg-background p-3">
       <div className="flex items-center gap-1.5">
         <Link
           href={`/contacts/${encodeURIComponent(contact.key)}`}

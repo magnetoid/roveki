@@ -398,7 +398,7 @@ export function ClientCommunicationTab({
                         <input
                           value={subject}
                           onChange={(event) => setSubject(event.target.value)}
-                          className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           placeholder={`Regarding ${productName}`}
                           aria-label="Email subject"
                         />
@@ -432,7 +432,7 @@ export function ClientCommunicationTab({
                         value={body}
                         onChange={(event) => setBody(event.target.value)}
                         rows={5}
-                        className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         placeholder={`Write a message to ${activeCustomer.name}…`}
                         aria-label="Message body"
                       />

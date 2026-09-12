@@ -122,7 +122,7 @@ export function DraftWithAi({
         onChange={(e) => setPrompt(e.target.value)}
         rows={2}
         placeholder="e.g. Announce the new spring peel range to clinics, friendly but professional, one clear call to action"
-        className="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Writes a first draft in your brand voice — you edit before anything sends.</p>

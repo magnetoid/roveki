@@ -38,7 +38,7 @@ export default async function LeadsPage() {
       />
 
       {config.demo ? (
-        <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-300/60 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
           <RiFlaskLine className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <div className="font-bold text-amber-900 dark:text-amber-200">Demo mode — showing sample data</div>

@@ -278,7 +278,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                     if (next === "lost" && next !== selected.stage) setLosing(selected);
                     else move(selected, next);
                   }}
-                  className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+                  className="h-9 w-full rounded-lg border bg-background px-2 text-sm"
                 >
                   {DEAL_STAGES.map((s) => (
                     <option key={s.value} value={s.value}>

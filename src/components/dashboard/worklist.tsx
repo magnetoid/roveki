@@ -32,7 +32,7 @@ function money(pence: number): string {
 
 export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
   return (
-    <div className="flex flex-col divide-y rounded-[7px] border bg-card">
+    <div className="flex flex-col divide-y divide-border/60 rounded-[7px] border bg-card">
       {rows.map((r) => (
         <div
           key={r.key}

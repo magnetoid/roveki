@@ -79,7 +79,7 @@ export function DocumentsPanel({
             <select
               value={uploadType}
               onChange={(e) => setUploadType(e.target.value)}
-              className="h-8 rounded-md border bg-background px-2 text-xs"
+              className="h-8 rounded-lg border bg-background px-2 text-xs"
               title="Document type for the next upload"
             >
               <option value="">Type…</option>
@@ -107,7 +107,7 @@ export function DocumentsPanel({
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="h-8 rounded-md border bg-background px-2 text-xs"
+          className="h-8 rounded-lg border bg-background px-2 text-xs"
           aria-label="Filter documents by type"
         >
           <option value="">All types</option>

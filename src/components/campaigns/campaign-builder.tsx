@@ -89,7 +89,7 @@ function BuilderMenu({ detailsHref, onRename }: { detailsHref: string; onRename:
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 w-52 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+          className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
         >
           <button
             type="button"
@@ -885,7 +885,7 @@ export function CampaignBuilder({
                 if (e.key === "Enter") commitRename();
                 if (e.key === "Escape") setEditingName(false);
               }}
-              className="min-w-0 flex-1 rounded-md border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-w-0 flex-1 rounded-lg border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button size="sm" className="gap-1.5" onClick={commitRename}>
               <RiPencilLine className="size-4" /> Save

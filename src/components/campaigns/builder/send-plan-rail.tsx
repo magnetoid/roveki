@@ -163,7 +163,7 @@ function ScheduleControl({
               setScheduledAt(e.target.value);
               setSendMode("later");
             }}
-            className="w-full rounded-md border bg-background px-2 py-1 text-xs"
+            className="w-full rounded-lg border bg-background px-2 py-1 text-xs"
           />
         </div>
       ) : null}

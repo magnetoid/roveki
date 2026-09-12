@@ -128,7 +128,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+          className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
         >
           <div className="px-2 py-1.5">
             <div className="truncate text-sm font-bold">{user.name || "Account"}</div>

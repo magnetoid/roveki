@@ -101,7 +101,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-lg border bg-muted/20 p-3">
+            <div className="rounded-xl border bg-muted/20 p-3">
               <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiMoneyDollarCircleLine className="size-3.5" /> Price
               </div>
@@ -115,7 +115,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
               ) : null}
             </div>
 
-            <div className="rounded-lg border bg-muted/20 p-3">
+            <div className="rounded-xl border bg-muted/20 p-3">
               <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiStackLine className="size-3.5" /> Stock left
               </div>
@@ -127,7 +127,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
               </div>
             </div>
 
-            <div className="rounded-lg border bg-muted/20 p-3">
+            <div className="rounded-xl border bg-muted/20 p-3">
               <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiPriceTag3Line className="size-3.5" /> Categories
               </div>
@@ -146,7 +146,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
               </div>
             </div>
 
-            <div className="rounded-lg border bg-muted/20 p-3">
+            <div className="rounded-xl border bg-muted/20 p-3">
               <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiRefreshLine className="size-3.5" /> Woo sync
               </div>

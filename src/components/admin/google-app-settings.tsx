@@ -128,7 +128,7 @@ export function GoogleAppSettings({
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
               placeholder="…apps.googleusercontent.com"
-              className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div>
@@ -140,7 +140,7 @@ export function GoogleAppSettings({
               value={clientSecret}
               onChange={(e) => setClientSecret(e.target.value)}
               placeholder={clientSecretSet ? "•••••••• (leave blank to keep)" : "GOCSPX-…"}
-              className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">

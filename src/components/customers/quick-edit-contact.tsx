@@ -10,7 +10,7 @@ import { LogCallButton } from "@/components/customers/log-call-button";
 import { CUSTOMER_TYPES, ACCOUNT_STATUSES, DEAL_STAGES, dealStageLabel } from "@/lib/crm/constants";
 
 const inputCls =
-  "mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export type QuickEditInitial = {
   firstName: string;
@@ -133,7 +133,7 @@ export function QuickEditContactModal({
       <ModalBody className="space-y-4">
         {/* The contact themself, first — this modal is about the PERSON; the
             company is one attribute of them, not the headline. */}
-        <div className="rounded-lg border bg-muted/20 p-3">
+        <div className="rounded-xl border bg-muted/20 p-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="text-xs font-bold text-muted-foreground">First name</label>
@@ -216,7 +216,7 @@ export function QuickEditContactModal({
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             placeholder="Logged alongside this edit — e.g. what you agreed."
-            className="mt-1 w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
       </ModalBody>

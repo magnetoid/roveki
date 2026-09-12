@@ -17,7 +17,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
     );
   }
   return (
-    <div className="space-y-2 rounded-lg border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-500/10">
+    <div className="space-y-2 rounded-xl border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-500/10">
       <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Save your recovery codes</p>
       <p className="text-xs text-amber-700 dark:text-amber-400/90">
         Each works once if you lose your authenticator. They won&apos;t be shown again.

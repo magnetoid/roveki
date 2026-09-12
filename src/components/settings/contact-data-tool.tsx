@@ -70,7 +70,7 @@ export function ContactDataTool() {
     }
   }
 
-  const inputCls = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const inputCls = "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="rounded-xl border bg-card p-4">
@@ -87,7 +87,7 @@ export function ContactDataTool() {
 
       {selected ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
+          <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
             <div className="min-w-0">
               <div className="truncate text-sm font-bold">{selected.name}</div>
               <div className="truncate text-xs text-muted-foreground">{selected.email ?? selected.customerKey}</div>
@@ -139,7 +139,7 @@ export function ContactDataTool() {
         </div>
       ) : (
         <div>
-          <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2">
+          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
             <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -153,7 +153,7 @@ export function ContactDataTool() {
             />
           </div>
           {results.length > 0 ? (
-            <ul className="mt-1 divide-y overflow-hidden rounded-md border bg-background">
+            <ul className="mt-1 divide-y divide-border/60 overflow-hidden rounded-lg border bg-background">
               {results.map((r) => (
                 <li key={r.customerKey}>
                   <button

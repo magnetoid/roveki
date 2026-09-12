@@ -262,7 +262,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Free shipping over £150"
-                  className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -274,7 +274,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                       const meta = triggerMeta(e.target.value);
                       setForm({ ...form, trigger: e.target.value, triggerValue: meta.def });
                     }}
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {TRIGGERS.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -290,7 +290,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                       type="number"
                       value={form.triggerValue}
                       onChange={(e) => setForm({ ...form, triggerValue: e.target.value })}
-                      className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                 ) : null}
@@ -302,7 +302,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Get 10% off your first order"
-                  className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div>
@@ -311,7 +311,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
                   rows={3}
-                  className="mt-1 w-full resize-y rounded-md border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -321,7 +321,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                     value={form.ctaText}
                     onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
                     placeholder="Shop now"
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div>
@@ -330,7 +330,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                     value={form.ctaUrl}
                     onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
                     placeholder="https://yourstore.com/shop"
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>

@@ -107,7 +107,7 @@ export function AiEditMenu({
       {open ? (
         <div
           role="menu"
-          className="absolute bottom-full right-0 z-50 mb-1 w-44 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+          className="absolute bottom-full right-0 z-50 mb-1 w-44 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
         >
           {actions.map((a) => (
             <button

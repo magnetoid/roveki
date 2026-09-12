@@ -148,7 +148,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
           value={preset}
           onChange={(e) => setPreset(e.target.value)}
           aria-label="Orders period"
-          className="h-8 rounded-md border bg-background px-2 text-xs"
+          className="h-8 rounded-lg border bg-background px-2 text-xs"
         >
           {PRESETS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -188,11 +188,11 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
 
         {/* Enabled totals */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border p-3">
+          <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Orders</div>
             <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatNumber(totals.count)}</div>
           </div>
-          <div className="rounded-lg border p-3">
+          <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Revenue</div>
             <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
           </div>
@@ -206,7 +206,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">No orders match the selected statuses in this period.</p>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y divide-border/60">
             {rows.map((o) => (
               <li key={o.id} className="flex items-center gap-3 py-2 text-sm">
                 <Link

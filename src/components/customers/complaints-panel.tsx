@@ -80,14 +80,14 @@ export function ComplaintsPanel({
         {open ? (
           <div className="space-y-2 rounded-xl border bg-card/60 p-3">
             <textarea
-              className="min-h-[64px] w-full rounded-md border bg-background p-2 text-sm"
+              className="min-h-[64px] w-full rounded-lg border bg-background p-2 text-sm"
               placeholder="What happened?"
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
             <div className="flex flex-wrap gap-2">
               <select
-                className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                className="rounded-lg border bg-background px-2 py-1.5 text-sm"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -98,7 +98,7 @@ export function ComplaintsPanel({
                 ))}
               </select>
               <select
-                className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                className="rounded-lg border bg-background px-2 py-1.5 text-sm"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
               >

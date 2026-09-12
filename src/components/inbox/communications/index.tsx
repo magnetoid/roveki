@@ -420,7 +420,7 @@ export function Communications({
               )}
             </div>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border/60">
               {filtered.map((c) => (
                 <ConversationListRow
                   key={c.key}

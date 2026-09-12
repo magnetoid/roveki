@@ -79,7 +79,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
             id="ai-model-picker"
             value={modelChoice}
             onChange={(e) => setModelChoice(e.target.value)}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
             <option value="">Default (Gemini 2.5 Flash)</option>
             {MODEL_PRESETS.map((p) => (
@@ -113,7 +113,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder="e.g. We're a UK B2B skincare & aesthetics distributor. Use concise British English. Prioritise VIP and at-risk accounts. Never invent customers or numbers."
-            className="resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <p className="text-xs text-muted-foreground">
             Injected into every AI summary and Kaisha prompt to steer tone, priorities and house style.

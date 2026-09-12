@@ -120,7 +120,7 @@ export function MentionTextarea({
         autoFocus={autoFocus}
       />
       {open && matches.length > 0 ? (
-        <div className="absolute left-2 right-2 top-full z-50 -mt-1 max-h-56 overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
+        <div className="absolute left-2 right-2 top-full z-50 -mt-1 max-h-56 overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
           {matches.map((u, i) => (
             <button
               key={u.id}

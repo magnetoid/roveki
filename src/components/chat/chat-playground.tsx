@@ -232,7 +232,7 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Type as the visitor…" : "Start a session first"}
-              className="h-9 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
             />
             <Button size="sm" onClick={sendVisitor} disabled={!active || busyVisitor}>
               <RiSendPlaneLine className="size-4" />
@@ -289,7 +289,7 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Reply as staff…" : "Start a session first"}
-              className="h-9 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
             />
             <Button size="sm" onClick={sendStaff} disabled={!active || busyStaff}>
               <RiSendPlaneLine className="size-4" />

@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FONT_OPTIONS, type UserPreferences } from "@/lib/crm/preferences-constants";
 
-const selectCls = "h-9 w-52 rounded-md border bg-background px-2 text-sm";
+const selectCls = "h-9 w-52 rounded-lg border bg-background px-2 text-sm";
 
 /** Personal appearance controls (theme, font, text size, table density). Each
  * applies live to <html> and autosaves — no Save button — matching how these

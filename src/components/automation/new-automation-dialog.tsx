@@ -97,7 +97,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               type="button"
               onClick={() => setMode(m.key)}
               className={cn(
-                "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center text-sm transition-colors",
+                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-sm transition-colors",
                 mode === m.key ? "border-primary bg-primary/5" : "hover:bg-muted/50",
               )}
             >
@@ -158,7 +158,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe who enters it and what should happen. e.g. 'When a VIP goes quiet for 60 days, email them, wait a week, then create a call task if they still haven't ordered'"
-              className="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               autoFocus
               disabled={pending}
             />

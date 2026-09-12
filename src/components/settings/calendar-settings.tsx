@@ -181,7 +181,7 @@ export function CalendarSettings({
 
           {/* Calendar */}
           {show.includes("calendar") ? (
-          <div className="rounded-lg border p-3">
+          <div className="rounded-xl border p-3">
             <div className="mb-1.5 flex items-center gap-2">
               <RiCalendar2Line className="size-4 text-muted-foreground" />
               <span className="text-sm font-bold">Calendar</span>
@@ -217,7 +217,7 @@ export function CalendarSettings({
 
           {/* Tasks */}
           {show.includes("tasks") ? (
-          <div className="rounded-lg border p-3">
+          <div className="rounded-xl border p-3">
             <div className="mb-1.5 flex items-center gap-2">
               <RiListCheck2 className="size-4 text-muted-foreground" />
               <span className="text-sm font-bold">Tasks</span>

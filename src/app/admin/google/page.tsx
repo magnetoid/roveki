@@ -104,7 +104,7 @@ export default async function AdminGooglePage() {
         <p className="mb-3 text-sm text-muted-foreground">
           Every Google-powered feature and where it&rsquo;s set up. Analytics, Drive and Lead Finder are configured in Settings &rarr; Connectors.
         </p>
-        <div className="divide-y">
+        <div className="divide-y divide-border/60">
           {services.map((s) => (
             <div key={s.name} className="flex items-center gap-3 py-2.5">
               <span className={`size-2.5 shrink-0 rounded-full ${DOT[s.light]}`} title={s.status} />

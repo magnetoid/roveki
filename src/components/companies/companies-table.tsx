@@ -98,7 +98,7 @@ export function CompaniesSettingsButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
         Page settings

@@ -43,7 +43,7 @@ interface TwilioNumberView {
 
 export const OPERATOR_PHONE_KEY = "roveki-operator-phone";
 const inputMono = "font-mono text-sm";
-const boolSelect = "h-9 rounded-md border bg-background px-2 text-sm";
+const boolSelect = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 /** Master on/off for the whole Twilio connector. Saves immediately. When off,
  * isTwilioConfigured() is false everywhere (SMS/WhatsApp hide, connector goes
@@ -550,7 +550,7 @@ export function NumbersCard() {
           numbers.length === 0 ? (
             <p className="text-sm text-muted-foreground">No numbers on this account yet.</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y divide-border/60 rounded-md border">
               {numbers.map((n) => (
                 <li key={n.phoneNumber} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
                   <span className="font-mono">{n.phoneNumber}</span>

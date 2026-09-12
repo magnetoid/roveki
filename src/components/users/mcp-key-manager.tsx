@@ -194,13 +194,13 @@ export function McpKeyManager({
           <div className="flex flex-wrap gap-2">
             <a
               href={conn.cursor}
-              className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
             >
               <RiExternalLinkLine className="size-3.5" /> Add to Cursor
             </a>
             <a
               href={conn.vscode}
-              className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
             >
               <RiExternalLinkLine className="size-3.5" /> Add to VS Code
             </a>

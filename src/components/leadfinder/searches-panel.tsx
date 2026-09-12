@@ -167,7 +167,7 @@ export function SearchesPanel({
       return next;
     });
 
-  const inputCls = "rounded-md border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
+  const inputCls = "rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
@@ -251,7 +251,7 @@ export function SearchesPanel({
                       {s.resultCount === 0 ? "No businesses found for this search." : "All results here are already in your contacts."}
                     </p>
                   ) : (
-                    <ul className="divide-y border-t">
+                    <ul className="divide-y divide-border/60 border-t">
                       {visible.map((p) => (
                         <ResultRow
                           key={p.placeId}

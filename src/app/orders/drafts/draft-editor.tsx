@@ -936,7 +936,7 @@ export function DraftEditor({
           {advice ? (
             <div
               className={cn(
-                "rounded-lg border p-3 text-sm",
+                "rounded-xl border p-3 text-sm",
                 adviceStale
                   ? "border-muted-foreground/30 bg-muted/40"
                   : advice.uncertain

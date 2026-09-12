@@ -60,7 +60,7 @@ export function OwnerAssign({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={pending}
-        className="h-9 rounded-md border bg-background px-2.5 text-sm shadow-sm disabled:opacity-60"
+        className="h-9 rounded-lg border bg-background px-2.5 text-sm shadow-sm disabled:opacity-60"
       >
         <option value="">Unassigned</option>
         {users.map((u) => (

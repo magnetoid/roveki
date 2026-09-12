@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.290",
+    date: "2026-09-12",
+    title: "The corners and dividers the last pass couldn’t see",
+    changes: [
+      "**Around sixty more panels** — tinted callouts, popover bodies, bordered blocks — moved onto the card corner. The previous release only found the ones that declare a card background, and these don’t, so they were left a little sharper than the cards beside them.",
+      "**Lists made of rows now separate at the same weight as tables do.** A list was splitting at full border strength, which made it read as a stack of strips rather than one object.",
+      "**Hand-written inputs and small buttons share a corner with the real ones.** Around 140 controls are typed out by hand rather than built from the shared component, and they were rounding a pixel and a half tighter — visible wherever the two sit in the same form, which is most of them.",
+    ],
+  },
+  {
     version: "0.5.289",
     date: "2026-09-12",
     title: "The redesign now runs through the whole app",

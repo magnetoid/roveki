@@ -119,7 +119,7 @@ export default async function McpSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="divide-y">
+            <ul className="divide-y divide-border/60">
               {MCP_TOOLS.map((t) => {
                 const disabled = t.write && mcpReadOnly;
                 return (
@@ -161,7 +161,7 @@ export default async function McpSettingsPage() {
             {recent.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nothing yet — AI-performed notes, tasks and tags will appear here.</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y divide-border/60">
                 {recent.map((a, i) => (
                   <li key={i} className="flex items-baseline justify-between gap-3 py-2">
                     <span className="min-w-0 text-sm">

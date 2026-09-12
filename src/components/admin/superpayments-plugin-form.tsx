@@ -92,7 +92,7 @@ export function SuperPaymentsPluginForm({
   }
 
   const inputCls =
-    "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
+    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">

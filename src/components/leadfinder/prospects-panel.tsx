@@ -139,7 +139,7 @@ export function ProspectsPanel({
             : "No prospects with this status."}
         </p>
       ) : (
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y divide-border/60 rounded-xl border bg-card">
           {filtered.map((p) => {
             const socials = p.enrichment?.socials;
             const ch = p.enrichment?.companiesHouse;

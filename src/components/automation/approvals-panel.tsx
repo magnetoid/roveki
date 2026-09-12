@@ -142,7 +142,7 @@ export function ApprovalsPanel({
       <ModalBody className="space-y-3">
         {editing?.channel === "email" ? (
           <input
-            className="h-9 w-full rounded-md border bg-background px-2.5 text-sm"
+            className="h-9 w-full rounded-lg border bg-background px-2.5 text-sm"
             placeholder="Subject"
             value={editSubject}
             onChange={(e) => setEditSubject(e.target.value)}

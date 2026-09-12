@@ -197,7 +197,7 @@ export function LandingDesigner({
                   <button
                     key={t.id}
                     onClick={() => applyTemplate(t.id)}
-                    className="rounded-lg border bg-background p-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+                    className="rounded-xl border bg-background p-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
                   >
                     <div className="font-bold">{t.name}</div>
                     <div className="mt-1 text-xs text-muted-foreground">{t.description}</div>

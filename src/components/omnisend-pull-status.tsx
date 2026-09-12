@@ -47,7 +47,7 @@ export function OmnisendPullStatus() {
   const mins = Math.floor((s.run.seconds || 0) / 60);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm dark:border-sky-900/60 dark:bg-sky-950/30">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm dark:border-sky-900/60 dark:bg-sky-950/30">
       <RiLoader4Line className="size-4 animate-spin text-sky-600" />
       <span className="font-bold text-sky-900 dark:text-sky-200">Pulling from Omnisend…</span>
       <span className="tabular-nums text-sky-900/80 dark:text-sky-200/80">

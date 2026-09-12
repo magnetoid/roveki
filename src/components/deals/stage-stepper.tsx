@@ -141,7 +141,7 @@ export function StageStepper({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason lost (optional)…"
-            className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <Button
             size="sm"

@@ -283,7 +283,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Reorder reminder"
-                  className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
@@ -313,7 +313,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     placeholder="e.g. Retention"
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>
@@ -325,13 +325,13 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     placeholder="e.g. A quick idea for {clinic}"
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               ) : null}
 
               {form.format === "html" ? (
-                <div className="flex items-start gap-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+                <div className="flex items-start gap-2 rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
                   <RiPaletteLine className="mt-0.5 size-4 shrink-0 text-violet-500" />
                   <span>
                     You&rsquo;ll build the email in the drag-drop designer next — headings, images, buttons and
@@ -357,7 +357,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                     onChange={(e) => setForm({ ...form, body: e.target.value })}
                     rows={6}
                     placeholder="Hi {name}, …"
-                    className="mt-1 w-full resize-y rounded-md border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">

@@ -359,7 +359,7 @@ export function SendToStore({
                 ) : null}
 
                 <textarea
-                  className="min-h-[140px] w-full rounded-md border bg-background p-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+                  className="min-h-[140px] w-full rounded-lg border bg-background p-2 text-sm outline-none focus:ring-1 focus:ring-ring"
                   value={message}
                   onChange={(e) => {
                     setMessage(e.target.value);

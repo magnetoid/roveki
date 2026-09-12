@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { EVENT_OPTIONS, LIFECYCLE_STAGES } from "./defaults";
 import type { AutomationTrigger, AutomationEvent } from "@/lib/automation/types";
 
-const inputCls = "h-9 rounded-md border bg-background px-2 text-sm";
+const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function TriggerPicker({
   value,

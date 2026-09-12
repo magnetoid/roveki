@@ -164,7 +164,7 @@ export function LandingBuilder({
                 setEditingName(false);
               }
             }}
-            className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
+            className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-1 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
           />
         ) : (
           <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-bold" title="Rename page">
@@ -239,7 +239,7 @@ export function LandingBuilder({
 
             {active === "form" ? (
               <Section title="Lead capture" hint="When on, the page shows a form (name, email, phone, company, message + a consent tick). Submissions become contacts.">
-                <label className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+                <label className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm">
                   <span className="font-bold">Show a lead form</span>
                   <Switch checked={form.enabled} onCheckedChange={(v) => { const f = { ...form, enabled: v }; setForm(f); void save({ form: f }); }} />
                 </label>
@@ -267,7 +267,7 @@ export function LandingBuilder({
                     </label>
                   </div>
                 ) : (
-                  <p className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">The form is off — this page just shows content, with no lead capture.</p>
+                  <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">The form is off — this page just shows content, with no lead capture.</p>
                 )}
               </Section>
             ) : null}
@@ -307,7 +307,7 @@ export function LandingBuilder({
                 </Field>
                 {slugError ? <p className="text-xs text-rose-600">{slugError}</p> : slugValid ? <p className="truncate text-xs text-muted-foreground">Live at {liveUrl}</p> : null}
 
-                <ul className="space-y-1.5 rounded-lg border p-3 text-sm">
+                <ul className="space-y-1.5 rounded-xl border p-3 text-sm">
                   <Check ok={green.content} label="Page has content" />
                   <Check ok={slugValid && !slugError} label="Valid, available URL" />
                 </ul>

@@ -179,7 +179,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
             </label>
 
             {selected ? (
-              <div className="mt-2 flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 p-3">
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
                   {initials(selected)}
                 </span>
@@ -217,7 +217,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                 </div>
 
                 {hits.length > 0 || offerTyped ? (
-                  <div className="mt-2 max-h-56 divide-y overflow-y-auto rounded-md border">
+                  <div className="mt-2 max-h-56 divide-y divide-border/60 overflow-y-auto rounded-md border">
                     {hits.map((r) => (
                       <button
                         key={r.customerKey}

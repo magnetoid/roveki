@@ -72,7 +72,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
     <AuthCard brand={brand} title={copy.title} description={copy.description}>
       {recovery ? (
         <div className="space-y-3">
-          <div className={cn("space-y-2 rounded-lg border p-3", TONE_TINT.warn)}>
+          <div className={cn("space-y-2 rounded-xl border p-3", TONE_TINT.warn)}>
             <div className="grid grid-cols-2 gap-1.5 font-mono text-13">
               {recovery.map((c) => (
                 <span key={c} className="rounded bg-background px-2 py-1 tabular-nums">

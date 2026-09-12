@@ -206,7 +206,7 @@ export function ErrorLogPanel({
             name="q"
             defaultValue={activeQ ?? ""}
             placeholder="Search error messages…"
-            className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm outline-none transition-colors focus:border-ring"
+            className="h-9 w-full rounded-lg border bg-background pl-8 pr-3 text-sm outline-none transition-colors focus:border-ring"
           />
         </div>
         <button type="submit" className="h-9 rounded-md border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted">

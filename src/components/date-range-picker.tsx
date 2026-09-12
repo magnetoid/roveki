@@ -318,7 +318,7 @@ export function DateRangePicker({
                     From
                     <input
                       type="date"
-                      className="h-8 rounded-md border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
                       value={toISO(draft?.from) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("from", e.target.value)}
@@ -328,7 +328,7 @@ export function DateRangePicker({
                     To
                     <input
                       type="date"
-                      className="h-8 rounded-md border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
                       value={toISO(draft?.to) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("to", e.target.value)}

@@ -7,7 +7,7 @@ import { RiMessage2Line, RiPriceTag3Line } from "@/lib/icons/remix-shim";
 import { InputDialog } from "@/components/ui/confirm-dialog";
 import { CUSTOMER_TYPES, ACCOUNT_STATUSES } from "@/lib/crm/constants";
 
-const selectCls = "h-8 rounded-md border bg-background px-2.5 text-sm capitalize";
+const selectCls = "h-8 rounded-lg border bg-background px-2.5 text-sm capitalize";
 
 const ADD_TYPE = "__add_type__";
 
@@ -79,7 +79,7 @@ export function ProfileAttributes({
             setStatus(e.target.value);
             patch({ accountStatusOverride: e.target.value || null }, "Status updated");
           }}
-          className="h-8 rounded-md border bg-background px-2.5 text-sm"
+          className="h-8 rounded-lg border bg-background px-2.5 text-sm"
           title="Account status override (Auto = computed)"
         >
           <option value="">Auto</option>

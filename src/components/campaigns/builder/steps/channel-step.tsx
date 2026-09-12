@@ -39,7 +39,7 @@ export function ChannelStep({
               disabled={disabled}
               onClick={() => onPickChannel(c)}
               className={cn(
-                "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-sm transition-colors",
+                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm transition-colors",
                 channel === c ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                 disabled ? "cursor-not-allowed opacity-50" : "",
               )}
@@ -67,7 +67,7 @@ export function ChannelStep({
               const t = templates.find((x) => x.id === Number(e.target.value));
               if (t) onApplyTemplate(t);
             }}
-            className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">Choose a template…</option>
             {forChannel.map((t) => (
