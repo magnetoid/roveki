@@ -234,8 +234,8 @@ export function SendToStore({
   // Already created — show the order + pay-link.
   if (orderId) {
     return (
-      <section className="rounded-lg border bg-card p-4">
-        <div className="flex items-center gap-2 text-sm font-medium">
+      <section className="rounded-xl border bg-card p-4">
+        <div className="flex items-center gap-2 text-sm font-bold">
           <RiCheckLine className="size-4 text-emerald-600 dark:text-emerald-400" />
           Order #{orderId} created in the store
         </div>
@@ -431,8 +431,8 @@ export function SendToStore({
         : null;
 
   return (
-    <section className="rounded-lg border bg-card p-4">
-      <div className="flex items-center gap-2 text-sm font-medium">
+    <section className="rounded-xl border bg-card p-4">
+      <div className="flex items-center gap-2 text-sm font-bold">
         <RiShoppingBag3Line className="size-4" />
         Create order in store
       </div>
@@ -479,7 +479,7 @@ export function SendToStore({
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
             Create as
             <select
               value={status}

@@ -30,7 +30,7 @@ export function EnrollmentsPanel({ enrollments }: { enrollments: EnrollmentView[
       <TableBody>
         {enrollments.map((e) => (
           <TableRow key={e.id}>
-            <TableCell className="font-medium">{e.name ?? e.customerKey}</TableCell>
+            <TableCell className="font-bold">{e.name ?? e.customerKey}</TableCell>
             <TableCell>
               <Badge variant={STATUS_VARIANT[e.status] ?? "secondary"} className="capitalize">
                 {e.status}

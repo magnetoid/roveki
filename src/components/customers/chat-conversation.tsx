@@ -71,7 +71,7 @@ export function ChatConversation({
   }
 
   return (
-    <div className="flex h-[60vh] flex-col rounded-lg border bg-card">
+    <div className="flex h-[60vh] flex-col rounded-xl border bg-card">
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <p className="text-sm text-muted-foreground">No messages yet.</p>
@@ -88,7 +88,7 @@ export function ChatConversation({
               <div
                 suppressHydrationWarning
                 className={cn(
-                  "mt-0.5 text-[10px]",
+                  "mt-0.5 text-10",
                   m.direction === "out" ? "text-primary-foreground/70" : "text-muted-foreground",
                 )}
               >

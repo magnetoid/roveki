@@ -81,10 +81,10 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
             </p>
             <div className="grid max-h-[46vh] gap-3 overflow-y-auto sm:grid-cols-2">
               {starters.map((t) => (
-                <div key={t.id} className="flex flex-col rounded-lg border bg-card p-3">
+                <div key={t.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
                     <RiMailLine className="size-4 text-muted-foreground" />
-                    <span className="font-medium">{t.name}</span>
+                    <span className="font-bold">{t.name}</span>
                   </div>
                   <p className="mt-1 flex-1 text-xs text-muted-foreground">{t.description}</p>
                   <Button

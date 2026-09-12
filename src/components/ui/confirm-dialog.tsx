@@ -50,7 +50,9 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={close} size="md" closeOnBackdrop={!pending}>
       <ModalHeader title={title} onClose={close} />
-      {description ? <div className="p-4 text-sm text-muted-foreground">{description}</div> : null}
+      {description ? (
+        <div className="p-4 text-12p5 leading-[1.5] text-muted-foreground">{description}</div>
+      ) : null}
       <ModalFooter>
         {/* Focus lands on the SAFE action: Enter/Space never destroys by default,
             and Tab reaches Confirm in one step. */}
@@ -119,7 +121,7 @@ export function InputDialog({
         }}
       >
         <div className="space-y-2 p-4">
-          {label ? <label className="text-sm font-medium">{label}</label> : null}
+          {label ? <label className="text-12p5 font-bold">{label}</label> : null}
           <Input name="value" defaultValue={initialValue} placeholder={placeholder} autoFocus />
         </div>
         <ModalFooter>

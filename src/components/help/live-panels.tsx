@@ -31,12 +31,12 @@ export async function LivePluginsPanel() {
         Super&nbsp;Admin&nbsp;&rarr;&nbsp;Plugins.
       </p>
       <div className="overflow-hidden rounded-lg border">
-        <table className="w-full text-sm">
+        <table className="w-full text-13">
           <tbody>
             {views.map((v) => (
               <tr key={v.id} className="border-b last:border-0">
                 <td className="p-3 align-top">
-                  <span className="font-medium">{v.name}</span>
+                  <span className="font-bold">{v.name}</span>
                   {v.detail ? <span className="mt-0.5 block text-xs text-muted-foreground">{v.detail}</span> : null}
                 </td>
                 <td className="w-32 p-3 align-top">
@@ -68,7 +68,7 @@ export async function LivePluginsPanel() {
         <span>
           Switched on isn&rsquo;t the same as ready. Several of these also need a service connected before they do
           anything — the detail line above says which, and{" "}
-          <Link href="/settings/connectors" className="font-medium text-foreground underline">
+          <Link href="/settings/connectors" className="font-bold text-foreground underline">
             Settings &rarr; Connectors
           </Link>{" "}
           is where that happens.
@@ -86,11 +86,11 @@ export function LiveRolesPanel({ me }: { me?: Role }) {
           const meta = ROLE_META[role];
           const isMe = me === role;
           return (
-            <div key={role} className={cn("rounded-lg border bg-card/40 p-4", isMe && "ring-1 ring-primary")}>
+            <div key={role} className={cn("rounded-xl border bg-card/40 p-4", isMe && "ring-1 ring-primary")}>
               <div className="flex items-center gap-2">
-                <span className="font-medium">{meta.label}</span>
+                <span className="font-bold">{meta.label}</span>
                 {isMe ? (
-                  <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-primary">you</span>
+                  <span className="ml-auto text-10p5 font-black uppercase tracking-[0.07em] text-primary">you</span>
                 ) : null}
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{meta.description}</p>

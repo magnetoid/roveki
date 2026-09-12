@@ -54,7 +54,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         title={
           <span className="flex items-center gap-2">
             Invoice {inv.number ?? `#${inv.id}`}
-            <Badge variant="outline" className={cn("text-[10px]", STATUS_STYLE[inv.status])}>
+            <Badge variant="outline" className={cn("text-10", STATUS_STYLE[inv.status])}>
               {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
             </Badge>
           </span>
@@ -84,23 +84,23 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Line items */}
         <div className="lg:col-span-2">
-          <div className="overflow-hidden rounded-lg border bg-card">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <table className="w-full text-13">
+              <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Description</th>
-                  <th className="px-4 py-2 text-right font-medium">Qty</th>
-                  <th className="px-4 py-2 text-right font-medium">Unit</th>
-                  <th className="px-4 py-2 text-right font-medium">Amount</th>
+                  <th className="px-4 py-2">Description</th>
+                  <th className="px-4 py-2 text-right">Qty</th>
+                  <th className="px-4 py-2 text-right">Unit</th>
+                  <th className="px-4 py-2 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/60">
                 {(inv.lineItems ?? []).map((l, i) => (
                   <tr key={i}>
                     <td className="px-4 py-2.5">{l.description}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{l.quantity}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{fmt(l.unitAmount)}</td>
-                    <td className="px-4 py-2.5 text-right font-medium tabular-nums">{fmt(l.quantity * l.unitAmount)}</td>
+                    <td className="px-4 py-2.5 text-right font-bold tabular-nums">{fmt(l.quantity * l.unitAmount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -115,7 +115,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                     <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.tax)}</td>
                   </tr>
                 ) : null}
-                <tr className="font-semibold">
+                <tr className="font-bold">
                   <td colSpan={3} className="px-4 py-2 text-right">Total</td>
                   <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.total)}</td>
                 </tr>
@@ -127,9 +127,9 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
         {/* Meta */}
         <div className="space-y-4">
-          <div className="rounded-lg border bg-card p-4 text-sm">
-            <div className="mb-2 text-xs font-medium text-muted-foreground">Billed to</div>
-            <div className="font-medium">{inv.name || inv.email}</div>
+          <div className="rounded-xl border bg-card p-4 text-sm">
+            <div className="mb-2 text-xs font-bold text-muted-foreground">Billed to</div>
+            <div className="font-bold">{inv.name || inv.email}</div>
             <div className="text-muted-foreground">{inv.email}</div>
             {inv.customerKey ? (
               <Link href={`/contacts/${encodeURIComponent(inv.customerKey)}`} className="mt-1 inline-block text-xs text-primary hover:underline">
@@ -137,7 +137,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               </Link>
             ) : null}
           </div>
-          <div className="rounded-lg border bg-card p-4 text-sm">
+          <div className="rounded-xl border bg-card p-4 text-sm">
             <dl className="space-y-1.5">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Created</dt>

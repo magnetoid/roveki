@@ -67,18 +67,18 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
           <p className="text-sm text-muted-foreground">No code backups yet — use “Back up code now”.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-13">
               <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="p-2.5 font-medium">When</th>
-                  <th className="p-2.5 font-medium">File</th>
-                  <th className="p-2.5 text-right font-medium">Files</th>
-                  <th className="p-2.5 text-right font-medium">Size</th>
-                  <th className="p-2.5 font-medium">Status</th>
+                <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                  <th className="p-2.5">When</th>
+                  <th className="p-2.5">File</th>
+                  <th className="p-2.5 text-right">Files</th>
+                  <th className="p-2.5 text-right">Size</th>
+                  <th className="p-2.5">Status</th>
                   <th className="p-2.5" />
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/60">
                 {runs.map((r) => (
                   <tr key={r.id}>
                     <td className="whitespace-nowrap p-2.5">{formatDateTime(r.createdAt)}</td>

@@ -46,7 +46,7 @@ const inputCls =
 function ResourceRow({ label, value, multiline }: { label: string; value: string; multiline?: boolean }) {
   return (
     <div>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-xs font-bold text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-start gap-1.5">
         <code
           className={`min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 px-2 py-1.5 text-xs ${
@@ -238,7 +238,7 @@ export function ConnectorModal({
 
         <ModalBody className="space-y-4">
           <section>
-            <h3 className="text-sm font-semibold">How to connect</h3>
+            <h3 className="text-sm font-bold">How to connect</h3>
             <p className="mt-1 text-sm text-muted-foreground">{connector.guide.intro}</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
               {connector.guide.steps.map((step, i) => (
@@ -273,7 +273,7 @@ export function ConnectorModal({
                 const saved = connector.masked[field.key];
                 return (
                   <div key={field.key}>
-                    <label className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                    <label className="flex items-center justify-between text-xs font-bold text-muted-foreground">
                       <span>
                         {field.label}
                         {field.required ? " *" : ""}
@@ -282,7 +282,7 @@ export function ConnectorModal({
                         <button
                           type="button"
                           onClick={() => clearField(field.key)}
-                          className="text-[11px] font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                          className="text-11 font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
                           title="Remove the saved value"
                         >
                           Clear saved
@@ -306,7 +306,7 @@ export function ConnectorModal({
 
           {connector.resources.length ? (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold">Paste these on the provider side</h3>
+              <h3 className="text-sm font-bold">Paste these on the provider side</h3>
               {connector.resources.map((r) => (
                 <ResourceRow key={r.label} label={r.label} value={r.value} multiline={r.multiline} />
               ))}
@@ -316,7 +316,7 @@ export function ConnectorModal({
           {connector.writeEnabled !== null ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-medium">Enable write</div>
+                <div className="text-sm font-bold">Enable write</div>
                 <div className="text-xs text-muted-foreground">
                   {connector.id === "wordpress"
                     ? writeEnabled
@@ -338,7 +338,7 @@ export function ConnectorModal({
           {connector.id === "wordpress" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-medium">Download plugin</div>
+                <div className="text-sm font-bold">Download plugin</div>
                 <div className="text-xs text-muted-foreground">
                   {connector.configured
                     ? "Ready-to-install .zip, wired to your site key."
@@ -366,7 +366,7 @@ export function ConnectorModal({
           {connector.id === "wordpress" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-medium">Pair / re-pair plugin</div>
+                <div className="text-sm font-bold">Pair / re-pair plugin</div>
                 <div className="text-xs text-muted-foreground">
                   Opens a 10-minute window to hand the plugin a fresh signing secret — do this once after install, or to
                   rotate. The window closes the moment the secret is claimed. Required before the plugin can push signed
@@ -375,7 +375,7 @@ export function ConnectorModal({
                 {connector.pairing?.pairedAt ? (
                   <div className="mt-1 text-xs text-muted-foreground">
                     Secret claimed{connector.pairing.pairedIp ? " from IP " : " "}
-                    <span className="font-medium text-foreground">{connector.pairing.pairedIp ?? "an unrecorded address"}</span>
+                    <span className="font-bold text-foreground">{connector.pairing.pairedIp ?? "an unrecorded address"}</span>
                     {` on ${new Date(connector.pairing.pairedAt).toLocaleString()}`}
                     {connector.pairing.pairedFrom ? `, claiming to be ${connector.pairing.pairedFrom}` : ""}. The site name is
                     self-reported and can be faked — check the IP is your store&apos;s, and re-pair if it isn&apos;t.
@@ -391,7 +391,7 @@ export function ConnectorModal({
           {connector.id === "smtp" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-medium">Send test email</div>
+                <div className="text-sm font-bold">Send test email</div>
                 <div className="text-xs text-muted-foreground">Sends a real message to your own address.</div>
               </div>
               <Button

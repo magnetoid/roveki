@@ -56,7 +56,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
               key={f.key}
               onClick={() => setFilter(f.key)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-bold transition-colors",
                 filter === f.key ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -97,7 +97,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
             return (
               <div
                 key={c.id}
-                className="group relative flex items-start gap-2 rounded-lg border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="group relative flex items-start gap-2 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
               >
                 <Link
                   href={c.status === "draft" ? `/campaigns/${c.id}/build` : `/campaigns/${c.id}`}
@@ -105,11 +105,11 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
                 >
                 <div className="flex flex-wrap items-center gap-2">
                   <meta.Icon className={cn("size-4", meta.accent)} />
-                  <span className="font-medium group-hover:underline">{c.name}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", STATUS_BADGE[c.status])}>
+                  <span className="font-bold group-hover:underline">{c.name}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold", STATUS_BADGE[c.status])}>
                     {CAMPAIGN_STATUS_LABEL[c.status]}
                   </span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", meta.badge)}>{meta.label}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold", meta.badge)}>{meta.label}</span>
                   <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                     {c.status === "scheduled" && c.scheduledAt
                       ? `sends ${formatDateTime(c.scheduledAt)}`
@@ -135,7 +135,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
                         </span>
                       ) : null}
                       {revenueByCampaign?.[c.id] ? (
-                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
                           {formatCurrency(revenueByCampaign[c.id].revenue)} · {formatNumber(revenueByCampaign[c.id].orders)}{" "}
                           {revenueByCampaign[c.id].orders === 1 ? "order" : "orders"}
                         </span>

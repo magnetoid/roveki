@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { AreaChart } from "@/components/tremor/area-chart";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { chipClass } from "@/components/briefing/chips";
 
 export interface ErrorBreadcrumb {
   t: number;
@@ -182,19 +183,15 @@ export function ErrorLogPanel({
     }
   }
 
-  const chip = (active: boolean) =>
-    cn(
-      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-      active ? "border-primary/50 bg-primary/5 text-foreground" : "text-muted-foreground hover:bg-muted",
-    );
+  const chip = (active: boolean) => chipClass(active);
 
   return (
     <div className="space-y-4">
       {/* 30-day activity trend — distinct errors last seen per day. */}
       {trend.length > 1 ? (
-        <div className="rounded-lg border bg-card p-4">
+        <div className="rounded-xl border bg-card p-4">
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-xs font-medium">Errors active per day</span>
+            <span className="text-xs font-bold">Errors active per day</span>
             <span className="text-xs text-muted-foreground">last 30 days</span>
           </div>
           <AreaChart data={trend} height={120} color="var(--destructive)" />
@@ -257,7 +254,7 @@ export function ErrorLogPanel({
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+        <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
           {activeStatus || activeSource || activeLevel || activeQ
             ? "No errors match this filter."
             : "No errors logged — all quiet."}
@@ -271,25 +268,25 @@ export function ErrorLogPanel({
             return (
               <div
                 key={e.id}
-                className={cn("rounded-lg border bg-card p-3.5", e.status === "resolved" && "opacity-70")}
+                className={cn("rounded-xl border bg-card p-3.5", e.status === "resolved" && "opacity-70")}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", src.cls)}>
+                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", src.cls)}>
                     <src.Icon className="size-3" /> {src.label}
                   </span>
                   {e.level === "fatal" ? (
-                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-semibold text-red-700 dark:text-red-400">
+                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-400">
                       Fatal
                     </span>
                   ) : null}
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", st.cls)}>{st.label}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
                   {e.count > 1 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums">
                       ×{e.count}
                     </span>
                   ) : null}
                   {e.page ? (
-                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-11 text-muted-foreground">
                       {e.method ? `${e.method} ` : ""}
                       {e.page}
                     </span>
@@ -336,7 +333,7 @@ export function ErrorLogPanel({
                   onClick={() => setExpanded(isOpen ? null : e.id)}
                   className="mt-2 block w-full text-left"
                 >
-                  <p className={cn("break-words font-mono text-[13px] leading-relaxed", !isOpen && "line-clamp-2")}>
+                  <p className={cn("break-words font-mono text-13 leading-relaxed", !isOpen && "line-clamp-2")}>
                     {e.message}
                   </p>
                 </button>
@@ -368,16 +365,16 @@ export function ErrorLogPanel({
 
                     {e.breadcrumbs && e.breadcrumbs.length > 0 ? (
                       <div className="rounded-md border bg-muted/40 p-2">
-                        <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">
+                        <div className="mb-1.5 text-11 font-bold text-muted-foreground">
                           What led up to it — last {e.breadcrumbs.length} events
                         </div>
                         <ol className="space-y-1">
                           {e.breadcrumbs.map((c, i) => (
-                            <li key={i} className="flex items-baseline gap-2 font-mono text-[11px] leading-relaxed">
+                            <li key={i} className="flex items-baseline gap-2 font-mono text-11 leading-relaxed">
                               <span className="shrink-0 tabular-nums text-muted-foreground">{crumbTime(c.t)}</span>
                               <span
                                 className={cn(
-                                  "shrink-0 rounded px-1 py-px text-[10px] font-medium",
+                                  "shrink-0 rounded px-1 py-px text-10 font-bold",
                                   CRUMB_META[c.type] ?? "bg-muted text-muted-foreground",
                                 )}
                               >
@@ -391,16 +388,16 @@ export function ErrorLogPanel({
                     ) : null}
 
                     {e.stack ? (
-                      <pre className="max-h-72 overflow-auto rounded-md border bg-muted/40 p-2 text-[11px] leading-relaxed">
+                      <pre className="max-h-72 overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">
                         {e.stack}
                       </pre>
                     ) : null}
                     {e.meta && Object.keys(e.meta as object).length > 0 ? (
-                      <pre className="overflow-auto rounded-md border bg-muted/40 p-2 text-[11px] leading-relaxed">
+                      <pre className="overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">
                         {JSON.stringify(e.meta, null, 2)}
                       </pre>
                     ) : null}
-                    {e.userAgent ? <p className="text-[11px] text-muted-foreground">{e.userAgent}</p> : null}
+                    {e.userAgent ? <p className="text-11 text-muted-foreground">{e.userAgent}</p> : null}
                   </div>
                 ) : null}
               </div>

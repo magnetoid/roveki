@@ -98,7 +98,7 @@ export function CompaniesSettingsButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
         Page settings
@@ -108,7 +108,7 @@ export function CompaniesSettingsButton() {
       </button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
+          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <RiRefreshLine className="size-3.5" /> Reset
           </button>
@@ -128,18 +128,18 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
   const on = (k: string) => visible.has(k);
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
-      <table className="w-full text-sm">
-        <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <table className="w-full text-13">
+        <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
           <tr>
-            <th className="px-4 py-2 font-medium">Company</th>
-            {on("contacts") ? <th className="px-4 py-2 text-right font-medium">Contacts</th> : null}
-            {on("orders") ? <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Orders</th> : null}
-            {on("spent") ? <th className="px-4 py-2 text-right font-medium">Total spend</th> : null}
-            {on("lastOrder") ? <th className="hidden px-4 py-2 text-right font-medium md:table-cell">Last order</th> : null}
+            <th className="px-4 py-2">Company</th>
+            {on("contacts") ? <th className="px-4 py-2 text-right">Contacts</th> : null}
+            {on("orders") ? <th className="hidden px-4 py-2 text-right sm:table-cell">Orders</th> : null}
+            {on("spent") ? <th className="px-4 py-2 text-right">Total spend</th> : null}
+            {on("lastOrder") ? <th className="hidden px-4 py-2 text-right md:table-cell">Last order</th> : null}
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border/60">
           {rows.map((c) => (
             <tr key={c.name} className="transition-colors hover:bg-muted/40">
               <td className="px-4 py-2.5">
@@ -148,7 +148,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
                     <RiBuilding2Line className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{c.name}</span>
+                    <span className="block truncate font-bold">{c.name}</span>
                     {c.city || c.country ? (
                       <span className="block truncate text-xs text-muted-foreground">
                         {[c.city, c.country].filter(Boolean).join(", ")}
@@ -162,7 +162,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
                 <td className="hidden px-4 py-2.5 text-right tabular-nums sm:table-cell">{c.orders}</td>
               ) : null}
               {on("spent") ? (
-                <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+                <td className="px-4 py-2.5 text-right font-bold tabular-nums">
                   {formatCurrency(c.totalSpent, currency)}
                 </td>
               ) : null}

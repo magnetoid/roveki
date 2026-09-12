@@ -24,7 +24,7 @@ export default function CompanyError({ error, reset }: { error: Error & { digest
         <RiErrorWarningLine className="size-6" />
       </span>
       <div>
-        <h1 className="font-heading text-lg font-semibold">Couldn&apos;t load this company</h1>
+        <h1 className="font-heading text-14p5 font-black">Couldn&apos;t load this company</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Something went wrong rendering this page. Try again, or go back to all companies.
         </p>

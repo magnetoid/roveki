@@ -64,8 +64,8 @@ export function IntegrityCheck() {
           <span
             className={
               result.summary.failed === 0
-                ? "text-xs font-medium text-emerald-600 dark:text-emerald-400"
-                : "text-xs font-medium text-rose-600 dark:text-rose-400"
+                ? "text-xs font-bold text-emerald-600 dark:text-emerald-400"
+                : "text-xs font-bold text-rose-600 dark:text-rose-400"
             }
           >
             {result.summary.passed}/{result.summary.total} passed
@@ -86,9 +86,9 @@ export function IntegrityCheck() {
                 <RiErrorWarningLine className="mt-0.5 size-4 shrink-0 text-rose-600 dark:text-rose-400" />
               )}
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">{c.name}</span>
+                <span className="block font-bold">{c.name}</span>
                 {detailText(c.detail) ? (
-                  <span className="mt-0.5 block break-all font-mono text-[11px] text-muted-foreground">
+                  <span className="mt-0.5 block break-all font-mono text-11 text-muted-foreground">
                     {detailText(c.detail)}
                   </span>
                 ) : null}

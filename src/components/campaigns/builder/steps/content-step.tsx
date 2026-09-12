@@ -55,12 +55,12 @@ function MergeTokenChips({
           type="button"
           onClick={() => onInsert(t)}
           title={`Insert ${t}`}
-          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-[11.5px] font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11p5 font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           {t}
         </button>
       ))}
-      <span className="self-center text-[11.5px] leading-[1.4] text-muted-foreground">{caption}</span>
+      <span className="self-center text-11p5 leading-[1.4] text-muted-foreground">{caption}</span>
     </div>
   );
 }
@@ -173,7 +173,7 @@ export function ContentStep({
                 onChange={setBody}
                 minHeight="210px"
                 placeholder="Hi {first_name}, …"
-                className="rounded-[10px] [&_.rich-content]:px-4 [&_.rich-content]:py-[18px] [&_.rich-content]:text-[13px] [&_.rich-content]:leading-[1.7]"
+                className="rounded-[10px] [&_.rich-content]:px-4 [&_.rich-content]:py-[18px] [&_.rich-content]:text-13 [&_.rich-content]:leading-[1.7]"
                 onReady={(h) => {
                   rich.current = h;
                 }}
@@ -201,9 +201,9 @@ export function ContentStep({
             rows={9}
             maxLength={SMS_MAX_LEN}
             placeholder={`Hi {first_name}, …`}
-            className="w-full resize-y rounded-[10px] border bg-background px-4 py-[18px] text-[13px] leading-[1.7] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full resize-y rounded-[10px] border bg-background px-4 py-[18px] text-13 leading-[1.7] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <div className="flex justify-end text-[11.5px] text-muted-foreground">
+          <div className="flex justify-end text-11p5 text-muted-foreground">
             <span className={cn("tabular-nums", body.length > SMS_MAX_LEN ? "text-delta-down" : "")}>
               {body.length}/{SMS_MAX_LEN}
             </span>

@@ -136,7 +136,7 @@ export function QuickEditContactModal({
         <div className="rounded-lg border bg-muted/20 p-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">First name</label>
+              <label className="text-xs font-bold text-muted-foreground">First name</label>
               {initial.nameEditable ? (
                 <input value={form.firstName} onChange={(e) => field("firstName", e.target.value)} className={inputCls} placeholder="e.g. Sarah" />
               ) : (
@@ -144,7 +144,7 @@ export function QuickEditContactModal({
               )}
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Last name</label>
+              <label className="text-xs font-bold text-muted-foreground">Last name</label>
               {initial.nameEditable ? (
                 <input value={form.lastName} onChange={(e) => field("lastName", e.target.value)} className={inputCls} placeholder="e.g. Doyle" />
               ) : (
@@ -153,7 +153,7 @@ export function QuickEditContactModal({
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            {form.email ? <span className="font-medium">{form.email}</span> : null}
+            {form.email ? <span className="font-bold">{form.email}</span> : null}
             {form.email ? " · " : ""}
             {initial.nameEditable
               ? "Email stays read-only — it's this contact's identity across the CRM."
@@ -163,23 +163,23 @@ export function QuickEditContactModal({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Company / clinic</label>
+            <label className="text-xs font-bold text-muted-foreground">Company / clinic</label>
             <input value={form.company} onChange={(e) => field("company", e.target.value)} className={inputCls} placeholder="e.g. Bonnie Aesthetics" />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Phone</label>
+            <label className="text-xs font-bold text-muted-foreground">Phone</label>
             <input value={form.phone} onChange={(e) => field("phone", e.target.value)} className={inputCls} placeholder="+44 …" />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">WhatsApp</label>
+            <label className="text-xs font-bold text-muted-foreground">WhatsApp</label>
             <input value={form.whatsapp} onChange={(e) => field("whatsapp", e.target.value)} className={inputCls} placeholder="+44 …" />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Agreed pricing</label>
+            <label className="text-xs font-bold text-muted-foreground">Agreed pricing</label>
             <input value={form.agreedPricing} onChange={(e) => field("agreedPricing", e.target.value)} className={inputCls} placeholder="e.g. 10% off list" />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Customer type</label>
+            <label className="text-xs font-bold text-muted-foreground">Customer type</label>
             <select value={form.customerType} onChange={(e) => field("customerType", e.target.value)} className={inputCls + " capitalize"}>
               <option value="">—</option>
               {Array.from(
@@ -190,7 +190,7 @@ export function QuickEditContactModal({
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Account status</label>
+            <label className="text-xs font-bold text-muted-foreground">Account status</label>
             <select value={form.accountStatusOverride} onChange={(e) => field("accountStatusOverride", e.target.value)} className={inputCls}>
               <option value="">Auto (computed)</option>
               {ACCOUNT_STATUSES.map((s) => (
@@ -199,7 +199,7 @@ export function QuickEditContactModal({
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Pipeline stage</label>
+            <label className="text-xs font-bold text-muted-foreground">Pipeline stage</label>
             <select value={form.pipelineStage} onChange={(e) => field("pipelineStage", e.target.value)} className={inputCls}>
               <option value="">No stage</option>
               {DEAL_STAGES.map((s) => (
@@ -210,7 +210,7 @@ export function QuickEditContactModal({
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Add a note (optional)</label>
+          <label className="text-xs font-bold text-muted-foreground">Add a note (optional)</label>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}

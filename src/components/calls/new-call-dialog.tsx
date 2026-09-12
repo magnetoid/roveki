@@ -122,7 +122,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
 
         <ModalBody className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Customer (optional)</label>
+            <label className="text-xs font-bold text-muted-foreground">Customer (optional)</label>
             {selected ? (
               <div className="mt-1">
                 <span className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 pl-2.5 pr-1 text-xs animate-fade">
@@ -156,7 +156,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
                         onClick={() => pick(r)}
                         className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
                       >
-                        <div className="font-medium">{r.name}</div>
+                        <div className="font-bold">{r.name}</div>
                         <div className="text-xs text-muted-foreground">
                           {[r.email, r.phone].filter(Boolean).join(" · ") || "no phone on file"}
                         </div>
@@ -169,7 +169,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
           </div>
 
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Client number *</label>
+            <label className="text-xs font-bold text-muted-foreground">Client number *</label>
             <input
               value={clientNumber}
               onChange={(e) => setClientNumber(e.target.value)}
@@ -181,7 +181,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
           </div>
 
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Your phone *</label>
+            <label className="text-xs font-bold text-muted-foreground">Your phone *</label>
             <input
               value={operatorNumber}
               onChange={(e) => setOperatorNumber(e.target.value)}

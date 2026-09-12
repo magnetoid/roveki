@@ -116,12 +116,12 @@ export function ProductPicker({
                     // eslint-disable-next-line @next/next/no-img-element -- external store CDN, fixed 40px thumb
                     <img src={p.imageUrl} alt="" className="size-10 shrink-0 rounded-md border object-cover" />
                   ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-[10px] text-muted-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-10 text-muted-foreground">
                       No img
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{p.name}</span>
+                    <span className="block truncate font-bold">{p.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {p.sku ? `${p.sku} · ` : ""}
                       {p.price ?? "—"}

@@ -13,7 +13,7 @@ export default function HelpNotFound() {
         <RiBookOpenLine className="size-6" />
       </span>
       <div>
-        <h1 className="font-heading text-lg font-semibold">We couldn&apos;t find that guide</h1>
+        <h1 className="font-heading text-14p5 font-black">We couldn&apos;t find that guide</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been renamed or moved. Everything we have is listed on the main help page.
         </p>

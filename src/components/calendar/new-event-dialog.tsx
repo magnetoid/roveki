@@ -130,7 +130,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
             >
             <ModalBody className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Title *</label>
+                <label className="text-xs font-bold text-muted-foreground">Title *</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -142,7 +142,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Type</label>
+                  <label className="text-xs font-bold text-muted-foreground">Type</label>
                   <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputCls + " mt-1"}>
                     {EVENT_KINDS.map((k) => (
                       <option key={k.value} value={k.value}>
@@ -152,17 +152,17 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Date *</label>
+                  <label className="text-xs font-bold text-muted-foreground">Date *</label>
                   <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Time *</label>
+                  <label className="text-xs font-bold text-muted-foreground">Time *</label>
                   <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputCls + " mt-1"} />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Duration</label>
+                <label className="text-xs font-bold text-muted-foreground">Duration</label>
                 <select value={duration} onChange={(e) => setDuration(e.target.value)} className={inputCls + " mt-1"}>
                   {DURATIONS.map((d) => (
                     <option key={d.value} value={d.value}>
@@ -173,7 +173,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Customer email / key</label>
+                <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
                 <input
                   value={customerKey}
                   onChange={(e) => setCustomerKey(e.target.value)}
@@ -183,7 +183,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Location</label>
+                <label className="text-xs font-bold text-muted-foreground">Location</label>
                 <input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -193,7 +193,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Notes</label>
+                <label className="text-xs font-bold text-muted-foreground">Notes</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -204,7 +204,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Calendar</label>
+                <label className="text-xs font-bold text-muted-foreground">Calendar</label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {([
                     { v: "shared", Icon: RiTeamLine, label: "Company", hint: "On the company calendar — the whole team sees it" },
@@ -221,8 +221,8 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                     >
                       <Icon className={cn("mt-0.5 size-4 shrink-0", visibility === v ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium">{label}</span>
-                        <span className="block text-[11px] text-muted-foreground">{hint}</span>
+                        <span className="block text-sm font-bold">{label}</span>
+                        <span className="block text-11 text-muted-foreground">{hint}</span>
                       </span>
                     </button>
                   ))}

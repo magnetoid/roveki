@@ -89,10 +89,10 @@ export default async function AdminCachePage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Entries held</CardTitle>
+            <CardTitle className="text-sm font-bold text-muted-foreground">Entries held</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{inventory.total}</p>
+            <p className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{inventory.total}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {inventory.perInstance ? "on the copy that served this page" : "across the whole app"}
             </p>
@@ -100,10 +100,10 @@ export default async function AdminCachePage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Served from cache</CardTitle>
+            <CardTitle className="text-sm font-bold text-muted-foreground">Served from cache</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{pct(counters.hits, counters.misses)}</p>
+            <p className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{pct(counters.hits, counters.misses)}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {counters.hits + counters.misses} reads in the last {since(counters.since)}
             </p>
@@ -111,10 +111,10 @@ export default async function AdminCachePage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Recomputed</CardTitle>
+            <CardTitle className="text-sm font-bold text-muted-foreground">Recomputed</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{counters.misses}</p>
+            <p className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{counters.misses}</p>
             <p className="mt-1 text-xs text-muted-foreground">queries that had to run in full</p>
           </CardContent>
         </Card>
@@ -137,7 +137,7 @@ export default async function AdminCachePage() {
             return (
               <div key={ns} className="flex flex-wrap items-start justify-between gap-3 border-b pb-3 last:border-0 last:pb-0">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{info.label}</p>
+                  <p className="text-sm font-bold">{info.label}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{info.detail}</p>
                 </div>
                 <div className="flex items-center gap-3">

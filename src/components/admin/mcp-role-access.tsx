@@ -49,26 +49,26 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-heading text-lg font-semibold tracking-tight">MCP server access</h2>
+        <h2 className="font-heading text-14p5 font-black">MCP server access</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Which user levels may connect their own AI client (Claude, etc.) to this workspace with a personal MCP key.
           The workspace-wide MCP key (Settings → API) always has full access and is unaffected. Read-only mode is set in
           Settings → Account.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full text-13">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 font-medium">User type</th>
-              <th className="px-4 py-2.5 text-right font-medium">May use MCP</th>
+              <th className="px-4 py-2.5">User type</th>
+              <th className="px-4 py-2.5 text-right">May use MCP</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/60">
             {ROLES.map((r) => (
               <tr key={r} className="hover:bg-muted/20">
                 <td className="px-4 py-3">
-                  <div className="font-medium">{ROLE_META[r].label}</div>
+                  <div className="font-bold">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{ROLE_META[r].description}</div>
                 </td>
                 <td className="px-4 py-3 text-right">

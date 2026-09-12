@@ -166,7 +166,7 @@ export function ChatPlayground({
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3">
         {!active ? (
           <Button onClick={start} disabled={starting}>
             {starting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiChat1Line className="size-4" />}
@@ -174,7 +174,7 @@ export function ChatPlayground({
           </Button>
         ) : (
           <>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
               <span className="size-1.5 rounded-full bg-emerald-500" /> Session #{sessionId} live
             </span>
             <Button variant="outline" size="sm" onClick={reset}>
@@ -198,8 +198,8 @@ export function ChatPlayground({
         <div className="flex h-[28rem] flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
           <div className="flex items-center gap-2 px-4 py-2.5 text-white" style={{ backgroundColor: accent }}>
             <RiChat1Line className="size-4" />
-            <span className="text-sm font-semibold">{greeting}</span>
-            <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium">Visitor</span>
+            <span className="text-sm font-bold">{greeting}</span>
+            <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-10 font-bold">Visitor</span>
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-muted/20 p-3">
             {!active ? (
@@ -244,8 +244,8 @@ export function ChatPlayground({
         <div className="flex h-[28rem] flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
           <div className="flex items-center gap-2 border-b px-4 py-2.5">
             <RiCustomerService2Line className="size-4 text-muted-foreground" />
-            <span className="text-sm font-semibold">In the CRM</span>
-            <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <span className="text-sm font-bold">In the CRM</span>
+            <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-10 font-bold text-muted-foreground">
               You (staff)
             </span>
           </div>
@@ -270,7 +270,7 @@ export function ChatPlayground({
                     >
                       <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     </div>
-                    <div className={cn("mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground", m.direction === "out" ? "justify-end" : "justify-start")}>
+                    <div className={cn("mt-0.5 flex items-center gap-1 text-10 text-muted-foreground", m.direction === "out" ? "justify-end" : "justify-start")}>
                       {m.direction === "out" ? <RiCustomerService2Line className="size-2.5" /> : <RiUser3Line className="size-2.5" />}
                       {m.direction === "out" ? "Staff reply" : "Visitor"}
                     </div>

@@ -103,17 +103,17 @@ function statusCell(job: JobHealth) {
         {s.label}
       </Chip>
       {job.consecutiveFailures > 0 ? (
-        <span className={cn("text-[11px] font-bold tabular-nums", TONE_TEXT.risk)}>
+        <span className={cn("text-11 font-bold tabular-nums", TONE_TEXT.risk)}>
           {job.consecutiveFailures} failure{job.consecutiveFailures === 1 ? "" : "s"} in a row
         </span>
       ) : null}
       {job.overdue ? (
-        <span className="text-[11px] tabular-nums">
+        <span className="text-11 tabular-nums">
           {humanAge(job.staleSeconds)} since {job.lastSuccessAt ? "its last success" : "it was registered"}
         </span>
       ) : null}
       {job.lastError ? (
-        <span className="max-w-[190px] truncate text-[10.5px]" title={job.lastError}>
+        <span className="max-w-[190px] truncate text-10p5" title={job.lastError}>
           {job.lastError}
         </span>
       ) : null}
@@ -225,7 +225,7 @@ export default async function HealthPage() {
                   {formatNumber(data.backlog)}{" "}
                   <span
                     className={cn(
-                      "text-[11.5px] font-bold",
+                      "text-11p5 font-bold",
                       data.backlogDeadLettered > 0 ? TONE_TEXT.risk : "text-muted-foreground",
                     )}
                   >
@@ -243,7 +243,7 @@ export default async function HealthPage() {
             key: "locks",
             label: "Locks held",
             value: data.locks.length ? (
-              <span className="text-[13px] leading-[1.3]">{data.locks.map((l) => l.key).join(", ")}</span>
+              <span className="text-13 leading-[1.3]">{data.locks.map((l) => l.key).join(", ")}</span>
             ) : (
               "None"
             ),
@@ -275,19 +275,19 @@ export default async function HealthPage() {
             key: job.path,
             cells: [
               <div key="job">
-                <div className="font-mono text-[11.5px] font-normal text-foreground">{job.path}</div>
-                <div className="mt-[2px] text-[11.5px] font-normal leading-[1.4] text-muted-foreground">{job.what}</div>
-                <div className="mt-[2px] text-[11px] font-normal leading-[1.4] text-muted-foreground">
+                <div className="font-mono text-11p5 font-normal text-foreground">{job.path}</div>
+                <div className="mt-[2px] text-11p5 font-normal leading-[1.4] text-muted-foreground">{job.what}</div>
+                <div className="mt-[2px] text-11 font-normal leading-[1.4] text-muted-foreground">
                   Stops: {listPhrase(job.affects)}
                 </div>
               </div>,
-              <span key="schedule" className="font-mono text-[11px] whitespace-nowrap">
+              <span key="schedule" className="font-mono text-11 whitespace-nowrap">
                 {job.schedule}
               </span>,
               <span key="last" className="whitespace-nowrap">
                 {job.lastSuccessAt ? formatRelative(job.lastSuccessAt) : <span className="opacity-70">never</span>}
                 {job.lastDurationMs != null ? (
-                  <span className="ml-1 text-[11px] tabular-nums opacity-70">
+                  <span className="ml-1 text-11 tabular-nums opacity-70">
                     ({Math.round(job.lastDurationMs / 100) / 10}s)
                   </span>
                 ) : null}
@@ -299,7 +299,7 @@ export default async function HealthPage() {
 
         {/* Full-bleed footer band: the rule this table is judged by on the left,
             the two places a failure is followed up on the right. */}
-        <div className="-mx-4 -mb-4 mt-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 rounded-b-[10px] border-t bg-muted/30 px-4 py-2.5 text-[11.5px] leading-[1.5] text-muted-foreground">
+        <div className="-mx-4 -mb-4 mt-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 rounded-b-[10px] border-t bg-muted/30 px-4 py-2.5 text-11p5 leading-[1.5] text-muted-foreground">
           <span className="min-w-0">
             A job that has never succeeded ages into red rather than being excused. Admins also get a bell notification
             and a line in the daily digest, so nothing here has to be watched.

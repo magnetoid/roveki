@@ -116,7 +116,7 @@ export function CopilotPane({
             onClick={onCollapse}
             title={`Collapse ${kaishaName}`}
             aria-label={`Collapse ${kaishaName}`}
-            className="ml-auto inline-flex items-center gap-0.5 rounded p-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="ml-auto inline-flex items-center gap-0.5 rounded p-0.5 text-11 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             collapse <RiArrowRightSLine className="size-4" />
           </button>
@@ -125,7 +125,7 @@ export function CopilotPane({
 
       <RailCard eyebrow="Thread summary">
         {!canRun ? (
-          <p className="text-[12px] leading-[1.6] text-muted-foreground">Open a conversation to analyse it.</p>
+          <p className="text-xs leading-[1.6] text-muted-foreground">Open a conversation to analyse it.</p>
         ) : (
           <div className="flex flex-col gap-2.5">
             {insight ? (
@@ -134,25 +134,25 @@ export function CopilotPane({
                     computes both, and unrendered model output is just cost. */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {sent ? (
-                    <Chip tone={sent.tone} dot className="px-1.5 py-0 text-[10.5px]" why="How the customer sounds in this thread">
+                    <Chip tone={sent.tone} dot className="px-1.5 py-0 text-10p5" why="How the customer sounds in this thread">
                       {sent.label}
                     </Chip>
                   ) : null}
-                  <Chip className="px-1.5 py-0 text-[10.5px]" why="The channel this reply is best sent on">
+                  <Chip className="px-1.5 py-0 text-10p5" why="The channel this reply is best sent on">
                     Reply by {chan(insight.suggestedChannel).label}
                   </Chip>
                 </div>
                 {insight.summary ? (
-                  <p className="text-[12px] leading-[1.6] text-foreground">{insight.summary}</p>
+                  <p className="text-xs leading-[1.6] text-foreground">{insight.summary}</p>
                 ) : null}
                 {insight.nextAction ? (
-                  <p className="text-[12px] leading-[1.6] text-muted-foreground">
+                  <p className="text-xs leading-[1.6] text-muted-foreground">
                     <span className="font-bold text-foreground">Next best action.</span> {insight.nextAction}
                   </p>
                 ) : null}
               </>
             ) : !aiConfigured ? (
-              <p className="rounded-[7px] border border-dashed p-2.5 text-[11.5px] leading-[1.55] text-muted-foreground">
+              <p className="rounded-[7px] border border-dashed p-2.5 text-11p5 leading-[1.55] text-muted-foreground">
                 Turn on AI in <span className="font-bold text-foreground">Settings → AI APIs</span> to get a summary and
                 a drafted reply. The account facts below are computed from your order history either way.
               </p>
@@ -160,11 +160,11 @@ export function CopilotPane({
 
             {/* Separate sentence, separate provenance: this one is arithmetic. */}
             {standing ? (
-              <p className="text-[12px] leading-[1.6] text-muted-foreground">{standing}</p>
+              <p className="text-xs leading-[1.6] text-muted-foreground">{standing}</p>
             ) : null}
 
             {insight ? (
-              <p className="text-[10.5px] text-muted-foreground">AI can be wrong — always read before you send.</p>
+              <p className="text-10p5 text-muted-foreground">AI can be wrong — always read before you send.</p>
             ) : null}
           </div>
         )}
@@ -182,7 +182,7 @@ export function CopilotPane({
         >
           {!insight ? (
             <div className="flex flex-col gap-2">
-              <p className="text-[12px] leading-[1.55] text-muted-foreground">
+              <p className="text-xs leading-[1.55] text-muted-foreground">
                 Read the thread and draft a reply grounded in this account&apos;s order history.
               </p>
               <Button size="sm" className="w-full" onClick={run} disabled={loading}>
@@ -192,7 +192,7 @@ export function CopilotPane({
             </div>
           ) : insight.draftReply ? (
             <div className="flex flex-col gap-2.5">
-              <p className="whitespace-pre-wrap text-[12px] leading-[1.6] text-foreground">
+              <p className="whitespace-pre-wrap text-xs leading-[1.6] text-foreground">
                 &ldquo;{insight.draftReply}&rdquo;
               </p>
               <div className="flex gap-1.5">
@@ -213,7 +213,7 @@ export function CopilotPane({
               </div>
             </div>
           ) : (
-            <p className="text-[12px] leading-[1.55] text-muted-foreground">
+            <p className="text-xs leading-[1.55] text-muted-foreground">
               Nothing to draft from this thread yet.
             </p>
           )}
@@ -224,7 +224,7 @@ export function CopilotPane({
         <ContextRail context={context} currency={currency} canSeeDrafts={canSeeDrafts} />
       ) : (
         <RailCard eyebrow="Context">
-          <p className="text-[12px] leading-[1.6] text-muted-foreground">
+          <p className="text-xs leading-[1.6] text-muted-foreground">
             Not linked to a contact yet — no order history to ground a reply in.
           </p>
         </RailCard>

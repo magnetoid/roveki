@@ -6,7 +6,7 @@ export function PluginDisabled({ title, name }: { title: string; name: string })
   return (
     <div>
       <PageHeader title={title} />
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         The <strong>{name}</strong> plugin is turned off. Enable it in{" "}
         <Link href="/admin/plugins" className="text-primary hover:underline">
           Super Admin → Plugins

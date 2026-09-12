@@ -607,7 +607,7 @@ export function DraftEditor({
         <div className="rounded-lg border bg-muted/40 px-4 py-3">
           {account ? (
             <>
-              <div className="font-heading text-2xl font-semibold leading-tight tracking-tight">
+              <div className="font-heading text-19 font-black tracking-[-0.02em] leading-tight tracking-tight">
                 {account.name ?? "Existing customer"}
               </div>
               <div className="mt-1 text-sm text-muted-foreground">
@@ -653,7 +653,7 @@ export function DraftEditor({
           </div>
 
           <div className="border-t pt-3">
-            <div className="text-xs font-medium">Name &amp; delivery address (optional)</div>
+            <div className="text-xs font-bold">Name &amp; delivery address (optional)</div>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Carried onto the order, so it&apos;s complete in your store and tax is worked out against the customer
               rather than your shop&apos;s own address.
@@ -815,7 +815,7 @@ export function DraftEditor({
                       <span className="tabular-nums">{formatCurrency(price.tax, price.currency || currency)}</span>
                     </div>
                   ) : null}
-                  <div className="flex justify-between border-t pt-2 text-base font-semibold">
+                  <div className="flex justify-between border-t pt-2 text-base font-bold">
                     <span>Total</span>
                     <span className="tabular-nums">{formatCurrency(price.total, price.currency || currency)}</span>
                   </div>
@@ -843,7 +843,7 @@ export function DraftEditor({
                 </>
               ) : (
                 <>
-                  <div className="flex justify-between border-t pt-2 text-base font-semibold">
+                  <div className="flex justify-between border-t pt-2 text-base font-bold">
                     <span>Estimated total</span>
                     <span className="tabular-nums">{formatCurrency(total, currency)}</span>
                   </div>
@@ -945,7 +945,7 @@ export function DraftEditor({
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={cn("font-medium", adviceStale && "text-muted-foreground line-through")}>
+                <span className={cn("font-bold", adviceStale && "text-muted-foreground line-through")}>
                   {advice.uncertain
                     ? "Your rules don't settle this one"
                     : `${advice.label} — ${formatCurrency(advice.amount ?? 0, currency)}`}
@@ -973,7 +973,7 @@ export function DraftEditor({
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{advice.reasoning}</p>
               {adviceStale ? (
-                <p className="mt-1 text-xs font-medium text-amber-600">
+                <p className="mt-1 text-xs font-bold text-amber-600">
                   The order changed after this was worked out — ask again.
                 </p>
               ) : !advice.uncertain ? (
@@ -984,7 +984,7 @@ export function DraftEditor({
             </div>
           ) : null}
           <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+            <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
               Delivery
               <select
                 className="h-9 min-w-56 rounded-md border border-input bg-background px-2 text-sm text-foreground"
@@ -1050,11 +1050,11 @@ export function DraftEditor({
             </label>
             {shippingLabel.trim() ? (
               <>
-                <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
                   Shown to customer as
                   <Input className="w-48" value={shippingLabel} onChange={(e) => setShippingLabel(e.target.value)} />
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
                   Cost
                   <Input
                     type="number"

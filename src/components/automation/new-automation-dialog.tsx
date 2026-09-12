@@ -126,15 +126,15 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
             </p>
             <div className="grid max-h-[46vh] gap-3 overflow-y-auto sm:grid-cols-2">
               {AUTOMATION_RECIPES.map((r) => (
-                <div key={r.id} className="flex flex-col rounded-lg border bg-card p-3">
+                <div key={r.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
                     <RiRouteLine className="size-4 text-muted-foreground" />
-                    <span className="font-medium">{r.name}</span>
-                    <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{r.category}</span>
+                    <span className="font-bold">{r.name}</span>
+                    <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-11 text-muted-foreground">{r.category}</span>
                   </div>
                   <p className="mt-1 flex-1 text-xs text-muted-foreground">{r.description}</p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-11 text-muted-foreground">
                       {triggerSummary(r.trigger)} · {r.steps.length} step{r.steps.length === 1 ? "" : "s"}
                     </span>
                     <Button size="sm" variant="outline" onClick={() => createFromRecipe(r.id)} disabled={busy !== null}>
@@ -149,7 +149,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
 
         {mode === "ai" ? (
           <div className="space-y-3">
-            <label htmlFor="new-automation-ai" className="text-xs font-medium text-muted-foreground">
+            <label htmlFor="new-automation-ai" className="text-xs font-bold text-muted-foreground">
               What should this automation do?
             </label>
             <textarea

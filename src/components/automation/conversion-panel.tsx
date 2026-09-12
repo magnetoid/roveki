@@ -18,10 +18,10 @@ const EMPTY_EXIT: SegmentCriteria = { match: "all", conditions: [{ field: "hasTa
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-lg border bg-card px-3 py-2">
-      <div className="text-lg font-semibold tabular-nums">{value}</div>
+    <div className="rounded-xl border bg-card px-3 py-2">
+      <div className="text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      {hint ? <div className="text-[10px] text-muted-foreground">{hint}</div> : null}
+      {hint ? <div className="text-10 text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
@@ -132,9 +132,9 @@ export function ConversionPanel({
       </div>
 
       {/* Goal editor */}
-      <div className="rounded-lg border bg-card p-4">
+      <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-medium">
+          <div className="flex items-center gap-2 text-sm font-bold">
             <RiTargetLine className="size-4 text-muted-foreground" /> Conversion goal
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
@@ -170,9 +170,9 @@ export function ConversionPanel({
       </div>
 
       {/* Guardrails: exit rule (suppression) + frequency-cap exemption */}
-      <div className="rounded-lg border bg-card p-4">
+      <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-medium">
+          <div className="flex items-center gap-2 text-sm font-bold">
             <RiShieldCheckLine className="size-4 text-muted-foreground" /> Exit rule
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
@@ -208,7 +208,7 @@ export function ConversionPanel({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
           <div>
-            <div className="text-sm font-medium">Ignore frequency cap</div>
+            <div className="text-sm font-bold">Ignore frequency cap</div>
             <p className="text-xs text-muted-foreground">
               Let this automation send even when a contact has hit the project-wide message cap — for transactional flows
               that must always deliver.

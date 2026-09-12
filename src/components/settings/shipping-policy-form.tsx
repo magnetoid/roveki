@@ -72,7 +72,7 @@ export function ShippingPolicyForm({ initial, max }: { initial: string; max: num
             Start from an example
           </Button>
         ) : null}
-        <span className={cn("text-xs tabular-nums", over ? "font-medium text-rose-600" : "text-muted-foreground")}>
+        <span className={cn("text-xs tabular-nums", over ? "font-bold text-rose-600" : "text-muted-foreground")}>
           {policy.length.toLocaleString()} / {max.toLocaleString()}
         </span>
         {over ? (

@@ -12,7 +12,7 @@ export default async function PluginsPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Super Admin is restricted to admin users.
       </div>
     );
@@ -29,23 +29,23 @@ export default async function PluginsPage() {
 
       <div className="space-y-3">
         {plugins.map((p) => (
-          <div key={p.id} className="flex items-start gap-4 rounded-lg border bg-card p-4">
+          <div key={p.id} className="flex items-start gap-4 rounded-xl border bg-card p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
               <RiPlugLine className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{p.name}</span>
-                <Badge variant="outline" className="text-[10px]">{p.category}</Badge>
+                <span className="font-bold">{p.name}</span>
+                <Badge variant="outline" className="text-10">{p.category}</Badge>
                 {p.enabled ? (
-                  <Badge variant="outline" className="border-emerald-500 text-[10px] text-emerald-600">on</Badge>
+                  <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
                 ) : (
-                  <Badge variant="outline" className="text-[10px]">off</Badge>
+                  <Badge variant="outline" className="text-10">off</Badge>
                 )}
                 {p.configured ? (
-                  <Badge variant="outline" className="text-[10px]">{p.detail ?? "configured"}</Badge>
+                  <Badge variant="outline" className="text-10">{p.detail ?? "configured"}</Badge>
                 ) : (
-                  <Badge variant="outline" className="border-amber-500 text-[10px] text-amber-600">not configured</Badge>
+                  <Badge variant="outline" className="border-amber-500 text-10 text-amber-600">not configured</Badge>
                 )}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>

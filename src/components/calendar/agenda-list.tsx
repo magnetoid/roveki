@@ -34,7 +34,7 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
     <div className="space-y-4">
       {groups.map((g) => (
         <div key={g.day}>
-          <div className={cn("mb-1.5 text-sm font-semibold", today && isSameDay(g.date, today) && "text-primary")}>
+          <div className={cn("mb-1.5 text-sm font-bold", today && isSameDay(g.date, today) && "text-primary")}>
             {g.day}
             {today && isSameDay(g.date, today) ? " · Today" : ""}
           </div>
@@ -80,7 +80,7 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
                   ) : e.customerName ? (
                     <span className="shrink-0 text-xs text-muted-foreground">{e.customerName}</span>
                   ) : null}
-                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-[11px]", meta.chip)}>
+                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-11", meta.chip)}>
                     {isRealEvent && e.eventKind ? capitalize(e.eventKind) : meta.label}
                   </span>
                 </div>

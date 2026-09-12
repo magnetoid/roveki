@@ -126,7 +126,7 @@ export function ThreadComposer({
       {sourceChannel && !OUTBOUND_CHANNELS.includes(sourceChannel as (typeof OUTBOUND_CHANNELS)[number]) ? (
         <div
           className={cn(
-            "mb-2 flex items-start gap-1.5 rounded-[7px] border px-2 py-1.5 text-[11px] leading-snug",
+            "mb-2 flex items-start gap-1.5 rounded-[7px] border px-2 py-1.5 text-11 leading-snug",
             TONE_TINT.warn,
             TONE_TEXT.warn,
           )}
@@ -187,7 +187,7 @@ export function ThreadComposer({
       )}
 
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-11 text-muted-foreground">
           {chan(channel).label}
           {customerKey ? "" : " · ad-hoc recipient"} · ⌘⏎ to send
         </span>

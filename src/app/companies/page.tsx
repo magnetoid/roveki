@@ -59,7 +59,7 @@ export default async function CompaniesPage({
       </div>
 
       {companies.length === 0 ? (
-        <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
           {q ? (
             "No companies match that search."
           ) : (

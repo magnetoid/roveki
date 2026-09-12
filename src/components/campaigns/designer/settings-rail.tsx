@@ -65,7 +65,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "rounded px-2 py-1 text-xs transition-colors disabled:opacity-50",
-            o.value === value ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+            o.value === value ? "bg-muted font-bold text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {o.label}
@@ -95,10 +95,10 @@ export function SettingRow({
   return (
     <div className="border-b py-[7px] last:border-b-0 last:pb-0 first:pt-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="shrink-0 text-[12px] text-muted-foreground">{label}</span>
-        <span className="min-w-0 text-right text-[12px] font-bold text-foreground">{children}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
+        <span className="min-w-0 text-right text-xs font-bold text-foreground">{children}</span>
       </div>
-      {hint ? <p className="mt-[3px] text-[11.5px] leading-[1.45] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-[3px] text-11p5 leading-[1.45] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -159,7 +159,7 @@ export function SettingsRail({
     <div className="flex flex-col gap-3 p-3">
       <RailCard eyebrow={eyebrow}>
         {!selected ? (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">{NOTHING_SELECTED_CAPTION}</p>
+          <p className="text-xs leading-[1.5] text-muted-foreground">{NOTHING_SELECTED_CAPTION}</p>
         ) : selected.kind === "products" ? (
           <>
             <div className="flex flex-col">
@@ -170,7 +170,7 @@ export function SettingsRail({
                 <button
                   type="button"
                   onClick={onChooseProducts}
-                  className="rounded-[6px] border px-2 py-[3px] text-[11.5px] font-bold transition-colors hover:bg-accent"
+                  className="rounded-[6px] border px-2 py-[3px] text-11p5 font-bold transition-colors hover:bg-accent"
                 >
                   Specific products — change…
                 </button>
@@ -200,15 +200,15 @@ export function SettingsRail({
                 Product page
               </SettingRow>
             </div>
-            <p className="mt-2.5 text-[11.5px] leading-[1.45] text-muted-foreground">{PRODUCT_SNAPSHOT_CAPTION}</p>
+            <p className="mt-2.5 text-11p5 leading-[1.45] text-muted-foreground">{PRODUCT_SNAPSHOT_CAPTION}</p>
           </>
         ) : selected.kind === "footer" ? (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">
+          <p className="text-xs leading-[1.5] text-muted-foreground">
             Type your sender name and postal address straight into the block. The unsubscribe link is added at send
             time, so the footer does not carry one.
           </p>
         ) : (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">
+          <p className="text-xs leading-[1.5] text-muted-foreground">
             Edit it on the canvas; Style and Settings below change how it looks and behaves.
           </p>
         )}
@@ -224,7 +224,7 @@ export function SettingsRail({
                   style={{ backgroundColor: brand.color }}
                   aria-hidden
                 />
-                <span className="font-mono text-[11.5px]">{brand.color}</span>
+                <span className="font-mono text-11p5">{brand.color}</span>
               </span>
             ) : (
               <span className="text-muted-foreground">Not set</span>
@@ -237,7 +237,7 @@ export function SettingsRail({
             <span className="tabular-nums">{width}</span>
           </SettingRow>
         </div>
-        <p className="mt-2.5 text-[11.5px] leading-[1.45] text-muted-foreground">
+        <p className="mt-2.5 text-11p5 leading-[1.45] text-muted-foreground">
           {BRAND_ACCENT_CAPTION}{" "}
           <Link href="/settings/brand" className="font-bold text-foreground hover:underline">
             Change in Settings → Brand

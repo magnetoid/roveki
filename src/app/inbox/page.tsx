@@ -57,19 +57,19 @@ async function UnknownSenderThread({
       </div>
 
       {msgs.length === 0 ? (
-        <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">No messages from this sender.</div>
+        <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No messages from this sender.</div>
       ) : (
-        <div className="divide-y rounded-lg border bg-card">
+        <div className="divide-y rounded-xl border bg-card">
           {msgs.map((m) => (
             <div key={m.id} className="px-4 py-3">
               <div className="mb-1 flex items-baseline gap-2 text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">
+                <span className="font-bold text-foreground">
                   {m.direction === "in" ? (m.fromAddr ?? "").trim() || displayName : "You"}
                 </span>
                 <span>{formatRelative(m.createdAt)}</span>
                 {m.status === "failed" ? <span className="text-destructive">failed</span> : null}
               </div>
-              {m.subject ? <div className="text-sm font-medium">{m.subject}</div> : null}
+              {m.subject ? <div className="text-sm font-bold">{m.subject}</div> : null}
               <p className="whitespace-pre-wrap text-sm">{htmlToText(m.body)}</p>
             </div>
           ))}

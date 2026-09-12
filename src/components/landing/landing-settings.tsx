@@ -48,14 +48,14 @@ export function LandingSettings({
     }
   }
 
-  const label = "text-sm font-medium";
+  const label = "text-sm font-bold";
   const hint = "text-xs text-muted-foreground";
   const field = "mt-1.5";
 
   return (
     <div className="space-y-5">
       <section className="rounded-xl border bg-card p-5">
-        <h3 className="font-medium">Page</h3>
+        <h3 className="font-bold">Page</h3>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label}>Name</label>
@@ -72,7 +72,7 @@ export function LandingSettings({
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <h3 className="font-medium">SEO</h3>
+        <h3 className="font-bold">SEO</h3>
         <p className={hint}>How the page appears in search results and when shared.</p>
         <div className="mt-3 space-y-3">
           <div>
@@ -98,7 +98,7 @@ export function LandingSettings({
 
       <section className="rounded-xl border bg-card p-5">
         <div className="flex items-center justify-between">
-          <h3 className="font-medium">Lead form</h3>
+          <h3 className="font-bold">Lead form</h3>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" checked={form.enabled} onChange={(e) => setF("enabled", e.target.checked)} className="size-4 accent-primary" />
             {form.enabled ? "On" : "Off"}

@@ -72,7 +72,7 @@ export function SaveViewButton({ views }: { views: ContactView[] }) {
   }
 
   const chipClass =
-    "inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-[5px] text-[12.5px] font-bold text-muted-foreground transition-colors hover:border-solid hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-dashed disabled:hover:text-muted-foreground";
+    "inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-bold text-muted-foreground transition-colors hover:border-solid hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-dashed disabled:hover:text-muted-foreground";
 
   if (existing) {
     return (
@@ -116,7 +116,7 @@ export function SaveViewButton({ views }: { views: ContactView[] }) {
           onChange={(e) => setName(e.target.value)}
           maxLength={MAX_CONTACT_VIEW_NAME}
           placeholder="Name this view…"
-          className="h-7 w-44 text-[12.5px]"
+          className="h-7 w-44 text-12p5"
         />
         <button type="submit" disabled={pending || !name.trim()} className={chipClass}>
           Save

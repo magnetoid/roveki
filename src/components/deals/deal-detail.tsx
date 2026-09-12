@@ -115,9 +115,9 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
   }
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Details</h2>
+        <h2 className="text-sm font-bold">Details</h2>
         <Button size="sm" onClick={save} disabled={saving}>
           {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />}
           Save
@@ -126,7 +126,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Stage</label>
+          <label className="text-xs font-bold text-muted-foreground">Stage</label>
           <select value={stage} onChange={(e) => setStage(e.target.value)} className={inputCls + " mt-1"}>
             {DEAL_STAGES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -136,7 +136,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Value (ex-VAT)</label>
+          <label className="text-xs font-bold text-muted-foreground">Value (ex-VAT)</label>
           <input
             type="number"
             min={0}
@@ -148,7 +148,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           />
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Expected close</label>
+          <label className="text-xs font-bold text-muted-foreground">Expected close</label>
           <input
             type="date"
             value={expectedCloseAt}
@@ -157,7 +157,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           />
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Owner</label>
+          <label className="text-xs font-bold text-muted-foreground">Owner</label>
           <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputCls + " mt-1"}>
             <option value="">Unassigned</option>
             {users.map((u) => (
@@ -168,7 +168,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label className="text-xs font-medium text-muted-foreground">Products of interest</label>
+          <label className="text-xs font-bold text-muted-foreground">Products of interest</label>
           <input
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
@@ -177,7 +177,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="text-xs font-medium text-muted-foreground">Competitor</label>
+          <label className="text-xs font-bold text-muted-foreground">Competitor</label>
           <input
             value={competitor}
             onChange={(e) => setCompetitor(e.target.value)}
@@ -187,7 +187,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
         </div>
         {isLost ? (
           <div className="sm:col-span-2">
-            <label className="text-xs font-medium text-muted-foreground">Reason lost</label>
+            <label className="text-xs font-bold text-muted-foreground">Reason lost</label>
             <input
               value={reasonLost}
               onChange={(e) => setReasonLost(e.target.value)}
@@ -235,8 +235,8 @@ function AttachCard({ deal, companyNames }: { deal: BoardDeal; companyNames: str
   }
 
   return (
-    <div className="rounded-lg border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold">Attached to</h2>
+    <div className="rounded-xl border bg-card p-4">
+      <h2 className="mb-3 text-sm font-bold">Attached to</h2>
       <CustomerAttach deal={deal} busy={busy} onPatch={patch} />
       <div className="my-4 h-px bg-border" />
       <CompanyAttach deal={deal} companyNames={companyNames} busy={busy} onPatch={patch} />
@@ -278,14 +278,14 @@ function CustomerAttach({
 
   return (
     <div>
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
         <RiUser3Line className="size-3.5" /> Customer
       </div>
       {deal.customerKey ? (
         <div className="flex items-center justify-between gap-2">
           <Link
             href={`/contacts/${encodeURIComponent(deal.customerKey)}`}
-            className="min-w-0 truncate text-sm font-medium text-primary hover:underline"
+            className="min-w-0 truncate text-sm font-bold text-primary hover:underline"
           >
             {deal.customerName ?? deal.customerKey}
           </Link>
@@ -331,7 +331,7 @@ function CustomerAttach({
                   onClick={() => pick(r)}
                   className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
                 >
-                  <div className="font-medium">{r.name}</div>
+                  <div className="font-bold">{r.name}</div>
                   <div className="text-xs text-muted-foreground">{r.email}</div>
                 </button>
               ))}
@@ -366,7 +366,7 @@ function CompanyAttach({
 
   return (
     <div>
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
         <RiBuilding2Line className="size-3.5" /> Company
       </div>
       {editing ? (
@@ -403,7 +403,7 @@ function CompanyAttach({
           {deal.companyName ? (
             <Link
               href={`/companies/${encodeURIComponent(deal.companyName)}`}
-              className="min-w-0 truncate text-sm font-medium text-primary hover:underline"
+              className="min-w-0 truncate text-sm font-bold text-primary hover:underline"
             >
               {deal.companyName}
             </Link>

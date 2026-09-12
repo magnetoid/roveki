@@ -120,10 +120,10 @@ export function BulkActionBar({
   }
 
   const actionClass =
-    "rounded-[6px] px-2 py-1 text-[12.5px] font-bold text-label transition-colors hover:bg-background/70 hover:text-foreground disabled:opacity-50";
+    "rounded-[6px] px-2 py-1 text-12p5 font-bold text-label transition-colors hover:bg-background/70 hover:text-foreground disabled:opacity-50";
 
   const segmentPicker = (thenPush: boolean) => (
-    <label className="flex items-center gap-2 text-[12.5px]">
+    <label className="flex items-center gap-2 text-12p5">
       <span className="text-muted-foreground">
         {thenPush
           ? `Add these ${sel.count} to a manual segment, then push that segment:`
@@ -134,7 +134,7 @@ export function BulkActionBar({
         defaultValue=""
         disabled={pending || segments.length === 0}
         onChange={(e) => addToSegment(e.target.value, thenPush)}
-        className="h-7 rounded-[6px] border bg-background px-2 text-[12.5px]"
+        className="h-7 rounded-[6px] border bg-background px-2 text-12p5"
       >
         <option value="">{segments.length ? "Choose…" : "No manual segments yet"}</option>
         {segments.map((s) => (
@@ -153,7 +153,7 @@ export function BulkActionBar({
         TONE_TINT.info,
       )}
     >
-      <span className="text-[12.5px] font-black text-foreground">
+      <span className="text-12p5 font-black text-foreground">
         {sel.count} selected on this page
       </span>
       <span className="h-3.5 w-px bg-border" aria-hidden />
@@ -195,7 +195,7 @@ export function BulkActionBar({
             onChange={(e) => setTag(e.target.value)}
             maxLength={60}
             placeholder="Tag to add…"
-            className="h-7 w-48 text-[12.5px]"
+            className="h-7 w-48 text-12p5"
           />
           <button type="submit" disabled={pending || !tag.trim()} className={actionClass}>
             Apply
@@ -210,14 +210,14 @@ export function BulkActionBar({
       {mode === "push" ? segmentPicker(true) : null}
 
       {mode === "owner" ? (
-        <label className="flex items-center gap-2 text-[12.5px]">
+        <label className="flex items-center gap-2 text-12p5">
           <span className="text-muted-foreground">Owner:</span>
           <select
             autoFocus
             defaultValue=""
             disabled={pending}
             onChange={(e) => applyOwner(e.target.value)}
-            className="h-7 rounded-[6px] border bg-background px-2 text-[12.5px]"
+            className="h-7 rounded-[6px] border bg-background px-2 text-12p5"
           >
             <option value="">Unassigned</option>
             {users.map((u) => (
@@ -235,7 +235,7 @@ export function BulkActionBar({
           setMode(null);
           sel.clear();
         }}
-        className="ml-auto inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground"
+        className="ml-auto inline-flex items-center gap-1 text-12p5 text-muted-foreground hover:text-foreground"
       >
         <RiCloseLine className="size-3.5" /> Clear
       </button>

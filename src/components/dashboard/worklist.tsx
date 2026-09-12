@@ -42,7 +42,7 @@ export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
           )}
         >
           {r.done ? (
-            <span className="mt-[3px] text-[13px] text-delta-up" aria-label="Done">
+            <span className="mt-[3px] text-13 text-delta-up" aria-label="Done">
               ✓
             </span>
           ) : (
@@ -53,19 +53,19 @@ export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span
                 className={cn(
-                  "text-[13px] font-black leading-snug text-foreground",
+                  "text-13 font-black leading-snug text-foreground",
                   r.done && "line-through",
                 )}
               >
                 {r.title}
               </span>
               {r.badge ? (
-                <Chip tone={KIND_TONE[r.kind]} className="text-[11px]">
+                <Chip tone={KIND_TONE[r.kind]} className="text-11">
                   {r.badge}
                 </Chip>
               ) : null}
             </div>
-            <p className="mt-[3px] text-[12.5px] leading-[1.45] text-muted-foreground">
+            <p className="mt-[3px] text-12p5 leading-[1.45] text-muted-foreground">
               {r.customerKey && r.customerName ? (
                 <>
                   <Link
@@ -85,14 +85,14 @@ export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
               there is no defensible number behind it. */}
           <div className="shrink-0 pt-[1px] text-right">
             {r.valuePence != null ? (
-              <div className={cn("text-[13px] font-black tabular-nums", TONE_TEXT.ok)}>
+              <div className={cn("text-13 font-black tabular-nums", TONE_TEXT.ok)}>
                 {money(r.valuePence)}
               </div>
             ) : null}
             {!r.done ? (
               <Link
                 href={r.href}
-                className="mt-1 inline-block rounded-[7px] border px-2.5 py-1 text-[11.5px] font-bold text-foreground transition-colors hover:bg-accent"
+                className="mt-1 inline-block rounded-[7px] border px-2.5 py-1 text-11p5 font-bold text-foreground transition-colors hover:bg-accent"
               >
                 {r.actionLabel}
               </Link>

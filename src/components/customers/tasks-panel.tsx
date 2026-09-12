@@ -96,7 +96,7 @@ export function TasksPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold">Tasks &amp; reminders</h3>
+        <h3 className="text-base font-bold">Tasks &amp; reminders</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
           <RiAddLine className="size-4" /> Add task
         </Button>
@@ -181,11 +181,11 @@ export function TasksPanel({
                 <div className="flex items-start gap-2">
                   <span className={`mt-1.5 size-2 shrink-0 rounded-full ${PRIORITY_DOT[t.priority] ?? "bg-slate-400"}`} />
                   <div className="min-w-0 flex-1">
-                    <div className={`text-sm font-medium ${done ? "line-through" : ""}`}>{t.title}</div>
+                    <div className={`text-sm font-bold ${done ? "line-through" : ""}`}>{t.title}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <Badge variant="outline">{taskTypeLabel(t.type)}</Badge>
                       {t.dueAt ? (
-                        <span suppressHydrationWarning className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-rose-600" : ""}`}>
+                        <span suppressHydrationWarning className={`inline-flex items-center gap-1 ${overdue ? "font-bold text-rose-600" : ""}`}>
                           <RiCalendarScheduleLine className="size-3" /> {overdue ? "Overdue " : "Due "}
                           {formatRelative(t.dueAt)}
                         </span>

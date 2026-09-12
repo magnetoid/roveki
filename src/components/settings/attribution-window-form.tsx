@@ -43,7 +43,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
-        <label htmlFor="attribution-window" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <label htmlFor="attribution-window" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
           <RiTimerLine className="size-3.5" /> Attribution window (days)
         </label>
         <Input

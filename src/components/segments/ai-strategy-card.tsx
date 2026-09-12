@@ -90,16 +90,16 @@ export function AiStrategyCard({
         ) : null}
         <p className="text-muted-foreground">{strategy.whatItIs}</p>
         <p>
-          <span className="font-medium">Why: </span>
+          <span className="font-bold">Why: </span>
           <span className="text-muted-foreground">{strategy.whyItMatters}</span>
         </p>
         <p>
-          <span className="font-medium">How to target: </span>
+          <span className="font-bold">How to target: </span>
           <span className="text-muted-foreground">{strategy.howToTarget}</span>
         </p>
         {strategy.actions.length > 0 ? (
           <div>
-            <div className="font-medium">Do next:</div>
+            <div className="font-bold">Do next:</div>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
               {strategy.actions.map((a) => (
                 <li key={a}>{a}</li>

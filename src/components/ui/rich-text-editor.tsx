@@ -263,7 +263,7 @@ function HandlePlugin({ onReady }: { onReady?: (h: RichTextHandle) => void }) {
 
 const THEME = {
   text: {
-    bold: "font-semibold",
+    bold: "font-bold",
     italic: "italic",
     underline: "underline",
     strikethrough: "line-through",

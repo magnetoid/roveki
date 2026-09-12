@@ -30,7 +30,7 @@ export function UnsubscribeConfirm({
   if (state === "done") {
     return (
       <div className="space-y-2">
-        <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">You&apos;re unsubscribed.</p>
+        <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">You&apos;re unsubscribed.</p>
         <p className="text-sm text-muted-foreground">
           {maskedEmail} won&apos;t receive marketing emails from us any more. If this was a mistake, just reply to
           any of our emails and we&apos;ll add you back.
@@ -42,13 +42,13 @@ export function UnsubscribeConfirm({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Stop marketing emails to <span className="font-medium text-foreground">{maskedEmail}</span>? Order and
+        Stop marketing emails to <span className="font-bold text-foreground">{maskedEmail}</span>? Order and
         service emails are unaffected.
       </p>
       <button
         onClick={unsubscribe}
         disabled={state === "working"}
-        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-60"
+        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-60"
       >
         {state === "working" ? "Unsubscribing…" : "Unsubscribe"}
       </button>

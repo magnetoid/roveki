@@ -26,7 +26,7 @@ export function ChartCard({
       {title || subtitle || actions ? (
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title ? <h3 className="truncate text-sm font-semibold">{title}</h3> : null}
+            {title ? <h3 className="truncate text-sm font-bold">{title}</h3> : null}
             {subtitle ? <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p> : null}
           </div>
           {actions ? <div className="shrink-0">{actions}</div> : null}

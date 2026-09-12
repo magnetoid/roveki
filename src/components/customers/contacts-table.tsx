@@ -145,7 +145,7 @@ function PipelineStageCell({ customerKey, initial }: { customerKey: string; init
         disabled={saving}
         aria-expanded={open}
         aria-label="Change pipeline stage"
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 disabled:opacity-50 ${
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 disabled:opacity-50 ${
           stage ? dealStageBadgeClass(stage) : "border border-dashed text-muted-foreground"
         }`}
       >
@@ -195,7 +195,7 @@ function OpenDealBadge({ customerKey, deal }: { customerKey: string; deal: OpenD
     <Link
       href={`/contacts/${encodeURIComponent(customerKey)}#deals`}
       title={`Open deal: ${deal.title} — click to view`}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
     >
       <RiFlowChart className="size-3" />
       {dealStageLabel(deal.stage)}
@@ -304,12 +304,12 @@ const COLUMNS: Column[] = [
     cell: (r) => (
       <div className="flex items-center gap-2">
         <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="block min-w-0 flex-1 hover:underline">
-          <div className="font-medium">
+          <div className="font-bold">
             {identity(r).title}
             {r.source === "manual" || r.source === "subscriber" ? (
               <Badge
                 variant="outline"
-                className={`ml-1.5 px-1 py-0 align-middle text-[10px] font-normal ${
+                className={`ml-1.5 px-1 py-0 align-middle text-10 font-normal ${
                   r.source === "subscriber" ? "border-sky-500/30 text-sky-600 dark:text-sky-400" : "text-muted-foreground"
                 }`}
               >
@@ -393,7 +393,7 @@ const COLUMNS: Column[] = [
     sortKey: "churnRisk",
     cell: (r) =>
       r.churnRisk != null ? (
-        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums ${churnClass(r.churnRisk)}`}>
+        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums ${churnClass(r.churnRisk)}`}>
           {r.churnRisk}%
         </span>
       ) : (
@@ -467,7 +467,7 @@ const COLUMNS: Column[] = [
         r.lastContactedAt != null && formatDate(r.lastContactedAt) === formatDate(r.lastCall.at);
       return (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${callOutcomeClass(r.lastCall.outcome)}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${callOutcomeClass(r.lastCall.outcome)}`}>
             {callOutcomeLabel(r.lastCall.outcome)}
           </span>
           {!sameDay && <span className="text-xs text-muted-foreground">{formatDate(r.lastCall.at)}</span>}
@@ -603,7 +603,7 @@ export function ColumnsButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
         Page settings
@@ -613,7 +613,7 @@ export function ColumnsButton() {
       </button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
+          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <RiRefreshLine className="size-3.5" /> Reset
           </button>

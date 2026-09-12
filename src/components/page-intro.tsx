@@ -24,8 +24,9 @@ export function PageIntro() {
   if (!help || HIDE_INTRO.has(pathname)) return null;
   return (
     <div className="mb-5">
-      <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">{help.title}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{help.summary}</p>
+      <h1 className="font-heading text-19 font-black tracking-[-0.02em]">{help.title}</h1>
+      <p className="mt-1.5 max-w-[66ch] text-13p5 leading-[1.55] text-pretty text-label">{help.summary}</p>
     </div>
   );
+
 }

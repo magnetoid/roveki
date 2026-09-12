@@ -30,7 +30,7 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
       <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Help &amp; guides</h1>
+        <h1 className="font-heading text-19 font-black tracking-[-0.02em] sm:text-23">Help &amp; guides</h1>
         <p className="mt-1.5 max-w-2xl text-muted-foreground">
           How to use this app — the daily work, what the numbers mean, and the things that surprise people.
         </p>
@@ -50,7 +50,7 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
 
       {q ? (
         <section className="space-y-3">
-          <h2 className="font-heading text-base font-semibold">
+          <h2 className="font-heading text-base font-bold">
             {results.length ? `${results.length} result${results.length === 1 ? "" : "s"} for “${q}”` : `Nothing found for “${q}”`}
           </h2>
           {results.length ? (
@@ -58,8 +58,8 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
               {results.map((r) => (
                 <li key={r.href}>
                   <Link href={r.href} className="block rounded-lg border p-3 transition-colors hover:bg-accent/50">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary">{r.section}</span>
-                    <span className="mt-0.5 block font-medium">{r.title}</span>
+                    <span className="text-11 font-black uppercase tracking-[0.07em] text-primary">{r.section}</span>
+                    <span className="mt-0.5 block font-bold">{r.title}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{r.summary}</span>
                   </Link>
                 </li>

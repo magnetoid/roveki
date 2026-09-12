@@ -86,7 +86,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
       </div>
 
       {calls.length === 0 ? (
-        <div className="rounded-lg border bg-card p-6">
+        <div className="rounded-xl border bg-card p-6">
           <p className="text-sm text-muted-foreground">{q.trim() ? "No calls match your search." : "No calls yet."}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Call a client and the recording is transcribed to searchable text a couple of minutes after you hang up.
@@ -94,7 +94,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
           </p>
         </div>
       ) : (
-        <div className="divide-y rounded-lg border bg-card">
+        <div className="divide-y rounded-xl border bg-card">
           {calls.map((c) => (
             <CallRowView
               key={c.id}
@@ -141,12 +141,12 @@ function CallRowView({
         {name && c.customerKey ? (
           <Link
             href={`/contacts/${encodeURIComponent(c.customerKey)}`}
-            className="text-sm font-medium hover:underline"
+            className="text-sm font-bold hover:underline"
           >
             {name}
           </Link>
         ) : (
-          <span className="text-sm font-medium">{name ?? c.clientNumber}</span>
+          <span className="text-sm font-bold">{name ?? c.clientNumber}</span>
         )}
         {name ? <span className="text-xs text-muted-foreground">{c.clientNumber}</span> : null}
         <CallStatusBadge status={c.status} />
@@ -179,7 +179,7 @@ function CallRowView({
             </p>
           )}
           {needsToggle || expanded ? (
-            <button onClick={onToggle} className="mt-1 text-xs font-medium text-primary hover:underline">
+            <button onClick={onToggle} className="mt-1 text-xs font-bold text-primary hover:underline">
               {expanded ? "Hide transcript" : "Show transcript"}
             </button>
           ) : null}

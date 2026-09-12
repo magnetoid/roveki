@@ -30,7 +30,7 @@ export default async function AuditPage({
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         You need an admin role to view the audit log.
       </div>
     );
@@ -69,14 +69,14 @@ export default async function AuditPage({
       </div>
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-muted-foreground">
+        <table className="w-full text-13">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
-              <th className="px-3 py-2 font-medium">When</th>
-              <th className="px-3 py-2 font-medium">User</th>
-              <th className="hidden px-3 py-2 font-medium sm:table-cell">Action</th>
-              <th className="px-3 py-2 font-medium">Target</th>
-              <th className="px-3 py-2 font-medium">Details</th>
+              <th className="px-3 py-2">When</th>
+              <th className="px-3 py-2">User</th>
+              <th className="hidden px-3 py-2 sm:table-cell">Action</th>
+              <th className="px-3 py-2">Target</th>
+              <th className="px-3 py-2">Details</th>
             </tr>
           </thead>
           <tbody>

@@ -27,14 +27,14 @@ export function PricingCard({ rows, currency }: { rows: ClinicProductPrice[]; cu
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-13">
             <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Product</th>
-                <th className="py-2 pr-3 text-right font-medium">They pay</th>
-                <th className="py-2 pr-3 text-right font-medium">Usual</th>
-                <th className="py-2 pr-3 text-right font-medium">Difference</th>
-                <th className="py-2 text-right font-medium">Units</th>
+              <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                <th className="py-2 pr-3">Product</th>
+                <th className="py-2 pr-3 text-right">They pay</th>
+                <th className="py-2 pr-3 text-right">Usual</th>
+                <th className="py-2 pr-3 text-right">Difference</th>
+                <th className="py-2 text-right">Units</th>
               </tr>
             </thead>
             <tbody>

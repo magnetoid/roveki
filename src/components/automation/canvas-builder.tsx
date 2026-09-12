@@ -658,17 +658,17 @@ function CanvasBuilderInner({
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/automation"
-              className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex shrink-0 items-center gap-1 text-12p5 text-muted-foreground transition-colors hover:text-foreground"
             >
               <RiArrowLeftLine className="size-3.5" /> Exit
             </Link>
             <span className="h-4 w-px shrink-0 bg-border" />
-            <span className="truncate text-[14px] font-black text-foreground">{flowName}</span>
+            <span className="truncate text-sm font-black text-foreground">{flowName}</span>
             <Chip tone={status.tone} dot why={status.title} className="shrink-0">
               {status.label}
             </Chip>
             {errors.length === 0 && unreachableCount === 0 ? (
-              <span className="hidden items-center gap-1.5 text-[11.5px] text-muted-foreground sm:inline-flex">
+              <span className="hidden items-center gap-1.5 text-11p5 text-muted-foreground sm:inline-flex">
                 <StatusDot tone="ok" /> {stepCount} step{stepCount === 1 ? "" : "s"} · valid
               </span>
             ) : null}
@@ -678,7 +678,7 @@ function CanvasBuilderInner({
             {statRun.items.length > 0 ? (
               <StatInline items={statRun.items} className="mr-1" />
             ) : (
-              <span className="mr-1 text-[12px] text-muted-foreground" title="No contact has ever been enrolled in this flow.">
+              <span className="mr-1 text-xs text-muted-foreground" title="No contact has ever been enrolled in this flow.">
                 {statRun.note}
               </span>
             )}
@@ -761,12 +761,12 @@ function CanvasBuilderInner({
       {/* One strip under the bar for whatever is standing in the way: first what
           is broken, then what is locked. Both can be true at once. */}
       {!readOnly && errors.length > 0 ? (
-        <div className="flex items-center gap-2 border-b bg-rose-500/10 px-4 py-2 text-[12.5px] text-rose-700 dark:text-rose-400">
+        <div className="flex items-center gap-2 border-b bg-rose-500/10 px-4 py-2 text-12p5 text-rose-700 dark:text-rose-400">
           <RiErrorWarningLine className="size-3.5 shrink-0" />
           <span>{errors[0].message}</span>
         </div>
       ) : !readOnly && unreachableCount > 0 ? (
-        <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-2 text-[12.5px] text-amber-700 dark:text-amber-400">
+        <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-2 text-12p5 text-amber-700 dark:text-amber-400">
           <RiAlertLine className="size-3.5 shrink-0" />
           <span>
             {unreachableCount} step{unreachableCount === 1 ? " isn't" : "s aren't"} connected to the trigger and won&apos;t run.
@@ -775,7 +775,7 @@ function CanvasBuilderInner({
       ) : null}
 
       {lock && !readOnly ? (
-        <div className="flex items-start gap-2 border-b bg-amber-500/10 px-4 py-2 text-[12.5px] text-amber-700 dark:text-amber-400">
+        <div className="flex items-start gap-2 border-b bg-amber-500/10 px-4 py-2 text-12p5 text-amber-700 dark:text-amber-400">
           <RiLockLine className="mt-[3px] size-3.5 shrink-0" />
           <span>
             <span className="font-black">Editing is partly locked: {lock.lead}</span>{" "}
@@ -871,8 +871,8 @@ function CanvasBuilderInner({
                 <div className="space-y-3">
                   {selectedNode.type === "trigger" ? (
                     <>
-                      <p className="text-[12.5px] font-bold text-foreground">{triggerHeadline(trigger, segmentName)}</p>
-                      <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
+                      <p className="text-12p5 font-bold text-foreground">{triggerHeadline(trigger, segmentName)}</p>
+                      <p className="text-11p5 leading-[1.5] text-muted-foreground">
                         {triggerSubline(trigger, totals?.enrolled ?? 0)}. On the canvas the trigger is read-only — it is
                         edited in the step list.
                       </p>
@@ -903,19 +903,19 @@ function CanvasBuilderInner({
                         designHint={dirty || !initialIds.has(selectedNode.id) ? "Save the canvas first to open the email designer." : null}
                       />
                       {selectedLocked ? (
-                        <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
+                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
                           Contacts are mid-flow, so this step can&apos;t be removed — its position is the cursor they are
                           holding. Its content is still editable.
                         </p>
                       ) : null}
                       {selectedNode.type === "condition" ? (
-                        <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
+                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
                           Route the branches by dragging from the ✓ (yes) and ✗ (no) handles at the bottom of the node. A
                           branch with no edge ends the automation.
                         </p>
                       ) : null}
                       {selectedNode.type === "split" ? (
-                        <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
+                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
                           Drag from the A (green) and B (red) handles to the two paths you want to compare. Each contact is
                           assigned to one branch at random, consistently.
                         </p>
@@ -940,27 +940,27 @@ function CanvasBuilderInner({
           <ul className="space-y-1.5">
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Trigger</span>
-              <span className="text-right font-medium">{triggerHeadline(trigger, segmentName)}</span>
+              <span className="text-right font-bold">{triggerHeadline(trigger, segmentName)}</span>
             </li>
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Steps</span>
-              <span className="font-medium">{stepCount}</span>
+              <span className="font-bold">{stepCount}</span>
             </li>
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Conversion goal</span>
-              <span className="font-medium">{automation.goal ? "Set" : "None"}</span>
+              <span className="font-bold">{automation.goal ? "Set" : "None"}</span>
             </li>
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Exit rule</span>
-              <span className="font-medium">{automation.exitRule ? "Set" : "None"}</span>
+              <span className="font-bold">{automation.exitRule ? "Set" : "None"}</span>
             </li>
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Frequency cap</span>
-              <span className="font-medium">{automation.capExempt ? "Ignored" : "Standard"}</span>
+              <span className="font-bold">{automation.capExempt ? "Ignored" : "Standard"}</span>
             </li>
             <li className="flex justify-between gap-3">
               <span className="text-muted-foreground">Sending</span>
-              <span className="font-medium">{automation.autoSend ? "Automatic" : "Approval-first"}</span>
+              <span className="font-bold">{automation.autoSend ? "Automatic" : "Approval-first"}</span>
             </li>
           </ul>
           {unreachableCount > 0 ? (
@@ -996,7 +996,7 @@ function ZoomReadout() {
   const { zoom } = useViewport();
   return (
     <span
-      className="pointer-events-none absolute bottom-3 left-[52px] z-10 rounded-[6px] border bg-card px-2.5 py-1 text-[11px] font-bold text-muted-foreground"
+      className="pointer-events-none absolute bottom-3 left-[52px] z-10 rounded-[6px] border bg-card px-2.5 py-1 text-11 font-bold text-muted-foreground"
       title="Scroll to zoom, drag the background to pan"
     >
       Zoom {Math.round(zoom * 100)}% · drag to pan
@@ -1035,7 +1035,7 @@ function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) {
     <div ref={ref} className="absolute bottom-3 right-3 z-10">
       {open ? (
         <div role="menu" className="absolute bottom-11 right-0 w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
-          <div className="px-2.5 py-1.5 text-[11px] font-black uppercase tracking-[0.07em] text-muted-foreground">Add step</div>
+          <div className="px-2.5 py-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">Add step</div>
           {STEP_PICKER.map((sp) => {
             const Icon = STEP_ICONS[sp.kind];
             return (
@@ -1052,8 +1052,8 @@ function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) {
               >
                 <Icon className="mt-[3px] size-3.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0">
-                  <span className="block text-[12.5px] font-bold">{sp.label}</span>
-                  <span className="block text-[11.5px] leading-[1.4] text-muted-foreground">{sp.hint}</span>
+                  <span className="block text-12p5 font-bold">{sp.label}</span>
+                  <span className="block text-11p5 leading-[1.4] text-muted-foreground">{sp.hint}</span>
                 </span>
               </button>
             );

@@ -58,12 +58,12 @@ function ChannelTab({
       onClick={onClick}
       title={why}
       className={cn(
-        "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+        "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-bold transition-colors",
         active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {label}
-      {count > 0 ? <span className="rounded-full bg-muted px-1 text-[10px] tabular-nums">{count}</span> : null}
+      {count > 0 ? <span className="rounded-full bg-muted px-1 text-10 tabular-nums">{count}</span> : null}
     </button>
   );
 }
@@ -286,7 +286,7 @@ export function Communications({
       onClick={() => setView(v)}
       title={why}
       className={cn(
-        "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+        "rounded-md px-2 py-1 text-xs font-bold transition-colors",
         view === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -369,7 +369,7 @@ export function Communications({
                 type="button"
                 onClick={() => setStatusTab(s)}
                 className={cn(
-                  "rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors",
+                  "rounded px-2 py-0.5 text-11 font-bold capitalize transition-colors",
                   statusTab === s ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -438,7 +438,7 @@ export function Communications({
             whether the mail behind it is still arriving. Both are invisible
             otherwise: a stalled poller looks exactly like a quiet morning, and
             the two count groups above measure different things. */}
-        <div className="mt-auto shrink-0 border-t px-3 py-2 text-[11px] leading-[1.5] text-muted-foreground">
+        <div className="mt-auto shrink-0 border-t px-3 py-2 text-11 leading-[1.5] text-muted-foreground">
           <p>Opening a thread marks it read; Done archives it out of Open.</p>
           <p className="mt-0.5">
             Mine / Unassigned / All count conversations; the channel chips count messages.
@@ -450,7 +450,7 @@ export function Communications({
             </p>
           ) : null}
           {mailHealth?.error ? (
-            <p className="mt-0.5 font-medium text-amber-600 dark:text-amber-400">{mailHealth.error}</p>
+            <p className="mt-0.5 font-bold text-amber-600 dark:text-amber-400">{mailHealth.error}</p>
           ) : null}
         </div>
       </aside>
@@ -487,7 +487,7 @@ export function Communications({
               <RiChat1Line className="size-6" />
             </span>
             <div>
-              <p className="font-medium">Select a conversation</p>
+              <p className="font-bold">Select a conversation</p>
               <p className="text-sm text-muted-foreground">Pick one on the left, or start a new one.</p>
             </div>
             <Button size="sm" onClick={() => setNewOpen(true)}>
@@ -510,7 +510,7 @@ export function Communications({
             >
               <KaishaAvatar className="size-7 rounded-md" />
             </button>
-            <span className="mt-1 text-[10px] font-medium tracking-wide text-muted-foreground [writing-mode:vertical-rl]">
+            <span className="mt-1 text-10 font-bold tracking-wide text-muted-foreground [writing-mode:vertical-rl]">
               {kaishaName}
             </span>
           </aside>

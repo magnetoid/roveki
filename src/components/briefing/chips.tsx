@@ -52,7 +52,7 @@ export function Chip({
     <span
       title={why}
       className={cn(
-        "inline-flex items-center gap-[6px] rounded-[6px] border px-2 py-[3px] text-[11.5px] font-bold",
+        "inline-flex items-center gap-[6px] rounded-[6px] border px-2 py-[3px] text-11p5 font-bold",
         TONE_TINT[tone],
         TONE_TEXT[tone],
         className,
@@ -66,6 +66,34 @@ export function Chip({
 }
 
 /* --------------------------------------------------------------- chip row --- */
+
+/**
+ * The filter-chip appearance, as a class string.
+ *
+ * `ChipRow` renders links, because a filter you cannot link to is a filter you
+ * cannot share, bookmark or return to. Two places genuinely cannot be links —
+ * the error log and the prospect list filter client state that never reaches
+ * the URL — and each was carrying its own copy of the pill, same shape, three
+ * different active colours. So the LOOK lives here and they call it, rather
+ * than ChipRow being the only way to get it.
+ */
+export function chipClass(active: boolean, tone: Tone = "neutral"): string {
+  return cn(
+    "inline-flex items-center gap-[7px] rounded-[7px] border px-3 py-[5px] text-12p5 font-bold transition-colors",
+    active
+      ? "border-foreground bg-foreground text-background"
+      : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
+  );
+}
+
+/** The dimmed tabular count that trails a chip's label. */
+export function ChipCount({ value, active }: { value: number | string; active?: boolean }) {
+  return (
+    <span className={cn("tabular-nums", active ? "opacity-60" : "text-muted-foreground")}>
+      {typeof value === "number" ? value.toLocaleString() : value}
+    </span>
+  );
+}
 
 export interface ChipLink {
   key: string;
@@ -109,10 +137,10 @@ export function ChipRow({
       {shown.map((g, gi) => (
         <div key={g.label ?? gi} className="flex flex-wrap items-center gap-[6px]">
           {g.label ? (
-            <span className="text-[11px] font-black uppercase tracking-[0.07em] text-muted-foreground">{g.label}</span>
+            <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{g.label}</span>
           ) : null}
           {g.chips.length === 0 ? (
-            <span className="text-[12.5px] text-muted-foreground">{g.emptyLabel}</span>
+            <span className="text-12p5 text-muted-foreground">{g.emptyLabel}</span>
           ) : (
             g.chips.map((c) => {
               const tone = c.tone ?? "neutral";
@@ -121,20 +149,11 @@ export function ChipRow({
                   key={c.key}
                   href={c.href}
                   aria-current={c.active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex items-center gap-[7px] rounded-[7px] border px-3 py-[5px] text-[12.5px] font-bold transition-colors",
-                    c.active
-                      ? "border-foreground bg-foreground text-background"
-                      : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
-                  )}
+                  className={chipClass(Boolean(c.active), tone)}
                 >
                   {tone !== "neutral" && !c.active ? <StatusDot tone={tone} /> : null}
                   {c.label}
-                  {c.count != null ? (
-                    <span className={cn("tabular-nums", c.active ? "opacity-60" : "text-muted-foreground")}>
-                      {c.count.toLocaleString()}
-                    </span>
-                  ) : null}
+                  {c.count != null ? <ChipCount value={c.count} active={c.active} /> : null}
                 </Link>
               );
             })
@@ -174,7 +193,7 @@ export function TabBar({
             role="tab"
             aria-selected={on}
             className={cn(
-              "-mb-px border-b-2 pb-2 pt-1 text-[13px] font-bold transition-colors",
+              "-mb-px border-b-2 pb-2 pt-1 text-13 font-bold transition-colors",
               on
                 ? "border-foreground text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",

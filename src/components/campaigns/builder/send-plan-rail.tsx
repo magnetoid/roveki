@@ -88,7 +88,7 @@ export function SendPlanRail({
           {emailChannel ? (
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <PreviewToggles state={preview} />
-              <span className="text-[10.5px] leading-[1.4] text-muted-foreground">{fromNameNote(fromName)}</span>
+              <span className="text-10p5 leading-[1.4] text-muted-foreground">{fromNameNote(fromName)}</span>
             </div>
           ) : null}
         </section>
@@ -141,13 +141,13 @@ function ScheduleControl({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 text-right text-[12.5px] font-bold text-foreground hover:underline"
+        className="inline-flex items-center gap-1 text-right text-12p5 font-bold text-foreground hover:underline"
       >
         {label}
         <RiArrowDownSLine className={cn("size-3.5 text-muted-foreground transition-transform", open ? "rotate-180" : "")} />
       </button>
       {open ? (
-        <div className="flex w-full flex-col gap-1.5 rounded-[7px] border bg-background p-2 text-[12px] font-normal">
+        <div className="flex w-full flex-col gap-1.5 rounded-[7px] border bg-background p-2 text-xs font-normal">
           <label className="flex items-center gap-2">
             <input type="radio" name="sendmode" checked={sendMode === "now"} onChange={() => setSendMode("now")} />
             <span className="font-bold">Send now</span>
@@ -163,7 +163,7 @@ function ScheduleControl({
               setScheduledAt(e.target.value);
               setSendMode("later");
             }}
-            className="w-full rounded-md border bg-background px-2 py-1 text-[12px]"
+            className="w-full rounded-md border bg-background px-2 py-1 text-xs"
           />
         </div>
       ) : null}

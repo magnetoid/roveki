@@ -206,10 +206,10 @@ export default async function CampaignDetailPage({
                 {/* Mono + truncate + title rather than BarRows' plain label: a
                     tracking URL runs past 100 characters and its tail is the
                     part that distinguishes it from the link above. */}
-                <span className="min-w-0 truncate font-mono text-[11px] text-foreground" title={l.url}>
+                <span className="min-w-0 truncate font-mono text-11 text-foreground" title={l.url}>
                   {linkLabel(l.url)}
                 </span>
-                <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                   {formatNumber(l.uniques)} · {formatNumber(l.clicks)} clicks
                 </span>
               </div>
@@ -221,7 +221,7 @@ export default async function CampaignDetailPage({
             </div>
           ))}
           {perLink.length > LINKS_SHOWN ? (
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-11p5 text-muted-foreground">
               +{formatNumber(perLink.length - LINKS_SHOWN)} more link{perLink.length - LINKS_SHOWN === 1 ? "" : "s"}
             </p>
           ) : null}
@@ -235,14 +235,14 @@ export default async function CampaignDetailPage({
       caption={`Last-touch: an order counts here when it followed this campaign's click within ${attrWindow} day${attrWindow === 1 ? "" : "s"}.`}
       action={
         attributed.total > 0 ? (
-          <span className="text-[11.5px] tabular-nums text-muted-foreground">
+          <span className="text-11p5 tabular-nums text-muted-foreground">
             {formatNumber(attributed.total)} total
           </span>
         ) : null
       }
     >
       {attributed.rows.length === 0 ? (
-        <p className="text-[12.5px] leading-[1.5] text-muted-foreground">
+        <p className="text-12p5 leading-[1.5] text-muted-foreground">
           No orders attributed yet — orders placed within the {attrWindow}-day window after a click appear here.
         </p>
       ) : (
@@ -252,7 +252,7 @@ export default async function CampaignDetailPage({
               <span className="min-w-0">
                 <Link
                   href={`/contacts/${encodeURIComponent(o.customerKey)}`}
-                  className="text-[12.5px] font-bold text-foreground hover:underline"
+                  className="text-12p5 font-bold text-foreground hover:underline"
                 >
                   {o.customerName ?? o.customerKey}
                 </Link>{" "}
@@ -260,16 +260,16 @@ export default async function CampaignDetailPage({
                     to the order the revenue came from. */}
                 <Link
                   href={`/orders/${o.orderId}`}
-                  className="text-[11.5px] tabular-nums text-muted-foreground hover:text-foreground hover:underline"
+                  className="text-11p5 tabular-nums text-muted-foreground hover:text-foreground hover:underline"
                 >
                   #{o.number ?? o.orderId}
                 </Link>
-                <span className="text-[11.5px] text-muted-foreground">
+                <span className="text-11p5 text-muted-foreground">
                   {" "}
                   · clicked → ordered {clickToOrderGap(o.clickedAt, o.dateCreated)}
                 </span>
               </span>
-              <span className="shrink-0 text-[12.5px] font-black tabular-nums text-foreground">
+              <span className="shrink-0 text-12p5 font-black tabular-nums text-foreground">
                 {formatCurrency(o.revenue, currency)}
               </span>
             </div>
@@ -286,14 +286,14 @@ export default async function CampaignDetailPage({
 
       <Link
         href="/campaigns"
-        className="inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1 text-12p5 text-muted-foreground hover:text-foreground"
       >
         <RiArrowLeftLine className="size-4" /> Campaigns
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 text-[19px] font-black tracking-[-0.02em] text-foreground">
+          <h1 className="flex flex-wrap items-center gap-2 text-19 font-black tracking-[-0.02em] text-foreground">
             {campaign.name}
             <Chip tone={STATUS_TONE[campaign.status]} dot why={STATUS_WHY[campaign.status]}>
               {CAMPAIGN_STATUS_LABEL[campaign.status]}
@@ -305,7 +305,7 @@ export default async function CampaignDetailPage({
               </Chip>
             ) : null}
           </h1>
-          <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+          <p className="mt-1.5 text-12p5 text-muted-foreground">
             {campaign.segmentName ? (
               <>
                 Audience:{" "}
@@ -349,7 +349,7 @@ export default async function CampaignDetailPage({
       </div>
 
       {resend?.existingResendId ? (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           A resend of this campaign exists —{" "}
           <Link href={`/campaigns/${resend.existingResendId}`} className="font-bold text-foreground hover:underline">
             view it
@@ -541,13 +541,13 @@ export default async function CampaignDetailPage({
           only entry point to the designer from this page — so it is collapsed,
           not dropped. */}
       <details className="rounded-[10px] border bg-card">
-        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-[13px] font-bold text-foreground">
+        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-13 font-bold text-foreground">
           What we sent
           {campaign.subject ? (
             <span className="min-w-0 truncate font-normal text-muted-foreground">{campaign.subject}</span>
           ) : null}
         </summary>
-        <div className="border-t px-4 py-3.5 text-[13px]">
+        <div className="border-t px-4 py-3.5 text-13">
           {campaign.status === "draft" && isEmail ? (
             <Link
               href={`/campaigns/${id}/design`}

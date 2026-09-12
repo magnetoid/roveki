@@ -38,7 +38,7 @@ function ComboTooltip({
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-      <div className="mb-0.5 font-medium">{label}</div>
+      <div className="mb-0.5 font-bold">{label}</div>
       {payload.map((p, i) => {
         const fmt = lineKeys.includes(String(p.dataKey)) ? lineFormatter : valueFormatter;
         return (

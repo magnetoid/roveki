@@ -104,14 +104,14 @@ export function QuickActions({
   }
 
   const item =
-    "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-[12.5px] font-medium transition-colors hover:bg-accent disabled:opacity-50";
+    "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-12p5 font-bold transition-colors hover:bg-accent disabled:opacity-50";
 
   return (
     <details className="relative print:hidden">
         <summary
           aria-label="More actions"
           title="More actions"
-          className="inline-flex h-8 cursor-pointer list-none items-center rounded-[7px] border px-2.5 text-[12.5px] font-bold transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
+          className="inline-flex h-8 cursor-pointer list-none items-center rounded-[7px] border px-2.5 text-12p5 font-bold transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
         >
           <RiMoreLine className="size-4" />
         </summary>
@@ -152,7 +152,7 @@ export function QuickActions({
           ) : null}
 
           <div className="my-1 border-t" />
-          <label className="flex items-center gap-2 px-2 py-1.5 text-[12.5px] text-muted-foreground">
+          <label className="flex items-center gap-2 px-2 py-1.5 text-12p5 text-muted-foreground">
             <RiFileCopyLine className="size-3.5 shrink-0" />
             <select
               defaultValue=""
@@ -160,7 +160,7 @@ export function QuickActions({
                 if (e.target.value) copyTemplate(e.target.value);
                 e.target.value = "";
               }}
-              className="h-7 w-full rounded-[6px] border bg-background px-1.5 text-[12px]"
+              className="h-7 w-full rounded-[6px] border bg-background px-1.5 text-xs"
               title="Copy a message template"
             >
               <option value="">Copy template…</option>

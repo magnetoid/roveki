@@ -115,7 +115,7 @@ export default async function SegmentDetailPage({
 
       <div className="mb-6 space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className={cn("flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", segmentColor(seg.color, seg.category).chip)}>
+          <span className={cn("flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold", segmentColor(seg.color, seg.category).chip)}>
             <span className={cn("size-2 rounded-full", segmentColor(seg.color, seg.category).dot)} />
             {CATEGORY_LABELS[seg.category ?? "custom"] ?? seg.category}
           </span>
@@ -136,15 +136,15 @@ export default async function SegmentDetailPage({
         <p className="max-w-3xl text-sm text-muted-foreground">
           {seg.mode === "manual" ? (
             <>
-              <span className="font-medium text-foreground">Manual segment:</span> a hand-picked list — its members are
-              exactly the contacts you add with <span className="font-medium text-foreground">Add contacts</span>, and
+              <span className="font-bold text-foreground">Manual segment:</span> a hand-picked list — its members are
+              exactly the contacts you add with <span className="font-bold text-foreground">Add contacts</span>, and
               are never changed by rules. They&rsquo;re tagged{" "}
               <code className="rounded bg-muted px-1">{seg.omnisendTag ?? `seg:${seg.slug}`}</code> in Omnisend so your
               automations can target them.
             </>
           ) : (
             <>
-              <span className="font-medium text-foreground">Defined as:</span> {describeCriteria(seg.criteria)}.{" "}
+              <span className="font-bold text-foreground">Defined as:</span> {describeCriteria(seg.criteria)}.{" "}
               Membership is re-evaluated automatically on every sync — the customers who match right now are tagged{" "}
               <code className="rounded bg-muted px-1">{seg.omnisendTag ?? `seg:${seg.slug}`}</code> in Omnisend so your
               automations can target them.

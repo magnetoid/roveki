@@ -43,7 +43,7 @@ export function RevenueStrip({
 }) {
   const max = Math.max(...bars.map((b) => b.value), 0);
   if (bars.length === 0 || max <= 0) {
-    return <p className="text-[12.5px] leading-[1.5] text-muted-foreground">{empty}</p>;
+    return <p className="text-12p5 leading-[1.5] text-muted-foreground">{empty}</p>;
   }
   const first = bars[0];
   const last = bars[bars.length - 1];
@@ -70,7 +70,7 @@ export function RevenueStrip({
           />
         ))}
       </div>
-      <div className="flex justify-between text-[10.5px] text-muted-foreground">
+      <div className="flex justify-between text-10p5 text-muted-foreground">
         <span>{first.label}</span>
         <span>{last.label}</span>
       </div>

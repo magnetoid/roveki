@@ -28,8 +28,11 @@ export function EmptyState({
         </span>
       ) : null}
       <div>
-        <div className="font-medium">{title}</div>
-        {description ? <p className="mx-auto mt-0.5 max-w-md text-sm text-muted-foreground">{description}</p> : null}
+        <div className="text-14p5 font-black">{title}</div>
+        {description ? (
+          <p className="mx-auto mt-1 max-w-md text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
+        ) : null}
+
       </div>
       {action}
     </div>

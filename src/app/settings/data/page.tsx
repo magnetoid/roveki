@@ -45,9 +45,9 @@ function statusBadge(status: string) {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-lg border bg-card p-3">
+    <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-lg font-semibold tabular-nums">{value}</div>
+      <div className="mt-0.5 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
     </div>
   );
 }
@@ -56,7 +56,7 @@ export default async function DataPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Data management is restricted to admin users.
       </div>
     );
@@ -98,7 +98,7 @@ export default async function DataPage() {
 
       {/* What's in the database right now */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Current data</h2>
+        <h2 className="text-sm font-bold text-muted-foreground">Current data</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <Stat label="Orders" value={formatNumber(orders)} />
           <Stat label="Order items" value={formatNumber(items)} />
@@ -108,8 +108,8 @@ export default async function DataPage() {
         </div>
         {span?.oldest ? (
           <p className="text-xs text-muted-foreground">
-            Order history spans <span className="font-medium text-foreground">{span.oldest}</span> →{" "}
-            <span className="font-medium text-foreground">{span.newest}</span>.
+            Order history spans <span className="font-bold text-foreground">{span.oldest}</span> →{" "}
+            <span className="font-bold text-foreground">{span.newest}</span>.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">No orders synced yet — run a full sync to backfill.</p>
@@ -117,7 +117,7 @@ export default async function DataPage() {
 
         <div className="mt-2 rounded-lg border bg-muted/20 p-4">
           <div className="mb-2">
-            <div className="text-sm font-semibold">Order history window</div>
+            <div className="text-sm font-bold">Order history window</div>
             <p className="text-xs text-muted-foreground">
               How far back a full sync pulls orders — this bounds every downstream view. <strong>Save &amp;
               re-import</strong> re-pulls the window and rebuilds <em>everything</em> from it: orders &amp; refunds,
@@ -136,7 +136,7 @@ export default async function DataPage() {
 
       {/* Rebuild actions */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Rebuild</h2>
+        <h2 className="text-sm font-bold text-muted-foreground">Rebuild</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="flex flex-col">
             <CardHeader>
@@ -184,13 +184,13 @@ export default async function DataPage() {
 
       {/* Per-contact data export / erasure (GDPR) — moved here off the contact 360 */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Privacy &amp; data requests</h2>
+        <h2 className="text-sm font-bold text-muted-foreground">Privacy &amp; data requests</h2>
         <ContactDataTool />
       </section>
 
       {/* Marketing data — Omnisend (read-only) */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Marketing data (Omnisend)</h2>
+        <h2 className="text-sm font-bold text-muted-foreground">Marketing data (Omnisend)</h2>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -204,16 +204,16 @@ export default async function DataPage() {
           <CardContent className="space-y-3">
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>
-                <span className="font-medium text-foreground">Contacts</span> — subscription status, consent date,
+                <span className="font-bold text-foreground">Contacts</span> — subscription status, consent date,
                 tags, segment membership, and contact details (phone, city, country), matched to your customers by
                 email.
               </li>
               <li>
-                <span className="font-medium text-foreground">Gap-fill</span> — backfills missing CRM phone / city /
+                <span className="font-bold text-foreground">Gap-fill</span> — backfills missing CRM phone / city /
                 country from the matched Omnisend contacts.
               </li>
               <li>
-                <span className="font-medium text-foreground">Campaign stats</span> — account-level sends, opens,
+                <span className="font-bold text-foreground">Campaign stats</span> — account-level sends, opens,
                 clicks and revenue per campaign.
               </li>
             </ul>
@@ -236,7 +236,7 @@ export default async function DataPage() {
 
       {/* Recent runs */}
       <section>
-        <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Recent sync / recompute runs</h2>
+        <h2 className="mb-3 text-sm font-bold text-muted-foreground">Recent sync / recompute runs</h2>
         <div className="rounded-md border">
           <Table>
             <TableHeader>
@@ -258,7 +258,7 @@ export default async function DataPage() {
               ) : (
                 runs.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium capitalize">{r.type}</TableCell>
+                    <TableCell className="font-bold capitalize">{r.type}</TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">{r.trigger ?? "—"}</TableCell>
                     <TableCell>{statusBadge(r.status)}</TableCell>
                     <TableCell className="text-muted-foreground">

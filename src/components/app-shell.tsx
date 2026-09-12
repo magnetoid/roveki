@@ -106,7 +106,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
         aria-expanded={open}
         className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-1 ring-inset ring-black/10 dark:ring-white/15">
+        <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground ring-1 ring-inset ring-black/10 dark:ring-white/15">
           {userInitials(user)}
           {availability ? (
             <span
@@ -119,7 +119,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
           ) : null}
         </span>
         <span className="hidden leading-tight sm:block">
-          <span className="block text-sm font-medium">{user.name || user.email}</span>
+          <span className="block text-sm font-bold">{user.name || user.email}</span>
           <span className="block text-xs capitalize text-muted-foreground">{user.role}</span>
         </span>
         <RiArrowDownSLine className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
@@ -131,7 +131,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
           className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
         >
           <div className="px-2 py-1.5">
-            <div className="truncate text-sm font-medium">{user.name || "Account"}</div>
+            <div className="truncate text-sm font-bold">{user.name || "Account"}</div>
             <div className="truncate text-xs text-muted-foreground">{user.email}</div>
           </div>
           <div className="my-1 h-px bg-border" />
@@ -184,7 +184,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
               href="/version"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block px-2 pb-1 pt-1.5 text-[10px] tabular-nums text-muted-foreground/70 hover:text-foreground hover:underline"
+              className="block px-2 pb-1 pt-1.5 text-10 tabular-nums text-muted-foreground/70 hover:text-foreground hover:underline"
               title="App version · deployed commit — view what's new"
             >
               {appVersion}
@@ -318,7 +318,7 @@ export function AppShell({
             <>
               <Link
                 href="/"
-                className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <RiArrowLeftLine className="size-4" />
                 <span className="hidden sm:inline">Back to app</span>
@@ -333,7 +333,7 @@ export function AppShell({
           {!adminChrome && !docsChrome && taskBadge ? <TaskBadge counts={taskBadge} /> : null}
           {simulation ? (
             <span
-              className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-100 px-2 py-0.5 text-11 font-bold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
               title="Simulation mode is on — all outbound sends are blocked and simulated"
             >
               <RiFlaskLine className="size-3" /> Simulation

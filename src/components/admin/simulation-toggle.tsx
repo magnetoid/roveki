@@ -74,10 +74,10 @@ export function SimulationToggle({ enabled }: { enabled: boolean }) {
         <RiFlaskLine className="size-3.5" />
       </span>
       <div className="min-w-0">
-        <div className={cn("text-[12px] font-black", on ? TONE_TEXT.warn : "text-foreground")}>Simulation mode</div>
+        <div className={cn("text-xs font-black", on ? TONE_TEXT.warn : "text-foreground")}>Simulation mode</div>
         {/* The truthful state line. Simulation blocks OUTBOUND SENDS only —
             every figure on screen, and the store reads behind them, stay live. */}
-        <div className="text-[11px] leading-[1.35] text-muted-foreground">
+        <div className="text-11 leading-[1.35] text-muted-foreground">
           {on ? "outbound sends blocked · store reads unaffected" : "outbound sends are live"}
         </div>
       </div>

@@ -20,7 +20,7 @@ import { capitalize, formatCurrency, formatNumber, formatRelative } from "@/lib/
 import { FREQUENCY_BAND_SHORT, labelize } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 
-const TH = "px-[22px] py-2 text-[11px] font-black uppercase tracking-[0.07em] text-muted-foreground";
+const TH = "px-[22px] py-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground";
 
 /** The band pill. Only the top band takes the solid treatment — a table where
  *  every row is emphasised has emphasised nothing. */
@@ -31,7 +31,7 @@ function BandPill({ band }: { band: string | null }) {
     <span
       title="Purchase cadence, derived from this contact's own order history by the nightly recompute."
       className={cn(
-        "inline-flex w-fit rounded-full px-2 py-[1px] text-[10.5px] font-black",
+        "inline-flex w-fit rounded-full px-2 py-[1px] text-10p5 font-black",
         band === "frequent_vip" ? "bg-foreground text-background" : "bg-muted text-label",
       )}
     >
@@ -53,12 +53,12 @@ export function MembersTable({
   return (
     <section id="members" className="scroll-mt-20 overflow-hidden rounded-[10px] border bg-card">
       <div className="px-[22px] pb-3 pt-4">
-        <h3 className="text-[14.5px] font-black text-foreground">Members</h3>
-        <p className="mt-1 text-[12px] leading-[1.5] text-muted-foreground">{basis}</p>
+        <h3 className="text-14p5 font-black text-foreground">Members</h3>
+        <p className="mt-1 text-xs leading-[1.5] text-muted-foreground">{basis}</p>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[12.5px]">
-          <thead className="border-y bg-muted/30 text-left">
+        <table className="w-full border-collapse text-12p5">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className={TH}>Contact</th>
               <th className={TH}>Type</th>
@@ -67,13 +67,13 @@ export function MembersTable({
               <th className={cn(TH, "text-right")}>Last order</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/60">
             {members.map((m) => (
               <tr key={m.customerKey} className="transition-colors hover:bg-accent/40">
                 <td className="max-w-[280px] px-[22px] py-2.5">
                   <Link href={`/contacts/${encodeURIComponent(m.customerKey)}`} className="hover:underline">
                     <span className="block truncate font-bold text-foreground">{m.name}</span>
-                    <span className="mt-[1px] block truncate text-[11px] text-muted-foreground">
+                    <span className="mt-[1px] block truncate text-11 text-muted-foreground">
                       {m.email ?? m.customerKey}
                       {m.customerType ? ` · ${capitalize(labelize(m.customerType))}` : ""}
                       {m.phone ? <span className="hidden md:inline"> · {m.phone}</span> : null}

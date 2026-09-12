@@ -141,7 +141,7 @@ export function CalendarSettings({
     <section className="rounded-xl border bg-card p-5">
       <div className="mb-3 flex items-center gap-2">
         <RiPlugLine className="size-5" />
-        <h2 className="font-semibold">Google account</h2>
+        <h2 className="font-bold">Google account</h2>
       </div>
 
       {!appReady ? (
@@ -150,7 +150,7 @@ export function CalendarSettings({
           {isAdmin ? (
             <>
               First set up and verify the Google app in{" "}
-              <Link href="/admin/google" className="font-medium text-foreground underline">
+              <Link href="/admin/google" className="font-bold text-foreground underline">
                 Super Admin → Google
               </Link>
               .
@@ -172,7 +172,7 @@ export function CalendarSettings({
           {/* Connection header */}
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <RiCheckboxCircleLine className="size-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="font-medium">Connected</span>
+            <span className="font-bold">Connected</span>
             {connected.email ? <span className="text-muted-foreground">· {connected.email}</span> : null}
             <Button size="xs" variant="ghost" className="ml-auto text-destructive hover:bg-destructive/10" onClick={disconnect} disabled={busy}>
               Disconnect
@@ -184,7 +184,7 @@ export function CalendarSettings({
           <div className="rounded-lg border p-3">
             <div className="mb-1.5 flex items-center gap-2">
               <RiCalendar2Line className="size-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Calendar</span>
+              <span className="text-sm font-bold">Calendar</span>
               <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                 {connected.lastSyncedAt ? `Synced ${formatRelative(connected.lastSyncedAt)}` : "Not synced yet"}
               </span>
@@ -220,7 +220,7 @@ export function CalendarSettings({
           <div className="rounded-lg border p-3">
             <div className="mb-1.5 flex items-center gap-2">
               <RiListCheck2 className="size-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Tasks</span>
+              <span className="text-sm font-bold">Tasks</span>
               {tasks?.sync ? (
                 <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                   {tasks.syncedAt ? `Synced ${formatRelative(tasks.syncedAt)}` : "Not synced yet"}

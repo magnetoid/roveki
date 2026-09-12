@@ -21,8 +21,8 @@ export function Section({
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-heading text-[16px] font-black tracking-tight">{title}</h2>
-          {hint ? <p className="mt-1 text-[12.5px] leading-[1.5] text-muted-foreground">{hint}</p> : null}
+          <h2 className="font-heading text-base font-black tracking-tight">{title}</h2>
+          {hint ? <p className="mt-1 text-12p5 leading-[1.5] text-muted-foreground">{hint}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
@@ -62,7 +62,7 @@ export function GateBanner({
           className={cn("flex items-start gap-2.5 rounded-[7px] border px-[9px] py-[7px]", TONE_TINT.warn)}
         >
           <span className={cn("mt-[5px] size-[7px] shrink-0 rounded-full", TONE_DOT.warn)} aria-hidden />
-          <p className="min-w-0 flex-1 text-[12px] leading-[1.5] text-foreground">
+          <p className="min-w-0 flex-1 text-xs leading-[1.5] text-foreground">
             <span className={cn("font-black", TONE_TEXT.warn)}>Blocking send:</span> {msg}
           </p>
           {/* The action belongs to the first issue only — two fix buttons on one

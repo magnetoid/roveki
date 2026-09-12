@@ -33,7 +33,7 @@ function renderPlan(text: string): ReactNode[] {
     else {
       flush(`u${i}`);
       out.push(
-        <p key={`p${i}`} className="font-medium">
+        <p key={`p${i}`} className="font-bold">
           {inline(l)}
         </p>,
       );
@@ -66,7 +66,7 @@ export function DailyPlanCard() {
   return (
     <Card className="animate-rise [--card-spacing:--spacing(5)]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+        <CardTitle className="flex items-center gap-2 text-sm font-bold">
           <RiSparkling2Line className="size-4 text-primary" /> Plan my day
         </CardTitle>
         <CardDescription>

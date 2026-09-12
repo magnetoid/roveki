@@ -55,7 +55,7 @@ export function ServiceCostsEditor({
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s) => (
-          <label key={s.id} className="flex items-center justify-between gap-2 rounded-md border bg-card px-3 py-2 text-sm">
+          <label key={s.id} className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
             <span className="min-w-0 truncate">{s.name}</span>
             <span className="flex items-center gap-1 text-muted-foreground">
               £
@@ -76,7 +76,7 @@ export function ServiceCostsEditor({
       </div>
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Estimated total: <span className="font-semibold tabular-nums text-foreground">£{total.toFixed(2)}/month</span>
+          Estimated total: <span className="font-bold tabular-nums text-foreground">£{total.toFixed(2)}/month</span>
         </div>
         <Button onClick={save} disabled={saving} size="sm">
           {saving ? "Saving…" : "Save estimates"}

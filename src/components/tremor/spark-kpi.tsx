@@ -28,14 +28,14 @@ export function SparkKpi({
   const data = spark.map((y, i) => ({ i, y }));
   const cardCls = cn(
     "relative block overflow-hidden rounded-xl border bg-card p-4 transition-all",
-    href && "transition-all duration-300 ease-out hover:-translate-y-1 hover:border-foreground/15 hover:shadow-md",
+    href && "transition-colors hover:bg-accent/40",
     accentClass && `before:absolute before:inset-y-0 before:left-0 before:w-1 before:content-[''] ${accentClass}`,
   );
   const inner = (
     <>
       <div className="text-sm text-muted-foreground">{label}</div>
       <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        <div className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
         <div className="h-8 w-20">
           {/* initialDimension matches the fixed h-8 w-20 wrapper so the SSR pass
               doesn't warn about a -1×-1 container. */}

@@ -174,7 +174,7 @@ export function SearchesPanel({
       {/* Search box — a run auto-saves as a shared thread */}
       <form
         onSubmit={(e) => { e.preventDefault(); runSearch(); }}
-        className="rounded-lg border bg-card p-4"
+        className="rounded-xl border bg-card p-4"
       >
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
@@ -206,9 +206,9 @@ export function SearchesPanel({
       ) : null}
 
       {searches.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           No saved searches yet. Run a search above — it&apos;s saved here for the whole team, and results already in your
-          contacts are marked <span className="font-medium text-emerald-600 dark:text-emerald-400">green</span>.
+          contacts are marked <span className="font-bold text-emerald-600 dark:text-emerald-400">green</span>.
         </p>
       ) : (
         <div className="space-y-3">
@@ -217,12 +217,12 @@ export function SearchesPanel({
             const knownCount = s.results.filter((p) => matches[p.placeId]).length;
             const visible = hideKnown ? s.results.filter((p) => !matches[p.placeId] && !added[p.placeId]) : s.results;
             return (
-              <div key={s.id} className="overflow-hidden rounded-lg border bg-card">
+              <div key={s.id} className="overflow-hidden rounded-xl border bg-card">
                 {/* Thread header */}
                 <div className="flex items-center gap-2 px-3 py-2.5">
                   <button type="button" onClick={() => toggle(s.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                     {isOpen ? <RiArrowDownSLine className="size-4 shrink-0 text-muted-foreground" /> : <RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground" />}
-                    <span className="truncate font-medium">{s.query}</span>
+                    <span className="truncate font-bold">{s.query}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {s.resultCount} result{s.resultCount === 1 ? "" : "s"}
                       {knownCount > 0 ? <> · <span className="text-emerald-600 dark:text-emerald-400">{knownCount} known</span></> : null}
@@ -318,12 +318,12 @@ function ResultRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           {place.mapsUrl ? (
-            <a href={place.mapsUrl} target="_blank" rel="noreferrer" title="Open in Google Maps" className="inline-flex max-w-full items-center gap-1 font-medium hover:text-primary hover:underline">
+            <a href={place.mapsUrl} target="_blank" rel="noreferrer" title="Open in Google Maps" className="inline-flex max-w-full items-center gap-1 font-bold hover:text-primary hover:underline">
               <span className="truncate">{place.name}</span>
               <RiMapPinLine className="size-3 shrink-0 text-muted-foreground" />
             </a>
           ) : (
-            <span className="truncate font-medium">{place.name}</span>
+            <span className="truncate font-bold">{place.name}</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
@@ -347,7 +347,7 @@ function ResultRow({
         {badge ? (
           <Link
             href={`/contacts/${encodeURIComponent(badge.key)}`}
-            className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium hover:underline", badge.cls)}
+            className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold hover:underline", badge.cls)}
           >
             <RiCheckLine className="size-3" /> {badge.label}
           </Link>

@@ -7,7 +7,7 @@ export function AccessDenied({ title, min }: { title: string; min: Role }) {
   return (
     <div>
       <PageHeader title={title} />
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         You need the <strong>{roleLabel(min)}</strong> role or higher to view this page. An admin can
         change roles in Settings → Users &amp; roles.
       </div>

@@ -54,7 +54,7 @@
 .roveki-flow .react-flow__edge-text {
   fill: var(--foreground);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .roveki-flow .react-flow__edge-textbg {
   fill: var(--card);

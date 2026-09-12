@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RiShakeHandsLine } from "@/lib/icons/remix-shim";
 import { londonDayStart, londonDayAfter, londonQuarterStart } from "@/lib/crm/time-sql";
+import { ChipRow } from "@/components/briefing/chips";
 import { DealsViewToggle } from "@/components/deals/deals-view-toggle";
 import { StatCard } from "@/components/tremor/stat";
 import { PageHeader } from "@/components/page-header";
@@ -43,20 +44,6 @@ function dealsHref(stage: string, mine: boolean): string {
   return s ? `/deals?${s}` : "/deals";
 }
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-        active ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
 export default async function DealsPage({
   searchParams,
 }: {
@@ -90,18 +77,32 @@ export default async function DealsPage({
   });
   const wonValue = wonThisQuarter.reduce((a, d) => a + num(d.value), 0);
 
-  const filtered = allDeals.filter((d) => {
-    if (stageFilter === "open" && isDealTerminal(d.stage)) return false;
-    if ((stageFilter === "converted" || stageFilter === "lost") && d.stage !== stageFilter) return false;
-    if (mineOnly && d.ownerId !== me.id) return false;
-    if (fromMs != null || toMs != null) {
-      const created = d.createdAt ? new Date(d.createdAt).getTime() : null;
-      if (created == null) return false;
-      if (fromMs != null && created < fromMs) return false;
-      if (toMs != null && created >= toMs) return false;
-    }
+  const inWindow = (d: BoardDeal) => {
+    if (fromMs == null && toMs == null) return true;
+    const created = d.createdAt ? new Date(d.createdAt).getTime() : null;
+    if (created == null) return false;
+    if (fromMs != null && created < fromMs) return false;
+    if (toMs != null && created >= toMs) return false;
     return true;
-  });
+  };
+  const matchesStage = (d: BoardDeal, stage: string) => {
+    if (stage === "open") return !isDealTerminal(d.stage);
+    if (stage === "converted" || stage === "lost") return d.stage === stage;
+    return true;
+  };
+
+  const filtered = allDeals.filter(
+    (d) => matchesStage(d, stageFilter) && (!mineOnly || d.ownerId === me.id) && inWindow(d),
+  );
+
+  // Chip counts describe what CLICKING that chip would give you, which is why
+  // they are counted inside the owner + date scope rather than over all deals:
+  // the stage chips keep those two filters, so a count taken over everything
+  // would promise rows the click cannot produce. "My deals" is the mirror —
+  // counted inside the current stage and window, the only things it preserves.
+  const ownerScoped = allDeals.filter((d) => (!mineOnly || d.ownerId === me.id) && inWindow(d));
+  const stageCount = (s: string) => ownerScoped.filter((d) => matchesStage(d, s)).length;
+  const mineCount = allDeals.filter((d) => d.ownerId === me.id && matchesStage(d, stageFilter) && inWindow(d)).length;
 
   return (
     <div>
@@ -121,24 +122,39 @@ export default async function DealsPage({
         <StatCard label="Won this quarter" value={String(wonThisQuarter.length)} sub={formatCurrency(wonValue, currency)} accentClass="before:bg-emerald-500" />
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {(
-          [
-            ["all", "All"],
-            ["open", "Open"],
-            ["converted", "Converted"],
-            ["lost", "Lost"],
-          ] as const
-        ).map(([s, label]) => (
-          <Chip key={s} href={dealsHref(s, mineOnly)} active={stageFilter === s}>
-            {label}
-          </Chip>
-        ))}
-        <span className="mx-1 h-4 w-px bg-border" />
-        <Chip href={dealsHref(stageFilter, !mineOnly)} active={mineOnly}>
-          My deals
-        </Chip>
-      </div>
+      <ChipRow
+        className="mb-4"
+        groups={[
+          {
+            chips: (
+              [
+                ["all", "All", undefined],
+                ["open", "Open", "info"],
+                ["converted", "Converted", "ok"],
+                ["lost", "Lost", "risk"],
+              ] as const
+            ).map(([s, label, tone]) => ({
+              key: s,
+              label,
+              href: dealsHref(s, mineOnly),
+              count: stageCount(s),
+              tone,
+              active: stageFilter === s,
+            })),
+          },
+          {
+            chips: [
+              {
+                key: "mine",
+                label: "My deals",
+                href: dealsHref(stageFilter, !mineOnly),
+                count: mineCount,
+                active: mineOnly,
+              },
+            ],
+          },
+        ]}
+      />
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -151,36 +167,36 @@ export default async function DealsPage({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+        <div className="overflow-hidden rounded-xl border bg-card">
+          <table className="w-full text-13">
+            <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 font-medium">Deal</th>
-                <th className="px-4 py-2 font-medium">Stage</th>
-                <th className="px-4 py-2 text-right font-medium">Value</th>
-                <th className="hidden px-4 py-2 font-medium sm:table-cell">Owner</th>
-                <th className="hidden px-4 py-2 font-medium md:table-cell">Expected close</th>
-                <th className="hidden px-4 py-2 font-medium lg:table-cell">Created</th>
+                <th className="px-4 py-2">Deal</th>
+                <th className="px-4 py-2">Stage</th>
+                <th className="px-4 py-2 text-right">Value</th>
+                <th className="hidden px-4 py-2 sm:table-cell">Owner</th>
+                <th className="hidden px-4 py-2 md:table-cell">Expected close</th>
+                <th className="hidden px-4 py-2 lg:table-cell">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/60">
               {filtered.map((d: BoardDeal) => (
                 <tr key={d.id} className="transition-colors hover:bg-muted/40">
                   <td className="max-w-[22rem] px-4 py-2.5">
                     <Link href={`/deals/${d.id}`} className="block min-w-0 hover:underline">
-                      <span className="block truncate font-medium">{d.title}</span>
+                      <span className="block truncate font-bold">{d.title}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {d.customerKey ? (d.customerName ?? d.customerKey) : "Standalone deal"}
                       </span>
                     </Link>
                   </td>
                   <td className="px-4 py-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-bold">
                       <span className={cn("size-1.5 rounded-full", STAGE_DOT[d.stage] ?? "bg-muted-foreground")} />
                       {dealStageLabel(d.stage)}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+                  <td className="px-4 py-2.5 text-right font-bold tabular-nums">
                     {d.value ? formatCurrency(d.value, currency) : "—"}
                   </td>
                   <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">

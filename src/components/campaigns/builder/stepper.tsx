@@ -71,7 +71,7 @@ export function BuilderStepper({
           >
             <span
               className={cn(
-                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-black",
+                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-10 font-black",
                 s.done
                   ? "bg-delta-up text-white"
                   : isActive
@@ -84,7 +84,7 @@ export function BuilderStepper({
             <span className="hidden min-w-0 flex-1 sm:block">
               <span
                 className={cn(
-                  "block truncate text-[12.5px] leading-[1.3]",
+                  "block truncate text-12p5 leading-[1.3]",
                   isActive ? "font-black text-foreground" : reachable ? "font-bold text-foreground" : "font-bold text-muted-foreground/60",
                 )}
               >
@@ -92,7 +92,7 @@ export function BuilderStepper({
               </span>
               <span
                 className={cn(
-                  "mt-[2px] block truncate text-[11.5px] leading-[1.3]",
+                  "mt-[2px] block truncate text-11p5 leading-[1.3]",
                   !reachable ? "text-muted-foreground/60" : s.blocker ? cn("font-bold", TONE_TEXT.warn) : "text-muted-foreground",
                 )}
               >

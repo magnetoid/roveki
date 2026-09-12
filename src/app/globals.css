@@ -45,6 +45,38 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* ---------------------------------------------------------------- type ---
+   * The canvases' type scale, as rem.
+   *
+   * Each name IS its size in pixels at the default 16px root ("p" reads as the
+   * decimal point), so `text-12p5` is the canvases' 12.5px caption and the
+   * source still says what the design says. They are rem rather than px for
+   * one reason: Settings → Appearance → Text size scales the ROOT font size,
+   * and a px literal ignores it. The app was accumulating hundreds of
+   * `text-[12.5px]` literals, each one a spot the accessibility setting could
+   * no longer reach.
+   *
+   * 12, 14, 16 and 18 are deliberately absent — those are text-xs / -sm /
+   * -base / -lg already, and a second name for a size that has one is how a
+   * scale starts drifting.
+   */
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-10p5: 0.65625rem;
+  --text-11: 0.6875rem;
+  --text-11p5: 0.71875rem;
+  --text-12p5: 0.78125rem;
+  --text-13: 0.8125rem;
+  --text-13p5: 0.84375rem;
+  --text-14p5: 0.90625rem;
+  --text-15: 0.9375rem;
+  --text-16p5: 1.03125rem;
+  --text-19: 1.1875rem;
+  --text-21: 1.3125rem;
+  --text-23: 1.4375rem;
+  --text-26: 1.625rem;
+  --text-30: 1.875rem;
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -317,7 +349,7 @@ html {
 .rich-content h1,
 .rich-content h2,
 .rich-content h3 {
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
   margin: 0.75rem 0 0.4rem;
 }

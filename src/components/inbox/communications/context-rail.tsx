@@ -78,7 +78,7 @@ export function ContextRail({
         <div
           className={cn(
             "mb-3 flex items-center gap-1.5 rounded-[7px] border border-rose-500/30 bg-rose-500/10 px-2 py-1.5",
-            "text-[11.5px] font-bold text-delta-down",
+            "text-11p5 font-bold text-delta-down",
           )}
         >
           <RiErrorWarningLine className="size-3.5 shrink-0" /> Do not contact — this account opted out
@@ -89,7 +89,7 @@ export function ContextRail({
 
       <Link
         href={`/contacts/${encodeURIComponent(context.customerKey)}`}
-        className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-foreground hover:underline"
+        className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-foreground hover:underline"
       >
         Open 360 <RiArrowRightLine className="size-3.5" />
       </Link>

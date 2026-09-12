@@ -44,7 +44,7 @@ export function ShippingQuotesToggle({ initial }: { initial: boolean }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="space-y-1">
-        <div className="text-sm font-medium">Ask my store for delivery prices</div>
+        <div className="text-sm font-bold">Ask my store for delivery prices</div>
         <p className="text-sm text-muted-foreground">
           Puts a <strong>Get delivery options for this address</strong> button on every quote. Your store works out
           the zone, the weight and any free-delivery threshold exactly as checkout would, so it&apos;s the most

@@ -25,7 +25,7 @@ export function ActivityFeed({
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-sm font-medium">{it.title}</span>
+                <span className="text-sm font-bold">{it.title}</span>
                 <span className="text-xs text-muted-foreground">{formatRelative(it.ts)}</span>
               </div>
               {it.detail ? (

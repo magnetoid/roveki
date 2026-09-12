@@ -2,6 +2,19 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * The card, in the redesign's grammar.
+ *
+ * Two changes carry it. The resting shadow is the canvases' own — a 1px, 4%
+ * drop that separates the card from the page without lifting off it — and it
+ * replaces a `hover:shadow-md` that fired on every card, interactive or not.
+ * A container that rises when the pointer passes over it promises a click that
+ * most cards here do not have; the canvases mark interactivity with a ground
+ * tint on the rows that actually navigate, not with elevation on the frame.
+ *
+ * Body text drops to 13px so a card and a table row read at the same size, and
+ * the description takes the 12.5px caption scale used throughout the canvases.
+ */
 function Card({
   className,
   size = "default",
@@ -12,7 +25,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 transition-[box-shadow,border-color] duration-300 ease-out hover:shadow-md [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-13 text-card-foreground shadow-[0_1px_2px_oklch(0_0_0/0.04)] ring-1 ring-foreground/10 transition-[box-shadow,border-color] duration-300 ease-out [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className
       )}
       {...props}
@@ -38,7 +51,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-[14.5px] leading-snug font-black group-data-[size=sm]/card:text-[13px]",
+        "font-heading text-14p5 leading-snug font-black group-data-[size=sm]/card:text-13",
         className
       )}
       {...props}
@@ -50,7 +63,8 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-12p5 leading-[1.5] text-muted-foreground", className)}
+
       {...props}
     />
   )

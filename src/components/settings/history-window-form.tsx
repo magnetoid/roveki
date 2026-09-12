@@ -62,7 +62,7 @@ export function HistoryWindowForm({ current }: { current: number }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
-        <label htmlFor="history-window" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <label htmlFor="history-window" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
           <RiCalendar2Line className="size-3.5" /> History window (months)
         </label>
         <Input

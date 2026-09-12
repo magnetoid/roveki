@@ -21,16 +21,16 @@ export function CrossSellBoard({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-[12.5px] leading-[1.5] text-muted-foreground">
+      <p className="text-12p5 leading-[1.5] text-muted-foreground">
         No cross-sell opportunities yet — these appear once there are enough co-purchases to compute reliable product
         affinity (run a recompute after syncing orders).
       </p>
     );
   }
-  const head = "py-[7px] text-[10.5px] font-black uppercase tracking-[0.07em] text-muted-foreground";
+  const head = "py-[7px] text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-13">
         <thead>
           <tr className="border-b">
             <th className={`${head} text-left`}>Buys this → rarely that</th>

@@ -34,7 +34,7 @@ export default async function CalendarPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <CalendarView initialMonthIso={now.toISOString()} initialEvents={events} scope="all" weekStartsOn={weekStartsOn} workingDays={workingDays} />
         <aside className="min-w-0">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">My open tasks</h2>
+          <h2 className="mb-3 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">My open tasks</h2>
           <TasksPanel tasks={tasks} />
         </aside>
       </div>

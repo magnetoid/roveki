@@ -55,7 +55,7 @@ export function BuilderInspector({
 
       <Panel title={title ?? "Nothing selected"} className="p-3.5" action={headerAction}>
         {children ?? (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">
+          <p className="text-xs leading-[1.5] text-muted-foreground">
             Click a step on the canvas to edit it, or use the + button to add one.
           </p>
         )}
@@ -68,14 +68,14 @@ export function BuilderInspector({
         className={waiting > 0 ? "border-amber-500/40 p-3.5" : "p-3.5"}
         action={
           waiting > 0 ? (
-            <span className="text-[11.5px] font-bold tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="text-11p5 font-bold tabular-nums text-amber-600 dark:text-amber-400">
               {waiting.toLocaleString("en-GB")} waiting
             </span>
           ) : null
         }
       >
         {!approvalFirst && waiting === 0 ? (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">
+          <p className="text-xs leading-[1.5] text-muted-foreground">
             This flow sends automatically — nothing stops here for a person. Turn on approval-first in the Sequence
             view if you want to read each message before it goes.
           </p>
@@ -86,7 +86,7 @@ export function BuilderInspector({
 
       <Panel title="Currently in flow" className="p-3.5">
         {flow.empty ? (
-          <p className="text-[12px] leading-[1.5] text-muted-foreground">{flow.empty}</p>
+          <p className="text-xs leading-[1.5] text-muted-foreground">{flow.empty}</p>
         ) : (
           <FactRows rows={flow.rows.map((r) => ({ label: r.label, value: r.value, hint: r.hint }))} />
         )}
@@ -95,7 +95,7 @@ export function BuilderInspector({
         <button
           type="button"
           onClick={onOpenEnrollments}
-          className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-foreground hover:underline"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-foreground hover:underline"
         >
           Enrollments &amp; goal <RiArrowRightLine className="size-3.5" />
         </button>

@@ -19,7 +19,7 @@ export function FunnelChart({
           <li key={d.label} className="flex items-center gap-3">
             <span className="w-32 shrink-0 truncate text-sm">{d.label}</span>
             <div className="relative h-7 flex-1 rounded bg-muted/40">
-              <div className="flex h-full items-center rounded px-2 text-xs font-medium text-white" style={{ width: `${pct}%`, background: "var(--chart-1)" }}>
+              <div className="flex h-full items-center rounded px-2 text-xs font-bold text-white" style={{ width: `${pct}%`, background: "var(--chart-1)" }}>
                 {valueFormatter(d.value)}
               </div>
             </div>

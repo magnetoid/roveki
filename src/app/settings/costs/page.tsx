@@ -10,7 +10,7 @@ export default async function CostsPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         You need an admin role to manage product costs.
       </div>
     );
@@ -62,7 +62,7 @@ export default async function CostsPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm">
-              <span className="text-2xl font-semibold tabular-nums">{cov.withCost}</span>{" "}
+              <span className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{cov.withCost}</span>{" "}
               <span className="text-muted-foreground">of {cov.products} products have a cost ({pct}%).</span>
             </p>
           </CardContent>

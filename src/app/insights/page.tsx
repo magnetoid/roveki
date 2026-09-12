@@ -100,7 +100,7 @@ export default async function InsightsPage({
 
       {/* Customer base + predictive rollups */}
       <div>
-        <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Customers &amp; predictions</h2>
+        <h2 className="mb-2 text-sm font-bold text-muted-foreground">Customers &amp; predictions</h2>
         <div className="dc-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           <StatCard
             label="Customers"

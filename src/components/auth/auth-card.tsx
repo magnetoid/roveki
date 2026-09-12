@@ -54,11 +54,11 @@ export function BrandLockup({ name, logo = null, logoDark = null, className }: B
     <div className={cn("flex items-center gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="flex size-[34px] items-center justify-center rounded-lg bg-foreground text-[14px] font-black text-background"
+        className="flex size-[34px] items-center justify-center rounded-lg bg-foreground text-sm font-black text-background"
       >
         {initial}
       </span>
-      <span className="text-[16px] font-black tracking-[-0.01em] text-foreground">{name}</span>
+      <span className="text-base font-black tracking-[-0.01em] text-foreground">{name}</span>
     </div>
   );
 }
@@ -86,12 +86,12 @@ export function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <div className="w-full max-w-[380px] rounded-xl border bg-card px-7 py-[30px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         {brand ? <BrandLockup {...brand} /> : null}
-        <h1 className={cn("text-[18px] font-black tracking-[-0.01em] text-foreground", brand && "mt-5")}>{title}</h1>
+        <h1 className={cn("text-lg font-black tracking-[-0.01em] text-foreground", brand && "mt-5")}>{title}</h1>
         {description ? (
-          <p className="mt-[5px] text-[12.5px] leading-[1.55] text-muted-foreground">{description}</p>
+          <p className="mt-[5px] text-12p5 leading-[1.55] text-muted-foreground">{description}</p>
         ) : null}
         {children ? <div className="mt-[18px]">{children}</div> : null}
-        {footer ? <div className="mt-[14px] text-center text-[12px] text-muted-foreground">{footer}</div> : null}
+        {footer ? <div className="mt-[14px] text-center text-xs text-muted-foreground">{footer}</div> : null}
       </div>
     </div>
   );
@@ -102,26 +102,26 @@ export function AuthCard({
 export const AUTH_CONTROL = "h-10 w-full rounded-[7px]";
 
 /** The dark primary action ("Continue", "Verify", "Set new password"). */
-export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-[13px] font-bold text-background hover:bg-foreground/85`;
+export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-13 font-bold text-background hover:bg-foreground/85`;
 
 /** Field control height, matching the CTA above it. The md: repeat is not
  *  decorative — `Input` carries `md:text-sm`, which would otherwise win back
  *  the size on every desktop viewport. */
-export const AUTH_FIELD = "h-10 rounded-[7px] px-3 text-[13px] md:text-[13px]";
+export const AUTH_FIELD = "h-10 rounded-[7px] px-3 text-13 md:text-13";
 
 /** Field label: 11.5px/700 in the Briefing label colour, 4px above its input. */
-export const AUTH_LABEL = "mb-1 text-[11.5px] font-bold text-label";
+export const AUTH_LABEL = "mb-1 text-11p5 font-bold text-label";
 
 /** The small centred link that ends a card ("Forgot password?", "Back to sign in"). */
 export const AUTH_LINK =
-  "text-[12px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline";
+  "text-xs text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline";
 
 /** "or" rule between the password CTA and Google SSO. */
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="my-0.5 flex items-center gap-2.5">
       <span className="h-px flex-1 bg-border" />
-      <span className="text-[11px] text-muted-foreground">{label}</span>
+      <span className="text-11 text-muted-foreground">{label}</span>
       <span className="h-px flex-1 bg-border" />
     </div>
   );
@@ -136,7 +136,7 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
 export function AuthError({ children }: { children?: React.ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-[12.5px] leading-[1.5] text-destructive">
+    <p role="alert" className="text-12p5 leading-[1.5] text-destructive">
       {children}
     </p>
   );

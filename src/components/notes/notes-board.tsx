@@ -120,7 +120,7 @@ export function NotesBoard({
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5 text-sm font-semibold">
+        <div className="flex items-center gap-1.5 text-sm font-bold">
           <RiStickyNoteLine className="size-4" /> Notes
           <span className="text-xs font-normal text-muted-foreground">{loading ? "…" : counts}</span>
         </div>
@@ -171,7 +171,7 @@ export function NotesBoard({
 
       {/* List */}
       {notes.length === 0 ? (
-        <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
           {loading ? "Loading…" : "No notes yet. Create one and attach it to a contact, deal, company — or nothing."}
         </div>
       ) : (
@@ -180,15 +180,15 @@ export function NotesBoard({
             const canEdit = n.authorId === currentUserId || isAdmin;
             const EIcon = n.entity.type ? ENTITY_ICON[n.entity.type] : null;
             return (
-              <div key={n.id} className="flex flex-col rounded-lg border bg-card p-3 shadow-sm">
+              <div key={n.id} className="flex flex-col rounded-xl border bg-card p-3 shadow-sm">
                 <div className="mb-1.5 flex items-center gap-1.5 text-xs">
                   {n.entity.type && EIcon ? (
                     n.entity.href ? (
-                      <Link href={n.entity.href} className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-medium hover:bg-muted/70">
+                      <Link href={n.entity.href} className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-bold hover:bg-muted/70">
                         <EIcon className="size-3" /> <span className="max-w-[10rem] truncate">{n.entity.label}</span>
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-medium">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-bold">
                         <EIcon className="size-3" /> {n.entity.label}
                       </span>
                     )
@@ -219,7 +219,7 @@ export function NotesBoard({
 
                 <RichText html={n.body} className="text-sm" />
 
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+                <div className="mt-2 flex items-center gap-2 text-11 text-muted-foreground">
                   <span>{n.authorName ?? "Someone"}</span>
                   <span>·</span>
                   <span suppressHydrationWarning>{formatRelative(n.createdAt)}</span>
@@ -346,9 +346,9 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
   const dealMatches = deals.filter((d) => d.title.toLowerCase().includes(dealQ.trim().toLowerCase())).slice(0, 8);
 
   return (
-    <div className="rounded-lg border bg-card p-4 shadow-sm">
+    <div className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-sm font-medium">New note</span>
+        <span className="text-sm font-bold">New note</span>
         <button type="button" onClick={onClose} className="rounded p-1 hover:bg-muted" aria-label="Close">
           <RiCloseLine className="size-4" />
         </button>
@@ -359,7 +359,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Type</label>
+            <label className="text-xs font-bold text-muted-foreground">Type</label>
             <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
               {NOTE_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -369,7 +369,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
             </select>
           </div>
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Attach to</label>
+            <label className="text-xs font-bold text-muted-foreground">Attach to</label>
             <select value={kind} onChange={(e) => pickKind(e.target.value as EntityKind)} className={inputCls}>
               <option value="none">Nothing (standalone)</option>
               <option value="contact">Contact</option>
@@ -407,7 +407,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
                         }}
                         className="flex w-full flex-col rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
                       >
-                        <span className="truncate font-medium">{h.name ?? h.email ?? h.customerKey}</span>
+                        <span className="truncate font-bold">{h.name ?? h.email ?? h.customerKey}</span>
                         {h.email ? <span className="truncate text-xs text-muted-foreground">{h.email}</span> : null}
                       </button>
                     ))}
@@ -468,7 +468,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</label>
+            <label className="text-xs font-bold text-muted-foreground">Follow-up date (optional)</label>
             <input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)} className={inputCls} />
           </div>
           <div className="flex items-end gap-4 text-sm">

@@ -116,9 +116,9 @@ function Figures({ items }: { items: { key: string; label: string; value: string
     <div className="mt-3.5 flex flex-wrap gap-x-7 gap-y-3">
       {items.map((f) => (
         <div key={f.key} className="min-w-0">
-          <div className="text-[12px] text-muted-foreground">{f.label}</div>
-          <div className="text-[16px] font-black tabular-nums text-foreground">{f.value}</div>
-          <div className="text-[11.5px] text-muted-foreground">{f.note}</div>
+          <div className="text-xs text-muted-foreground">{f.label}</div>
+          <div className="text-base font-black tabular-nums text-foreground">{f.value}</div>
+          <div className="text-11p5 text-muted-foreground">{f.note}</div>
         </div>
       ))}
     </div>
@@ -386,7 +386,7 @@ export default async function AnalyticsDashboardPage({
             </SectionFinding>
 
             <StatStrip stats={stats} />
-            <p className="text-[12px] leading-[1.5] text-muted-foreground">
+            <p className="text-xs leading-[1.5] text-muted-foreground">
               Net revenue is gross order value (inc. VAT) less refunds. Refunds counts every refund issued in this
               range, including on orders that flipped to refunded — deliberately a wider figure than the refunds
               subtracted from net. Discount rate is discounts as a share of gross.
@@ -402,7 +402,7 @@ export default async function AnalyticsDashboardPage({
                 })}
                 action={
                   assistedTotal > 0 ? (
-                    <span className="text-[12px] text-muted-foreground">of {fmtMoney(assistedTotal)} net paid</span>
+                    <span className="text-xs text-muted-foreground">of {fmtMoney(assistedTotal)} net paid</span>
                   ) : null
                 }
               >
@@ -442,7 +442,7 @@ export default async function AnalyticsDashboardPage({
 
               <Panel title="Draft funnel" caption="Drafts created in this range, and how far each one got.">
                 {assistedFn.created > 0 ? <BarRows rows={funnelRows} /> : null}
-                <p className="mt-3 text-[12px] leading-[1.5] text-muted-foreground">
+                <p className="mt-3 text-xs leading-[1.5] text-muted-foreground">
                   {draftFunnelCaption(assistedFn)}
                 </p>
               </Panel>
@@ -477,7 +477,7 @@ export default async function AnalyticsDashboardPage({
                 title="New customers per month"
                 caption="First-time buyers, counted in the month of their first paid order."
                 action={
-                  <span className="text-[11.5px] text-muted-foreground">{windowed ? "in range" : "last 12 months"}</span>
+                  <span className="text-11p5 text-muted-foreground">{windowed ? "in range" : "last 12 months"}</span>
                 }
               >
                 <AreaChart data={acquisitionSeries} compareLabel={cmpAcquisition ? compareLabel : undefined} />
@@ -487,7 +487,7 @@ export default async function AnalyticsDashboardPage({
               <Panel
                 title="Retention cohorts"
                 caption="Each row is a join-month cohort; a cell is the percentage of that cohort still ordering N months later. The join month itself is omitted — it is always 100%."
-                action={<span className="text-[11.5px] text-muted-foreground">all-time</span>}
+                action={<span className="text-11p5 text-muted-foreground">all-time</span>}
               >
                 <CohortHeatmap
                   rows={cohortRows}
@@ -541,7 +541,7 @@ export default async function AnalyticsDashboardPage({
               caption={crossSellText}
               action={
                 latentTotal > 0 ? (
-                  <span className="text-[12px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {fmtMoney(latentTotal)} latent across {crossSell.length} pairs
                   </span>
                 ) : null
@@ -576,7 +576,7 @@ export default async function AnalyticsDashboardPage({
                 {accountRows.length > 0 ? (
                   <BarRows rows={accountRows} />
                 ) : (
-                  <p className="text-[12.5px] text-muted-foreground">No account spent anything in this range.</p>
+                  <p className="text-12p5 text-muted-foreground">No account spent anything in this range.</p>
                 )}
                 <ExplainChart kind="top_customers" title="Top customers" data={customers} />
               </Panel>
@@ -584,12 +584,12 @@ export default async function AnalyticsDashboardPage({
               <Panel
                 title="RFM grid"
                 caption="Every customer placed by how recently they last ordered and how many paid orders they have placed. Cells are customer counts, not shares."
-                action={<span className="text-[11.5px] text-muted-foreground">recency × frequency · all-time</span>}
+                action={<span className="text-11p5 text-muted-foreground">recency × frequency · all-time</span>}
               >
                 {rfm.total > 0 ? (
                   <CohortHeatmap rows={rfmRows} colLabels={rfm.colLabels} valueFormatter={formatNumber} />
                 ) : null}
-                <p className="mt-3 text-[12px] leading-[1.5] text-muted-foreground">{rfmCaption}</p>
+                <p className="mt-3 text-xs leading-[1.5] text-muted-foreground">{rfmCaption}</p>
               </Panel>
             </div>
 
@@ -629,12 +629,12 @@ export default async function AnalyticsDashboardPage({
                 caption="Segment pushes the app has sent. Reads only; writes stay behind the master switch and never touch subscription or consent."
               >
                 {pushLog.length === 0 ? (
-                  <p className="text-[12.5px] text-muted-foreground">No push activity yet.</p>
+                  <p className="text-12p5 text-muted-foreground">No push activity yet.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-[12.5px]">
+                    <table className="w-full border-collapse text-12p5">
                       <thead>
-                        <tr className="border-b text-left text-[10.5px] font-black uppercase tracking-[0.07em] text-muted-foreground">
+                        <tr className="border-b text-left text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                           <th className="pb-[7px] pr-4">Segment</th>
                           <th className="pb-[7px] pr-4">Action</th>
                           <th className="pb-[7px] pr-4 text-right">Tagged</th>

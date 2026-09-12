@@ -49,7 +49,7 @@ export default async function WebsiteAnalyticsPage({
               key={p.days}
               href={`/analytics/website?days=${p.days}`}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-bold transition-colors",
                 days === p.days ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -63,12 +63,12 @@ export default async function WebsiteAnalyticsPage({
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <RiCursorLine className="size-8 text-muted-foreground" />
-            <div className="text-sm font-medium">No website data yet</div>
+            <div className="text-sm font-bold">No website data yet</div>
             <p className="max-w-md text-sm text-muted-foreground">
               Add the one-line tracking snippet to your site and visits will appear here within minutes. No custom WooCommerce code — it
               autocaptures page views, clicks, forms, scroll depth and checkout on its own.
             </p>
-            <Link href="/settings/tracking" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/settings/tracking" className="text-sm font-bold text-primary hover:underline">
               Get the snippet → Super Admin · Tracking &amp; popups
             </Link>
           </CardContent>
@@ -176,7 +176,7 @@ export default async function WebsiteAnalyticsPage({
       {ga4 ? (
         <>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-base font-semibold">Google Analytics 4</h2>
+            <h2 className="text-base font-bold">Google Analytics 4</h2>
             <span className="text-xs text-muted-foreground">Property {ga4.propertyId} · last {days} days</span>
           </div>
 

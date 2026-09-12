@@ -9,7 +9,7 @@ export default async function ConnectorsPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Connectors are restricted to admin users.
       </div>
     );

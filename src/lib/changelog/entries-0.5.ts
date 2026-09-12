@@ -4,6 +4,21 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.289",
+    date: "2026-09-12",
+    title: "The redesign now runs through the whole app",
+    changes: [
+      "**Every table looks like the same table.** Column headings are small, spaced capitals on a faint band across all of them — orders, contacts, users, backups, audit, invoices, everything — instead of the five different treatments that had accumulated. Rows are separated by a lighter line than the frame around them, so a table reads as one object.",
+      "**Panels have their own corner again.** Cards and controls had been sharing a rounding, which made a card and the button inside it look like the same kind of thing. Cards are now a little rounder than the buttons they hold.",
+      "**Labels, row titles and figures are properly bold.** The app was asking for a weight the default typeface doesn’t ship, so those all quietly rendered at normal body weight — which is why a screen could look flat next to the design it was built from.",
+      "**Text size in Settings → Appearance works across the whole app again.** Hundreds of places had a size fixed in pixels, which that setting cannot move. They are all on a relative scale now, so small, medium and large reach every screen.",
+      "**Cards no longer lift and drop a shadow when the pointer passes over them.** A card that rises promises a click, and most of them do not have one. The ones that DO navigate now tint instead.",
+      "**Filter chips are one component.** Three screens had their own copy, with three different colours for the same “selected” state.",
+      "On Deals, each filter chip now carries its count — and counts what clicking it would actually give you, with your owner and date filters still applied.",
+      "Dialogs, popovers, notices, form labels, the sidebar and pagination all moved onto the same type scale as the rebuilt screens.",
+    ],
+  },
+  {
     version: "0.5.288",
     date: "2026-09-12",
     title: "My Day is one list now, ordered by what it is worth",

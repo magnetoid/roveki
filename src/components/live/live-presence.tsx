@@ -51,7 +51,7 @@ function heartbeatState(ageMs: number, ttlSeconds: number): HealthRow["state"] {
 
 function actionClass(primary: boolean): string {
   return cn(
-    "inline-flex items-center rounded-[7px] px-3 py-1.5 text-[12.5px] font-bold transition-colors",
+    "inline-flex items-center rounded-[7px] px-3 py-1.5 text-12p5 font-bold transition-colors",
     primary ? "bg-foreground text-background hover:bg-foreground/85" : "border text-foreground hover:bg-accent",
   );
 }
@@ -76,7 +76,7 @@ function VisitorDetail({ v, ageMs }: { v: LiveVisitorView; ageMs: number }) {
     <span title={`Last heartbeat ${agoLabel(ageMs)}`}>
       {v.page ? (
         <>
-          on <code className="rounded bg-muted px-1 py-px font-mono text-[11px]">{v.page}</code>
+          on <code className="rounded bg-muted px-1 py-px font-mono text-11">{v.page}</code>
         </>
       ) : (
         <>page not reported</>
@@ -181,7 +181,7 @@ export function LivePresence({ initial }: { initial: LiveSnapshot }) {
 
       <Panel title="On the store now" caption={ORDER_CAPTION}>
         {snap.counts.total === 0 ? (
-          <div className="text-[12.5px] leading-[1.6] text-muted-foreground">
+          <div className="text-12p5 leading-[1.6] text-muted-foreground">
             {emptyBoard(snap.health.snippetActive)}
             {snap.health.snippetActive ? null : (
               <>
@@ -217,13 +217,13 @@ export function LivePresence({ initial }: { initial: LiveSnapshot }) {
                         every page they are on stays reachable rather than being
                         summarised away. */}
                     <details className="mt-1.5">
-                      <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground">
+                      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
                         Pages they&rsquo;re on
                       </summary>
                       <ul className="mt-1 flex flex-col gap-[3px]">
                         {snap.anonymous.pages.map((p) => (
-                          <li key={p.path} className="text-[12px] text-muted-foreground">
-                            <code className="rounded bg-muted px-1 py-px font-mono text-[11px]">{p.path}</code>
+                          <li key={p.path} className="text-xs text-muted-foreground">
+                            <code className="rounded bg-muted px-1 py-px font-mono text-11">{p.path}</code>
                             {p.count > 1 ? <span className="ml-1.5 tabular-nums">×{p.count}</span> : null}
                           </li>
                         ))}

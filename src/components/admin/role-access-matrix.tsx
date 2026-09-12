@@ -66,23 +66,23 @@ export function RoleAccessMatrix({ initial }: { initial: RoleAccessOverrides }) 
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full text-13">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 font-medium">User type</th>
+              <th className="px-4 py-2.5">User type</th>
               {NAV_SECTIONS.map((s) => (
-                <th key={s.id} className="px-4 py-2.5 text-center font-medium" title={s.description}>
+                <th key={s.id} className="px-4 py-2.5 text-center font-bold" title={s.description}>
                   {s.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/60">
             {ROLES.map((r) => (
               <tr key={r} className="hover:bg-muted/20">
                 <td className="px-4 py-3">
-                  <div className="font-medium">{ROLE_META[r].label}</div>
+                  <div className="font-bold">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-xs text-xs text-muted-foreground">{ROLE_META[r].description}</div>
                 </td>
                 {NAV_SECTIONS.map((s) => (

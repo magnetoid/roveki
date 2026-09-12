@@ -19,7 +19,7 @@ export default async function BackupsPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Backups are restricted to admin users.
       </div>
     );
@@ -48,8 +48,8 @@ export default async function BackupsPage() {
           instead. Point-in-time restore is also the better tool: it is
           transactionally consistent, whereas replaying an archive is an
           untransacted upsert that can leave a half-restored database. */}
-      <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">Restoring is deliberate, not a button here.</span> To roll back a
+      <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        <span className="font-bold text-foreground">Restoring is deliberate, not a button here.</span> To roll back a
         bad deploy or an unwanted change, use your database provider&apos;s point-in-time restore — it rewinds the whole
         database to a chosen moment, consistently and without moving data off the platform. These archives are your
         independent copy for everything else: download one and restore it on purpose.

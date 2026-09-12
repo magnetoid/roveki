@@ -95,7 +95,7 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
     <div className="mt-2 rounded-md border bg-muted/20 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <RiSparkling2Line className="size-3.5 text-muted-foreground" />
-        <span className="text-xs font-medium">AI insights</span>
+        <span className="text-xs font-bold">AI insights</span>
 
         {analyzing || call.aiStatus === "pending" ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -139,7 +139,7 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
 
       {done && call.aiActionItems.length > 0 ? (
         <div className="mt-2 space-y-1.5">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
             <RiListCheck2 className="size-3.5" /> Action items
           </p>
           {call.aiActionItems.map((it, i) => (
@@ -248,11 +248,11 @@ function FollowUpDialog({
 
       <ModalBody className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Subject</label>
+          <label className="text-xs font-bold text-muted-foreground">Subject</label>
           <input value={subject} onChange={(e) => setSubject(e.target.value)} className={inputCls + " mt-1"} />
         </div>
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Body</label>
+          <label className="text-xs font-bold text-muted-foreground">Body</label>
           <div className="mt-1">
             <RichTextEditor value={body} onChange={setBody} minHeight="9rem" placeholder="Follow-up email…" />
           </div>

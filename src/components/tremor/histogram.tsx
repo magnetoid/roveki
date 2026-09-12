@@ -19,7 +19,7 @@ export function Histogram({
       </div>
       <div className="mt-1 flex gap-1">
         {data.map((d) => (
-          <div key={d.label} className="flex-1 truncate text-center text-[10px] text-muted-foreground">{d.label}</div>
+          <div key={d.label} className="flex-1 truncate text-center text-10 text-muted-foreground">{d.label}</div>
         ))}
       </div>
     </div>

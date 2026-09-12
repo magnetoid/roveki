@@ -48,7 +48,7 @@ export function MergedCustomersPanel({ merges }: { merges: MergeRecordView[] }) 
 
   if (merges.length === 0) {
     return (
-      <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         No merged customers yet. When you merge a duplicate pair above, the merge is recorded here permanently — future
         store syncs keep folding the merged identity into the surviving contact.
       </p>
@@ -70,13 +70,13 @@ export function MergedCustomersPanel({ merges }: { merges: MergeRecordView[] }) 
           {merges.map((m) => (
             <TableRow key={m.oldKey}>
               <TableCell>
-                <span className="flex items-center gap-1.5 font-medium">
+                <span className="flex items-center gap-1.5 font-bold">
                   <RiGitMergeLine className="size-3.5 text-sky-600" /> {m.oldKey}
                 </span>
               </TableCell>
               <TableCell>
                 <Link href={`/contacts/${encodeURIComponent(m.newKey)}`} className="group block">
-                  <span className="font-medium group-hover:underline">{m.winnerName ?? m.newKey}</span>
+                  <span className="font-bold group-hover:underline">{m.winnerName ?? m.newKey}</span>
                   {m.winnerName ? <span className="block text-xs text-muted-foreground">{m.newKey}</span> : null}
                 </Link>
               </TableCell>

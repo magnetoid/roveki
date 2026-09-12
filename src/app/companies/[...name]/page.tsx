@@ -174,11 +174,11 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
       {/* Header: where you came from, what you are looking at, what you can add. */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/companies" className="text-[12.5px] text-muted-foreground hover:underline">
+          <Link href="/companies" className="text-12p5 text-muted-foreground hover:underline">
             ← All companies
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="font-heading text-[23px] font-black leading-none tracking-[-0.02em] text-foreground">
+            <h1 className="font-heading text-23 font-black leading-none tracking-[-0.02em] text-foreground">
               {company.name}
             </h1>
             {/* city/country are MAX() across members, so a multi-site account
@@ -186,7 +186,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             {location ? (
               <span
                 title="Taken from the billing address on this account's orders."
-                className="inline-flex items-center rounded-full border px-2.5 py-[2px] text-[11.5px] font-bold text-label"
+                className="inline-flex items-center rounded-full border px-2.5 py-[2px] text-11p5 font-bold text-label"
               >
                 {location}
               </span>
@@ -205,7 +205,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         <Panel
           title="Revenue by month"
           caption={copy.revenueCaption}
-          action={<span className="text-[11px] text-muted-foreground">{copy.revenueMeta}</span>}
+          action={<span className="text-11 text-muted-foreground">{copy.revenueMeta}</span>}
         >
           <RevenueStrip bars={revenueBars} empty={copy.revenueEmpty} />
         </Panel>
@@ -213,7 +213,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         <div className="flex flex-col gap-4">
           <Panel title="Brand mix" caption={copy.brandCaption}>
             {insights.brandMix.length === 0 ? (
-              <p className="text-[12.5px] leading-[1.5] text-muted-foreground">{copy.brandEmpty}</p>
+              <p className="text-12p5 leading-[1.5] text-muted-foreground">{copy.brandEmpty}</p>
             ) : (
               <CategoryBar
                 values={insights.brandMix.map((b) => b.value)}
@@ -227,7 +227,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             <Panel
               title="Deals"
               caption={copy.dealsCaption}
-              action={<span className="text-[11px] text-muted-foreground">{copy.dealsMeta}</span>}
+              action={<span className="text-11 text-muted-foreground">{copy.dealsMeta}</span>}
             >
               <DealsList deals={deals} currency={currency} empty={copy.dealsEmpty} />
             </Panel>
@@ -257,12 +257,12 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
           <div className="flex flex-col gap-3">
             {notes.map((n) => (
               <div key={n.id} className="rounded-[7px] border bg-muted/20 p-3">
-                <div className="mb-1 flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-11p5 text-muted-foreground">
                   {n.pinned ? <Chip why="Kept at the top of this account's notes.">Pinned</Chip> : null}
                   <span>{n.authorName ?? "Unknown"}</span>
                   {n.createdAt ? <span>· {formatRelative(n.createdAt)}</span> : null}
                 </div>
-                <p className="whitespace-pre-wrap text-[12.5px] leading-[1.55] text-foreground">
+                <p className="whitespace-pre-wrap text-12p5 leading-[1.55] text-foreground">
                   {htmlToText(n.body)}
                 </p>
               </div>

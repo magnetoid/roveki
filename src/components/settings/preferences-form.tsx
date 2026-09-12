@@ -51,7 +51,7 @@ export function PreferencesForm({ initial }: { initial: UserPreferences }) {
             className="mt-0.5"
           />
           <span>
-            <span className="text-sm font-medium">Daily digest email</span>
+            <span className="text-sm font-bold">Daily digest email</span>
             <span className="block text-xs text-muted-foreground">
               Email me my open tasks and due reorders each morning.
             </span>

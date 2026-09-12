@@ -423,7 +423,7 @@ export function NewConversationDialog({
               ) : null}
             </div>
             <div className="flex items-center gap-2">
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">⌘⏎ to send</span>
+              <span className="hidden text-11 text-muted-foreground sm:inline">⌘⏎ to send</span>
               <Button size="sm" onClick={send} disabled={sending || !channel || blocked}>
                 {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
                 Send{channel ? ` ${chan(channel).label}` : ""}

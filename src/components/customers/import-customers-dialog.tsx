@@ -119,7 +119,7 @@ export function ImportCustomersDialog() {
           <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="block text-sm" />
           {fileName ? (
             <p className="text-sm">
-              <span className="font-medium">{fileName}</span>{" "}
+              <span className="font-bold">{fileName}</span>{" "}
               <span className="text-muted-foreground">— {formatNumber(rows.length)} row(s) parsed</span>
             </p>
           ) : null}

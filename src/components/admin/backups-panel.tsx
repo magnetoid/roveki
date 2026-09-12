@@ -150,15 +150,15 @@ export function BackupsPanel({
       )}
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
+        <table className="w-full text-13">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-              <th className="p-2.5 font-medium">When</th>
-              <th className="p-2.5 font-medium">Type</th>
-              <th className="p-2.5 font-medium">Status</th>
-              <th className="p-2.5 font-medium">Size</th>
-              <th className="p-2.5 font-medium">Rows</th>
-              <th className="p-2.5 font-medium">Archive</th>
+            <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <th className="p-2.5">When</th>
+              <th className="p-2.5">Type</th>
+              <th className="p-2.5">Status</th>
+              <th className="p-2.5">Size</th>
+              <th className="p-2.5">Rows</th>
+              <th className="p-2.5">Archive</th>
               <th className="p-2.5" />
             </tr>
           </thead>

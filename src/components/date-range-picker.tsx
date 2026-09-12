@@ -233,7 +233,7 @@ export function DateRangePicker({
                 ] as const
               ).map(([heading, presets]) => (
                 <div key={heading} className="flex flex-col">
-                  <span className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                     {heading}
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -244,7 +244,7 @@ export function DateRangePicker({
                           key={p.label}
                           variant={isActive ? "secondary" : "ghost"}
                           size="sm"
-                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-medium" : ""}`}
+                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-bold" : ""}`}
                           onClick={() => {
                             apply(p.range());
                             setOpen(false);
@@ -259,7 +259,7 @@ export function DateRangePicker({
               ))}
               {withCompare ? (
                 <div className="flex flex-col border-t pt-1">
-                  <span className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                     Compare
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -270,7 +270,7 @@ export function DateRangePicker({
                           key={o.label}
                           variant={isActive ? "secondary" : "ghost"}
                           size="sm"
-                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-medium" : ""}`}
+                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-bold" : ""}`}
                           onClick={() => applyCompare(o.value)}
                         >
                           {o.label}
@@ -314,7 +314,7 @@ export function DateRangePicker({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 border-t p-2">
                 <div className="flex items-end gap-2">
-                  <label className="flex flex-col gap-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <label className="flex flex-col gap-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                     From
                     <input
                       type="date"
@@ -324,7 +324,7 @@ export function DateRangePicker({
                       onChange={(e) => setEnd("from", e.target.value)}
                     />
                   </label>
-                  <label className="flex flex-col gap-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <label className="flex flex-col gap-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                     To
                     <input
                       type="date"

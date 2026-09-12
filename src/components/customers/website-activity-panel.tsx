@@ -53,7 +53,7 @@ export function WebsiteActivityPanel({ events }: { events: CustomerEvent[] }) {
         return (
           <li key={i} className="flex items-center gap-2 text-sm">
             <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="shrink-0 font-medium">{label}</span>
+            <span className="shrink-0 font-bold">{label}</span>
             {detail ? <span className="truncate text-muted-foreground">{detail}</span> : null}
             {e.value ? <span className="shrink-0 text-muted-foreground">· £{e.value}</span> : null}
             <span className="ml-auto shrink-0 text-xs text-muted-foreground">{e.createdAt ? formatRelative(e.createdAt) : ""}</span>

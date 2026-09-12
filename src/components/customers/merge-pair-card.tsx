@@ -38,13 +38,13 @@ function ContactCard({
       <div className="flex items-center gap-1.5">
         <Link
           href={`/contacts/${encodeURIComponent(contact.key)}`}
-          className="truncate font-medium hover:underline"
+          className="truncate font-bold hover:underline"
         >
           {displayName(contact)}
         </Link>
         <Badge
           variant="outline"
-          className="px-1 py-0 text-[10px] font-normal text-muted-foreground"
+          className="px-1 py-0 text-10 font-normal text-muted-foreground"
         >
           {contact.source === "manual" ? "manual" : "store"}
         </Badge>
@@ -123,9 +123,9 @@ export function MergePairCard({ pair, currency }: { pair: DuplicatePair; currenc
   );
 
   return (
-    <div className="rounded-lg border bg-card p-3">
+    <div className="rounded-xl border bg-card p-3">
       <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">
+        <Badge variant="outline" className="px-1.5 py-0 text-10 font-normal">
           {REASON_LABELS[pair.reason]}
         </Badge>
         <span className="truncate">{pair.matched}</span>

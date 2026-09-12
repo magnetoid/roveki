@@ -14,7 +14,7 @@ export function StatusBadge({ status, newLabel = "New" }: { status: ProspectStat
   const label = status === "new" ? newLabel : status === "imported" ? "Imported" : "Dismissed";
   return (
     <span
-      className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", STATUS_STYLE[status])}
+      className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold", STATUS_STYLE[status])}
     >
       {label}
     </span>

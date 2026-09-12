@@ -26,7 +26,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Something went wrong</h1>
+        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">Something went wrong</h1>
         <p className="mt-1 max-w-md text-sm text-muted-foreground">
           This page hit an unexpected error. Trying again usually fixes it — if a link or filter brought you here, it may have been malformed.
         </p>

@@ -47,8 +47,8 @@ function DefList({ items }: { items: { term: string; text: string }[] }) {
   return (
     <dl className="space-y-3">
       {items.map((d, i) => (
-        <div key={i} className="rounded-lg border bg-card/40 p-3">
-          <dt className="text-sm font-semibold">{d.term}</dt>
+        <div key={i} className="rounded-xl border bg-card/40 p-3">
+          <dt className="text-sm font-bold">{d.term}</dt>
           <dd className="mt-1 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
             {d.text.split("\n\n").map((para, j) => (
               <p key={j}>{renderInline(para)}</p>
@@ -72,8 +72,8 @@ function Embed({ source }: { source: StaticEmbed }) {
       return (
         <div className="space-y-4">
           {Object.values(PLAYS).map((play) => (
-            <section key={play.key} id={play.key} className="scroll-mt-24 rounded-lg border bg-card/40 p-4">
-              <h3 className="font-heading text-base font-semibold">{play.name}</h3>
+            <section key={play.key} id={play.key} className="scroll-mt-24 rounded-xl border bg-card/40 p-4">
+              <h3 className="font-heading text-base font-bold">{play.name}</h3>
               <p className="mt-1 text-sm leading-relaxed">{renderInline(play.whatItIs)}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{renderInline(play.whyItMatters)}</p>
               <dl className="mt-3 grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[8rem_1fr]">
@@ -90,7 +90,7 @@ function Embed({ source }: { source: StaticEmbed }) {
                   .filter(([, v]) => Boolean(v))
                   .map(([label, v]) => (
                     <div key={label} className="contents">
-                      <dt className="font-medium text-muted-foreground">{label}</dt>
+                      <dt className="font-bold text-muted-foreground">{label}</dt>
                       <dd className="leading-relaxed">{renderInline(v as string)}</dd>
                     </div>
                   ))}
@@ -110,10 +110,10 @@ function Embed({ source }: { source: StaticEmbed }) {
       return (
         <div className="space-y-4">
           {AUTOMATION_RECIPES.map((r, i) => (
-            <section key={i} className="rounded-lg border bg-card/40 p-4">
-              <h3 className="font-heading text-base font-semibold">{r.name}</h3>
+            <section key={i} className="rounded-xl border bg-card/40 p-4">
+              <h3 className="font-heading text-base font-bold">{r.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{renderInline(r.when)}</p>
-              <p className="mt-2 text-sm"><span className="font-medium">Trigger:</span> {renderInline(r.trigger)}</p>
+              <p className="mt-2 text-sm"><span className="font-bold">Trigger:</span> {renderInline(r.trigger)}</p>
               <ol className="mt-2 ml-5 list-decimal space-y-1 text-sm">
                 {r.steps.map((s, j) => (
                   <li key={j} className="pl-1 leading-relaxed">{renderInline(s)}</li>
@@ -162,7 +162,7 @@ function Block({ b }: { b: HelpBlock }) {
       return <p className="leading-relaxed">{renderInline(b.text)}</p>;
     case "h":
       return (
-        <h2 id={b.id} className="scroll-mt-24 pt-2 font-heading text-lg font-semibold tracking-tight">
+        <h2 id={b.id} className="scroll-mt-24 pt-2 font-heading text-lg font-bold tracking-tight">
           {b.text}
         </h2>
       );
@@ -208,7 +208,12 @@ function Block({ b }: { b: HelpBlock }) {
             <TableHeader>
               <TableRow>
                 {b.head.map((th, i) => (
-                  <TableHead key={i}>{renderInline(th)}</TableHead>
+                  // normal-case: these headings are the guide author's own words
+                  // from the markdown, not column names we chose — the app's
+                  // small-caps header would rewrite their capitalisation.
+                  <TableHead key={i} className="text-13 normal-case">
+                    {renderInline(th)}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>

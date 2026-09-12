@@ -173,18 +173,18 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
 
         <ModalBody className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-muted-foreground" htmlFor="new-order-customer">
+            <label className="text-xs font-bold text-muted-foreground" htmlFor="new-order-customer">
               Who is this order for?{" "}
               <span className="font-normal">— search your customers, or type a new email. You can also leave it blank.</span>
             </label>
 
             {selected ? (
               <div className="mt-2 flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 p-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
                   {initials(selected)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{selected.name || selected.email || selected.customerKey}</span>
+                  <span className="block truncate text-sm font-bold">{selected.name || selected.email || selected.customerKey}</span>
                   <span className="block truncate text-xs text-muted-foreground">{selected.email || selected.customerKey}</span>
                 </span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(null)}>
@@ -225,7 +225,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                         onClick={() => setSelected(r)}
                         className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
                       >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-bold text-muted-foreground">
                           {initials(r)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -273,18 +273,18 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
 
           {/* What actually happens — the part that surprises people is that the
               shop, not the CRM, ends up owning the order. */}
-          <ol className="grid gap-2 rounded-lg border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground sm:grid-cols-3">
+          <ol className="grid gap-2 rounded-xl border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground sm:grid-cols-3">
             {[
               ["1", "Add products", "Search your catalogue and set quantities."],
               ["2", "Set delivery", "Pick one of your store's own shipping rates."],
               ["3", "Send to your shop", "Creates the real order + a pay-link to send."],
             ].map(([n, title, body]) => (
               <li key={n} className="flex gap-2">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-background text-[10px] font-semibold text-foreground ring-1 ring-border">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-background text-10 font-bold text-foreground ring-1 ring-border">
                   {n}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-medium text-foreground">{title}</span>
+                  <span className="block font-bold text-foreground">{title}</span>
                   <span className="block">{body}</span>
                 </span>
               </li>

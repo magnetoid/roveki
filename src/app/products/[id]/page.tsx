@@ -102,10 +102,10 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
         <CardContent className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-lg border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiMoneyDollarCircleLine className="size-3.5" /> Price
               </div>
-              <div className="mt-2 text-sm font-medium">
+              <div className="mt-2 text-sm font-bold">
                 {basics.price != null ? formatCurrency(basics.price, currency) : "—"}
               </div>
               {basics.regularPrice != null && basics.regularPrice !== basics.price ? (
@@ -116,10 +116,10 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-lg border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiStackLine className="size-3.5" /> Stock left
               </div>
-              <div className="mt-2 text-sm font-medium">
+              <div className="mt-2 text-sm font-bold">
                 {basics.stockQuantity != null ? `${formatNumber(basics.stockQuantity)} units` : "Not available"}
               </div>
               <div className="mt-1 text-xs text-muted-foreground">
@@ -128,7 +128,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-lg border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiPriceTag3Line className="size-3.5" /> Categories
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -147,10 +147,10 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-lg border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <RiRefreshLine className="size-3.5" /> Woo sync
               </div>
-              <div className="mt-2 text-sm font-medium">{basics.status ?? "Unknown status"}</div>
+              <div className="mt-2 text-sm font-bold">{basics.status ?? "Unknown status"}</div>
               <div className="mt-1 text-xs text-muted-foreground">
                 {basics.syncedAt ? `Last synced ${formatDate(basics.syncedAt)}` : "Sync time unavailable"}
               </div>
@@ -159,13 +159,13 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold">Short description</h3>
+              <h3 className="text-sm font-bold">Short description</h3>
               <p className="text-sm leading-6 text-muted-foreground">
                 {basics.shortDescription ?? basics.description ?? "No short WooCommerce product description is available yet."}
               </p>
             </div>
-            <div className="rounded-lg border border-dashed p-4">
-              <div className="text-sm font-semibold">Inventory note</div>
+            <div className="rounded-xl border border-dashed p-4">
+              <div className="text-sm font-bold">Inventory note</div>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {basics.manageStock === true
                   ? basics.stockQuantity != null
@@ -249,7 +249,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
                       {topBuyers.map((b) => (
                         <TableRow key={b.customerKey}>
                           <TableCell>
-                            <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-medium hover:underline">
+                            <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-bold hover:underline">
                               {b.name}
                             </Link>
                           </TableCell>
@@ -329,7 +329,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
                   <TableBody>
                     {recentOrders.map((o) => (
                       <TableRow key={o.orderId}>
-                        <TableCell className="font-medium">#{o.number ?? o.orderId}</TableCell>
+                        <TableCell className="font-bold">#{o.number ?? o.orderId}</TableCell>
                         <TableCell className="text-muted-foreground">{formatRelative(o.date)}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{o.status ?? "—"}</Badge>

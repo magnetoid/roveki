@@ -52,7 +52,7 @@ function Code({ children, copy }: { children: string; copy?: boolean }) {
 function Card({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="font-bold">{title}</h2>
       {desc ? <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
@@ -186,7 +186,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
   if (!configured) {
     return (
       <Card title="Enable Web Push" desc="Generate a VAPID keypair to start collecting subscribers. The private key is stored securely and signs your push messages; the public key goes in the website snippet.">
-        <div className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/30 p-4">
+        <div className="flex items-center gap-3 rounded-xl border border-dashed bg-muted/30 p-4">
           <RiNotification3Line className="size-5 text-muted-foreground" />
           <div className="flex-1 text-sm text-muted-foreground">Push is not set up yet.</div>
           {isAdmin ? (
@@ -210,15 +210,15 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <RiNotificationBadgeLine className="size-4 text-emerald-500" /> Status
           </div>
-          <div className="mt-1 text-lg font-semibold text-emerald-600">Active</div>
+          <div className="mt-1 text-14p5 font-black text-emerald-600">Active</div>
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="text-sm text-muted-foreground">Subscribers</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums">{stats.subscribers}</div>
+          <div className="mt-1 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{stats.subscribers}</div>
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="text-sm text-muted-foreground">Identified</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums">{stats.linked}</div>
+          <div className="mt-1 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{stats.linked}</div>
           <div className="mt-1 text-xs text-muted-foreground">
             Browser sign-ups are anonymous. The sign-up page is public, so an email typed into it proves nothing —
             accepting one let anyone attach their own device to someone else&rsquo;s account.
@@ -235,7 +235,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                 key={t}
                 onClick={() => setTarget(t)}
                 className={cn(
-                  "rounded-md border px-2.5 py-1 text-xs font-medium",
+                  "rounded-md border px-2.5 py-1 text-xs font-bold",
                   target === t ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
                 )}
               >
@@ -276,7 +276,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                           }}
                           className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
                         >
-                          <div className="font-medium">{r.name}</div>
+                          <div className="font-bold">{r.name}</div>
                           <div className="text-xs text-muted-foreground">{r.email}</div>
                         </button>
                       ))}
@@ -293,7 +293,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
               placeholder="Title — e.g. Back in stock: Roveki"
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full rounded-md border bg-background px-3 py-2 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div>
@@ -365,7 +365,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       <Card title="Install on your website" desc="Two steps on your storefront. Add these once; works on Android & desktop Chrome/Firefox/Edge. (iOS requires the site added to the Home Screen.)">
         <ol className="space-y-4 text-sm">
           <li>
-            <div className="mb-1.5 font-medium">1. Host the service worker at your site root</div>
+            <div className="mb-1.5 font-bold">1. Host the service worker at your site root</div>
             <p className="mb-2 text-muted-foreground">
               Save this file as <code className="rounded bg-muted px-1">roveki-push-sw.js</code> in your website root, so it loads at{" "}
               <code className="rounded bg-muted px-1">https://yourstore.com/roveki-push-sw.js</code>. Copy it from:
@@ -378,7 +378,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
             </div>
           </li>
           <li>
-            <div className="mb-1.5 font-medium">2. Add the opt-in snippet (after your tracking snippet)</div>
+            <div className="mb-1.5 font-bold">2. Add the opt-in snippet (after your tracking snippet)</div>
             <Code copy>{scriptTag}</Code>
             <p className="mt-2 text-muted-foreground">
               It soft-asks on the visitor&apos;s first click. To trigger from your own button instead:
@@ -394,14 +394,14 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       <Card title="VAPID & contact" desc="The public key is embedded in your snippet; the private key is kept secret. The subject is a contact URL push services may use to reach you.">
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Public key</label>
+            <label className="text-xs font-bold text-muted-foreground">Public key</label>
             <div className="mt-1 flex items-center gap-2">
               <code className="flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 text-xs">{publicKey}</code>
               {publicKey ? <CopyButton text={publicKey} /> : null}
             </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Contact subject (mailto: or https:)</label>
+            <label className="text-xs font-bold text-muted-foreground">Contact subject (mailto: or https:)</label>
             <div className="mt-1 flex items-center gap-2">
               <input
                 value={subj}
@@ -433,20 +433,20 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       {recent.length ? (
         <Card title="Recent sends">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-13">
               <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Title</th>
-                  <th className="py-2 pr-3 font-medium">Target</th>
-                  <th className="py-2 pr-3 text-right font-medium">Sent</th>
-                  <th className="py-2 pr-3 text-right font-medium">Failed</th>
-                  <th className="py-2 font-medium">When</th>
+                <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                  <th className="py-2 pr-3">Title</th>
+                  <th className="py-2 pr-3">Target</th>
+                  <th className="py-2 pr-3 text-right">Sent</th>
+                  <th className="py-2 pr-3 text-right">Failed</th>
+                  <th className="py-2">When</th>
                 </tr>
               </thead>
               <tbody>
                 {recent.map((r) => (
                   <tr key={r.id} className="border-b last:border-0">
-                    <td className="py-2 pr-3 font-medium">{r.title}</td>
+                    <td className="py-2 pr-3 font-bold">{r.title}</td>
                     <td className="py-2 pr-3 text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <RiTeamLine className="size-3" /> {r.target}

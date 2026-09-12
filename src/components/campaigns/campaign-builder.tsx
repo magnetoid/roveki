@@ -600,12 +600,12 @@ export function CampaignBuilder({
       <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-[10px] sm:px-4">
         <Link
           href={`/campaigns/${id}`}
-          className="shrink-0 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+          className="shrink-0 text-12p5 text-muted-foreground transition-colors hover:text-foreground"
         >
           ← Exit
         </Link>
         <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
-        <span className="min-w-0 truncate text-[14px] font-black">{name.trim() || "Untitled campaign"}</span>
+        <span className="min-w-0 truncate text-sm font-black">{name.trim() || "Untitled campaign"}</span>
         {/* Always "Draft" here — the page redirects any other status away — but
             read from the label map rather than typed, so it stays true if that
             ever changes. */}

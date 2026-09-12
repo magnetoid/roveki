@@ -12,9 +12,9 @@ export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationConte
     <div className="mb-4 rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Linked customer</div>
+          <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">Linked customer</div>
           <div className="flex flex-wrap items-center gap-x-2">
-            <Link href={`/contacts/${key}`} className="font-semibold hover:underline">
+            <Link href={`/contacts/${key}`} className="font-bold hover:underline">
               {ctx.name}
             </Link>
             {ctx.company ? (
@@ -43,7 +43,7 @@ export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationConte
       {ctx.tags.length ? (
         <div className="mt-3 flex flex-wrap gap-1">
           {ctx.tags.map((t) => (
-            <span key={t} className="rounded-full border px-1.5 py-0.5 text-[11px]">
+            <span key={t} className="rounded-full border px-1.5 py-0.5 text-11">
               {t}
             </span>
           ))}
@@ -56,8 +56,8 @@ export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationConte
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border p-2">
-      <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className="truncate text-sm font-semibold">{value}</div>
+      <div className="text-11 text-muted-foreground">{label}</div>
+      <div className="truncate text-sm font-bold">{value}</div>
     </div>
   );
 }

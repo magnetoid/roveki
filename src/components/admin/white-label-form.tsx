@@ -66,7 +66,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
     }
   }
 
-  const label = "text-sm font-medium";
+  const label = "text-sm font-bold";
   const hint = "mt-0.5 text-xs text-muted-foreground";
 
   return (
@@ -102,7 +102,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogo)} />
@@ -128,7 +128,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogoDark)} />
@@ -150,11 +150,11 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
               // eslint-disable-next-line @next/next/no-img-element -- data-URL preview
               <img src={favicon} alt="Favicon preview" className="max-h-full max-w-full object-contain" />
             ) : (
-              <span className="text-[10px] text-muted-foreground">None</span>
+              <span className="text-10 text-muted-foreground">None</span>
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 128, square: true, mime: "image/png" }, setFavicon)} />
@@ -168,7 +168,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={useColor} onChange={(e) => setUseColor(e.target.checked)} className="size-4 accent-primary" />
           Override the accent colour
         </label>
@@ -194,7 +194,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
               <RiUploadLine className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 256, square: true, mime: "image/jpeg" }, setKaisha)} />

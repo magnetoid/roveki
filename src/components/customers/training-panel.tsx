@@ -63,7 +63,7 @@ export function TrainingPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-base font-semibold">
+        <h3 className="flex items-center gap-1.5 text-base font-bold">
           <RiGraduationCapLine className="size-4 text-sky-500" /> Training
         </h3>
         {canEdit ? (
@@ -88,7 +88,7 @@ export function TrainingPanel({
           {training.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
               <div className="min-w-0">
-                <span className="font-medium">{t.course}</span>
+                <span className="font-bold">{t.course}</span>
                 <div className="text-xs text-muted-foreground">
                   {t.completedAt ? `Completed ${formatDate(t.completedAt)}` : "Completed —"}
                   {t.allowedProducts ? ` · cleared for ${t.allowedProducts}` : ""}

@@ -58,7 +58,7 @@ export function LeadFinder({
             type="button"
             onClick={() => setTab(t.id)}
             className={cn(
-              "rounded-md px-3 py-1 font-medium transition-colors",
+              "rounded-md px-3 py-1 font-bold transition-colors",
               tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >

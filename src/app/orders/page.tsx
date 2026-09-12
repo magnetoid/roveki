@@ -208,7 +208,7 @@ export default async function OrdersPage({
       aria-current={showDrafts ? "page" : undefined}
       title="Orders assembled in the CRM. They exist only here until you create them in the store."
       className={cn(
-        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-[12.5px] font-bold transition-colors",
+        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-bold transition-colors",
         showDrafts ? "border-foreground bg-foreground text-background" : "text-foreground hover:bg-accent",
       )}
     >
@@ -279,8 +279,8 @@ export default async function OrdersPage({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b bg-muted/30 text-left text-[11px] uppercase tracking-[0.07em] text-muted-foreground">
+              <table className="w-full text-13">
+                <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                   <tr>
                     <th className={cn(TH, "min-w-[120px]")}>Draft</th>
                     <th className={TH}>Customer</th>
@@ -290,7 +290,7 @@ export default async function OrdersPage({
                     <th className={cn(TH, "min-w-[110px]")}>Updated</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border/60">
                   {drafts.map((d) => (
                     <tr key={d.id} className="transition-colors hover:bg-muted/40">
                       <td className={TD}>
@@ -300,7 +300,7 @@ export default async function OrdersPage({
                         {d.wooOrderId ? (
                           <Link
                             href={`/orders/${d.wooOrderId}`}
-                            className="block text-[11.5px] text-muted-foreground hover:underline"
+                            className="block text-11p5 text-muted-foreground hover:underline"
                           >
                             Order #{d.wooOrderId}
                           </Link>
@@ -320,7 +320,7 @@ export default async function OrdersPage({
                             order the customer already paid is the kind of thing
                             that gets chased twice. */}
                         {d.storeStatus && d.storeStatus !== d.status ? (
-                          <span className="ml-1.5 text-[11.5px] text-muted-foreground">
+                          <span className="ml-1.5 text-11p5 text-muted-foreground">
                             store: {orderStatusLabel(d.storeStatus)}
                           </span>
                         ) : null}
@@ -354,8 +354,8 @@ export default async function OrdersPage({
           // narrow screen every column — including Date — stays reachable by
           // scrolling, matching the contacts-table decision.
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/30 text-left text-[11px] uppercase tracking-[0.07em] text-muted-foreground">
+            <table className="w-full text-13">
+              <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <tr>
                   <th className={cn(TH, "min-w-[104px]")}>Order</th>
                   <th className={cn(TH, "min-w-[112px]")}>Date</th>
@@ -366,7 +366,7 @@ export default async function OrdersPage({
                   <th className={cn(TH, "min-w-[104px]")}>Payment</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/60">
                 {orders.map((o) => {
                   const refunded = Number(o.refundedTotal) > 0;
                   const fromDraft = draftOrigin.has(o.id);
@@ -392,7 +392,7 @@ export default async function OrdersPage({
                         {origin ? (
                           <span
                             title={fromDraft ? "Created from a CRM draft" : "Where this order was placed"}
-                            className="block lowercase text-[11.5px] text-muted-foreground"
+                            className="block lowercase text-11p5 text-muted-foreground"
                           >
                             {origin}
                           </span>
@@ -400,7 +400,7 @@ export default async function OrdersPage({
                       </td>
                       <td className={cn(TD, "whitespace-nowrap")}>
                         <span className="block">{formatDate(o.dateCreated)}</span>
-                        <span className="block text-[11.5px] text-muted-foreground">
+                        <span className="block text-11p5 text-muted-foreground">
                           {formatRelative(o.dateCreated)}
                         </span>
                       </td>
@@ -416,7 +416,7 @@ export default async function OrdersPage({
                           <span className="block truncate font-bold">{o.customerName ?? "Guest"}</span>
                         )}
                         {o.customerKey && o.customerName !== o.customerKey ? (
-                          <span className="block truncate text-[11.5px] text-muted-foreground">{o.customerKey}</span>
+                          <span className="block truncate text-11p5 text-muted-foreground">{o.customerKey}</span>
                         ) : null}
                         {/* The account the order belongs to. Kept even though a
                             row is tight: it is the only path from an order to its
@@ -424,7 +424,7 @@ export default async function OrdersPage({
                         {o.company ? (
                           <Link
                             href={`/companies/${encodeURIComponent(o.company)}`}
-                            className="block truncate text-[11.5px] text-muted-foreground hover:underline"
+                            className="block truncate text-11p5 text-muted-foreground hover:underline"
                           >
                             {o.company}
                           </Link>
@@ -436,7 +436,7 @@ export default async function OrdersPage({
                         {refunded ? (
                           <span
                             title="Refunded back to the customer, recorded in the store"
-                            className={cn("block text-[11.5px] tabular-nums", TONE_TEXT.risk)}
+                            className={cn("block text-11p5 tabular-nums", TONE_TEXT.risk)}
                           >
                             −{formatCurrency(o.refundedTotal, currency)} refunded
                           </span>

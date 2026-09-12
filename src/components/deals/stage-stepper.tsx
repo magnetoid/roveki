@@ -64,10 +64,10 @@ export function StageStepper({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">Win probability</span>
-          <span className="font-semibold tabular-nums">{Math.round(prob * 100)}%</span>
+          <span className="font-bold tabular-nums">{Math.round(prob * 100)}%</span>
           {num > 0 ? (
             <span className="text-muted-foreground">
-              · weighted <span className="font-semibold tabular-nums text-foreground">{formatCurrency(weighted, currency)}</span>
+              · weighted <span className="font-bold tabular-nums text-foreground">{formatCurrency(weighted, currency)}</span>
             </span>
           ) : null}
         </div>
@@ -84,7 +84,7 @@ export function StageStepper({
         ) : (
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold",
               stage === "converted"
                 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                 : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
@@ -115,7 +115,7 @@ export function StageStepper({
               >
                 <span
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-11 font-bold",
                     active
                       ? "bg-primary text-primary-foreground"
                       : done
@@ -125,7 +125,7 @@ export function StageStepper({
                 >
                   {saving === s.value ? <RiLoader4Line className="size-3 animate-spin" /> : done ? <RiCheckLine className="size-3.5" /> : i + 1}
                 </span>
-                <span className={cn("truncate text-[11px] leading-tight", active ? "font-medium text-foreground" : "text-muted-foreground")}>
+                <span className={cn("truncate text-11 leading-tight", active ? "font-bold text-foreground" : "text-muted-foreground")}>
                   {s.label}
                 </span>
               </button>

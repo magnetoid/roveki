@@ -66,7 +66,7 @@ function renderInline(text: string): ReactNode[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) nodes.push(text.slice(last, m.index));
-    if (m[2]) nodes.push(<strong key={i++} className="font-semibold">{m[2]}</strong>);
+    if (m[2]) nodes.push(<strong key={i++} className="font-bold">{m[2]}</strong>);
     else if (m[3]) nodes.push(<em key={i++}>{m[3]}</em>);
     else if (m[4])
       nodes.push(
@@ -76,7 +76,7 @@ function renderInline(text: string): ReactNode[] {
       );
     else if (m[6])
       nodes.push(
-        <a key={i++} href={m[6]} className="font-medium text-violet-600 underline decoration-violet-400/40 underline-offset-2 transition-colors hover:decoration-violet-500 dark:text-violet-400">
+        <a key={i++} href={m[6]} className="font-bold text-violet-600 underline decoration-violet-400/40 underline-offset-2 transition-colors hover:decoration-violet-500 dark:text-violet-400">
           {m[5]}
         </a>,
       );
@@ -96,7 +96,7 @@ function Markdown({ text }: { text: string }) {
     if (seg.startsWith("```")) {
       const body = seg.replace(/^```[a-zA-Z0-9]*\n?/, "").replace(/```$/, "");
       blocks.push(
-        <pre key={key++} className="overflow-x-auto rounded-xl border border-border/70 bg-muted/50 p-3 text-[12.5px] leading-relaxed">
+        <pre key={key++} className="overflow-x-auto rounded-xl border border-border/70 bg-muted/50 p-3 text-12p5 leading-relaxed">
           <code className="font-mono">{body.replace(/\n$/, "")}</code>
         </pre>,
       );
@@ -134,7 +134,7 @@ function Markdown({ text }: { text: string }) {
         if (heading) {
           const big = heading[1].length <= 2;
           blocks.push(
-            <p key={key++} className={cn("font-semibold text-foreground", big ? "text-[15px]" : "text-sm")}>
+            <p key={key++} className={cn("font-bold text-foreground", big ? "text-15" : "text-sm")}>
               {renderInline(heading[2])}
             </p>,
           );
@@ -290,7 +290,7 @@ export function AgentChat() {
             <div className="flex flex-col items-center gap-5 py-20 text-center">
               <KaishaMark className="size-16 rounded-3xl [&_svg]:size-8" />
               <div className="space-y-1.5">
-                <h1 className="font-heading text-2xl font-semibold tracking-tight">Hi, I&apos;m {kaishaName}</h1>
+                <h1 className="font-heading text-19 font-black tracking-[-0.02em]">Hi, I&apos;m {kaishaName}</h1>
                 <p className="max-w-sm text-sm text-muted-foreground">
                   Your CRM copilot. Ask about customers and risks — I answer from live data, and any changes wait for your approval.
                 </p>
@@ -301,7 +301,7 @@ export function AgentChat() {
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border bg-card px-3.5 py-1.5 text-xs text-muted-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:text-foreground hover:shadow-md dark:hover:border-violet-800"
+                    className="rounded-full border bg-card px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-violet-300 hover:text-foreground dark:hover:border-violet-800"
                   >
                     {s}
                   </button>
@@ -372,7 +372,7 @@ export function AgentChat() {
               <button
                 type="button"
                 onClick={() => send(suggestions[0])}
-                className="group inline-flex max-w-full items-center gap-2 rounded-full border border-violet-300/70 bg-violet-500/[0.06] py-1.5 pl-3 pr-3.5 text-left text-xs font-medium text-violet-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-500/10 hover:shadow-md dark:border-violet-800/70 dark:text-violet-200"
+                className="group inline-flex max-w-full items-center gap-2 rounded-full border border-violet-300/70 bg-violet-500/[0.06] py-1.5 pl-3 pr-3.5 text-left text-xs font-bold text-violet-800 transition-colors hover:border-violet-400 hover:bg-violet-500/10 dark:border-violet-800/70 dark:text-violet-200"
               >
                 <RiSparkling2Line className="size-3.5 shrink-0 text-violet-500" />
                 <span className="truncate"><span className="text-violet-500/80">Next ·</span> {suggestions[0]}</span>
@@ -383,7 +383,7 @@ export function AgentChat() {
                   key={s}
                   type="button"
                   onClick={() => send(s)}
-                  className="inline-flex max-w-full items-center rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:text-foreground hover:shadow-md dark:hover:border-violet-800"
+                  className="inline-flex max-w-full items-center rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-violet-300 hover:text-foreground dark:hover:border-violet-800"
                 >
                   <span className="truncate">{s}</span>
                 </button>
@@ -419,7 +419,7 @@ export function AgentChat() {
                   type="button"
                   onClick={() => setModelMenu((o) => !o)}
                   aria-label="Choose model"
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <RiSparkling2Line className="size-3.5 text-violet-500" />
                   <span className="max-w-[8rem] truncate">{currentModel.label}</span>
@@ -440,8 +440,8 @@ export function AgentChat() {
                           )}
                         >
                           <div className="flex-1">
-                            <div className="text-sm font-medium">{mo.label}</div>
-                            {mo.hint ? <div className="text-[11px] text-muted-foreground">{mo.hint}</div> : null}
+                            <div className="text-sm font-bold">{mo.label}</div>
+                            {mo.hint ? <div className="text-11 text-muted-foreground">{mo.hint}</div> : null}
                           </div>
                           {mo.id === model ? <RiCheckLine className="size-4 text-violet-500" /> : null}
                         </button>
@@ -458,7 +458,7 @@ export function AgentChat() {
                 aria-pressed={talk}
                 title={talk ? "Kaisha reads replies aloud" : "Speak replies aloud"}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold transition-colors",
                   talk ? "bg-violet-500/10 text-violet-700 dark:text-violet-300" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -498,7 +498,7 @@ export function AgentChat() {
               </div>
             </div>
           </div>
-          <p className="mx-auto mt-2 text-center text-[11px] text-muted-foreground">
+          <p className="mx-auto mt-2 text-center text-11 text-muted-foreground">
             Reads run instantly · writes need your approval · Enter to send, Shift+Enter for a new line
           </p>
         </div>

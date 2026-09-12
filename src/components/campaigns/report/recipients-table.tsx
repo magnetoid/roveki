@@ -127,21 +127,21 @@ export function RecipientsTable({
   return (
     <section className="border-t pt-5">
       <div className="flex flex-col gap-3">
-        <h3 className="text-[14.5px] font-black text-foreground">Recipients</h3>
+        <h3 className="text-14p5 font-black text-foreground">Recipients</h3>
         <ChipRow groups={groups} />
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-[12.5px] leading-[1.5] text-muted-foreground">
+        <p className="mt-4 text-12p5 leading-[1.5] text-muted-foreground">
           {recipientCount === 0
             ? "The audience materializes when the campaign is scheduled or sent."
             : "No rows match this filter."}
         </p>
       ) : (
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-[12.5px]">
+          <table className="w-full border-collapse text-12p5">
             <thead>
-              <tr className="text-[10.5px] font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <tr className="text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
                 <th className="border-b pb-[7px] pr-3 text-left">Contact</th>
                 <th className="hidden border-b pb-[7px] pr-3 text-left sm:table-cell" style={{ width: 190 }}>
                   To
@@ -179,7 +179,7 @@ export function RecipientsTable({
                         {s.customerName ?? s.customerKey}
                       </Link>
                       {s.variant ? (
-                        <span className="ml-1.5 rounded-[4px] border px-1 text-[10px] font-bold uppercase text-muted-foreground">
+                        <span className="ml-1.5 rounded-[4px] border px-1 text-10 font-bold uppercase text-muted-foreground">
                           {s.variant}
                         </span>
                       ) : null}
@@ -205,7 +205,7 @@ export function RecipientsTable({
           </table>
 
           {total > pageSize ? (
-            <div className="flex items-center justify-between border-t pt-2.5 text-[11.5px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t pt-2.5 text-11p5 text-muted-foreground">
               <span className="tabular-nums">
                 {offset + 1}–{Math.min(offset + pageSize, total)} of {formatNumber(total)}
               </span>

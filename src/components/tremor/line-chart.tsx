@@ -8,7 +8,7 @@ function LineTooltip({ active, payload, label, valueFormatter }: { active?: bool
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-      <div className="font-medium">{label}</div>
+      <div className="font-bold">{label}</div>
       {payload.map((p, i) => (
         <div key={i} style={{ color: p.color }}>{p.name}: {valueFormatter(p.value ?? 0)}</div>
       ))}

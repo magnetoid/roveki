@@ -66,7 +66,7 @@ export function CodeInput({
         disabled={disabled}
         autoFocus={autoFocus}
         aria-label={ariaLabel}
-        className="h-[46px] rounded-lg text-center font-mono text-[15px] tracking-[0.18em]"
+        className="h-[46px] rounded-lg text-center font-mono text-15 tracking-[0.18em]"
       />
     );
   }
@@ -157,7 +157,7 @@ export function CodeInput({
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={(e) => handlePaste(i, e)}
           className={cn(
-            "h-[46px] w-10 rounded-lg border border-input bg-transparent text-center text-[18px] font-black tabular-nums text-foreground outline-none transition-colors",
+            "h-[46px] w-10 rounded-lg border border-input bg-transparent text-center text-lg font-black tabular-nums text-foreground outline-none transition-colors",
             "focus:border-[var(--chart-1)] focus:ring-3 focus:ring-ring/50",
             "disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30",
           )}

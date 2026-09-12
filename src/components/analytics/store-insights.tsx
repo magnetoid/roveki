@@ -25,7 +25,7 @@ const GOOD_WHEN_UP: Record<string, boolean> = {
 
 function DeltaPill({ metricKey, delta }: { metricKey: string; delta: number | null }) {
   if (delta === null) {
-    return <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">new</span>;
+    return <span className="rounded-full bg-muted px-1.5 py-0.5 text-11 text-muted-foreground">new</span>;
   }
   const up = delta >= 0;
   const good = GOOD_WHEN_UP[metricKey] ? up : !up;
@@ -33,7 +33,7 @@ function DeltaPill({ metricKey, delta }: { metricKey: string; delta: number | nu
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
+        "inline-flex items-center rounded-full px-1.5 py-0.5 text-11 font-bold tabular-nums",
         good
           ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
           : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
@@ -118,15 +118,15 @@ export function StoreInsights({
           <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
             <RiSparkling2Line className="size-3.5" />
           </span>
-          <span className="text-sm font-semibold">What changed</span>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-sm font-bold">What changed</span>
+          <span className="text-11 text-muted-foreground">
             last {data.window.days} days vs prior {data.window.days}
           </span>
           <div className="ml-auto flex items-center gap-2">
             {nar && !nar.ai ? (
-              <span className="text-[11px] text-muted-foreground">rules-based</span>
+              <span className="text-11 text-muted-foreground">rules-based</span>
             ) : nar?.ai ? (
-              <span className="text-[11px] text-muted-foreground">AI reading</span>
+              <span className="text-11 text-muted-foreground">AI reading</span>
             ) : null}
             {nar ? (
               <Button variant="ghost" size="icon-xs" onClick={() => generate(true)} disabled={loading} title="Regenerate">
@@ -139,10 +139,10 @@ export function StoreInsights({
         {/* Deterministic metric deltas — instant */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {data.metrics.map((m) => (
-            <div key={m.key} className="rounded-lg border bg-card/60 p-2">
-              <div className="text-[11px] text-muted-foreground">{m.label}</div>
+            <div key={m.key} className="rounded-xl border bg-card/60 p-2">
+              <div className="text-11 text-muted-foreground">{m.label}</div>
               <div className="mt-0.5 flex items-center justify-between gap-1">
-                <span className="text-sm font-semibold tabular-nums">
+                <span className="text-sm font-bold tabular-nums">
                   {m.unit === "percent"
                     ? `${m.current.toFixed(1)}%`
                     : m.money
@@ -164,7 +164,7 @@ export function StoreInsights({
           </div>
         ) : nar ? (
           <div>
-            <p className="text-sm font-medium">{nar.headline}</p>
+            <p className="text-sm font-bold">{nar.headline}</p>
             {nar.body ? <p className="mt-1 text-sm text-muted-foreground">{nar.body}</p> : null}
           </div>
         ) : (
@@ -176,7 +176,7 @@ export function StoreInsights({
         {/* Things to look at */}
         {watch.length > 0 ? (
           <div className="space-y-1 border-t pt-2">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
               <RiAlertLine className="size-3.5" /> Things to look at
             </div>
             <ul className="space-y-1">

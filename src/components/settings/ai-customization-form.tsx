@@ -121,7 +121,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
         </div>
 
         <details className="rounded-md border bg-muted/20 px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium">Advanced options</summary>
+          <summary className="cursor-pointer text-sm font-bold">Advanced options</summary>
           <div className="mt-3 grid gap-1.5">
             <Label htmlFor="ai-temp">Temperature</Label>
             <Input

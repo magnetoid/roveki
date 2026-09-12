@@ -75,7 +75,7 @@ export function SamplesPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-base font-semibold">
+        <h3 className="flex items-center gap-1.5 text-base font-bold">
           <RiGiftLine className="size-4 text-pink-500" /> Samples
         </h3>
         {canEdit ? (
@@ -100,7 +100,7 @@ export function SamplesPanel({
           {samples.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
               <div className="min-w-0">
-                <span className="font-medium">{s.product}</span>
+                <span className="font-bold">{s.product}</span>
                 {s.note ? <span className="text-muted-foreground"> · {s.note}</span> : null}
                 <div className="text-xs text-muted-foreground">{s.sentAt ? `Sent ${formatDate(s.sentAt)}` : "Sent —"}</div>
               </div>
@@ -109,7 +109,7 @@ export function SamplesPanel({
                   onClick={() => canEdit && toggle(s)}
                   disabled={!canEdit || pending}
                   title={s.converted ? "Converted to an order" : "Mark as converted"}
-                  className={`inline-flex items-center gap-1 text-xs font-medium ${s.converted ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`inline-flex items-center gap-1 text-xs font-bold ${s.converted ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {s.converted ? <RiCheckboxCircleFill className="size-4" /> : <RiCheckboxBlankCircleLine className="size-4" />}
                   {s.converted ? "Converted" : "Not yet"}

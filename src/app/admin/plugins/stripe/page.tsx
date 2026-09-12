@@ -14,7 +14,7 @@ export default async function StripePluginPage() {
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Super Admin is restricted to admin users.
       </div>
     );
@@ -31,9 +31,9 @@ export default async function StripePluginPage() {
           <span className="flex items-center gap-2">
             Stripe
             {enabled ? (
-              <Badge variant="outline" className="border-emerald-500 text-[10px] text-emerald-600">on</Badge>
+              <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
             ) : (
-              <Badge variant="outline" className="text-[10px]">off</Badge>
+              <Badge variant="outline" className="text-10">off</Badge>
             )}
           </span>
         }
@@ -44,27 +44,27 @@ export default async function StripePluginPage() {
         <PluginToggle id="stripe" enabled={enabled} label="Stripe" />
       </PageHeader>
 
-      <div className="rounded-lg border bg-card p-4 text-sm">
+      <div className="rounded-xl border bg-card p-4 text-sm">
         <span className="text-muted-foreground">Payments · </span>
         {status.stripeConfigured ? (
-          <span className="font-medium text-emerald-600">
+          <span className="font-bold text-emerald-600">
             Key saved{status.stripeMode ? ` · ${status.stripeMode} mode` : ""}
           </span>
         ) : (
-          <span className="font-medium text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
+          <span className="font-bold text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
         )}
         {!enabled ? (
           <span className="text-muted-foreground"> · plugin is off (Invoices hidden from the sidebar)</span>
         ) : null}
       </div>
 
-      <div className="rounded-lg border bg-card p-4">
-        <h2 className="mb-3 text-sm font-semibold">API keys</h2>
+      <div className="rounded-xl border bg-card p-4">
+        <h2 className="mb-3 text-sm font-bold">API keys</h2>
         <StripePluginForm secretKeyMask={status.stripeSecretKey} webhookMask={status.stripeWebhookSecret} />
       </div>
 
-      <div className="rounded-lg border bg-card p-4 text-sm">
-        <h2 className="mb-2 text-sm font-semibold">Webhook endpoint</h2>
+      <div className="rounded-xl border bg-card p-4 text-sm">
+        <h2 className="mb-2 text-sm font-bold">Webhook endpoint</h2>
         <p className="text-muted-foreground">
           In Stripe → Developers → Webhooks, add an endpoint pointing at this URL (events: <code>invoice.*</code>), then
           paste its signing secret above so payment status reconciles automatically.

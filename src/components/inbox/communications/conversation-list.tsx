@@ -10,7 +10,7 @@ import type { TriagedConversation } from "@/lib/messaging/inbox-state";
 
 /** Every chip on the row is a badge inside a 12px line, so they all run one
  * notch tighter than the Briefing default. */
-const ROW_CHIP = "px-1.5 py-0 text-[10.5px] font-bold";
+const ROW_CHIP = "px-1.5 py-0 text-10p5 font-bold";
 
 export function ConversationListRow({
   c,
@@ -37,13 +37,13 @@ export function ConversationListRow({
           done && "opacity-60",
         )}
       >
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-black text-muted-foreground">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-11 font-black text-muted-foreground">
           {initials(c.name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-black" : "font-bold")}>
-              <span className="truncate text-[13px]">{c.name}</span>
+              <span className="truncate text-13">{c.name}</span>
               {/* Owner-scoped mail is the one thing nothing else on this row can
                   tell you — it is the only visible trace of visibleMailboxSql. */}
               {c.private ? (
@@ -57,12 +57,12 @@ export function ConversationListRow({
             {/* An absolute stamp, not "3 hours ago": a list is read as a column,
                 and clock times align where durations don't. Computed against
                 today, so the hydration diff is suppressed like every other. */}
-            <span suppressHydrationWarning className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+            <span suppressHydrationWarning className="shrink-0 text-11 tabular-nums text-muted-foreground">
               {listTimestamp(c.createdAt)}
             </span>
           </span>
 
-          <span className={cn("mt-0.5 flex items-baseline gap-1.5 text-[12px]", c.unread ? "text-foreground/80" : "text-muted-foreground")}>
+          <span className={cn("mt-0.5 flex items-baseline gap-1.5 text-xs", c.unread ? "text-foreground/80" : "text-muted-foreground")}>
             <span className="min-w-0 flex-1 truncate">
               {c.direction === "out" ? <span className="text-muted-foreground/70">You: </span> : null}
               {preview}
@@ -120,7 +120,7 @@ export function ConversationListRow({
         title={done ? "Reopen" : "Mark done"}
         aria-label={done ? "Reopen conversation" : "Mark conversation done"}
         className={cn(
-          "absolute bottom-2 right-2 hidden size-6 items-center justify-center rounded-md border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground group-hover/row:flex",
+          "absolute bottom-2 right-2 hidden size-6 items-center justify-center rounded-xl border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground group-hover/row:flex",
           done && "text-emerald-600 dark:text-emerald-400",
         )}
       >

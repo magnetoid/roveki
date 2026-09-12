@@ -18,7 +18,7 @@ export function TriggerPicker({
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <span className="text-sm font-medium">When</span>
+        <span className="text-sm font-bold">When</span>
         <Select
           value={value.type}
           onValueChange={(v) => {

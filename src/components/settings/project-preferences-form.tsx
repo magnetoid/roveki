@@ -230,7 +230,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
 
           <div className="space-y-3 rounded-lg border p-3">
             <label className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium">Automation quiet hours</span>
+              <span className="text-sm font-bold">Automation quiet hours</span>
               <Switch
                 checked={p.quietHours.enabled}
                 onCheckedChange={(v) => set("quietHours", { ...p.quietHours, enabled: v })}
@@ -264,7 +264,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
 
           <div className="space-y-3 rounded-lg border p-3">
             <label className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium">Automation frequency cap</span>
+              <span className="text-sm font-bold">Automation frequency cap</span>
               <Switch
                 checked={p.frequencyCap.enabled}
                 onCheckedChange={(v) => set("frequencyCap", { ...p.frequencyCap, enabled: v })}

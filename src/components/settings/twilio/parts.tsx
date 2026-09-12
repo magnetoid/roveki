@@ -574,7 +574,7 @@ export function NumbersCard() {
 
 function Cap({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-[11px] text-primary">
+    <span className="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-11 text-primary">
       {children}
     </span>
   );

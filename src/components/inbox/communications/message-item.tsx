@@ -27,7 +27,7 @@ function QuotedToggle({ html }: { html: string }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="rounded border px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground transition-colors hover:bg-muted"
+        className="rounded border px-1.5 py-0.5 text-11 leading-none text-muted-foreground transition-colors hover:bg-muted"
         aria-expanded={open}
         title={open ? "Hide quoted text" : "Show quoted text"}
       >
@@ -45,7 +45,7 @@ function QuotedToggle({ html }: { html: string }) {
  * the sanitized RichText + collapsible quoted history. */
 function EmailBody({ m }: { m: ThreadMessage }) {
   const [showText, setShowText] = useState(false);
-  const toggleCls = "mt-2 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline";
+  const toggleCls = "mt-2 text-11 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline";
 
   if (m.html && !showText) {
     return (
@@ -98,11 +98,11 @@ export function MessageItem({
     // On inbound the sender IS the customer → link the name to their contact.
     const senderNode =
       contactHref && !outbound ? (
-        <Link href={contactHref} className="truncate font-semibold text-foreground hover:underline">
+        <Link href={contactHref} className="truncate font-bold text-foreground hover:underline">
           {senderName}
         </Link>
       ) : (
-        <span className="truncate font-semibold text-foreground">{senderName}</span>
+        <span className="truncate font-bold text-foreground">{senderName}</span>
       );
     return (
       <article className={cn("px-4 py-3 sm:px-5", outbound && "bg-primary/[0.03]")}>
@@ -114,7 +114,7 @@ export function MessageItem({
           {m.mailboxId != null ? (
             <span
               title={m.mailboxLabel ? `Personal mailbox · ${m.mailboxLabel}` : "Personal mailbox (only you can see it)"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-400"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-10 font-bold text-violet-700 dark:text-violet-400"
             >
               <RiLockLine className="size-3" /> Personal
               {m.mailboxLabel ? <span className="hidden max-w-[10rem] truncate sm:inline">· {m.mailboxLabel}</span> : null}
@@ -122,7 +122,7 @@ export function MessageItem({
           ) : (
             <span
               title={ourAddr ? `Shared team mailbox · ${ourAddr}` : "Shared team mailbox"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-10 font-bold text-muted-foreground"
             >
               <RiGroupLine className="size-3" /> Shared
               {ourAddr ? <span className="hidden max-w-[12rem] truncate sm:inline">· {ourAddr}</span> : null}
@@ -137,7 +137,7 @@ export function MessageItem({
             TO, so which account is which is never in doubt. The customer's address
             links to their contact. */}
         {m.fromAddr || m.toAddr ? (
-          <div className="mb-2 flex items-center gap-1 pl-[1.375rem] text-[11px] text-muted-foreground/80">
+          <div className="mb-2 flex items-center gap-1 pl-[1.375rem] text-11 text-muted-foreground/80">
             <span className="truncate">{m.fromAddr ?? "—"}</span>
             <RiArrowRightLine className="size-3 shrink-0" />
             {contactHref && outbound ? (
@@ -167,7 +167,7 @@ export function MessageItem({
     const duration = callDuration(m.callDurationSec);
     const summary = (m.callSummary ?? "").trim() || htmlToText(m.body) || (outbound ? "Phone call" : "Inbound call");
     const chip = (
-      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-[11.5px] text-muted-foreground">
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-11p5 text-muted-foreground">
         <span suppressHydrationWarning className="shrink-0">{dayLabel(m.createdAt)}</span>
         <span className="shrink-0">· logged call</span>
         {duration ? <span className="shrink-0 tabular-nums">· {duration}</span> : null}
@@ -201,7 +201,7 @@ export function MessageItem({
         <div
           suppressHydrationWarning
           className={cn(
-            "mb-1 flex items-center gap-1 px-1 text-[10.5px] text-muted-foreground",
+            "mb-1 flex items-center gap-1 px-1 text-10p5 text-muted-foreground",
             outbound ? "justify-end" : "justify-start",
           )}
         >

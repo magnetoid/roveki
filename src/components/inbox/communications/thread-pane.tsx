@@ -58,7 +58,7 @@ function AssignMenu({
     <div ref={rootRef} className="relative">
       <Button variant="outline" size="xs" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
         {assigneeName ? (
-          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-[9px] font-semibold text-primary">
+          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-9 font-bold text-primary">
             {initials(assigneeName)}
           </span>
         ) : null}
@@ -117,7 +117,7 @@ function MenuItem({ label, strong, onClick }: { label: string; strong?: boolean;
       onClick={onClick}
       className={cn(
         "block w-full truncate px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted",
-        strong && "font-medium",
+        strong && "font-bold",
       )}
     >
       {label}
@@ -264,7 +264,7 @@ export function ThreadPane({
         {/* No channel dot on the avatar any more — every message line in the
             timeline now names its own channel, and a single badge here was only
             ever true of the LATEST message. */}
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-muted text-[11px] font-black text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-muted text-11 font-black text-muted-foreground">
           {initials(title)}
         </span>
         <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export function ThreadPane({
             <span className="truncate text-sm font-black">{title}</span>
             {vip ? (
               <Chip
-                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-[10.5px] text-background"
+                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-10p5 text-background"
                 why="Top-band account by order frequency and spend"
               >
                 VIP
@@ -281,7 +281,7 @@ export function ThreadPane({
             {reorderPill ? (
               <Chip
                 tone="warn"
-                className="shrink-0 px-1.5 py-0 text-[10.5px]"
+                className="shrink-0 px-1.5 py-0 text-10p5"
                 why="From their own reorder cadence, not a calendar rule"
               >
                 {reorderPill}
@@ -327,7 +327,7 @@ export function ThreadPane({
 
       {threadSubject ? (
         <div className="flex items-center gap-2 border-b bg-card px-4 py-1.5">
-          <span className="truncate text-sm font-semibold" title={threadSubject}>{threadSubject}</span>
+          <span className="truncate text-sm font-bold" title={threadSubject}>{threadSubject}</span>
         </div>
       ) : null}
 
@@ -356,12 +356,12 @@ export function ThreadPane({
                 <div key={m.id}>
                   {showDay ? (
                     <div className="flex items-center justify-center py-2.5">
-                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{dayLabel(m.createdAt)}</span>
+                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-11 font-bold text-muted-foreground">{dayLabel(m.createdAt)}</span>
                     </div>
                   ) : null}
                   {showChannelDivider && !showDay ? (
                     <div className="flex items-center justify-center py-1.5">
-                      <span className="text-[11px] text-muted-foreground">— switched to {chan(m.channel).label} —</span>
+                      <span className="text-11 text-muted-foreground">— switched to {chan(m.channel).label} —</span>
                     </div>
                   ) : null}
                   <MessageItem m={m} customerKey={customerKey} callsHref={callsHref} threadSubject={threadSubject} />

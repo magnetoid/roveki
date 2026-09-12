@@ -43,9 +43,9 @@ export function McpReadOnlyToggle({ initial }: { initial: boolean }) {
   }
 
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4">
+    <div className="flex items-start justify-between gap-4 rounded-xl border bg-card p-4">
       <div className="min-w-0">
-        <div className="text-sm font-medium">Allow write tools</div>
+        <div className="text-sm font-bold">Allow write tools</div>
         <p className="mt-0.5 text-sm text-muted-foreground">
           {readOnly
             ? "Read-only mode is ON — MCP clients can read CRM data but cannot make changes."

@@ -85,7 +85,7 @@ export default async function CategoryProfilePage({ params }: { params: Promise<
                 {products.map((p) => (
                   <TableRow key={p.productId}>
                     <TableCell>
-                      <Link href={`/products/${p.productId}`} className="font-medium hover:underline">
+                      <Link href={`/products/${p.productId}`} className="font-bold hover:underline">
                         {p.name ?? `#${p.productId}`}
                       </Link>
                       <div className="text-xs text-muted-foreground">{p.sku}</div>
@@ -123,7 +123,7 @@ export default async function CategoryProfilePage({ params }: { params: Promise<
                 {topBuyers.map((b) => (
                   <TableRow key={b.customerKey}>
                     <TableCell>
-                      <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-medium hover:underline">
+                      <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-bold hover:underline">
                         {b.name}
                       </Link>
                     </TableCell>

@@ -164,7 +164,7 @@ export function LandingDesigner({
         </Link>
         <div className="mx-1 h-5 w-px bg-border" />
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold">{name}</div>
+          <div className="truncate text-sm font-bold">{name}</div>
           <div className="truncate text-xs text-muted-foreground">Landing-page designer</div>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -190,7 +190,7 @@ export function LandingDesigner({
         {pickTemplate ? (
           <div className="absolute inset-0 z-20 grid place-items-center bg-background/80 p-6 backdrop-blur-sm">
             <div className="w-full max-w-2xl rounded-xl border bg-card p-5 shadow-lg">
-              <div className="mb-1 text-lg font-semibold">Start from a template</div>
+              <div className="mb-1 text-14p5 font-black">Start from a template</div>
               <p className="mb-4 text-sm text-muted-foreground">Pick a layout to begin — you can change everything. Or start from a blank canvas.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {LANDING_TEMPLATES.map((t) => (
@@ -199,7 +199,7 @@ export function LandingDesigner({
                     onClick={() => applyTemplate(t.id)}
                     className="rounded-lg border bg-background p-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
                   >
-                    <div className="font-medium">{t.name}</div>
+                    <div className="font-bold">{t.name}</div>
                     <div className="mt-1 text-xs text-muted-foreground">{t.description}</div>
                   </button>
                 ))}

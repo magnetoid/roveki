@@ -227,8 +227,8 @@ export function GlobalSearch() {
     items.length ? (
       <div key={label} className="px-2 py-1">
         <div className="flex items-center justify-between px-2 pb-0.5 pt-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
-          <span className="text-[11px] tabular-nums text-muted-foreground/50">{items.length}</span>
+          <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{label}</span>
+          <span className="text-11 tabular-nums text-muted-foreground/50">{items.length}</span>
         </div>
         {items.map((r, i) => {
           const idx = start + i;
@@ -250,12 +250,12 @@ export function GlobalSearch() {
                 <Icon className={cn("size-4", meta.fg)} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{highlight(r.label, ql)}</span>
+                <span className="block truncate text-sm font-bold">{highlight(r.label, ql)}</span>
                 {r.sub ? <span className="block truncate text-xs text-muted-foreground">{highlight(r.sub, ql)}</span> : null}
               </span>
               <kbd
                 className={cn(
-                  "shrink-0 rounded border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground transition-opacity",
+                  "shrink-0 rounded border bg-background px-1.5 py-0.5 text-10 text-muted-foreground transition-opacity",
                   on ? "opacity-100" : "opacity-0",
                 )}
                 aria-hidden
@@ -315,7 +315,7 @@ export function GlobalSearch() {
                 <RiSearchLine className="size-5 text-muted-foreground" />
               </span>
               <p className="text-sm text-muted-foreground">
-                No matches for <span className="font-medium text-foreground">“{q.trim()}”</span>.
+                No matches for <span className="font-bold text-foreground">“{q.trim()}”</span>.
               </p>
             </div>
           ) : (
@@ -323,7 +323,7 @@ export function GlobalSearch() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2 text-11 text-muted-foreground">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="rounded border bg-background px-1 py-0.5 font-sans">↑</kbd>
@@ -359,7 +359,7 @@ export function GlobalSearch() {
       >
         <RiSearchLine className="size-4" />
         <span className="hidden flex-1 text-left sm:inline">Search…</span>
-        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] sm:inline">⌘K</kbd>
+        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-10 sm:inline">⌘K</kbd>
       </button>
       {mounted && open
         ? createPortal(palette, document.body)

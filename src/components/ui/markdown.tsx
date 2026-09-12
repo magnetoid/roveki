@@ -24,7 +24,7 @@ export function renderInline(text: string): ReactNode[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) nodes.push(text.slice(last, m.index));
-    if (m[2]) nodes.push(<strong key={i++} className="font-semibold text-foreground">{m[2]}</strong>);
+    if (m[2]) nodes.push(<strong key={i++} className="font-bold text-foreground">{m[2]}</strong>);
     else if (m[3]) nodes.push(<em key={i++}>{m[3]}</em>);
     else if (m[4])
       nodes.push(
@@ -34,7 +34,7 @@ export function renderInline(text: string): ReactNode[] {
       );
     else if (m[6])
       nodes.push(
-        <a key={i++} href={m[6]} className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary">
+        <a key={i++} href={m[6]} className="font-bold text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary">
           {m[5]}
         </a>,
       );
@@ -54,7 +54,7 @@ export function Markdown({ text, className }: { text: string; className?: string
     if (seg.startsWith("```")) {
       const body = seg.replace(/^```[a-zA-Z0-9]*\n?/, "").replace(/```$/, "");
       blocks.push(
-        <pre key={key++} className="overflow-x-auto rounded-xl border bg-muted/50 p-3 text-[12.5px] leading-relaxed">
+        <pre key={key++} className="overflow-x-auto rounded-xl border bg-muted/50 p-3 text-12p5 leading-relaxed">
           <code className="font-mono">{body.replace(/\n$/, "")}</code>
         </pre>,
       );
@@ -92,7 +92,7 @@ export function Markdown({ text, className }: { text: string; className?: string
         if (heading) {
           const big = heading[1].length <= 2;
           blocks.push(
-            <h3 key={key++} className={cn("font-heading font-semibold tracking-tight text-foreground", big ? "text-base" : "text-sm")}>
+            <h3 key={key++} className={cn("font-heading font-bold tracking-tight text-foreground", big ? "text-base" : "text-sm")}>
               {renderInline(heading[2])}
             </h3>,
           );

@@ -127,13 +127,13 @@ export function LandingPagesList({
           const url = `${publicBase}/p/${p.slug}`;
           const conv = p.viewCount > 0 ? `${Math.round((p.submissionCount / p.viewCount) * 100)}%` : "—";
           return (
-            <div key={p.id} className="rounded-lg border bg-card p-4">
+            <div key={p.id} className="rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <RiGlobalLine className="size-4 text-muted-foreground" />
-                <Link href={p.status === "published" ? `/landing-pages/${p.id}` : `/landing-pages/${p.id}/build`} className="font-medium hover:underline">
+                <Link href={p.status === "published" ? `/landing-pages/${p.id}` : `/landing-pages/${p.id}/build`} className="font-bold hover:underline">
                   {p.name}
                 </Link>
-                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium capitalize", STATUS_BADGE[p.status])}>{p.status}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold capitalize", STATUS_BADGE[p.status])}>{p.status}</span>
                 <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                   {p.updatedAt ? `edited ${formatRelative(p.updatedAt)}` : null}
                 </span>
@@ -157,7 +157,7 @@ export function LandingPagesList({
                 {p.status === "published" ? (
                   <button
                     onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Public URL copied"))}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border bg-background px-2.5 text-xs font-medium hover:bg-muted"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border bg-background px-2.5 text-xs font-bold hover:bg-muted"
                   >
                     <RiFileCopyLine className="size-3.5" /> Copy URL
                   </button>

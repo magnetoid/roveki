@@ -300,7 +300,7 @@ function SegmentBuilder({
                     mode === o.v ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "hover:bg-muted/50",
                   )}
                 >
-                  <div className="text-sm font-medium">{o.title}</div>
+                  <div className="text-sm font-bold">{o.title}</div>
                   <div className="text-xs text-muted-foreground">{o.desc}</div>
                 </button>
               ))}
@@ -310,7 +310,7 @@ function SegmentBuilder({
           {mode === "manual" ? (
             <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
               Create the list, then add contacts to it from its page with{" "}
-              <span className="font-medium text-foreground">Add contacts</span>. Its members stay exactly who you add — rules never change them.
+              <span className="font-bold text-foreground">Add contacts</span>. Its members stay exactly who you add — rules never change them.
             </div>
           ) : (
           <>
@@ -457,7 +457,7 @@ function SegmentBuilder({
 
           <div className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm">
             <RiSparkling2Line className="size-4 text-muted-foreground" />
-            <span className="font-medium tabular-nums">{count ?? "…"}</span>
+            <span className="font-bold tabular-nums">{count ?? "…"}</span>
             <span className="text-muted-foreground">customers match</span>
           </div>
           </>

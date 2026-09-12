@@ -131,15 +131,15 @@ export function OrderHistory({
       </div>
 
       <div className="max-h-[30rem] overflow-auto rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-card text-left text-muted-foreground">
+        <table className="w-full text-13">
+          <thead className="sticky top-0 bg-card text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr className="border-b">
               <th className="w-6 px-2 py-2"></th>
-              <th className="px-2 py-2 font-medium">Date</th>
-              <th className="px-2 py-2 font-medium">Order</th>
-              <th className="px-2 py-2 font-medium">Status</th>
-              <th className="px-2 py-2 text-right font-medium">ex-VAT</th>
-              <th className="px-2 py-2 text-right font-medium">inc-VAT</th>
+              <th className="px-2 py-2">Date</th>
+              <th className="px-2 py-2">Order</th>
+              <th className="px-2 py-2">Status</th>
+              <th className="px-2 py-2 text-right">ex-VAT</th>
+              <th className="px-2 py-2 text-right">inc-VAT</th>
             </tr>
           </thead>
           {filtered.length === 0 ? (
@@ -165,7 +165,7 @@ export function OrderHistory({
                         {o.couponCodes && o.couponCodes.length ? <span className="ml-1 text-xs text-amber-600">%</span> : null}
                       </td>
                       <td className="px-2 py-2">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${orderStatusBadgeClass(o.status)}`}>
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold capitalize ${orderStatusBadgeClass(o.status)}`}>
                           {o.status ?? "—"}
                         </span>
                       </td>

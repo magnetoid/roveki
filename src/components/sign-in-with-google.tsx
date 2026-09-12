@@ -47,7 +47,7 @@ export function SignInWithGoogle({
     <a
       href={href}
       className={cn(
-        "inline-flex items-center justify-center gap-3 rounded-md border text-sm font-medium shadow-sm transition-colors",
+        "inline-flex items-center justify-center gap-3 rounded-md border text-sm font-bold shadow-sm transition-colors",
         size === "sm" ? "h-8 gap-2 px-3" : "h-10 px-4",
         "border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f7faff] hover:border-[#c6dafc]",
         "dark:border-white/15 dark:bg-[#131314] dark:text-white dark:hover:bg-[#1f2023]",

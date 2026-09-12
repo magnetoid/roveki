@@ -41,12 +41,12 @@ export default async function LeadsPage() {
         <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-300/60 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
           <RiFlaskLine className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
-            <div className="font-medium text-amber-900 dark:text-amber-200">Demo mode — showing sample data</div>
+            <div className="font-bold text-amber-900 dark:text-amber-200">Demo mode — showing sample data</div>
             <p className="mt-0.5 text-amber-800/90 dark:text-amber-300/90">
               The Google Maps key is set to <code className="rounded bg-amber-500/15 px-1">demo</code>, so search and
               enrichment (website · Hunter · Companies House) return realistic sample clinics — no live API calls or
               billing. Replace it with a real key in{" "}
-              <Link href="/admin/plugins/leadfinder" className="font-medium underline">
+              <Link href="/admin/plugins/leadfinder" className="font-bold underline">
                 Super Admin → Plugins → Lead Finder
               </Link>{" "}
               for live results.
@@ -54,10 +54,10 @@ export default async function LeadsPage() {
           </div>
         </div>
       ) : !config.configured ? (
-        <div className="mb-4 flex items-start gap-3 rounded-lg border bg-card p-4 text-sm">
+        <div className="mb-4 flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
           <RiKey2Line className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div>
-            <div className="font-medium">Add a Google Maps API key to start searching</div>
+            <div className="font-bold">Add a Google Maps API key to start searching</div>
             <p className="mt-0.5 text-muted-foreground">
               Searches run against Google Places and need an API key. Set one up in{" "}
               <Link href="/admin/plugins/leadfinder" className="text-primary hover:underline">

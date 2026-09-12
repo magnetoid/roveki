@@ -105,7 +105,7 @@ export function LogCallButton({
           <ModalHeader title="Log a call" description={contactName} onClose={() => !pending && setOpen(false)} />
           <ModalBody className="space-y-4">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Outcome</label>
+              <label className="text-xs font-bold text-muted-foreground">Outcome</label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {CALL_OUTCOMES.map((o) => (
                   <button
@@ -113,7 +113,7 @@ export function LogCallButton({
                     type="button"
                     onClick={() => pickOutcome(o.value)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "rounded-full border px-2.5 py-1 text-xs font-bold transition-colors",
                       outcome === o.value
                         ? cn(o.cls, "border-transparent ring-2 ring-primary/40")
                         : "text-muted-foreground hover:bg-muted",
@@ -126,7 +126,7 @@ export function LogCallButton({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Note (optional)</label>
+              <label className="text-xs font-bold text-muted-foreground">Note (optional)</label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}

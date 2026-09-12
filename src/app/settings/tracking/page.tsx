@@ -15,7 +15,7 @@ export default async function TrackingPage() {
   const me = await requirePageUser();
   if ((me.role !== "admin" && me.role !== "manager")) {
     return (
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Website tracking is managed by admins and managers.
       </div>
     );

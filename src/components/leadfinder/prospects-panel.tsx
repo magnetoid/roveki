@@ -20,9 +20,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { LeadProspect } from "@/db/schema";
 import type { ProspectStatus } from "@/lib/leadfinder/types";
 import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { StatusBadge, ratingText, shortDomain } from "./shared";
 import { ImportProspectDialog } from "./import-prospect-dialog";
+import { chipClass, ChipCount } from "@/components/briefing/chips";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -124,25 +124,22 @@ export function ProspectsPanel({
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-              filter === f.id ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
-            )}
+            className={chipClass(filter === f.id)}
           >
             {f.label}
-            {f.id !== "all" ? ` (${count(f.id)})` : ` (${prospects.length})`}
+            <ChipCount value={f.id === "all" ? prospects.length : count(f.id)} active={filter === f.id} />
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           {prospects.length === 0
             ? "No prospects yet — run a search and save the businesses worth chasing."
             : "No prospects with this status."}
         </p>
       ) : (
-        <div className="divide-y rounded-lg border bg-card">
+        <div className="divide-y rounded-xl border bg-card">
           {filtered.map((p) => {
             const socials = p.enrichment?.socials;
             const ch = p.enrichment?.companiesHouse;
@@ -152,7 +149,7 @@ export function ProspectsPanel({
               <div key={p.id} className="flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{p.name}</span>
+                    <span className="font-bold">{p.name}</span>
                     {p.category ? <span className="text-xs text-muted-foreground">{p.category}</span> : null}
                     {ratingText(p.rating, p.ratingCount) ? (
                       <span className="text-xs text-muted-foreground">{ratingText(p.rating, p.ratingCount)}</span>
@@ -196,7 +193,7 @@ export function ProspectsPanel({
                     {p.status === "imported" && p.customerKey ? (
                       <Link
                         href={`/contacts/${encodeURIComponent(p.customerKey)}`}
-                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
                       >
                         View contact <RiArrowRightLine className="size-3 shrink-0" />
                       </Link>
@@ -217,7 +214,7 @@ export function ProspectsPanel({
                           title="Click to copy"
                           className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors hover:bg-muted"
                         >
-                          <span className="font-medium">{e.value}</span>
+                          <span className="font-bold">{e.value}</span>
                           <span className="text-muted-foreground">
                             {e.source === "hunter" ? "hunter" : "site"}
                             {typeof e.confidence === "number" ? ` · ${e.confidence}%` : ""}

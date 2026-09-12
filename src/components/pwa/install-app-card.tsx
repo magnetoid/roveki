@@ -107,8 +107,8 @@ export function InstallAppCard() {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <RiExternalLinkLine className="mt-0.5 size-4 shrink-0" />
-        On iPhone/iPad: tap the <span className="font-medium">Share</span> button in Safari, then{" "}
-        <span className="font-medium">Add to Home Screen</span> to install the CRM as an app.
+        On iPhone/iPad: tap the <span className="font-bold">Share</span> button in Safari, then{" "}
+        <span className="font-bold">Add to Home Screen</span> to install the CRM as an app.
       </p>
     );
   }
@@ -116,7 +116,7 @@ export function InstallAppCard() {
   return (
     <p className="text-sm text-muted-foreground">
       To install the CRM as an app, open your browser menu and choose{" "}
-      <span className="font-medium">Install app</span> (or <span className="font-medium">Add to Home Screen</span>). Your
+      <span className="font-bold">Install app</span> (or <span className="font-bold">Add to Home Screen</span>). Your
       browser will offer it here as a one-tap button when it&apos;s ready.
     </p>
   );

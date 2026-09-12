@@ -99,11 +99,11 @@ export default async function OverviewPage({
                 Omnisend API key.
               </li>
               <li>
-                Validate them on <Link className="font-medium text-foreground underline" href="/settings/connectors">Connections</Link>.
+                Validate them on <Link className="font-bold text-foreground underline" href="/settings/connectors">Connections</Link>.
               </li>
-              <li>Click <span className="font-medium text-foreground">Full sync</span> to pull order history.</li>
+              <li>Click <span className="font-bold text-foreground">Full sync</span> to pull order history.</li>
               <li>
-                Install prebuilt <Link className="font-medium text-foreground underline" href="/segments">segments</Link>, then export or push to Omnisend.
+                Install prebuilt <Link className="font-bold text-foreground underline" href="/segments">segments</Link>, then export or push to Omnisend.
               </li>
             </ol>
           </CardContent>
@@ -274,8 +274,8 @@ export default async function OverviewPage({
       {/* Ranked by what is at stake, not by how many rows are in each queue. */}
       <section className="flex flex-col gap-2.5">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="text-[15px] font-black tracking-[-0.01em] text-foreground">Needs you today</h2>
-          <span className="text-[12.5px] text-muted-foreground">ranked by value at stake</span>
+          <h2 className="text-15 font-black tracking-[-0.01em] text-foreground">Needs you today</h2>
+          <span className="text-12p5 text-muted-foreground">ranked by value at stake</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-3">
           <QueueCard
@@ -365,11 +365,11 @@ export default async function OverviewPage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-        <span className="text-[12.5px] text-muted-foreground">
+        <span className="text-12p5 text-muted-foreground">
           Push log, the order table and the activity feed live under{" "}
           <span className="font-bold text-foreground">Analytics</span>.
         </span>
-        <Link href={analyticsHref} className="text-[12.5px] font-bold text-foreground hover:underline">
+        <Link href={analyticsHref} className="text-12p5 font-bold text-foreground hover:underline">
           Full analytics →
         </Link>
       </div>

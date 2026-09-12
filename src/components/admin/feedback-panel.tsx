@@ -72,7 +72,7 @@ function FeedbackContextView({ context, userAgent }: { context: FeedbackContext;
   if (userAgent) rows.push({ label: "Agent", value: <span className="break-all text-muted-foreground">{userAgent}</span> });
 
   return (
-    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-[11px]">
+    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-11">
       {rows.map((r) => (
         <div key={r.label} className="contents">
           <dt className="text-muted-foreground">{r.label}</dt>
@@ -129,7 +129,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
   }
 
   if (initialItems.length === 0) {
-    return <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">No feedback yet — reports from the avatar menu land here.</p>;
+    return <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No feedback yet — reports from the avatar menu land here.</p>;
   }
 
   const counts = {
@@ -151,7 +151,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3">
         <span className="text-xs text-muted-foreground">
           <strong className="text-foreground">{counts.open}</strong> open · {counts.in_progress} in progress · {counts.done} done · {counts.dismissed} dismissed
         </span>
@@ -178,27 +178,27 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
         </select>
       </div>
       {visible.length === 0 ? (
-        <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">No feedback matches these filters.</p>
+        <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No feedback matches these filters.</p>
       ) : null}
       {visible.map((f) => {
         const meta = TYPE_META[f.type] ?? TYPE_META.issue;
         const prio = PRIORITY_META[f.priority];
         const isOpen = expanded === f.id;
         return (
-          <div key={f.id} className={cn("rounded-lg border bg-card p-4", f.status === "done" && "opacity-70")}>
+          <div key={f.id} className={cn("rounded-xl border bg-card p-4", f.status === "done" && "opacity-70")}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", meta.cls)}>
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", meta.cls)}>
                 <meta.Icon className="size-3" /> {meta.label}
               </span>
               {prio ? (
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", prio.cls)}>
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", prio.cls)}>
                   <RiAlertLine className="size-3" /> {prio.label}
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <RiUser3Line className="size-3" /> {f.reporter || f.reporterEmail || "Unknown"}
               </span>
-              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{f.page}</span> : null}
+              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-11 text-muted-foreground">{f.page}</span> : null}
               <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatDateTime(f.createdAt)}</span>
               <select
                 value={f.status}
@@ -233,13 +233,13 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
                   <img src={f.screenshot} alt="Reporter's screenshot" className="max-h-[28rem] w-auto rounded-md border" />
                 ) : null}
                 {f.logs ? (
-                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-[11px] leading-relaxed">{f.logs}</pre>
+                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">{f.logs}</pre>
                 ) : null}
-                {!f.context && f.userAgent ? <p className="text-[11px] text-muted-foreground">{f.userAgent}</p> : null}
+                {!f.context && f.userAgent ? <p className="text-11 text-muted-foreground">{f.userAgent}</p> : null}
               </div>
             ) : null}
             <div className="mt-3 border-t pt-3">
-              <label className="text-xs font-medium text-muted-foreground">Admin note</label>
+              <label className="text-xs font-bold text-muted-foreground">Admin note</label>
               <textarea
                 value={notes[f.id] ?? f.adminNote ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [f.id]: e.target.value }))}

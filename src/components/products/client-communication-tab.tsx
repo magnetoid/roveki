@@ -251,7 +251,7 @@ export function ClientCommunicationTab({
                   )}
                   aria-pressed={active}
                 >
-                  <div className="font-medium text-foreground">{buyer.name}</div>
+                  <div className="font-bold text-foreground">{buyer.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {buyer.lastPurchasedAt ? <span suppressHydrationWarning>Last order {formatRelative(buyer.lastPurchasedAt)}</span> : null}
                     {dueLabel(buyer.dueStatus) ? <Badge variant="outline">{dueLabel(buyer.dueStatus)}</Badge> : null}
@@ -312,7 +312,7 @@ export function ClientCommunicationTab({
                 role="log"
               >
                 {thread.messages.length === 0 ? (
-                  <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                  <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                     No messages yet for this customer. Start the conversation below.
                   </div>
                 ) : (
@@ -334,7 +334,7 @@ export function ClientCommunicationTab({
                                 {outbound ? "Sent" : "Received"}
                               </Badge>
                               <Badge variant="outline">{message.channel === "whatsapp" ? "WhatsApp" : message.channel}</Badge>
-                              <span className="text-sm font-medium text-foreground">
+                              <span className="text-sm font-bold text-foreground">
                                 {outbound ? message.userName ?? "Team member" : thread.customer.name}
                               </span>
                             </div>
@@ -353,7 +353,7 @@ export function ClientCommunicationTab({
                             {status}
                           </Badge>
                         </div>
-                        {message.subject ? <p className="mt-3 text-sm font-medium">{message.subject}</p> : null}
+                        {message.subject ? <p className="mt-3 text-sm font-bold">{message.subject}</p> : null}
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground">{message.body}</p>
                       </article>
                     );
@@ -394,7 +394,7 @@ export function ClientCommunicationTab({
 
                     {channel === "email" ? (
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium">Subject</span>
+                        <span className="mb-1.5 block text-sm font-bold">Subject</span>
                         <input
                           value={subject}
                           onChange={(event) => setSubject(event.target.value)}
@@ -427,7 +427,7 @@ export function ClientCommunicationTab({
                     </div>
 
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium">Message</span>
+                      <span className="mb-1.5 block text-sm font-bold">Message</span>
                       <textarea
                         value={body}
                         onChange={(event) => setBody(event.target.value)}

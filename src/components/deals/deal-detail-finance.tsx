@@ -48,9 +48,9 @@ export function InvoicesCard({
     : null;
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">Invoices</h2>
+        <h2 className="text-sm font-bold">Invoices</h2>
         <NewDealInvoiceDialog dealId={deal.id} stripeConfigured={stripeConfigured} recipient={recipient} />
       </div>
 
@@ -66,17 +66,17 @@ export function InvoicesCard({
           No invoices yet — raise one with “New invoice”.
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+        <table className="w-full text-13">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 font-medium">Invoice</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2 text-right font-medium">Total</th>
-              <th className="hidden px-4 py-2 font-medium sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right font-medium">Actions</th>
+              <th className="px-4 py-2">Invoice</th>
+              <th className="px-4 py-2">Status</th>
+              <th className="px-4 py-2 text-right">Total</th>
+              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
+              <th className="px-4 py-2 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/60">
             {invoices.map((inv) => (
               <InvoiceRow key={inv.id} inv={inv} currency={currency} />
             ))}
@@ -117,16 +117,16 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
   return (
     <tr className="transition-colors hover:bg-muted/40">
       <td className="px-4 py-2.5">
-        <Link href={`/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
+        <Link href={`/invoices/${inv.id}`} className="font-bold text-primary hover:underline">
           {inv.number ?? `#${inv.id}`}
         </Link>
       </td>
       <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-[10px]", INVOICE_STATUS_STYLE[inv.status])}>
+        <Badge variant="outline" className={cn("text-10", INVOICE_STATUS_STYLE[inv.status])}>
           {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
         </Badge>
       </td>
-      <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
         {formatCurrency(Number(inv.total) || 0, ccy)}
       </td>
       <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</td>
@@ -205,9 +205,9 @@ export function PaymentLinksCard({
   superEnabled: boolean;
 }) {
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">Payment links</h2>
+        <h2 className="text-sm font-bold">Payment links</h2>
         {superEnabled ? (
           <NewPaymentLinkDialog
             dealId={deal.id}
@@ -235,16 +235,16 @@ export function PaymentLinksCard({
             : "No payment links yet."}
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+        <table className="w-full text-13">
+          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 text-right font-medium">Amount</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="hidden px-4 py-2 font-medium sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right font-medium">Actions</th>
+              <th className="px-4 py-2 text-right">Amount</th>
+              <th className="px-4 py-2">Status</th>
+              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
+              <th className="px-4 py-2 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/60">
             {paymentLinks.map((link) => (
               <PaymentLinkRow key={link.id} link={link} currency={currency} />
             ))}
@@ -270,11 +270,11 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
 
   return (
     <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
         {formatCurrency((link.amountMinor ?? 0) / 100, ccy)}
       </td>
       <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-[10px]", PAYMENT_LINK_STATUS_STYLE[link.status])}>
+        <Badge variant="outline" className={cn("text-10", PAYMENT_LINK_STATUS_STYLE[link.status])}>
           {PAYMENT_LINK_STATUS_LABEL[link.status] ?? link.status}
         </Badge>
         {link.description ? (

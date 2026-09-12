@@ -69,7 +69,7 @@ export function ComplaintsPanel({
       {/* Logged complaints (typed table) — manual create + list */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-xs font-bold text-muted-foreground">
             Logged complaints{complaints.length ? ` (${complaints.length})` : ""}
           </span>
           <Button size="sm" variant="outline" onClick={() => setOpen((o) => !o)}>
@@ -78,7 +78,7 @@ export function ComplaintsPanel({
         </div>
 
         {open ? (
-          <div className="space-y-2 rounded-lg border bg-card/60 p-3">
+          <div className="space-y-2 rounded-xl border bg-card/60 p-3">
             <textarea
               className="min-h-[64px] w-full rounded-md border bg-background p-2 text-sm"
               placeholder="What happened?"
@@ -125,10 +125,10 @@ export function ComplaintsPanel({
         {complaints.length ? (
           <ul className="space-y-2">
             {complaints.map((c) => (
-              <li key={c.id} className="rounded-lg border bg-card/60 p-2.5 text-sm">
+              <li key={c.id} className="rounded-xl border bg-card/60 p-2.5 text-sm">
                 <div className="flex items-center gap-2">
                   <RiAlertLine className="size-4 shrink-0 text-rose-500" />
-                  <span className="font-medium">{complaintCategoryLabel(c.category)}</span>
+                  <span className="font-bold">{complaintCategoryLabel(c.category)}</span>
                   <Badge className={SEVERITY_TONE[c.severity] ?? SEVERITY_TONE.low}>
                     {complaintSeverityLabel(c.severity)}
                   </Badge>
@@ -150,7 +150,7 @@ export function ComplaintsPanel({
       {/* Order-derived issues (refunded / cancelled / failed) */}
       {issues.length ? (
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">Order issues ({issues.length})</span>
+          <span className="text-xs font-bold text-muted-foreground">Order issues ({issues.length})</span>
           <ul className="space-y-2">
             {issues.map((o) => {
               const refunded = Number(o.refundedTotal) > 0;
