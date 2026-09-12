@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RiDownloadCloud2Line, RiDownloadLine, RiLoader4Line } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
-import { formatBytes, formatDateTime, formatNumber } from "@/lib/format";
+import { appLocale, formatBytes, formatDateTime, formatNumber } from "@/lib/format";
 
 export interface BackupRunView {
   id: number;
@@ -123,13 +123,13 @@ export function BackupsPanel({
         >
           {selfTest.ok ? (
             <>
-              Restore self-test passed <span suppressHydrationWarning>{new Date(selfTest.at).toLocaleString("en-GB")}</span> —{" "}
+              Restore self-test passed <span suppressHydrationWarning>{new Date(selfTest.at).toLocaleString(appLocale())}</span> —{" "}
               {selfTest.runsChecked} archive(s) downloaded, decrypted and matched against their manifests (
               {selfTest.rows.toLocaleString()} rows across {selfTest.tables} tables).
             </>
           ) : (
             <>
-              Restore self-test FAILED <span suppressHydrationWarning>{new Date(selfTest.at).toLocaleString("en-GB")}</span>
+              Restore self-test FAILED <span suppressHydrationWarning>{new Date(selfTest.at).toLocaleString(appLocale())}</span>
               {selfTest.error ? ` — ${selfTest.error}` : ""}
               {selfTest.problems.length ? (
                 <ul className="mt-1 list-inside list-disc">

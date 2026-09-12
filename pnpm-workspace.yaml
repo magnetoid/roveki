@@ -12,3 +12,12 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# Transitive pins for advisories the direct dependency has not picked up yet.
+# next>styled-jsx holds old builds of both; nothing here imports either directly.
+# Declared HERE, not under package.json "pnpm", because pnpm 12 stopped reading
+# that field — a container that resolved to pnpm 12 silently dropped the
+# overrides, found a lockfile that recorded them, and refused the frozen install.
+overrides:
+  browserslist: ">=4.28.7"
+  baseline-browser-mapping: ">=2.11.0"

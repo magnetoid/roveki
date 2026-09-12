@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The sales-analytics narration — every sentence /analytics/sales reads aloud.
  *
@@ -98,7 +99,7 @@ export interface SalesNarrative {
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const num = (n: number) => n.toLocaleString("en-GB");
+const num = (n: number) => n.toLocaleString(appLocale());
 
 const pct = (fraction: number) => `${Math.round(fraction * 100)}%`;
 

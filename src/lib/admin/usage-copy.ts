@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The Super Admin usage narration — the sentence at the top of /admin and the
  * caption above the activity chart.
@@ -27,7 +28,7 @@ const MIN_SPAN_DAYS = 14;
 const MS_DAY = 86_400_000;
 
 /** Locale-fixed so the server render and the test agree on separators. */
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 
 export interface UsageDay {
   /** London calendar day, "YYYY-MM-DD". */

@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.295",
+    date: "2026-09-13",
+    title: "Money, dates and times follow the store, not a fixed assumption",
+    changes: [
+      "**A euro store no longer sees pounds.** My Day, the worklist, campaign reports, exports and every relative date used to assume British formatting regardless of the store’s currency or the project’s timezone. All of that now reads the store’s actual order currency and the timezone set in Settings → Project, in one place.",
+      "Seventy-nine places that spelled the assumption out by hand were rewritten to read it, and a test now refuses any new one, so it cannot creep back.",
+      "**The previous release never reached the server.** Its build failed because the server’s package manager had moved to a newer major that ignores where the dependency pins were declared. The pins have moved to the file every version reads, and the package manager is now pinned to the version the lockfile was written with, so a build cannot drift from what was tested.",
+    ],
+  },
+  {
     version: "0.5.294",
     date: "2026-09-12",
     title: "Framework and mail libraries brought up to date",

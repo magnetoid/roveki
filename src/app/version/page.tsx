@@ -3,6 +3,7 @@ import { requirePageUser } from "@/lib/session";
 import { CHANGELOG, buildVersion } from "@/lib/changelog";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
+import { appLocale } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ function formatDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    : d.toLocaleDateString(appLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 export default async function VersionPage() {

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { appLocale } from "@/lib/format";
 
 /** "3m 12s" from seconds. */
 export function formatDuration(sec: number | null): string {
@@ -13,7 +14,7 @@ export function formatCallDate(d: Date | string | null): string {
   if (!d) return "";
   const date = typeof d === "string" ? new Date(d) : d;
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",

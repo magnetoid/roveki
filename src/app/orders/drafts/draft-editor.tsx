@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { RiCloseLine, RiSearchLine, RiAddLine } from "@/lib/icons/remix-shim";
-import { formatCurrency } from "@/lib/format";
+import { appCurrency, formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -282,7 +282,7 @@ export function DraftEditor({
     };
   }, [customerKey, lookedUp]);
 
-  const currency = initial?.currency || "GBP";
+  const currency = initial?.currency || appCurrency();
   const goodsTotal = lines.reduce((s, l) => s + (Number.isFinite(l.unitAmount) ? l.unitAmount : 0) * (l.quantity || 0), 0);
   const shipping = shippingLabel.trim() && Number.isFinite(shippingAmount) ? shippingAmount : 0;
   const total = goodsTotal + shipping;

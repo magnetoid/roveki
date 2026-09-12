@@ -8,6 +8,7 @@ import { DEAL_STAGES, DEAL_STAGE_VALUES, isDealTerminal } from "@/lib/crm/consta
 // both live in the (pure, tested) copy module: the page has to RECOGNISE the
 // blank-reason label to caption it honestly, so the string has one home.
 import { NO_REASON_RECORDED, mergeLossReasons } from "@/lib/crm/sales-copy";
+import { appLocale, appTimeZone } from "@/lib/format";
 
 /** Per-stage win probability for the weighted forecast.
  * Keep in sync with STAGE_META in src/components/pipeline/pipeline-board.tsx. */
@@ -112,7 +113,7 @@ function londonMonthKey(): string {
   // Current year/month in Europe/London — the SQL buckets months in London, so a
   // UTC scaffold would miss the current month during the BST boundary hour and
   // drop those deals from the chart.
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat(appLocale(), { timeZone: appTimeZone(), year: "numeric", month: "2-digit" }).formatToParts(new Date());
   const y = Number(parts.find((p) => p.type === "year")!.value);
   const mo = Number(parts.find((p) => p.type === "month")!.value); // 1-12
   return `${y}-${String(mo).padStart(2, "0")}`;

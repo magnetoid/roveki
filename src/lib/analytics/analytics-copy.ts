@@ -17,6 +17,7 @@
  * Pure module: arithmetic and strings, one import of another pure module.
  */
 import { pctChange } from "./briefing-copy";
+import { appLocale } from "@/lib/format";
 
 /** Below this, a move is rounding noise and the copy says so rather than
  *  inventing significance for it. Same band as briefing-copy. */
@@ -32,7 +33,7 @@ export interface Finding {
   rest: string;
 }
 
-const n = (v: number) => Math.round(v).toLocaleString("en-GB");
+const n = (v: number) => Math.round(v).toLocaleString(appLocale());
 const pc = (ratio: number) => Math.round(ratio * 100);
 
 /** "up 12.4%" / "down 8%" / "flat" — the sign is carried by the word. */

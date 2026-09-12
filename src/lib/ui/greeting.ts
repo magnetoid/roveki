@@ -1,3 +1,4 @@
+import { appLocale, appTimeZone } from "@/lib/format";
 /**
  * A warm, rotating greeting for the My Day header — personalized with the user's
  * first name and aware of the time of day, changing on each visit (the dashboard
@@ -9,8 +10,8 @@
 /** Current hour (0–23) in UK local time — the app is Europe/London throughout. */
 function londonHour(now: Date): number {
   try {
-    const h = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/London",
+    const h = new Intl.DateTimeFormat(appLocale(), {
+      timeZone: appTimeZone(),
       hour: "numeric",
       hour12: false,
     }).format(now);

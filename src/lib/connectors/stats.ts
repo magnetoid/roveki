@@ -24,13 +24,14 @@ import {
   wooOrders,
   wooProducts,
 } from "@/db/schema";
+import { appLocale } from "@/lib/format";
 
 export interface ConnectorStat {
   label: string;
   value: string;
 }
 
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 
 export async function collectConnectorStats(): Promise<Record<string, ConnectorStat[]>> {
   const db = await getDb();
@@ -103,7 +104,7 @@ export async function collectConnectorStats(): Promise<Record<string, ConnectorS
       { label: "Orders imported", value: n(woo.c) },
       { label: "Products", value: n(wooProd.c) },
       ...(lastSync?.finishedAt
-        ? [{ label: "Last sync", value: lastSync.finishedAt.toLocaleDateString("en-GB") }]
+        ? [{ label: "Last sync", value: lastSync.finishedAt.toLocaleDateString(appLocale()) }]
         : []),
     ],
     omnisend: [
@@ -147,7 +148,7 @@ export async function collectConnectorStats(): Promise<Record<string, ConnectorS
     gdrive: [
       { label: "Backups stored", value: n(backupsDone.c) },
       ...(lastBackup?.finishedAt
-        ? [{ label: "Last backup", value: lastBackup.finishedAt.toLocaleDateString("en-GB") }]
+        ? [{ label: "Last backup", value: lastBackup.finishedAt.toLocaleDateString(appLocale()) }]
         : []),
     ],
   };

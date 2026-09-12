@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The Orders answer — the sentence at the top of /orders.
  *
@@ -61,7 +62,7 @@ export interface OrdersAnswer {
   empty: boolean;
 }
 
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 
 const orders = (v: number) => `${n(v)} order${v === 1 ? "" : "s"}`;
 

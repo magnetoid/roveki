@@ -4,12 +4,13 @@ import { useCallback, useMemo, useState } from "react";
 // Type-only import — erased at compile time, no server code reaches the client bundle.
 import type { ConnectorView } from "@/lib/connectors/registry";
 import { ConnectorModal, StatusDot } from "@/components/connectors/connector-modal";
+import { appLocale } from "@/lib/format";
 
 function formatChecked(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const date = d.toLocaleDateString(appLocale(), { day: "numeric", month: "short", year: "numeric" });
+  const time = d.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" });
   return `${date} ${time}`;
 }
 

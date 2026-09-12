@@ -24,6 +24,7 @@
  */
 import { getClient } from "@/db";
 import { rankWork, type WorkRow, type WorkKind } from "./worklist-rank";
+import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
 
 /** How long a deal sits untouched before it counts as stalled and earns a row.
  *  Short enough to catch a quote going cold, long enough that a deal worked
@@ -78,7 +79,7 @@ function waited(hours: number): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
-export async function getWorklist(userId: number, seeAll = false): Promise<Worklist> {
+export async function getWorklist(userId: number, seeAll = false, currency: string = appCurrency()): Promise<Worklist> {
   const client = getClient();
   // Reps see their own book; admins and managers oversee everyone. Same rule the
   // old dashboard used, kept so the two pages never disagree about whose work
@@ -217,7 +218,7 @@ export async function getWorklist(userId: number, seeAll = false): Promise<Workl
       badge: "reorders",
       detail:
         names.length > 0
-          ? `${names.join(", ")}${reorderCount > names.length ? ` and ${reorderCount - names.length} more` : ""} · typical baskets total ${(reorderPence / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 })}.`
+          ? `${names.join(", ")}${reorderCount > names.length ? ` and ${reorderCount - names.length} more` : ""} · typical baskets total ${formatCurrency(reorderPence / 100, currency, 0)}.`
           : "Predicted from each account's own order cadence.",
       customerKey: null,
       customerName: null,
@@ -256,7 +257,7 @@ export async function getWorklist(userId: number, seeAll = false): Promise<Workl
       overdueDays: 0,
       done: true,
       badge: null,
-      detail: `Done ${d.completed_at ? new Date(d.completed_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "today"}.`,
+      detail: `Done ${d.completed_at ? new Date(d.completed_at).toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" }) : "today"}.`,
       customerKey: d.customer_key,
       customerName: null,
       href: "/calendar",

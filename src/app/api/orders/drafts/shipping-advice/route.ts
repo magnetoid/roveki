@@ -6,6 +6,7 @@ import { aiRateLimit } from "@/lib/net/ai-rate";
 import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { adviseShipping, ShippingAdviceUnavailable } from "@/lib/orders/shipping-advice";
+import { appCurrency } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
       lines: b.lines
         .filter((l) => Number.isFinite(l.quantity) && Number.isFinite(l.unitAmount))
         .map((l) => ({ name: l.name, quantity: l.quantity, unitAmount: l.unitAmount })),
-      currency: (b.currency || "GBP").toUpperCase(),
+      currency: (b.currency || appCurrency()).toUpperCase(),
       destination: b.destination ?? null,
       pricesIncludeTax: b.pricesIncludeTax ?? null,
       couponCode: b.couponCode ?? null,

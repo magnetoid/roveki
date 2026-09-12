@@ -15,7 +15,7 @@ import {
   RiSearchLine,
   RiTimeLine,
 } from "@/lib/icons/remix-shim";
-import { formatDateTime } from "@/lib/format";
+import { appLocale, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AreaChart } from "@/components/tremor/area-chart";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -73,7 +73,7 @@ const SOURCE_FILTERS = ["server", "console", "cron", "client"] as const;
 
 const crumbTime = (t: number) => {
   try {
-    return t > 0 ? new Date(t).toLocaleTimeString("en-GB", { hour12: false }) : "—";
+    return t > 0 ? new Date(t).toLocaleTimeString(appLocale(), { hour12: false }) : "—";
   } catch {
     return "—";
   }

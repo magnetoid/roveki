@@ -36,7 +36,7 @@ import {
 } from "@/components/briefing/primitives";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
+import { appLocale, formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -160,9 +160,9 @@ export default async function OverviewPage({
   const moveClass =
     head.direction === "up" ? "text-delta-up" : head.direction === "down" ? "text-delta-down" : "text-foreground";
 
-  const rangeLabel = `${win.from.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(
+  const rangeLabel = `${win.from.toLocaleDateString(appLocale(), { day: "numeric", month: "short" })} – ${new Date(
     win.to.getTime() - 86_400_000,
-  ).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  ).toLocaleDateString(appLocale(), { day: "numeric", month: "short" })}`;
 
   /* ---- data health ----------------------------------------------------- */
 

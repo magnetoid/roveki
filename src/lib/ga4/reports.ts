@@ -4,6 +4,7 @@
  * returns null when GA4 isn't configured, and the page hides the section.
  */
 import { getGa4Config, runReport, type Ga4Row } from "./client";
+import { appLocale } from "@/lib/format";
 
 export interface Ga4Overview {
   propertyId: string;
@@ -20,7 +21,7 @@ const met = (r: Ga4Row, i = 0) => Number(r.metricValues?.[i]?.value ?? 0);
 /** "20260705" → "05 Jul" style short label (keeps chronological order server-side). */
 function dayLabel(yyyymmdd: string): string {
   const d = new Date(`${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? yyyymmdd : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  return Number.isNaN(d.getTime()) ? yyyymmdd : d.toLocaleDateString(appLocale(), { day: "2-digit", month: "short" });
 }
 
 /** One round-trip per widget, all fired in parallel. Null = not configured. */

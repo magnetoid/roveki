@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The Company 360 wording — every sentence, caption and basis line on
  * /companies/[name], computed rather than typed at request time.
@@ -84,7 +85,7 @@ export interface CompanyCopy {
   membersBasis: string;
 }
 
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 const s = (v: number) => (v === 1 ? "" : "s");
 
 /** "2 open tasks", or nothing at all when the queue is empty. */

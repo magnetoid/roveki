@@ -1,6 +1,7 @@
 {
   "name": "roveki",
-  "version": "0.5.294",
+  "version": "0.5.295",
+  "packageManager": "pnpm@10.30.3",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
@@ -101,11 +102,5 @@
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5"
-  },
-  "pnpm": {
-    "overrides": {
-      "browserslist": ">=4.28.7",
-      "baseline-browser-mapping": ">=2.11.0"
-    }
   }
 }

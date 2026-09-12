@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { CALENDAR_KIND_META, type CalendarEvent } from "@/lib/calendar/calendar-meta";
 import { TASK_PRIORITIES } from "@/lib/crm/constants";
 import { RiCheckLine } from "@/lib/icons/remix-shim";
+import { appLocale } from "@/lib/format";
 
 const EVENT_KINDS = [
   { value: "meeting", label: "Meeting" },
@@ -47,11 +48,11 @@ function fmtRange(startIso: string, endIso?: string | null): string {
   // Locale pinned to match @/lib/format (en-GB) — the rest of the app renders
   // dates with those helpers, so this modal must not drift on non-GB browsers.
   const s = new Date(startIso);
-  const dateStr = s.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  const timeStr = s.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const dateStr = s.toLocaleDateString(appLocale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const timeStr = s.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" });
   if (endIso) {
     const e = new Date(endIso);
-    const endStr = e.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const endStr = e.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" });
     return `${dateStr} · ${timeStr} – ${endStr}`;
   }
   return `${dateStr} · ${timeStr}`;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RiFlaskLine, RiTargetLine, RiShieldCheckLine, RiLoader4Line } from "@/lib/icons/remix-shim";
-import { formatCurrency, formatNumber } from "@/lib/format";
+import { appCurrency, formatCurrency, formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ConditionEditor } from "./condition-editor";
@@ -36,7 +36,7 @@ export function ConversionPanel({
   capExempt: capExemptInitial,
   totals,
   attribution,
-  currency = "GBP",
+  currency = appCurrency(),
 }: {
   automationId: number;
   goal: AutomationGoal | null;

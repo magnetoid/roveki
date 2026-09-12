@@ -10,13 +10,14 @@ import { PluginDisabled } from "@/components/plugin-disabled";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
 import { AccessDenied } from "@/components/access-denied";
+import { appLocale } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 /** "2026-07-01" → "1 Jul" for compact x-axis labels. */
 function shortDay(date: string): string {
   const d = new Date(`${date}T00:00:00`);
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d);
+  return new Intl.DateTimeFormat(appLocale(), { day: "numeric", month: "short" }).format(d);
 }
 
 export default async function AutomationPage() {

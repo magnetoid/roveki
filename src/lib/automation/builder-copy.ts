@@ -17,6 +17,7 @@
  */
 import type { AutomationTrigger, StepKind } from "@/lib/automation/types";
 import type { Tone } from "@/components/briefing/tone";
+import { appLocale } from "@/lib/format";
 
 /* ------------------------------------------------------------------ */
 /* Shared shapes                                                       */
@@ -61,7 +62,7 @@ export const EMPTY_COUNTS: NodeCounts = {
   clicked: 0,
 };
 
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 
 /* ------------------------------------------------------------------ */
 /* Top bar — the flow's lifetime numbers                               */

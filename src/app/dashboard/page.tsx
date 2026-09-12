@@ -24,7 +24,7 @@ import { SyncAlertsPanel } from "@/components/dashboard/sync-alerts-panel";
 import { DraggableWidgetList } from "@/components/dashboard/draggable-widget-list";
 import { CalendarWidget } from "@/components/dashboard/calendar-widget";
 import { CollapsibleSection } from "@/components/dashboard/collapsible-section";
-import { formatCurrency, formatDate, formatRelative } from "@/lib/format";
+import { appLocale, appTimeZone, formatCurrency, formatDate, formatRelative } from "@/lib/format";
 import { REORDER_LABELS, lifecycleBadgeClass, reorderBadgeClass } from "@/lib/ui/labels";
 
 export const dynamic = "force-dynamic";
@@ -195,13 +195,14 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ kind?: string; all?: string }>;
 }) {
-  const [user, sp] = await Promise.all([requirePageUser(), searchParams]);
+  // Currency first and alone: the worklist words its rows in it, so it cannot
+  // sit in the same Promise.all as the call that needs it. It is a cached read.
+  const [user, sp, currency] = await Promise.all([requirePageUser(), searchParams, storeCurrency()]);
   const seeAll = user.role === "admin" || user.role === "manager";
-  const [data, currency, prefs, work, schedule, week] = await Promise.all([
+  const [data, prefs, work, schedule, week] = await Promise.all([
     getDashboard(user?.id ?? 0, seeAll),
-    storeCurrency(),
     getProjectPreferences(),
-    getWorklist(user?.id ?? 0, seeAll),
+    getWorklist(user?.id ?? 0, seeAll, currency),
     getTodaySchedule(user?.id ?? 0, user.role === "admin"),
     getWeekScore(user?.id ?? 0, seeAll),
   ]);
@@ -222,8 +223,9 @@ export default async function DashboardPage({
   // HIDE_INTRO so this is the only on-page heading).
   const hello = greeting(firstName, new Date());
 
-  const gbp = (pence: number) =>
-    (pence / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+  // Whole units in the store's own currency: the worklist ranks by money, and
+  // a euro store reading "£" would be wrong in the one place it matters most.
+  const gbp = (pence: number) => formatCurrency(pence / 100, currency, 0);
 
   // The page renders the top of the list and says what it is holding back,
   // rather than pushing forty rows at someone who will work through six.
@@ -235,7 +237,7 @@ export default async function DashboardPage({
   const heldBack = Math.max(0, pool.filter((r) => !r.done).length - shown.filter((r) => !r.done).length);
   const open = work.rows.filter((r) => !r.done);
   const kindHref = (k: WorkKind | null) => (k ? `/dashboard?kind=${k}` : "/dashboard");
-  const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const today = new Intl.DateTimeFormat(appLocale(), { timeZone: appTimeZone(), weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   return (
     <div className="mx-auto max-w-[1600px] pb-10">
@@ -302,7 +304,7 @@ export default async function DashboardPage({
             />
 
             {shown.length > 0 ? (
-              <WorklistRows rows={shown} />
+              <WorklistRows rows={shown} currency={currency} />
             ) : (
               <div className="rounded-[7px] border border-dashed px-4 py-8 text-center text-12p5 text-muted-foreground">
                 {kind ? "Nothing of that kind is waiting on you." : "Nothing is waiting on you. Enjoy it."}

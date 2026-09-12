@@ -26,6 +26,7 @@ import { customerKeyMatchSql } from "./alias";
 import { refundExVatSql } from "@/lib/analytics/config";
 import { cached } from "@/lib/cache";
 import { isRecomputeRunning } from "@/lib/analytics/recompute";
+import { appLocale, appTimeZone } from "@/lib/format";
 
 export interface QuarterSpend {
   /** "2025-07-01" — the quarter's first day, London. Stable sort key. */
@@ -83,8 +84,8 @@ function quarterLabel(startIso: string): string {
  * mark the wrong bar as in-progress.
  */
 function londonYearMonth(now: Date): { year: number; month: number } {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London",
+  const parts = new Intl.DateTimeFormat(appLocale(), {
+    timeZone: appTimeZone(),
     year: "numeric",
     month: "numeric",
   }).formatToParts(now);

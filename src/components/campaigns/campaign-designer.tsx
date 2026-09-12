@@ -21,6 +21,7 @@ import { BlocksRail } from "./designer/blocks-rail";
 import { Segmented, SettingsRail, type RailTab, type SelectedBlock } from "./designer/settings-rail";
 import "grapesjs/dist/css/grapes.min.css";
 import "../../styles/grapesjs-theme.css";
+import { appCurrency } from "@/lib/format";
 
 /** Placeholder shown in the mj-image block until a real image is chosen. */
 const PLACEHOLDER_IMG =
@@ -208,7 +209,7 @@ export function CampaignDesigner({
   function commerceOpts(showPrices?: boolean): CommerceOpts {
     return {
       brandColor: brand?.color && /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : "#2563eb",
-      currency: currency ?? "GBP",
+      currency: currency ?? appCurrency(),
       ...(showPrices === undefined ? {} : { showPrices }),
     };
   }

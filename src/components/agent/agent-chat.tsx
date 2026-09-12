@@ -21,6 +21,7 @@ import { KaishaAvatar } from "@/components/kaisha-avatar";
 import { useBranding } from "@/components/branding-provider";
 import { AGENT_MODELS, DEFAULT_AGENT_MODEL, isAllowedAgentModel } from "@/lib/agent/agent-models";
 import { cn } from "@/lib/utils";
+import { appLocale } from "@/lib/format";
 
 /* ---- Web Speech API (browser voice in/out) — minimal typing, no dependency ---- */
 type SpeechRecEvent = { results?: Array<Array<{ transcript?: string }>> };
@@ -214,7 +215,7 @@ export function AgentChat() {
     const Rec = getSpeechRecognition();
     if (!Rec) return toast.error("Voice input isn't supported in this browser.");
     const rec = new Rec();
-    rec.lang = "en-GB";
+    rec.lang = appLocale();
     rec.interimResults = false;
     rec.continuous = false;
     rec.onresult = (e) => {

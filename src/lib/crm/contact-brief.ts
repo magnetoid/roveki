@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The Contact-360 brief — the one sentence at the top of /contacts/[key].
  *
@@ -72,7 +73,7 @@ const EYEBROW = "Next best action";
 /** Lifecycle stages that mean "this account is going or gone". */
 const SLIPPING = new Set(["At-Risk", "Lapsed", "Churned"]);
 
-const n = (v: number) => Math.round(v).toLocaleString("en-GB");
+const n = (v: number) => Math.round(v).toLocaleString(appLocale());
 
 const days = (v: number) => `${n(v)} day${Math.round(v) === 1 ? "" : "s"}`;
 

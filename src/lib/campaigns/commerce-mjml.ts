@@ -1,4 +1,5 @@
 import { escapeHtml } from "@/lib/html";
+import { appLocale } from "@/lib/format";
 
 /**
  * The designer's own MJML blocks (pure, client-safe) — the ones no email
@@ -51,7 +52,7 @@ function priceLabel(value: string, currency: string): string {
   const n = Number(value);
   if (!Number.isFinite(n)) return value;
   try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, minimumFractionDigits: 2 }).format(n);
+    return new Intl.NumberFormat(appLocale(), { style: "currency", currency, minimumFractionDigits: 2 }).format(n);
   } catch {
     return `${currency} ${n.toFixed(2)}`;
   }

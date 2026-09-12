@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The Contacts answer — the sentence at the top of /contacts.
  *
@@ -48,7 +49,7 @@ export interface ContactsAnswer {
   empty: boolean;
 }
 
-const n = (v: number) => v.toLocaleString("en-GB");
+const n = (v: number) => v.toLocaleString(appLocale());
 
 const contacts = (v: number) => `${n(v)} contact${v === 1 ? "" : "s"}`;
 

@@ -1,3 +1,4 @@
+import { appLocale } from "@/lib/format";
 /**
  * The landing-page answer — the sentence and captions at the top of
  * /landing-pages/[id].
@@ -86,7 +87,7 @@ export interface LandingLeadsEmpty {
   body: string;
 }
 
-const n = (v: number) => Math.round(v).toLocaleString("en-GB");
+const n = (v: number) => Math.round(v).toLocaleString(appLocale());
 
 /** Percentages are printed to one decimal, and COMPARED at that precision —
  *  so "above the 7.1% median" can never sit next to a 7.1% figure. */

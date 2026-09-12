@@ -20,6 +20,7 @@
  * worse than the bare numbers it replaced.
  */
 import type { CampaignSkipReason } from "./types";
+import { appLocale } from "@/lib/format";
 
 /* --------------------------------------------------------------- A/B verdict --- */
 
@@ -68,7 +69,7 @@ const METRIC_RATE: Record<"opens" | "clicks", string> = { opens: "open rate", cl
 /** The bare noun, for "decided by clicks". */
 const METRIC_NOUN: Record<"opens" | "clicks", string> = { opens: "opens", clicks: "clicks" };
 
-const int = (n: number) => n.toLocaleString("en-GB");
+const int = (n: number) => n.toLocaleString(appLocale());
 
 /** One decimal, because a 31.8% vs 31.2% difference is inside the flat band and
  *  rounding both to 32% would make the sentence contradict the cells above it. */

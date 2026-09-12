@@ -3,6 +3,7 @@ import { getCalendarEvents } from "@/lib/calendar/calendar";
 import type { CalendarEvent } from "@/lib/calendar/calendar-meta";
 import { londonDayAfter, londonDayStart, londonToday } from "@/lib/crm/time-sql";
 import { attributionSince } from "@/lib/messaging/attribution";
+import { appLocale, appTimeZone } from "@/lib/format";
 
 /**
  * The My Day rail's two data legs: what is on today's calendar, and how the
@@ -35,7 +36,7 @@ export interface WeekScore {
 /** Monday 00:00 London of the week containing `now`. */
 export function londonWeekStart(now: Date = new Date()): Date {
   const today = londonToday(now); // yyyy-MM-dd in London
-  const dow = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short" }).format(now);
+  const dow = new Intl.DateTimeFormat(appLocale(), { timeZone: appTimeZone(), weekday: "short" }).format(now);
   const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[dow] ?? 0;
   const [y, m, d] = today.split("-").map(Number);
   const monday = new Date(Date.UTC(y, m - 1, d - back));
@@ -110,7 +111,7 @@ export async function getWeekScore(userId: number, seeAll: boolean): Promise<Wee
   const avg = reply.rows[0]?.avg_hours;
   return {
     weekStart: start.toISOString().slice(0, 10),
-    weekStartLabel: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" }).format(start),
+    weekStartLabel: new Intl.DateTimeFormat(appLocale(), { timeZone: appTimeZone(), weekday: "short", day: "numeric", month: "short" }).format(start),
     attributedPence: Math.round(Number(attr.revenue) * 100) || 0,
     attributedOrders: attr.orders,
     avgReplyHours: avg == null ? null : Number(avg),

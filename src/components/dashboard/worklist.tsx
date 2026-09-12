@@ -3,6 +3,7 @@ import { Chip, StatusDot } from "@/components/briefing/chips";
 import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { cn } from "@/lib/utils";
 import type { WorklistRow, WorkKind } from "@/lib/crm/worklist";
+import { formatCurrency } from "@/lib/format";
 
 /**
  * The My Day worklist — one ordered column across every source of work.
@@ -22,15 +23,8 @@ const KIND_TONE: Record<WorkKind, Tone> = {
   task: "neutral",
 };
 
-function money(pence: number): string {
-  return (pence / 100).toLocaleString("en-GB", {
-    style: "currency",
-    currency: "GBP",
-    maximumFractionDigits: 0,
-  });
-}
-
-export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
+export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency?: string }) {
+  const money = (pence: number) => formatCurrency(pence / 100, currency, 0);
   return (
     <div className="flex flex-col divide-y divide-border/60 rounded-[7px] border bg-card">
       {rows.map((r) => (

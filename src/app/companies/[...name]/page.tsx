@@ -36,7 +36,7 @@ import { atLeastRole } from "@/lib/roles";
 import { isPluginEnabled } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { htmlToText } from "@/lib/html";
-import { formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
+import { appLocale, formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
 import { MembersTable } from "./components/members-table";
 import { DealsList } from "./components/deals-list";
 import { RevenueStrip, type RevenueBar } from "./components/revenue-strip";
@@ -47,8 +47,8 @@ export const dynamic = "force-dynamic";
  *  behind-UTC render zone an unpinned formatter rolls midnight back a day and
  *  labels every bucket with the PREVIOUS month — and the strip now carries only
  *  two labels, so there is nothing else to catch the slip. */
-const MONTH_FMT = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
-const monthLabel = (ym: string) => MONTH_FMT.format(new Date(`${ym}-01T00:00:00Z`));
+const MONTH_FMT = () => new Intl.DateTimeFormat(appLocale(), { month: "short", year: "2-digit", timeZone: "UTC" });
+const monthLabel = (ym: string) => MONTH_FMT().format(new Date(`${ym}-01T00:00:00Z`));
 
 /** Churn risk in the shared five-tone vocabulary — the same thresholds the page
  *  has always used, spoken in the language every other screen uses. */

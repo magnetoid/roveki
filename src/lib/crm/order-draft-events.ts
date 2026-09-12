@@ -13,7 +13,7 @@
  * hears about it.
  */
 import { notifySafe } from "@/lib/messaging/notify";
-import { formatCurrency } from "@/lib/format";
+import { appCurrency, formatCurrency } from "@/lib/format";
 import { reconcileDraftOrder, reconcileSentDrafts, type DraftReconcileResult } from "./order-drafts";
 
 async function announce(r: DraftReconcileResult): Promise<void> {
@@ -23,7 +23,7 @@ async function announce(r: DraftReconcileResult): Promise<void> {
   // wrong statement about someone's money whenever the mirror hadn't caught up.
   // Dropping the number is the honest degradation — the amount is on the draft
   // page, one click away, and the point of the notification is that it's paid.
-  const amount = formatCurrency(r.total, r.currency || "GBP");
+  const amount = formatCurrency(r.total, r.currency || appCurrency());
   // `who` IS the customer key — an email address, in the title of both of these.
   // The href points at the draft, not at /contacts/, so notify()'s href fallback
   // finds nothing and the row lands with customer_key NULL: invisible to erasure

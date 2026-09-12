@@ -14,7 +14,7 @@ import {
 } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatCurrency } from "@/lib/format";
+import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
 import { payLinkBody, payLinkSubject, isPayableStatus, type PayLinkChannel } from "@/lib/orders/pay-link-message";
 
 interface Transport {
@@ -289,8 +289,8 @@ export function SendToStore({
                   {paidInStore ? (
                     <>
                       <strong>Paid</strong>
-                      {storeOrder?.total != null ? <> — {formatCurrency(storeOrder.total, currency || "GBP")}</> : null}
-                      {storeOrder?.datePaid ? <> on {new Date(storeOrder.datePaid).toLocaleDateString("en-GB")}</> : null}. The
+                      {storeOrder?.total != null ? <> — {formatCurrency(storeOrder.total, currency || appCurrency())}</> : null}
+                      {storeOrder?.datePaid ? <> on {new Date(storeOrder.datePaid).toLocaleDateString(appLocale())}</> : null}. The
                       payment link is spent and no longer works.
                     </>
                   ) : (
@@ -447,7 +447,7 @@ export function SendToStore({
           <RiInformationLine className="mt-0.5 size-4 shrink-0" />
           {delivery ? (
             <span>
-              Delivery on this draft: <strong>{formatCurrency(delivery.amount, currency || "GBP")}</strong> ({delivery.label}),
+              Delivery on this draft: <strong>{formatCurrency(delivery.amount, currency || appCurrency())}</strong> ({delivery.label}),
               before any tax your store adds. This is the <strong>saved</strong> draft — if you just changed the delivery
               above, save it first or the order will be created with the amount shown here.
             </span>

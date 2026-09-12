@@ -24,8 +24,9 @@ import { ErrorReporter } from "@/components/error-reporter";
 import { PwaRegister } from "@/components/pwa-register";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import { MoneyFormatProvider } from "@/components/money-format-provider";
-import { setMoneyDecimals } from "@/lib/format";
+import { FormatDefaultsProvider } from "@/components/format-defaults-provider";
+import { setFormatDefaults } from "@/lib/format";
+import { storeCurrency } from "@/lib/analytics/queries";
 import { getCurrentUser } from "@/lib/session";
 import { getProjectPreferences } from "@/lib/crm/project-preferences";
 import { getTaskBadgeCounts } from "@/lib/crm/task-badge";
@@ -128,7 +129,7 @@ export const viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [user, prefs, enabledPlugins, simulation, mfaPolicy, roleAccess, branding] = await Promise.all([
+  const [user, prefs, enabledPlugins, simulation, mfaPolicy, roleAccess, branding, currency] = await Promise.all([
     getCurrentUser(),
     getProjectPreferences(),
     enabledPluginIds(),
@@ -136,11 +137,16 @@ export default async function RootLayout({
     getMfaPolicy(),
     getRoleAccess(),
     getBranding(),
+    storeCurrency(),
   ]);
-  // App-wide "Show pennies" money setting — set the server-side default here (the
-  // root layout runs before any page renders), and hand the same value to the
-  // client provider below so both sides format currency identically.
-  setMoneyDecimals(prefs.moneyDecimals);
+  // App-wide formatting defaults — the store's currency (what the orders are
+  // actually in, not the preference's display code), the project timezone and
+  // "Show pennies". Set server-side here, since the root layout runs before any
+  // page renders, and handed to the client provider below so both sides format
+  // identically. Before this, a euro store printed pounds wherever a caller
+  // fell back to the module default.
+  const formatDefaults = { currency, timeZone: prefs.timezone, showPennies: prefs.moneyDecimals };
+  setFormatDefaults(formatDefaults);
   // When the workspace requires 2FA, a signed-in user who hasn't enrolled is
   // shown a blocking enrollment gate (in AppShell) until they set it up.
   const mfaMustEnroll = Boolean(user && mfaPolicy === "required" && !user.mfaEnabled);
@@ -202,7 +208,7 @@ export default async function RootLayout({
                   : null
               }
             >
-              <MoneyFormatProvider showPennies={prefs.moneyDecimals}>{children}</MoneyFormatProvider>
+              <FormatDefaultsProvider defaults={formatDefaults}>{children}</FormatDefaultsProvider>
             </AppShell>
           </TooltipProvider>
           <Toaster richColors position="top-right" />

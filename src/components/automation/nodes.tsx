@@ -21,6 +21,7 @@ import { STEP_ICONS } from "./step-card";
 import { CHANNEL_OPTIONS, CONDITION_FIELDS, OP_OPTIONS } from "./defaults";
 import { EMPTY_COUNTS, branchFooter, nodeCounters, type NodeCounts } from "@/lib/automation/builder-copy";
 import { STEP_LABELS, type AutomationStep, type StepKind } from "@/lib/automation/types";
+import { appLocale } from "@/lib/format";
 
 /** Per-node live counters overlaid on the canvas (from getStepStats). The
  * shape is `builder-copy`'s, so the copy module and the renderer can never
@@ -313,7 +314,7 @@ function BranchNode({ data, selected, kind }: NodeProps<FlowNode> & { kind: "con
         pill={
           waitingHere > 0
             ? {
-                value: waitingHere.toLocaleString("en-GB"),
+                value: waitingHere.toLocaleString(appLocale()),
                 label: "waiting here",
                 title: "Enrollments parked on this branch right now.",
               }

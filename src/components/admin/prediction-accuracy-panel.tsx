@@ -5,6 +5,7 @@ import { RiBarChartLine, RiLoader4Line } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
 import type { PredictionAccuracy } from "@/lib/analytics/predictions/accuracy";
 import type { BacktestResult } from "@/lib/analytics/predictions/backtest";
+import { appLocale } from "@/lib/format";
 
 interface Payload {
   accuracy: PredictionAccuracy;
@@ -220,7 +221,7 @@ export function PredictionAccuracyPanel() {
                   a.clv.resolved > 0
                     ? `predicted ${int(a.clv.totalPredicted)} · actual ${int(a.clv.totalActual)}`
                     : a.clv.firstAnswerAt
-                      ? `first answer ${new Date(a.clv.firstAnswerAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`
+                      ? `first answer ${new Date(a.clv.firstAnswerAt).toLocaleDateString(appLocale(), { month: "long", year: "numeric" })}`
                       : "nothing logged yet"
                 }
               />

@@ -19,6 +19,7 @@ import { FactRows } from "@/components/briefing/rows";
 import { ApprovalsPanel } from "./approvals-panel";
 import { inFlowRows, type InFlowInput } from "@/lib/automation/builder-copy";
 import type { PendingActionView } from "@/lib/automation/store";
+import { appLocale } from "@/lib/format";
 
 /** How many drafts the rail shows before it defers to the full queue. */
 const RAIL_LIMIT = 3;
@@ -69,7 +70,7 @@ export function BuilderInspector({
         action={
           waiting > 0 ? (
             <span className="text-11p5 font-bold tabular-nums text-amber-600 dark:text-amber-400">
-              {waiting.toLocaleString("en-GB")} waiting
+              {waiting.toLocaleString(appLocale())} waiting
             </span>
           ) : null
         }

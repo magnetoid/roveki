@@ -1,25 +1,77 @@
-/** Display formatting helpers (locale-fixed to keep server/client output stable). */
+/**
+ * Display formatting helpers.
+ *
+ * Locale, timezone and currency are pinned to ONE set of app-wide defaults
+ * rather than left to each caller or each browser, for two reasons. The
+ * server renders in UTC and every browser in its own zone, so an unpinned
+ * Intl format produces different text on the two sides of hydration (the
+ * recurring React #418 mismatch). And the store has one currency and one
+ * working timezone, which the project preferences already record — a
+ * formatter that ignored them would print pounds for a euro store, which is
+ * exactly what happened before this module owned the defaults.
+ *
+ * Set per request on the server (root layout) and per render on the client
+ * (FormatDefaultsProvider), both from the same source. A parent renders before
+ * its children, so the values are in place before any formatter below runs.
+ * Single value / single active tenant (ADR 0023); revisit with request-scoped
+ * storage if a second tenant is ever onboarded.
+ */
 
-const LOCALE = "en-GB";
+export interface FormatDefaults {
+  /** BCP 47 tag for number and date shapes. */
+  locale: string;
+  /** IANA zone every date is displayed in — the store's working zone. */
+  timeZone: string;
+  /** ISO 4217 code used when a caller does not pass one. */
+  currency: string;
+  /** Project setting "Show pennies". */
+  showPennies: boolean;
+}
+
+const defaults: FormatDefaults = {
+  locale: "en-GB",
+  timeZone: "Europe/London",
+  currency: "GBP",
+  showPennies: true,
+};
+
+export function setFormatDefaults(next: Partial<FormatDefaults>): void {
+  if (next.locale) defaults.locale = next.locale;
+  if (next.timeZone) defaults.timeZone = next.timeZone;
+  if (next.currency) defaults.currency = next.currency.toUpperCase();
+  if (next.showPennies != null) defaults.showPennies = next.showPennies;
+}
+
+/** @deprecated use setFormatDefaults({ showPennies }) — kept for callers that only know about pennies. */
+export function setMoneyDecimals(showPennies: boolean): void {
+  setFormatDefaults({ showPennies });
+}
+
+export const appLocale = (): string => defaults.locale;
+export const appTimeZone = (): string => defaults.timeZone;
+export const appCurrency = (): string => defaults.currency;
+
+/**
+ * Intl formatters are expensive to construct, so the fixed ones below are
+ * memoised — but keyed on the current locale and zone, because the defaults
+ * can change between requests and a formatter built once at module load
+ * would keep the first request's zone forever.
+ */
+const fmtCache = new Map<string, Intl.DateTimeFormat | Intl.RelativeTimeFormat>();
+function memo<T extends Intl.DateTimeFormat | Intl.RelativeTimeFormat>(key: string, build: () => T): T {
+  const k = `${defaults.locale}|${defaults.timeZone}|${key}`;
+  let f = fmtCache.get(k) as T | undefined;
+  if (!f) {
+    f = build();
+    fmtCache.set(k, f);
+  }
+  return f;
+}
 
 export function toNumber(value: number | string | null | undefined): number | null {
   if (value == null) return null;
   const n = typeof value === "string" ? Number(value) : value;
   return Number.isFinite(n) ? n : null;
-}
-
-/**
- * App-wide money-decimals default (project setting "Show pennies"). Set per
- * request on the server (root layout) and per render on the client
- * (MoneyFormatProvider), both from the same ProjectPreferences value — so
- * currency output is identical on both sides (no hydration mismatch). A parent
- * renders before its children, so the value is in place before any
- * formatCurrency() call below it. Single value / single active tenant today;
- * revisit with request-scoped storage when a second tenant is onboarded.
- */
-let moneyFractionDigits = 2;
-export function setMoneyDecimals(showPennies: boolean): void {
-  moneyFractionDigits = showPennies ? 2 : 0;
 }
 
 /**
@@ -31,9 +83,9 @@ export function setMoneyDecimals(showPennies: boolean): void {
  * code itself for anything Intl doesn't recognise, which is honest — "USD 1,200"
  * is readable, "£1,200" for dollars is simply wrong.
  */
-export function currencySymbol(currency = "GBP"): string {
+export function currencySymbol(currency = defaults.currency): string {
   try {
-    const parts = new Intl.NumberFormat(LOCALE, {
+    const parts = new Intl.NumberFormat(defaults.locale, {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
@@ -46,15 +98,15 @@ export function currencySymbol(currency = "GBP"): string {
 
 export function formatCurrency(
   value: number | string | null | undefined,
-  currency = "GBP",
+  currency: string = defaults.currency,
   // Defaults to the app-wide "Show pennies" setting; callers that pass an
   // explicit value (e.g. 0 for chart axes) keep full control. Intl clamps the
   // minimum to the maximum, so 0 yields whole amounts without a range error.
-  maximumFractionDigits: number = moneyFractionDigits,
+  maximumFractionDigits: number = defaults.showPennies ? 2 : 0,
 ): string {
   const n = toNumber(value);
   if (n == null) return "—";
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(defaults.locale, {
     style: "currency",
     currency,
     maximumFractionDigits,
@@ -64,37 +116,32 @@ export function formatCurrency(
 export function formatNumber(value: number | string | null | undefined): string {
   const n = toNumber(value);
   if (n == null) return "—";
-  return new Intl.NumberFormat(LOCALE).format(n);
+  return new Intl.NumberFormat(defaults.locale).format(n);
 }
 
 export function formatPercent(value: number | null | undefined, digits = 0): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(defaults.locale, {
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
 }
 
-// Pin the timezone as well as the locale: the server renders in UTC and each
-// browser in its own zone, so an unpinned Intl format produces DIFFERENT text
-// on the two sides of hydration — the recurring React #418 mismatch. The store
-// runs on Europe/London everywhere else (all analytics SQL buckets in it), so
-// store time is also simply the correct display zone.
-const TIME_ZONE = "Europe/London";
-
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return "—";
   const d = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: TIME_ZONE }).format(d);
+  return memo("date", () => new Intl.DateTimeFormat(defaults.locale, { dateStyle: "medium", timeZone: defaults.timeZone })).format(d);
 }
 
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return "—";
   const d = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE }).format(d);
+  return memo("datetime", () =>
+    new Intl.DateTimeFormat(defaults.locale, { dateStyle: "medium", timeStyle: "short", timeZone: defaults.timeZone }),
+  ).format(d);
 }
 
 /** Contact display name: "First Last", falling back to email, then the
@@ -154,7 +201,7 @@ export function formatDays(value: number | string | null | undefined): string {
   return `${Math.round(n)}d`;
 }
 
-const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
+const rtf = () => memo("rtf", () => new Intl.RelativeTimeFormat(defaults.locale, { numeric: "auto" }));
 
 export function formatRelative(value: string | Date | null | undefined): string {
   if (!value) return "never";
@@ -171,29 +218,22 @@ export function formatRelative(value: string | Date | null | undefined): string 
   ];
   for (const [unit, secs] of units) {
     if (Math.abs(seconds) >= secs || unit === "second") {
-      return rtf.format(Math.round(seconds / secs), unit);
+      return rtf().format(Math.round(seconds / secs), unit);
     }
   }
   return "just now";
 }
 
-// Store-day and clock formatters for `listTimestamp`. Pinned to TIME_ZONE for
-// the same reason every other formatter here is: the server renders in UTC and
-// the browser in its own zone, and an unpinned "today" would disagree across
-// hydration for any message sent near midnight.
-const storeDayFmt = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-const clockFmt = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-const weekdayFmt = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, weekday: "short" });
+// Store-day and clock formatters for `listTimestamp`. Pinned to the store zone
+// for the same reason every other formatter here is: the server renders in UTC
+// and the browser in its own zone, and an unpinned "today" would disagree
+// across hydration for any message sent near midnight. en-CA for the day key
+// is deliberate — it is the locale whose short date is ISO yyyy-MM-dd.
+const storeDayFmt = () =>
+  memo("storeDay", () => new Intl.DateTimeFormat("en-CA", { timeZone: defaults.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }));
+const clockFmt = () =>
+  memo("clock", () => new Intl.DateTimeFormat(defaults.locale, { timeZone: defaults.timeZone, hour: "2-digit", minute: "2-digit", hour12: false }));
+const weekdayFmt = () => memo("weekday", () => new Intl.DateTimeFormat(defaults.locale, { timeZone: defaults.timeZone, weekday: "short" }));
 
 /**
  * Absolute list stamp: "14:05" today, "Wed" within the last week, a date beyond.
@@ -210,12 +250,12 @@ export function listTimestamp(value: string | Date | null | undefined): string {
   if (!value) return "—";
   const d = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return "—";
-  const today = storeDayFmt.format(new Date());
-  const day = storeDayFmt.format(d);
-  if (day === today) return clockFmt.format(d);
+  const today = storeDayFmt().format(new Date());
+  const day = storeDayFmt().format(d);
+  if (day === today) return clockFmt().format(d);
   // Difference in whole store-days, via the YYYY-MM-DD strings the formatter
   // already produced — no local-zone arithmetic to drift between the two renders.
   const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000);
-  if (diff >= 1 && diff < 7) return weekdayFmt.format(d);
+  if (diff >= 1 && diff < 7) return weekdayFmt().format(d);
   return formatDate(d);
 }

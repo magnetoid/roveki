@@ -4,6 +4,7 @@ import { CALENDAR_KIND_META } from "@/lib/calendar/calendar-meta";
 import type { CalendarEvent } from "@/lib/calendar/calendar-meta";
 import type { WeekScore } from "@/lib/crm/my-day-rail";
 import { cn } from "@/lib/utils";
+import { appLocale, appTimeZone } from "@/lib/format";
 
 /**
  * The My Day right rail: today's schedule and the running score for the week.
@@ -13,8 +14,9 @@ import { cn } from "@/lib/utils";
  * doing sits inside. Server components: the data arrives with the page.
  */
 
-const londonTime = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/London",
+// Built per call, not at import: the zone is a per-request default.
+const clock = () => new Intl.DateTimeFormat(appLocale(), {
+  timeZone: appTimeZone(),
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
@@ -22,7 +24,7 @@ const londonTime = new Intl.DateTimeFormat("en-GB", {
 
 /** "10:30" for a timed event; "all day" for one that sits on the day itself. */
 function when(e: CalendarEvent): string {
-  const t = londonTime.format(new Date(e.date));
+  const t = clock().format(new Date(e.date));
   return t === "00:00" ? "all day" : t;
 }
 

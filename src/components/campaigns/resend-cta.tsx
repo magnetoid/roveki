@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RiSendPlaneLine, RiLoader4Line, RiCalendarScheduleLine } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
+import { appLocale } from "@/lib/format";
 
 /** Why a resend is worth doing, and the two rules that make it work. The banner
  *  has room to say it; the header variant hands it over on hover. */
@@ -94,7 +95,7 @@ export function ResendCta({
         <Button size="sm" onClick={openInWizard} disabled={busy !== null} title={WHY}>
           {busy === "open" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
           Resend to non-openers
-          <span className="tabular-nums opacity-70">· {nonOpeners.toLocaleString("en-GB")}</span>
+          <span className="tabular-nums opacity-70">· {nonOpeners.toLocaleString(appLocale())}</span>
         </Button>
         {canSend ? (
           <Button size="sm" variant="outline" onClick={createAndSchedule} disabled={busy !== null} title={WHY}>
@@ -115,7 +116,7 @@ export function ResendCta({
       <RiSendPlaneLine className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-bold">
-          Resend to {nonOpeners.toLocaleString("en-GB")} non-opener{nonOpeners === 1 ? "" : "s"}
+          Resend to {nonOpeners.toLocaleString(appLocale())} non-opener{nonOpeners === 1 ? "" : "s"}
         </div>
         <p className="text-xs text-muted-foreground">{WHY}</p>
       </div>
