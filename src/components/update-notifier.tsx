@@ -36,7 +36,8 @@ export function UpdateNotifier({ current }: { current?: string }) {
             cancel: {
               label: "What's new",
               onClick: () => {
-                window.location.href = "/version"; // full navigation — loads the new build too
+                // Full navigation on purpose — it loads the new build's chunks too.
+                window.location.assign(new URL("/version", window.location.origin).href);
               },
             },
           });

@@ -64,7 +64,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             Try again
           </button>
           <button
-            onClick={() => (window.location.href = "/")}
+            // A full navigation on purpose: this boundary has replaced the root
+            // layout, so there is no router left to push through.
+            onClick={() => window.location.assign(new URL("/", window.location.origin).href)}
             style={{
               font: "inherit",
               fontSize: 14,

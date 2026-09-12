@@ -61,7 +61,9 @@ export function CalendarSettings({
   const [tasksBusy, setTasksBusy] = useState(false);
   const [tasksSyncing, setTasksSyncing] = useState(false);
 
-  const connect = () => (window.location.href = "/api/connectors/gcal/oauth/start");
+  // A full navigation on purpose: the route answers with a redirect to Google,
+  // which the client router cannot follow.
+  const connect = () => window.location.assign(new URL("/api/connectors/gcal/oauth/start", window.location.origin).href);
 
   async function syncNow() {
     setSyncing(true);

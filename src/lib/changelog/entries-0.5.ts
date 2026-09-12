@@ -4,6 +4,17 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.294",
+    date: "2026-09-12",
+    title: "Framework and mail libraries brought up to date",
+    changes: [
+      "**Next.js 16.2.9 → 16.3.5.** The version the app ran on carried two critical and four high security advisories in the request handler itself. Every route goes through it, so this was the first thing to do.",
+      "The mail libraries (nodemailer, imapflow, mailparser), the MCP SDK, the HTML sanitiser and the blob client moved to their patched releases as well, and two packages Next pins to old builds are now overridden to their fixed versions.",
+      "Known vulnerabilities in production dependencies went from 62 (2 critical, 24 high) to 1 low, which needs a major upgrade of the AI SDK and can wait.",
+      "No behaviour changes. 1,735 tests, the production build and the bundle guard all pass on the new versions.",
+    ],
+  },
+  {
     version: "0.5.293",
     date: "2026-09-12",
     title: "My Day and Contacts match their designs",
