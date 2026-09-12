@@ -144,7 +144,7 @@ export function PersonRow({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-[8px] border p-3",
+        "flex items-start gap-3 rounded-[7px] border p-3",
         highlight ? "border-foreground/25 bg-accent/40" : "bg-card",
       )}
     >

@@ -58,7 +58,7 @@ export function AbTestPanel({
           return (
             <div
               key={b.variant}
-              className={cn("rounded-[8px] border p-3", b.winner ? TONE_TINT.ok : "bg-muted/20")}
+              className={cn("rounded-[7px] border p-3", b.winner ? TONE_TINT.ok : "bg-muted/20")}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <Eyebrow className={b.winner ? TONE_TEXT.ok : undefined}>{b.eyebrow}</Eyebrow>

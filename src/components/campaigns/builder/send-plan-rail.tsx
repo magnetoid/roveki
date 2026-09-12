@@ -147,7 +147,7 @@ function ScheduleControl({
         <RiArrowDownSLine className={cn("size-3.5 text-muted-foreground transition-transform", open ? "rotate-180" : "")} />
       </button>
       {open ? (
-        <div className="flex w-full flex-col gap-1.5 rounded-[8px] border bg-background p-2 text-[12px] font-normal">
+        <div className="flex w-full flex-col gap-1.5 rounded-[7px] border bg-background p-2 text-[12px] font-normal">
           <label className="flex items-center gap-2">
             <input type="radio" name="sendmode" checked={sendMode === "now"} onChange={() => setSendMode("now")} />
             <span className="font-bold">Send now</span>

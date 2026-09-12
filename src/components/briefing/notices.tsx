@@ -100,7 +100,7 @@ export function Notice({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-[8px] border px-3.5 py-3", TONE_TINT[tone], className)}>
+    <div className={cn("rounded-[7px] border px-3.5 py-3", TONE_TINT[tone], className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="min-w-0 flex-1 text-[12.5px] leading-[1.55] text-foreground">
           <span className={cn("font-black", TONE_TEXT[tone])}>{lead}</span>{" "}

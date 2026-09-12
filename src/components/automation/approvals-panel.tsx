@@ -181,7 +181,7 @@ export function ApprovalsPanel({
     return (
       <div className="flex flex-col gap-2.5">
         {shown.map((a) => (
-          <div key={a.id} className="rounded-[8px] border p-2.5">
+          <div key={a.id} className="rounded-[7px] border p-2.5">
             <div className="truncate text-[12px] font-bold text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
             <div className="mt-[2px] text-[11.5px] leading-[1.5] text-muted-foreground">
               {a.payload.subject ? <span className="text-foreground">{a.payload.subject} — </span> : null}

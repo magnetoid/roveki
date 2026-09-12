@@ -59,7 +59,7 @@ export function GateBanner({
       {issues.map((msg, i) => (
         <div
           key={msg}
-          className={cn("flex items-start gap-2.5 rounded-[8px] border px-[9px] py-[7px]", TONE_TINT.warn)}
+          className={cn("flex items-start gap-2.5 rounded-[7px] border px-[9px] py-[7px]", TONE_TINT.warn)}
         >
           <span className={cn("mt-[5px] size-[7px] shrink-0 rounded-full", TONE_DOT.warn)} aria-hidden />
           <p className="min-w-0 flex-1 text-[12px] leading-[1.5] text-foreground">

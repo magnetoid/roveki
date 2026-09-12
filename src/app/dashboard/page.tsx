@@ -8,7 +8,10 @@ import { storeCurrency } from "@/lib/analytics/queries";
 import { taskTypeLabel, noteTypeLabel } from "@/lib/crm/constants";
 import { htmlToText } from "@/lib/html";
 import { greeting } from "@/lib/ui/greeting";
-import { StatCard } from "@/components/tremor/stat";
+import { Answer, CountStrip } from "@/components/briefing/primitives";
+import { getWorklist } from "@/lib/crm/worklist";
+import { worklistHeadline, worklistSupport } from "@/lib/crm/worklist-rank";
+import { WorklistRows } from "@/components/dashboard/worklist";
 import { DataAge } from "@/components/data-age";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,16 +31,6 @@ const PRIORITY_DOT: Record<string, string> = {
   low: "bg-slate-400",
 };
 
-/** Stat-card label with an optional small status dot (only when actionable). */
-function statLabel(text: string, dotClass?: string) {
-  if (!dotClass) return text;
-  return (
-    <span className="flex items-center gap-1.5">
-      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${dotClass}`} />
-      {text}
-    </span>
-  );
-}
 
 function custHref(key: string | null) {
   return key ? `/contacts/${encodeURIComponent(key)}` : "#";
@@ -189,7 +182,12 @@ function MoreLink({ shown, total }: { shown: number; total: number }) {
 export default async function DashboardPage() {
   const user = await requirePageUser();
   const seeAll = user.role === "admin" || user.role === "manager";
-  const [data, currency, prefs] = await Promise.all([getDashboard(user?.id ?? 0, seeAll), storeCurrency(), getProjectPreferences()]);
+  const [data, currency, prefs, work] = await Promise.all([
+    getDashboard(user?.id ?? 0, seeAll),
+    storeCurrency(),
+    getProjectPreferences(),
+    getWorklist(user?.id ?? 0, seeAll),
+  ]);
   const { counts, scopeLabel, tasks, dueReorder, atRiskVips, unassigned, recentNotes, recentOrders, newCustomers, abandoned } = data;
   const overdueTasks = tasks.filter((t) => t.timing === "overdue");
   const todayTasks = tasks.filter((t) => t.timing === "today");
@@ -205,19 +203,33 @@ export default async function DashboardPage() {
   // HIDE_INTRO so this is the only on-page heading).
   const hello = greeting(firstName, new Date());
 
+  const gbp = (pence: number) =>
+    (pence / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+
+  // The page renders the top of the list and says what it is holding back,
+  // rather than pushing forty rows at someone who will work through six.
+  const SHOWN = 8;
+  const shown = work.rows.slice(0, SHOWN);
+  const heldBack = Math.max(0, work.rows.filter((r) => !r.done).length - shown.filter((r) => !r.done).length);
+
   return (
     <div className="mx-auto max-w-[1600px] pb-10">
       <div className="mb-5">
         <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">{hello}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Everything that needs you today — tasks due, overdue work and the accounts to chase, ranked by urgency.
-        </p>
         {/* "Accounts to chase" is reorder_status, which is rebuilt nightly. A rep
             chasing a week-old list needs to know that before they pick up the
             phone — the outage's first visible symptom was exactly this, someone
             shown as overdue who had ordered the day before. */}
         <DataAge className="mt-1" />
       </div>
+
+      {/* The page opens with what today asks of you, composed from the counts
+          below rather than written once and left to go stale. */}
+      <Answer
+        eyebrow={`Your day · ${scopeLabel}`}
+        lead={worklistHeadline(work.rows, gbp)}
+        support={worklistSupport(work.rows, gbp)}
+      />
 
       <div className="space-y-6">
       <SyncAlertsPanel
@@ -229,13 +241,35 @@ export default async function DashboardPage() {
 
       <DailyPlanCard />
 
-      <div className="dc-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="My customers" value={counts.myCustomers} />
-        <StatCard label="Open tasks" value={counts.openTasks} />
-        <StatCard label={statLabel("Overdue tasks", counts.overdueTasks > 0 ? "bg-rose-500" : undefined)} value={counts.overdueTasks} />
-        <StatCard label={statLabel("Due to reorder", counts.dueReorder > 0 ? "bg-amber-500" : undefined)} value={counts.dueReorder} />
-        <StatCard label={statLabel("At-risk & lapsed VIPs", counts.atRisk > 0 ? "bg-rose-500" : undefined)} value={counts.atRisk} />
-      </div>
+      {/* Ranked by what is at stake, not by how many rows sit in each queue.
+          A queue with nothing in it is dropped rather than shown reading zero. */}
+      {/* One ordered list across every source of work, ranked by the money that
+          moves if you act. The figure on each row is why it sits where it does. */}
+      {shown.length > 0 ? (
+        <section className="flex flex-col gap-2.5">
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="text-[15px] font-black tracking-[-0.01em] text-foreground">Your list</h2>
+            <span className="text-[12.5px] text-muted-foreground">sorted by value at stake</span>
+          </div>
+          <WorklistRows rows={shown} />
+          {heldBack > 0 ? (
+            <p className="text-[12px] text-muted-foreground">
+              {heldBack} more lower-value {heldBack === 1 ? "item" : "items"} below the fold.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <CountStrip
+        cols={4}
+        cells={[
+          { key: "customers", label: "My customers", value: counts.myCustomers, hint: scopeLabel, href: "/contacts" },
+          { key: "overdue", label: "Overdue", value: work.counts.overdue, tone: work.counts.overdue > 0 ? "risk" : "neutral", hint: "past their due date", href: "/calendar" },
+          { key: "replies", label: "Replies waiting", value: work.counts.replies, tone: work.counts.replies > 0 ? "warn" : "neutral", hint: work.oldestReplyHours != null ? `oldest ${Math.floor(work.oldestReplyHours)} h` : "nothing waiting", href: "/inbox" },
+          { key: "reorder", label: "Reorders due", value: work.counts.reorders, tone: work.counts.reorders > 0 ? "warn" : "neutral", hint: work.reorderPence > 0 ? `${gbp(work.reorderPence)} typical` : "inside the predicted window", href: "/contacts?reorder=overdue" },
+          { key: "done", label: "Done today", value: `${work.counts.doneToday} of ${work.counts.doneToday + work.rows.filter((r) => !r.done).length}`, tone: "ok", hint: "cleared so far", href: "/calendar" },
+        ]}
+      />
 
       <DraggableWidgetList>
         <Widget title="My tasks" subtitle="Focus on overdue work first, then today’s commitments.">

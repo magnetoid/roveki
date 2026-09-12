@@ -264,7 +264,7 @@ export function ThreadPane({
         {/* No channel dot on the avatar any more — every message line in the
             timeline now names its own channel, and a single badge here was only
             ever true of the LATEST message. */}
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-muted text-[11px] font-black text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-muted text-[11px] font-black text-muted-foreground">
           {initials(title)}
         </span>
         <div className="min-w-0 flex-1">

@@ -4,6 +4,19 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.288",
+    date: "2026-09-12",
+    title: "My Day is one list now, ordered by what it is worth",
+    changes: [
+      "**The dashboard opens with a single ranked list** instead of five separate panels. A stalled quote, a customer waiting on a reply, the overdue reorder queue and your own tasks all sit in one column, ordered by the money that moves if you act on them.",
+      "**Every row shows the figure that put it there** \u2014 the deal\u2019s value, the account\u2019s typical basket, the risk on a task \u2014 so the order can be checked rather than trusted.",
+      "**A row with nothing behind it shows nothing**, not \u00a30. A first message from someone we don\u2019t recognise has no order history, so it carries no figure and sits below the rows that do, however long it has waited.",
+      "The overdue reorder queue is one row, not one per account: six clinics past their cycle is a single decision and a single action.",
+      "Work you finished today stays on the list, struck through, and is left out of the total \u2014 it is banked, not at stake.",
+      "**The rest of the app picks up the new type scale.** Buttons, badges and card titles now match the design the rebuilt screens use, and corners are a shade tighter throughout.",
+    ],
+  },
+  {
     version: "0.5.287",
     date: "2026-09-12",
     title: "Fixed the deploy that had been failing since the inbox rebuild",

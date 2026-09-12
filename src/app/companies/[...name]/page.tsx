@@ -256,7 +256,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         <Panel title="Company notes" caption={copy.notesCaption}>
           <div className="flex flex-col gap-3">
             {notes.map((n) => (
-              <div key={n.id} className="rounded-[8px] border bg-muted/20 p-3">
+              <div key={n.id} className="rounded-[7px] border bg-muted/20 p-3">
                 <div className="mb-1 flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
                   {n.pinned ? <Chip why="Kept at the top of this account's notes.">Pinned</Chip> : null}
                   <span>{n.authorName ?? "Unknown"}</span>

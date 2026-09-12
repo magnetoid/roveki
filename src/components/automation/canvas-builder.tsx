@@ -1067,7 +1067,7 @@ function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) {
         aria-expanded={open}
         title="Add a step to the end of the flow"
         aria-label="Add a step"
-        className="flex size-9 items-center justify-center rounded-[8px] bg-foreground text-background shadow-md transition-transform hover:scale-105"
+        className="flex size-9 items-center justify-center rounded-[7px] bg-foreground text-background shadow-md transition-transform hover:scale-105"
       >
         <RiAddLine className="size-4" />
       </button>

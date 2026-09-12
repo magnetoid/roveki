@@ -96,7 +96,11 @@
    * --radius-4xl are multiples of it), so a change here is consistent by
    * construction — no component drifts to its own rounding. 0.5rem reads a
    * little crisper and more like a tool than the softer 0.625rem it replaced. */
-  --radius: 0.5rem;
+  /* 7px, the corner the redesign canvases use throughout — 20 of their 23
+     non-pill radii. Every rounded-lg in the app derives from this, and the
+     scale below lands on the canvas's other radii too: sm 4.2, md 5.6,
+     xl 9.8, 2xl 12.6 against its 4, 6, 10 and 12. */
+  --radius: 0.4375rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);

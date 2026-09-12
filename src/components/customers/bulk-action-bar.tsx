@@ -149,7 +149,7 @@ export function BulkActionBar({
   return (
     <div
       className={cn(
-        "mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border px-3.5 py-2.5 print:hidden",
+        "mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[7px] border px-3.5 py-2.5 print:hidden",
         TONE_TINT.info,
       )}
     >
