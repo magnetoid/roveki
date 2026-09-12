@@ -206,6 +206,25 @@ export async function attributedBuyerKeys(campaignId: number, opts?: Attribution
   return new Set(rows.map((r) => r.customerKey));
 }
 
+/**
+ * Everything attributed since an instant — campaign AND action wins together.
+ * My Day's "This week" row: what the CRM's own nudges can be shown to have
+ * brought in since Monday. `since` bounds the order scan, so a week is cheap.
+ */
+export async function attributionSince(
+  since: Date,
+  opts?: AttributionOpts,
+): Promise<{ revenue: string; orders: number }> {
+  const days = await windowDays(opts);
+  const { rows } = await getClient().query<{ revenue: string; orders: number }>(
+    `WITH wins AS (${winsCte()})
+     SELECT COALESCE(sum(revenue), 0)::text AS revenue, count(*)::int AS orders
+       FROM wins`,
+    [days, paid(), since],
+  );
+  return { revenue: rows[0]?.revenue ?? "0", orders: rows[0]?.orders ?? 0 };
+}
+
 /** Campaigns-page KPI: campaign-attributed revenue/orders, last 30 days. */
 export async function attributionKpis(opts?: AttributionOpts): Promise<{ revenue30d: string; orders30d: number }> {
   const days = await windowDays(opts);

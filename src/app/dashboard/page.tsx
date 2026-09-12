@@ -8,10 +8,14 @@ import { storeCurrency } from "@/lib/analytics/queries";
 import { taskTypeLabel, noteTypeLabel } from "@/lib/crm/constants";
 import { htmlToText } from "@/lib/html";
 import { greeting } from "@/lib/ui/greeting";
-import { Answer, CountStrip } from "@/components/briefing/primitives";
+import { CountStrip } from "@/components/briefing/primitives";
+import { ChipRow } from "@/components/briefing/chips";
 import { getWorklist } from "@/lib/crm/worklist";
 import { worklistHeadline, worklistSupport } from "@/lib/crm/worklist-rank";
 import { WorklistRows } from "@/components/dashboard/worklist";
+import { TodaySchedule, WeekScore } from "@/components/dashboard/rail";
+import { getTodaySchedule, getWeekScore } from "@/lib/crm/my-day-rail";
+import type { WorkKind } from "@/lib/crm/worklist";
 import { DataAge } from "@/components/data-age";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -179,15 +183,30 @@ function MoreLink({ shown, total }: { shown: number; total: number }) {
   );
 }
 
-export default async function DashboardPage() {
-  const user = await requirePageUser();
+const KINDS: { key: WorkKind; label: string }[] = [
+  { key: "reorder", label: "Reorders" },
+  { key: "deal", label: "Deals" },
+  { key: "reply", label: "Replies" },
+  { key: "task", label: "Tasks" },
+];
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string; all?: string }>;
+}) {
+  const [user, sp] = await Promise.all([requirePageUser(), searchParams]);
   const seeAll = user.role === "admin" || user.role === "manager";
-  const [data, currency, prefs, work] = await Promise.all([
+  const [data, currency, prefs, work, schedule, week] = await Promise.all([
     getDashboard(user?.id ?? 0, seeAll),
     storeCurrency(),
     getProjectPreferences(),
     getWorklist(user?.id ?? 0, seeAll),
+    getTodaySchedule(user?.id ?? 0, user.role === "admin"),
+    getWeekScore(user?.id ?? 0, seeAll),
   ]);
+  const kind = KINDS.some((k) => k.key === sp.kind) ? (sp.kind as WorkKind) : null;
+  const showAll = sp.all === "1";
   const { counts, scopeLabel, tasks, dueReorder, atRiskVips, unassigned, recentNotes, recentOrders, newCustomers, abandoned } = data;
   const overdueTasks = tasks.filter((t) => t.timing === "overdue");
   const todayTasks = tasks.filter((t) => t.timing === "today");
@@ -208,67 +227,125 @@ export default async function DashboardPage() {
 
   // The page renders the top of the list and says what it is holding back,
   // rather than pushing forty rows at someone who will work through six.
+  // "Show all" and the kind chips both widen or narrow that, in the URL, so a
+  // filtered view can be shared or returned to.
   const SHOWN = 8;
-  const shown = work.rows.slice(0, SHOWN);
-  const heldBack = Math.max(0, work.rows.filter((r) => !r.done).length - shown.filter((r) => !r.done).length);
+  const pool = kind ? work.rows.filter((r) => r.kind === kind) : work.rows;
+  const shown = showAll ? pool : pool.slice(0, SHOWN);
+  const heldBack = Math.max(0, pool.filter((r) => !r.done).length - shown.filter((r) => !r.done).length);
+  const open = work.rows.filter((r) => !r.done);
+  const kindHref = (k: WorkKind | null) => (k ? `/dashboard?kind=${k}` : "/dashboard");
+  const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   return (
     <div className="mx-auto max-w-[1600px] pb-10">
-      <div className="mb-5">
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">{hello}</h1>
-        {/* "Accounts to chase" is reorder_status, which is rebuilt nightly. A rep
-            chasing a week-old list needs to know that before they pick up the
-            phone — the outage's first visible symptom was exactly this, someone
-            shown as overdue who had ordered the day before. */}
-        <DataAge className="mt-1" />
+      {/* Identity line, then the day as one sentence with the money in it. The
+          sentence is computed from the rows below (ADR 0016), so it can never
+          promise work the list does not contain. */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-12p5 text-muted-foreground">
+            {today} · {hello}
+          </div>
+          <h1 className="mt-1 font-heading text-19 font-black tracking-[-0.02em] text-foreground">
+            {worklistHeadline(work.rows, gbp)}
+          </h1>
+          <p className="mt-1 max-w-[70ch] text-13p5 leading-[1.55] text-pretty text-label">{worklistSupport(work.rows, gbp)}</p>
+          <DataAge className="mt-1.5" />
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Link
+            href="#kaisha"
+            className="inline-flex items-center gap-1.5 rounded-[7px] bg-foreground px-3 py-1.5 text-12p5 font-bold text-background transition-colors hover:bg-foreground/85"
+          >
+            <RiSparkling2Line className="size-3.5" /> Plan my day
+          </Link>
+          <Link
+            href="/calendar"
+            className="inline-flex items-center rounded-[7px] border px-3 py-1.5 text-12p5 font-bold text-foreground transition-colors hover:bg-accent"
+          >
+            + Task
+          </Link>
+        </div>
       </div>
 
-      {/* The page opens with what today asks of you, composed from the counts
-          below rather than written once and left to go stale. */}
-      <Answer
-        eyebrow={`Your day · ${scopeLabel}`}
-        lead={worklistHeadline(work.rows, gbp)}
-        support={worklistSupport(work.rows, gbp)}
-      />
+      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* ------------------------------------------------------- the day --- */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <CountStrip
+            cols={4}
+            cells={[
+              { key: "overdue", label: "Overdue", value: work.counts.overdue, tone: work.counts.overdue > 0 ? "risk" : "neutral", hint: "past their due date", href: "/calendar" },
+              { key: "replies", label: "Replies waiting", value: work.counts.replies, tone: work.counts.replies > 0 ? "warn" : "neutral", hint: work.oldestReplyHours != null ? `oldest ${Math.floor(work.oldestReplyHours)} h` : "nothing waiting", href: "/inbox" },
+              { key: "reorder", label: "Reorders due", value: work.counts.reorders, tone: work.counts.reorders > 0 ? "warn" : "neutral", hint: work.reorderPence > 0 ? `${gbp(work.reorderPence)} typical` : "inside the predicted window", href: "/contacts?reorder=overdue" },
+              { key: "done", label: "Done today", value: `${work.counts.doneToday} of ${work.counts.doneToday + open.length}`, tone: "ok", hint: "cleared so far", href: "/calendar" },
+            ]}
+          />
 
-      <div className="space-y-6">
+          <section className="flex flex-col gap-2.5">
+            <ChipRow
+              groups={[
+                {
+                  chips: [
+                    { key: "all", label: "All", href: kindHref(null), count: open.length, active: kind == null },
+                    ...KINDS.map((k) => ({
+                      key: k.key,
+                      label: k.label,
+                      href: kindHref(k.key),
+                      count: open.filter((r) => r.kind === k.key).length,
+                      active: kind === k.key,
+                    })),
+                  ],
+                },
+              ]}
+              trailing={<span className="text-12 text-muted-foreground">sorted by value at stake</span>}
+            />
+
+            {shown.length > 0 ? (
+              <WorklistRows rows={shown} />
+            ) : (
+              <div className="rounded-[7px] border border-dashed px-4 py-8 text-center text-12p5 text-muted-foreground">
+                {kind ? "Nothing of that kind is waiting on you." : "Nothing is waiting on you. Enjoy it."}
+              </div>
+            )}
+
+            {heldBack > 0 || showAll ? (
+              <div className="flex items-center justify-between gap-3 text-12 text-muted-foreground">
+                <span>
+                  {showAll
+                    ? "Showing everything."
+                    : `${heldBack} more lower-value ${heldBack === 1 ? "item" : "items"} below the fold.`}
+                </span>
+                <Link
+                  href={showAll ? kindHref(kind) : `${kindHref(kind)}${kind ? "&" : "?"}all=1`}
+                  className="font-bold text-foreground hover:underline"
+                >
+                  {showAll ? "Show the top eight" : "Show all →"}
+                </Link>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        {/* --------------------------------------------------------- rail --- */}
+        <aside className="flex flex-col gap-4">
+          <TodaySchedule events={schedule} />
+          <DailyPlanCard />
+          <WeekScore score={week} money={gbp} />
+        </aside>
+      </div>
+
+      {/* Everything the old page showed, one level down: the panels that
+          became rows in the list above, the calendar month, and the feeds.
+          Kept rather than deleted — they are still the way to see a queue
+          whole rather than its top three. */}
+      <CollapsibleSection title="Everything else" >
+      <div className="mt-2 space-y-6">
       <SyncAlertsPanel
         tasksCompleted={counts.completedToday}
         tasksTotal={totalDailyTasks}
         overdueCount={overdueTasks.length}
         dueTodayCount={todayTasks.length}
-      />
-
-      <DailyPlanCard />
-
-      {/* Ranked by what is at stake, not by how many rows sit in each queue.
-          A queue with nothing in it is dropped rather than shown reading zero. */}
-      {/* One ordered list across every source of work, ranked by the money that
-          moves if you act. The figure on each row is why it sits where it does. */}
-      {shown.length > 0 ? (
-        <section className="flex flex-col gap-2.5">
-          <div className="flex items-baseline gap-2.5">
-            <h2 className="text-15 font-black tracking-[-0.01em] text-foreground">Your list</h2>
-            <span className="text-12p5 text-muted-foreground">sorted by value at stake</span>
-          </div>
-          <WorklistRows rows={shown} />
-          {heldBack > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {heldBack} more lower-value {heldBack === 1 ? "item" : "items"} below the fold.
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      <CountStrip
-        cols={4}
-        cells={[
-          { key: "customers", label: "My customers", value: counts.myCustomers, hint: scopeLabel, href: "/contacts" },
-          { key: "overdue", label: "Overdue", value: work.counts.overdue, tone: work.counts.overdue > 0 ? "risk" : "neutral", hint: "past their due date", href: "/calendar" },
-          { key: "replies", label: "Replies waiting", value: work.counts.replies, tone: work.counts.replies > 0 ? "warn" : "neutral", hint: work.oldestReplyHours != null ? `oldest ${Math.floor(work.oldestReplyHours)} h` : "nothing waiting", href: "/inbox" },
-          { key: "reorder", label: "Reorders due", value: work.counts.reorders, tone: work.counts.reorders > 0 ? "warn" : "neutral", hint: work.reorderPence > 0 ? `${gbp(work.reorderPence)} typical` : "inside the predicted window", href: "/contacts?reorder=overdue" },
-          { key: "done", label: "Done today", value: `${work.counts.doneToday} of ${work.counts.doneToday + work.rows.filter((r) => !r.done).length}`, tone: "ok", hint: "cleared so far", href: "/calendar" },
-        ]}
       />
 
       <DraggableWidgetList>
@@ -459,6 +536,7 @@ export default async function DashboardPage() {
         </Card>
       </CollapsibleSection>
       </div>
+      </CollapsibleSection>
     </div>
   );
 }

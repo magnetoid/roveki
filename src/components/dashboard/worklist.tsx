@@ -92,7 +92,7 @@ export function WorklistRows({ rows }: { rows: WorklistRow[] }) {
             {!r.done ? (
               <Link
                 href={r.href}
-                className="mt-1 inline-block rounded-[7px] border px-2.5 py-1 text-11p5 font-bold text-foreground transition-colors hover:bg-accent"
+                className="mt-1 inline-block rounded-[7px] bg-foreground px-2.5 py-1 text-11p5 font-bold text-background transition-colors hover:bg-foreground/85"
               >
                 {r.actionLabel}
               </Link>

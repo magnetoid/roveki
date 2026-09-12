@@ -25,8 +25,9 @@ import { MetricHint } from "@/components/metric-hint";
 import { MicroBar } from "@/components/briefing/bars";
 import { StatusDot } from "@/components/briefing/chips";
 import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
+import { cn } from "@/lib/utils";
 import { METRIC_HELP } from "@/lib/ui/metric-help";
-import { formatCurrency, formatNumber, formatDate, formatDays, formatRelative, toNumber } from "@/lib/format";
+import { formatCurrency, formatNumber, formatDate, formatRelative, toNumber } from "@/lib/format";
 import { FREQUENCY_BAND_SHORT, REORDER_LABELS, lifecycleBadgeClass } from "@/lib/ui/labels";
 import { CONTACT_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
 import {
@@ -294,12 +295,40 @@ interface CellContext {
   maxSpent: number;
 }
 
+/**
+ * "21 days overdue" / "due now" / "in 4 days" — the reorder timing as a phrase
+ * a reader can act on, rather than a predicted date they have to subtract from
+ * today. The dot goes rose only when the account is a FULL cycle late (a
+ * 41-day buyer 21 days over is a lapse; 3 days over is noise), amber for any
+ * lesser overdue or due-soon, and stays muted otherwise. No prediction means
+ * no dot and a hint that says what would earn one.
+ */
+function ReorderDueCell({ r }: { r: CustomerListRow }) {
+  const days = r.daysUntilDue;
+  if (days == null || r.reorderConfidence === "none") {
+    return (
+      <span className="text-muted-foreground" title="Needs at least two paid orders and a steady gap between them.">
+        not enough data
+      </span>
+    );
+  }
+  const cycle = toNumber(r.medianInterpurchaseDays) ?? 14;
+  const tone: Tone = days <= -cycle ? "risk" : days <= 0 || r.reorderStatus === "due_soon" ? "warn" : "neutral";
+  const phrase = days < 0 ? `${-days} days overdue` : days === 0 ? "due now" : `in ${days} days`;
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      <StatusDot tone={tone} />
+      <span className={cn(tone !== "neutral" && "font-bold", TONE_TEXT[tone])}>{phrase}</span>
+    </span>
+  );
+}
+
 /** Column registry in fixed display order. Keys mirror CONTACT_COLUMN_KEYS. The
  * "name" column is mandatory and never appears in the picker. */
 const COLUMNS: Column[] = [
   {
     key: "name",
-    label: "Customer",
+    label: "Contact",
     help: METRIC_HELP.customerName,
     cell: (r) => (
       <div className="flex items-center gap-2">
@@ -329,34 +358,21 @@ const COLUMNS: Column[] = [
     ),
   },
   {
-    key: "pipeline",
-    label: "Pipeline",
-    // A live deal is the source of truth: show its stage (read-only, links to the
-    // deal). Only contacts with no open deal get the inline manual stage editor.
-    cell: (r) =>
-      r.openDeal ? (
-        <OpenDealBadge customerKey={r.customerKey} deal={r.openDeal} />
-      ) : (
-        <PipelineStageCell customerKey={r.customerKey} initial={r.pipelineStage} />
-      ),
+    key: "lifecycle",
+    label: "Lifecycle",
+    help: METRIC_HELP.lifecycle,
+    cell: (r) => (r.lifecycleStage ? <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>{r.lifecycleStage}</Badge> : "—"),
   },
   {
-    key: "call",
-    label: "Call",
-    cell: (r) => <ContactCallCell phone={r.phone} />,
-  },
-  {
-    key: "orders",
-    label: "Orders",
-    help: METRIC_HELP.orders,
-    thClass: "text-right",
-    tdClass: "text-right tabular-nums",
-    sortKey: "ordersCount",
-    cell: (r) => formatNumber(r.ordersCount),
+    key: "band",
+    label: "Band",
+    help: METRIC_HELP.band,
+    tdClass: "text-sm",
+    cell: (r) => (r.frequencyBand ? FREQUENCY_BAND_SHORT[r.frequencyBand] ?? r.frequencyBand : "—"),
   },
   {
     key: "spent",
-    label: "Spent (ex-VAT)",
+    label: "Spend",
     help: METRIC_HELP.spent,
     thClass: "text-right",
     tdClass: "text-right tabular-nums",
@@ -376,6 +392,49 @@ const COLUMNS: Column[] = [
         </div>
       );
     },
+  },
+  {
+    key: "orders",
+    label: "Orders",
+    help: METRIC_HELP.orders,
+    thClass: "text-right",
+    tdClass: "text-right tabular-nums",
+    sortKey: "ordersCount",
+    cell: (r) => formatNumber(r.ordersCount),
+  },
+  {
+    key: "recency",
+    label: "Last order",
+    help: METRIC_HELP.recency,
+    tdClass: "whitespace-nowrap text-label",
+    sortKey: "recencyDays",
+    // "62 days ago", not "62d": the column is read, not scanned, and the
+    // canvases spell it out. "never" for an account with no order at all.
+    cell: (r) => (r.lastOrderAt ? formatRelative(r.lastOrderAt) : "never"),
+  },
+  {
+    key: "nextOrder",
+    label: "Reorder due",
+    help: METRIC_HELP.nextOrder,
+    sortKey: "daysUntilDue",
+    cell: (r) => <ReorderDueCell r={r} />,
+  },
+  {
+    key: "pipeline",
+    label: "Pipeline",
+    // A live deal is the source of truth: show its stage (read-only, links to the
+    // deal). Only contacts with no open deal get the inline manual stage editor.
+    cell: (r) =>
+      r.openDeal ? (
+        <OpenDealBadge customerKey={r.customerKey} deal={r.openDeal} />
+      ) : (
+        <PipelineStageCell customerKey={r.customerKey} initial={r.pipelineStage} />
+      ),
+  },
+  {
+    key: "call",
+    label: "Call",
+    cell: (r) => <ContactCallCell phone={r.phone} />,
   },
   {
     key: "clv",
@@ -412,12 +471,6 @@ const COLUMNS: Column[] = [
     ),
   },
   {
-    key: "lifecycle",
-    label: "Lifecycle",
-    help: METRIC_HELP.lifecycle,
-    cell: (r) => (r.lifecycleStage ? <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>{r.lifecycleStage}</Badge> : "—"),
-  },
-  {
     key: "health",
     label: "Health",
     thClass: "text-right",
@@ -431,15 +484,6 @@ const COLUMNS: Column[] = [
       ) : (
         dash
       ),
-  },
-  {
-    key: "recency",
-    label: "Recency",
-    help: METRIC_HELP.recency,
-    thClass: "text-right",
-    tdClass: "text-right tabular-nums",
-    sortKey: "recencyDays",
-    cell: (r) => formatDays(r.recencyDays),
   },
   {
     key: "lastContact",
@@ -476,21 +520,6 @@ const COLUMNS: Column[] = [
     },
   },
   {
-    key: "band",
-    label: "Band",
-    help: METRIC_HELP.band,
-    tdClass: "text-sm",
-    cell: (r) => (r.frequencyBand ? FREQUENCY_BAND_SHORT[r.frequencyBand] ?? r.frequencyBand : "—"),
-  },
-  {
-    key: "nextOrder",
-    label: "Next order",
-    help: METRIC_HELP.nextOrder,
-    tdClass: "text-sm",
-    sortKey: "daysUntilDue",
-    cell: (r) => formatDate(r.predictedNextOrderAt),
-  },
-  {
     key: "reorder",
     label: "Reorder",
     help: METRIC_HELP.reorder,
@@ -509,15 +538,21 @@ const COLUMNS: Column[] = [
 ];
 
 const ALL_KEYS = COLUMNS.map((c) => c.key);
-// "name" and "call" are mandatory — always shown, never in the picker. "call" is
-// mandatory (not just default-on) so users whose saved preference predates the
-// column still get it without a preferences backfill.
-const MANDATORY = new Set(["name", "call"]);
+// "name" is mandatory — always shown, never in the picker. It carries the
+// quick-edit and log-call icons, so the separate "call" column is a preference,
+// not a requirement.
+const MANDATORY = new Set(["name"]);
 const OPTIONAL = COLUMNS.filter((c) => !MANDATORY.has(c.key));
+/** What a user sees before they have touched the Columns drawer: the eight the
+ * design settled on, in its order. Showing all sixteen "so nothing is hidden"
+ * hid everything — a row was too wide to read, and the columns that answer the
+ * page's question (is this account due, and what is it worth) sat past the fold.
+ * Everything else is one tick away in the drawer. */
+const DEFAULT_KEYS = ["name", "lifecycle", "band", "spent", "orders", "recency", "nextOrder"];
 
 /** Sanitize a saved set of keys into a visible-set (always includes mandatory columns). */
 function normalize(keys: string[] | undefined): Set<string> {
-  if (!keys) return new Set(ALL_KEYS); // no preference yet → show everything
+  if (!keys) return new Set(DEFAULT_KEYS); // no preference yet → the designed set
   const valid = new Set(CONTACT_COLUMN_KEYS as readonly string[]);
   const next = new Set(keys.filter((k) => valid.has(k)));
   for (const k of MANDATORY) next.add(k);
@@ -606,12 +641,12 @@ export function ColumnsButton() {
         className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
-        Page settings
+        Columns
         <span className="text-xs text-muted-foreground">
           {shownCount}/{OPTIONAL.length}
         </span>
       </button>
-      <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
+      <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Columns">
         <div className="flex items-center justify-between px-2 py-1">
           <span className="text-xs font-bold text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

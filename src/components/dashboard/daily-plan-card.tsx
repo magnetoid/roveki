@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { RiLoader4Line, RiRefreshLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 function inline(s: string): ReactNode[] {
@@ -63,33 +62,38 @@ export function DailyPlanCard() {
     }
   }
 
+  // A rail card, not a panel: it sits beside the worklist as Kaisha's reading
+  // of it, and reads the same list the page already shows rather than a
+  // different one. The plan is fetched on request — an AI call on every page
+  // load would be paid for by everyone who only wanted the list.
   return (
-    <Card className="animate-rise [--card-spacing:--spacing(5)]">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm font-bold">
-          <RiSparkling2Line className="size-4 text-primary" /> Plan my day
-        </CardTitle>
-        <CardDescription>
-          AI reads your tasks, due-to-reorder and at-risk accounts, and recent notes, then tells you what to tackle first.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {plan === null ? (
-          <Button onClick={run} disabled={loading} className="min-h-10">
-            {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />} Plan my day with AI
+    <section id="kaisha" className="scroll-mt-24 rounded-[10px] border border-sky-500/25 bg-sky-500/10 p-3.5">
+      <div className="flex items-center gap-2">
+        <span className="flex size-5 items-center justify-center rounded-[5px] bg-sky-600 text-10p5 font-black text-white" aria-hidden>
+          K
+        </span>
+        <h3 className="text-13 font-black text-foreground">Kaisha&apos;s read on today</h3>
+      </div>
+      {plan === null ? (
+        <>
+          <p className="mt-2 text-12p5 leading-[1.5] text-muted-foreground">
+            Reads the list on the left, your notes and what is due, then says what to lead with and what to leave.
+          </p>
+          <Button onClick={run} disabled={loading} size="sm" className="mt-3">
+            {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />} Plan my day
           </Button>
-        ) : (
-          <div className="space-y-3 animate-in fade-in-0">
-            <div className="space-y-2 text-sm leading-relaxed">{renderPlan(plan)}</div>
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={run} disabled={loading}>
-                {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />} Regenerate
-              </Button>
-              <span className="text-xs text-muted-foreground">via {model || "rules"}</span>
-            </div>
+        </>
+      ) : (
+        <div className="mt-2 space-y-3 animate-in fade-in-0">
+          <div className="space-y-2 text-12p5 leading-[1.55] text-foreground">{renderPlan(plan)}</div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={run} disabled={loading}>
+              {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />} Regenerate
+            </Button>
+            <span className="text-11 text-muted-foreground">via {model || "rules"}</span>
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </section>
   );
 }

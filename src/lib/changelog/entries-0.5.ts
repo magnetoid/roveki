@@ -4,6 +4,19 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.293",
+    date: "2026-09-12",
+    title: "My Day and Contacts match their designs",
+    changes: [
+      "**My Day is one screen again.** The list on the left, a rail on the right, nothing to scroll past. The rail holds today’s schedule from the calendar, Kaisha’s read on the day, and a running score for the week: revenue on orders that followed a CRM click, average reply time, and tasks cleared against tasks due — each with its basis under it.",
+      "The list can be narrowed to reorders, deals, replies or tasks with one click, and each chip says how many. “Show all” opens the whole list; the default is the top eight.",
+      "The five panels the old page stacked below the list, the calendar month and the three feeds are still there, folded under “Everything else” — for when you want a queue whole rather than its top three.",
+      "**Contacts opens on eight columns, not sixteen.** Contact, lifecycle, band, spend, orders, last order and reorder due — the ones that answer whether an account needs you and what it is worth. The rest are one tick away in the Columns drawer, and anyone who had already chosen their own set keeps it.",
+      "“Reorder due” now reads as a phrase — 21 days overdue, due now, in 4 days — with a dot that only turns red when an account is a whole cycle late. Where there is not enough order history to predict, it says so instead of guessing.",
+      "The filter row shows the four filters you reach for; Reorder, Contacted, Sort and Last order sit behind “More filters”, and open by themselves whenever one of them is applied. A chosen filter now reads as its name, not its internal code.",
+    ],
+  },
+  {
     version: "0.5.292",
     date: "2026-09-12",
     title: "The app is in its own typeface again",
