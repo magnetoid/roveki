@@ -10,11 +10,19 @@ describe("encryptSecret / decryptSecret", () => {
     }
   });
 
-  it("produces a self-describing v1.iv.tag.cipher token", () => {
+  it("produces a self-describing v2.iv.tag.cipher token", () => {
     const token = encryptSecret("x");
     const parts = token.split(".");
     assert.equal(parts.length, 4);
-    assert.equal(parts[0], "v1");
+    assert.equal(parts[0], "v2");
+  });
+
+  it("refuses a v1 token by name rather than failing as a tamper", () => {
+    // v1 used a different salt, so its key no longer derives. Left to reach the
+    // cipher this would surface as "unable to authenticate data", which reads as
+    // corruption and sends the reader looking for an attacker.
+    const v1 = ["v1", "aaaa", "bbbb", "cccc"].join(".");
+    assert.throws(() => decryptSecret(v1), /previous key salt/);
   });
 
   it("uses a fresh IV each time (same plaintext → different ciphertext)", () => {
@@ -37,8 +45,8 @@ describe("encryptSecret / decryptSecret", () => {
 
   it("rejects malformed tokens", () => {
     assert.throws(() => decryptSecret("not-a-token"));
-    assert.throws(() => decryptSecret("v1.only.three"));
-    assert.throws(() => decryptSecret("v2.a.b.c"), /bad ciphertext format/);
+    assert.throws(() => decryptSecret("v1.only.three"), /bad ciphertext format/);
+    assert.throws(() => decryptSecret("v3.a.b.c"), /bad ciphertext format/);
   });
 
   it("refuses to operate in production without AUTH_SECRET", () => {
@@ -74,6 +82,14 @@ describe("encryptBytes / decryptBytes (backup archives)", () => {
     assert.equal(isEncryptedArchive(encryptBytes(gz)), true, "encrypted archive is detected");
     // gzip magic must never collide with the encrypted magic.
     assert.notEqual(gz[0], encryptBytes(gz)[0]);
+  });
+
+  it("still recognises a pre-rename archive, and refuses it by name", () => {
+    // It IS encrypted — just not with this key. Reporting it as plaintext would
+    // send a restore straight into gunzip with a body of random bytes.
+    const legacy = Buffer.concat([Buffer.from("DENC1\0"), Buffer.alloc(40, 7)]);
+    assert.equal(isEncryptedArchive(legacy), true, "detected as encrypted, not as gzip");
+    assert.throws(() => decryptBytes(legacy), /previous key salt/);
   });
 
   it("full backup pipeline round-trips: gzip → encrypt → decrypt → gunzip", () => {

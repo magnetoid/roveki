@@ -5,17 +5,30 @@
  * and travel through more surfaces, so they are encrypted at rest with
  * AES-256-GCM keyed off AUTH_SECRET. Server-only (uses node:crypto).
  *
- * Format: `v1.<ivB64>.<tagB64>.<cipherB64>` (base64url parts). GCM gives us
+ * Format: `v2.<ivB64>.<tagB64>.<cipherB64>` (base64url parts). GCM gives us
  * authenticated encryption, so a tampered blob fails to decrypt rather than
  * yielding garbage.
  */
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
 
-const PREFIX = "v1";
+const PREFIX = "v2";
+/** The pre-rename format. Recognised only so it can be refused by name. */
+const LEGACY_PREFIX = "v1";
 const ALGO = "aes-256-gcm";
 // Fixed application salt — the secret (AUTH_SECRET) is the real key material; the
 // salt only needs to be stable so the derived key is reproducible across boots.
-const SALT = "derma:mailbox-secret:v1";
+//
+// v2 because v1's salt carried the pre-rename brand. Changing a salt changes the
+// derived key, so every v1 ciphertext becomes unreadable — which was safe to do
+// here only because there were none. Production and the local database both held
+// zero mailbox passwords, MFA secrets, calendar tokens and backup archives when
+// this changed, verified by counting them rather than assuming.
+//
+// A v1 token is therefore refused by prefix with an instruction, not left to
+// fail as a GCM auth error: the only way one can now exist is a database that
+// count did not cover, and "re-enter the password" is a far more useful thing
+// to read than "unable to authenticate data".
+const SALT = "roveki:secret:v2";
 
 let cachedKey: Buffer | null = null;
 let cachedFor: string | null = null;
@@ -51,6 +64,11 @@ export function encryptSecret(plain: string): string {
 /** Decrypt a token from `encryptSecret`. Throws on tamper/format/key mismatch. */
 export function decryptSecret(token: string): string {
   const parts = token.split(".");
+  if (parts.length === 4 && parts[0] === LEGACY_PREFIX) {
+    throw new Error(
+      "This secret was encrypted under the previous key salt and can no longer be read — re-enter it in Settings.",
+    );
+  }
   if (parts.length !== 4 || parts[0] !== PREFIX) throw new Error("bad ciphertext format");
   const [, ivB64, tagB64, dataB64] = parts;
   const decipher = createDecipheriv(ALGO, key(), Buffer.from(ivB64, "base64url"));
@@ -67,7 +85,14 @@ export function decryptSecret(token: string): string {
 // Keyed off AUTH_SECRET like the token helpers — the SAME caveat applies, and it
 // matters more here: rotating AUTH_SECRET makes previously-encrypted archives
 // undecryptable, so preserve it (Neon PITR remains the primary rollback either way).
-const ARCHIVE_MAGIC = Buffer.from("DENC1\0"); // 6 bytes; never a valid gzip prefix
+const ARCHIVE_MAGIC = Buffer.from("RVKI1\0"); // 6 bytes; never a valid gzip prefix
+/** The magic written before the rename. Detected so such an archive is reported
+ *  as encrypted-but-unreadable rather than handed to gunzip as if it were plain. */
+const LEGACY_ARCHIVE_MAGIC = Buffer.from("DENC1\0");
+
+function hasMagic(buf: Buffer, magic: Buffer): boolean {
+  return buf.length >= magic.length && buf.subarray(0, magic.length).equals(magic);
+}
 
 /** Whether a real key is configured, so backup archives can be encrypted. */
 export function backupEncryptionAvailable(): boolean {
@@ -76,9 +101,10 @@ export function backupEncryptionAvailable(): boolean {
   return process.env.NODE_ENV !== "production" && !process.env.VERCEL;
 }
 
-/** True if `buf` was produced by `encryptBytes` (vs a plaintext gzip archive). */
+/** True if `buf` was produced by `encryptBytes` (vs a plaintext gzip archive).
+ *  Pre-rename archives count: they are encrypted, just not with this key. */
 export function isEncryptedArchive(buf: Buffer): boolean {
-  return buf.length >= ARCHIVE_MAGIC.length && buf.subarray(0, ARCHIVE_MAGIC.length).equals(ARCHIVE_MAGIC);
+  return hasMagic(buf, ARCHIVE_MAGIC) || hasMagic(buf, LEGACY_ARCHIVE_MAGIC);
 }
 
 /** Encrypt archive bytes → `MAGIC(6) || iv(12) || tag(16) || ciphertext` (AES-256-GCM). */
@@ -92,6 +118,11 @@ export function encryptBytes(plain: Buffer): Buffer {
 
 /** Decrypt bytes from `encryptBytes`. Throws on tamper/format/key mismatch (GCM auth). */
 export function decryptBytes(buf: Buffer): Buffer {
+  if (hasMagic(buf, LEGACY_ARCHIVE_MAGIC)) {
+    throw new Error(
+      "This archive was encrypted under the previous key salt and can no longer be read — restore from Neon PITR instead.",
+    );
+  }
   if (!isEncryptedArchive(buf)) throw new Error("not an encrypted archive");
   const iv = buf.subarray(6, 18);
   const tag = buf.subarray(18, 34);

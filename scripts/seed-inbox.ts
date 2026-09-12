@@ -103,7 +103,7 @@ async function main() {
     { name: null as string | null, email: null as string | null, key: null as string | null, status: "open", last: ago(0.5),
       turns: [
         { dir: "in", body: "Is the mineral sunscreen ok for very sensitive skin?", at: ago(0.6) },
-        { dir: "out", body: "Yes — it's fragrance-free and dermatologist-tested. Want the ingredient list?", at: ago(0.5) },
+        { dir: "out", body: "Yes — it's fragrance-free and clinically tested. Want the ingredient list?", at: ago(0.5) },
         { dir: "in", body: "Please!", at: ago(0.48) },
       ] },
     { name: "Sofia Varga", email: customers[4].key, key: customers[4].key, status: "open", last: ago(3),

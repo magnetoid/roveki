@@ -60,15 +60,6 @@ export interface ProjectPreferences {
   customCustomerTypes: string[];
 }
 
-const LEGACY_STORE_NAMES = new Set(["dermadirect", "derma direct", "derma crm", "derma", "roveki"]);
-
-function scrubLegacyStoreName(p: ProjectPreferences): ProjectPreferences {
-  const out = { ...p };
-  if (LEGACY_STORE_NAMES.has(out.companyName.trim().toLowerCase())) out.companyName = "Roveki CRM";
-  if (LEGACY_STORE_NAMES.has(out.senderName.trim().toLowerCase())) out.senderName = "Roveki CRM";
-  return out;
-}
-
 export const DEFAULT_PROJECT_PREFERENCES: ProjectPreferences = {
   companyName: "Roveki CRM",
   legalName: "",
@@ -99,7 +90,11 @@ export async function getProjectPreferences(): Promise<ProjectPreferences> {
   const db = await getDb();
   const [row] = await db.select().from(settings).where(eq(settings.key, KEY));
   const stored = (row?.value as Partial<ProjectPreferences> | undefined) ?? {};
-  return scrubLegacyStoreName({ ...DEFAULT_PROJECT_PREFERENCES, ...stored });
+  // Read straight through. A read-time scrubber used to rewrite a set of
+  // pre-rename store names to the current one; it is gone because the name it
+  // was guarding against is gone from the only database it applies to, and a
+  // company name the admin typed should never be silently rewritten on read.
+  return { ...DEFAULT_PROJECT_PREFERENCES, ...stored };
 }
 
 /** Merge & upsert a partial update; returns the full saved preferences. */

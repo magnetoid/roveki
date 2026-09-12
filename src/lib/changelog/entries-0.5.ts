@@ -4,6 +4,18 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.291",
+    date: "2026-09-12",
+    title: "The last traces of the old name are out of the code",
+    changes: [
+      "**The encryption key salt no longer carries the previous brand.** Secrets stored by the app — mailbox passwords, two-factor codes, calendar tokens, backup archives — are encrypted with a key derived from a fixed salt, and that salt still had the old name in it. It is now a Roveki one.",
+      "Changing a salt normally makes everything encrypted under the old one unreadable, so this was only safe because there was nothing to lose: the count of stored mailbox passwords, two-factor secrets, calendar tokens and backup archives was zero, checked rather than assumed. Anything encrypted before the change is now refused with a plain instruction to re-enter it, rather than failing as if it were corrupted.",
+      "**A read-time rewriter that silently replaced certain company names is gone.** It existed to clean up after the rename and now has nothing to clean. A company name typed in Settings is stored and shown exactly as typed.",
+      "The developer tooling config pointed at a folder named after the old project, which was also the wrong folder. It points at this one now.",
+      "Sample data used for demos and seeding no longer borrows the old brand's vocabulary.",
+    ],
+  },
+  {
     version: "0.5.290",
     date: "2026-09-12",
     title: "The corners and dividers the last pass couldn’t see",
