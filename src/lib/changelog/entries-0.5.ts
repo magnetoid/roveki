@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.299",
+    date: "2026-09-13",
+    title: "Three more oversized files broken up on the seams they already had",
+    changes: [
+      "**The automation engine, the backup engine and the WordPress plugin generator** were each a single file of over a thousand lines. Each is now a small package: the automation engine splits into the step interpreter, its effects, enrolment and the cron runner; the backup engine into the table registry, dumping, archiving, restoring, the self-test and the scheduled run; the plugin generator into one module per part of the plugin it writes, plus the zip builder.",
+      "Nothing changed in what any of them does. The generated WordPress plugin was checked byte-for-byte against the previous version across every combination of its settings, and a new test refuses a build that drops or duplicates one of its parts.",
+      "The automation canvas gained a small performance fix on the way: the zoom readout, which updates on every frame while you pan, no longer re-renders the whole builder with it.",
+    ],
+  },
+  {
     version: "0.5.298",
     date: "2026-09-13",
     title: "The store sync is eight files instead of one, and project settings are read once",

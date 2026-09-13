@@ -42,8 +42,9 @@ refactor (v0.5.79–111) fixed the structure without changing behaviour.
    `observability/`, `runtime/`.
 
 4. **God-modules become packages behind a permanent one-line re-export shim.**
-   `db/schema.ts`, `lib/settings.ts`, `lib/changelog.ts`, and since 0.5.298
-   `lib/woo/sync.ts`, each `export * from "./<pkg>/index"`. The high fan-in importers (schema 125,
+   `db/schema.ts`, `lib/settings.ts`, `lib/changelog.ts`, and since 0.5.298/299
+   `lib/woo/sync.ts`, `lib/automation/engine.ts`, `lib/backup/core.ts` and
+   `lib/connectors/wordpress-plugin.ts`, each `export * from "./<pkg>/index"`. The high fan-in importers (schema 125,
    settings 154, session 285) never churned. Split-specific invariants:
    - **schema:** proof obligation was a `drizzle-kit generate` **empty diff** —
      the split is table-identical, just reorganised into 16 domain files + a
@@ -62,6 +63,17 @@ refactor (v0.5.79–111) fixed the structure without changing behaviour.
      `lock` on its own so `orders` (push-write lock) never imports the runner
      (sync lock). The in-process "running" flag lives in `lock.ts` behind
      `setRunning()`, and the unbudgeted-loop guard keys name the new files.
+   - **automation/engine:** `deps` (the injectable IO boundary) → `interpreter`
+     (pure control flow) → `effects` (the DB-backed implementations) →
+     `enroll` → `runner`. The interpreter still takes its effects by injection,
+     which is what keeps it testable without a database.
+   - **backup/core:** `registry` (what is backed up), `dump`, `archive`,
+     `restore`, `self-test`, `runner`. Keyset pagination stays in `dump` and
+     nowhere else.
+   - **connectors/wordpress-plugin:** one module per part of the generated
+     plugin, concatenated in `index.ts`, plus `zip.ts`. Proof obligation was a
+     **byte-identical** PHP and .zip across every config combination, and a
+     test now asserts each part appears exactly once in the assembled file.
 
 5. **Page decomposition (B4).** `contacts/[key]/page.tsx` keeps the whole
    data-loading prologue and composes 25 typed panel server components under

@@ -628,3 +628,27 @@ test("the header pins updates away from wordpress.org", () => {
   assert.match(php, /^ \* Requires PHP: 7\.4$/m);
   assert.match(php, /^ \* Requires at least: 5\.9$/m);
 });
+
+test("the PHP is assembled from every chunk, once each, in order", () => {
+  // The generator is eight modules concatenated by renderPluginPhp (ADR 0025).
+  // A dropped chunk would produce a plugin that still parses and still passes
+  // most of the tests above — it would simply be missing a feature. So assert
+  // the seams directly: one opening tag, every concern present, and no PHP
+  // function defined twice (which is what a chunk pasted in twice looks like).
+  const php = renderPluginPhp(CFG);
+  assert.equal(php.split("<?php\n/**").length - 1, 1, "exactly one plugin header");
+  for (const marker of [
+    "function roveki_opt(",          // header
+    "function roveki_deliver_event(", // delivery
+    "function roveki_health(",        // tracking
+    "function roveki_verify_signature(", // rest
+    "function roveki_create_order(",  // create-order
+    "register_uninstall_hook(",       // hooks
+    "function roveki_price_order(",   // price-order
+    "function roveki_settings_page(", // admin
+  ]) {
+    assert.equal(php.split(marker).length - 1, 1, `${marker} appears exactly once`);
+  }
+  const defined = [...php.matchAll(/^function (roveki_\w+)\(/gm)].map((m) => m[1]);
+  assert.equal(new Set(defined).size, defined.length, `duplicate PHP function: ${defined.join(", ")}`);
+});

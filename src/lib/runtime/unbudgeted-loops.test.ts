@@ -119,7 +119,7 @@ function bodyOf(lines: string[], start: number): string {
  * behind it.
  */
 const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: string }> = {
-  "automation/engine.ts:advanceEnrollment": {
+  "automation/engine/interpreter.ts:advanceEnrollment": {
     by: /MAX_HOPS/,
     why: "hop budget — steps.length * 4; a malformed compile throws rather than spinning",
   },
