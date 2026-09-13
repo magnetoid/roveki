@@ -322,10 +322,12 @@ export default async function OverviewPage({
                 ? `Next: ${queues.tasks.nextTitle}${queues.tasks.nextWho ? ` — ${queues.tasks.nextWho}` : ""}.`
                 : "No open tasks assigned to you."
             }
-            actions={[
-              { label: "Start the list", href: "/tasks", primary: true },
-              { label: "Add task", href: "/tasks?new=1" },
-            ]}
+            // One action, not two. /tasks has never existed — tasks live on the
+            // calendar — so both links 404'd, and because Next prefetches them
+            // the page made two failed requests on every visit. "Add task" is
+            // gone rather than repointed: a task is created from the contact it
+            // belongs to, and there is no URL that opens an empty one.
+            actions={[{ label: "Start the list", href: "/calendar", primary: true }]}
           />
         </div>
       </section>

@@ -14,8 +14,7 @@ import {
   Figtree,
   JetBrains_Mono,
 } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
@@ -215,8 +214,11 @@ export default async function RootLayout({
         </ThemeProvider>
         <PwaRegister />
         <ErrorReporter />
-        <Analytics />
-        <SpeedInsights />
+        {/* No <Analytics /> or <SpeedInsights />: both inject a script from
+            /_vercel/…, which only exists on Vercel's edge. The app deploys to
+            Coolify (ADR 0019 / DEPLOY.md), so every page load was making two
+            requests that 404'd in every visitor's console. The browser smoke
+            run is what found them. Re-add with the host if it ever changes. */}
       </body>
     </html>
   );

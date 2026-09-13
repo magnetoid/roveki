@@ -262,11 +262,14 @@ export default async function DashboardPage({
           >
             <RiSparkling2Line className="size-3.5" /> Plan my day
           </Link>
+          {/* "Calendar", not the canvas's "+ Task": a task is created from the
+              contact it belongs to, and no URL opens an empty one. A button that
+              promises a form it cannot show is worse than one that says where it goes. */}
           <Link
             href="/calendar"
             className="inline-flex items-center rounded-[7px] border px-3 py-1.5 text-12p5 font-bold text-foreground transition-colors hover:bg-accent"
           >
-            + Task
+            Calendar
           </Link>
         </div>
       </div>

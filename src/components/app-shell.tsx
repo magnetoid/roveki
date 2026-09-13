@@ -371,7 +371,10 @@ export function AppShell({
                 : "mx-auto w-full max-w-[1600px] flex-1 animate-rise p-4 sm:p-5 md:p-6 lg:p-8"
           }
         >
-          {user && !adminChrome && !fullBleed && !builderChrome ? <PageIntro /> : null}
+          {/* Every signed-in screen gets an h1. The ones with their own chrome
+              (admin, the builders, the full-bleed inbox) get it visually hidden
+              rather than not at all — see PageIntro. */}
+          {user ? <PageIntro headingOnly={adminChrome || fullBleed || builderChrome} /> : null}
           {children}
         </main>
       </SidebarInset>

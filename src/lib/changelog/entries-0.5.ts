@@ -4,6 +4,19 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.296",
+    date: "2026-09-13",
+    title: "A browser now opens the app before every release — and found three things",
+    changes: [
+      "**Every release now signs in and opens sixteen screens in a real browser** before it can ship. It checks each page came back, has a heading, is in the right typeface, and logged nothing broken. The app spent three days in the wrong font because 1,700 tests never rendered a page; this is the gap closed.",
+      "It found three faults on its first run, all of them live:",
+      "**Every page load was making two failed requests.** Two analytics scripts left over from the old host were being fetched from an address that only exists there, 404ing in every visitor's browser on every page. Removed.",
+      "**The Conversations screen had no heading at all**, so anyone navigating by headings — screen readers, keyboard users — found nothing to land on. Every screen now has one, hidden from view on the full-width tools where there is no room for it.",
+      "**Two buttons on the home page pointed at a page that does not exist.** \"Start the list\" now opens the calendar, where tasks actually live. \"Add task\" is gone rather than repointed: a task is created from the contact it belongs to, and no link could have opened an empty one.",
+      "Also new: `pnpm recompute` rebuilds the derived figures from whatever orders are in the database, which is what makes a freshly seeded copy of the app look like a real one.",
+    ],
+  },
+  {
     version: "0.5.295",
     date: "2026-09-13",
     title: "Money, dates and times follow the store, not a fixed assumption",

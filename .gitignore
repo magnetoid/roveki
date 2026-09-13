@@ -61,3 +61,8 @@ gate*.log
 
 # Playwright MCP session output (snapshots, screenshots)
 .playwright-mcp/
+
+# Playwright
+playwright-report/
+test-results/
+.e2e-pgdata/

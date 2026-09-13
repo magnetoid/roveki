@@ -18,10 +18,18 @@ import { PAGE_HELP } from "@/lib/page-help";
 // My Day, which renders its own personalized rotating greeting instead.
 const HIDE_INTRO = new Set(["/kaisha", "/dashboard", "/help"]);
 
-export function PageIntro() {
+export function PageIntro({ headingOnly = false }: { headingOnly?: boolean }) {
   const pathname = usePathname();
   const help = PAGE_HELP[pathname];
-  if (!help || HIDE_INTRO.has(pathname)) return null;
+  if (!help) return null;
+  // HIDE_INTRO pages draw their OWN h1 — My Day's greeting, Kaisha's hello, the
+  // guides' title — so this must render nothing there or the page gets two.
+  if (HIDE_INTRO.has(pathname)) return null;
+  // The full-surface screens (inbox, the builders, super-admin) replace the
+  // heading block with their own chrome and had no h1 at all, which leaves a
+  // screen reader nothing to navigate by. The browser smoke run found /inbox
+  // with no heading element on the page. Keep the name, hide it visually.
+  if (headingOnly) return <h1 className="sr-only">{help.title}</h1>;
   return (
     <div className="mb-5">
       <h1 className="font-heading text-19 font-black tracking-[-0.02em]">{help.title}</h1>

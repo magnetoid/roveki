@@ -1,6 +1,6 @@
 {
   "name": "roveki",
-  "version": "0.5.295",
+  "version": "0.5.296",
   "packageManager": "pnpm@10.30.3",
   "private": true,
   "scripts": {
@@ -25,10 +25,12 @@
     "backfill:order-details": "tsx --env-file-if-exists=.env.local scripts/backfill-order-details.ts",
     "user:create": "tsx --env-file-if-exists=.env.local scripts/create-user.ts",
     "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "recompute": "tsx --env-file-if-exists=.env.local scripts/recompute.ts",
     "tags:rename-brand": "tsx --env-file-if-exists=.env.local scripts/rename-brand-tags.ts",
     "seed:inbox": "tsx --env-file-if-exists=.env.local scripts/seed-inbox.ts",
     "pretest": "node --import tsx src/lib/test/warm-cache.ts",
     "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "test:e2e": "playwright test",
     "reconcile:full": "tsx --env-file-if-exists=.env.local scripts/reconcile-full.ts"
   },
   "dependencies": {
@@ -46,10 +48,8 @@
     "@lexical/utils": "^0.46.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@neondatabase/serverless": "^1.1.0",
-    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.8.0",
-    "@vercel/functions": "^3.7.3",
-    "@vercel/speed-insights": "^2.0.0",
+    "@vercel/functions": "^3.9.7",
     "@xyflow/react": "^12.11.1",
     "ai": "^6.0.209",
     "class-variance-authority": "^0.7.1",
@@ -84,6 +84,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/mailparser": "^3.4.6",
     "@types/node": "^20",
