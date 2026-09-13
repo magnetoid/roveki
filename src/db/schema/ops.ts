@@ -185,7 +185,7 @@ export const errorLogs = pgTable(
 
 /** Cross-instance mutex rows (see src/lib/db-lock.ts). One row per lock key;
  * `lockedAt` is stamped on acquire and pushed into the past on release. Used to
- * serialize the non-transactional recompute across Vercel instances — a
+ * serialize the non-transactional recompute across app instances — a
  * session-level pg advisory lock can't hold across the stateless neon-http
  * driver's separate round-trips, so the lock lives in a row instead. */
 export const appLocks = pgTable("app_locks", {
@@ -377,7 +377,7 @@ export const backupRuns = pgTable(
  * of success must age into an alarm, never into silence.
  */
 export const jobHeartbeats = pgTable("job_heartbeats", {
-  /** The cron path, e.g. "/api/cron" — matches vercel.json, enforced by test. */
+  /** The job key, e.g. "/api/cron" — matches the scheduler registry, enforced by test. */
   job: text().primaryKey(),
   createdAt: ts().defaultNow(),
   lastStartedAt: ts(),

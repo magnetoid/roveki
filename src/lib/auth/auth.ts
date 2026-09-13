@@ -69,7 +69,7 @@ function secret(): string {
   if (s) return s;
   // The dev fallback is publicly known — with it, anyone can forge an admin
   // cookie. Never accept it outside local development.
-  if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+  if (process.env.NODE_ENV === "production") {
     throw new Error("AUTH_SECRET is not set — refusing to sign/verify sessions in production.");
   }
   return "roveki-dev-secret-change-me";

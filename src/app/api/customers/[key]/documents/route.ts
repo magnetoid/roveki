@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { put, del } from "@vercel/blob";
+import { putFile, deleteFile } from "@/lib/storage/files";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { documents } from "@/db/schema";
 import { requireUser } from "@/lib/session";
 import { handleApiError } from "@/lib/net/api-error";
 import { audit } from "@/lib/audit";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 import { DOCUMENT_TYPE_VALUES } from "@/lib/crm/constants";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +15,9 @@ export const maxDuration = 60;
 export async function POST(req: Request, { params }: { params: Promise<{ key: string }> }) {
   try {
     const user = await requireUser();
-    if (!blobConfigured()) {
+    if (!fileStorageConfigured()) {
       return NextResponse.json(
-        { error: "Document storage isn't configured. Set BLOB_READ_WRITE_TOKEN." },
+        { error: "Document storage isn't set up. Set FILE_STORAGE_DIR to a mounted volume." },
         { status: 503 },
       );
     }
@@ -33,12 +33,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     const typeRaw = form.get("type");
     const type = typeof typeRaw === "string" && DOCUMENT_TYPE_VALUES.includes(typeRaw) ? typeRaw : null;
 
-    // Private store: blobs are not publicly reachable. They are served back only
-    // through the authenticated download route below (customer documents are PII).
-    const blob = await put(`customers/${encodeURIComponent(customerKey)}/${file.name}`, file, {
-      access: "private",
+    // Nothing under customers/ is reachable from the public asset proxy, which
+    // allow-lists the landing/ prefix and nothing else. These are served back
+    // only through the authenticated download route below — they are PII.
+    const stored = await putFile(`customers/${encodeURIComponent(customerKey)}/${file.name}`, file, {
       addRandomSuffix: true,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
     });
 
     const db = await getDb();
@@ -47,8 +46,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
       .values({
         customerKey,
         filename: file.name,
-        url: blob.url,
-        pathname: blob.pathname,
+        url: stored.key,
+        pathname: stored.key,
         size: file.size,
         contentType: file.type || null,
         type,
@@ -76,9 +75,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ key: 
     // delete another customer's file).
     if (!doc || doc.customerKey !== customerKey) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-    if (doc.url && blobConfigured()) {
+    if (doc.url && fileStorageConfigured()) {
       try {
-        await del(doc.url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+        await deleteFile(doc.pathname ?? doc.url);
       } catch (e) {
         console.error("[documents] blob delete failed:", e);
       }

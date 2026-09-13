@@ -385,7 +385,7 @@ export async function buildArchive(
     version: 1,
     type,
     createdAt: new Date().toISOString(),
-    appCommit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+    appCommit: process.env.SOURCE_COMMIT ?? process.env.GIT_COMMIT_SHA ?? null,
     tables: {},
   };
   const manifest: Record<string, number> = {};

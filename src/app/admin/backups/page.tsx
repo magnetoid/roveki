@@ -6,7 +6,7 @@ import { backupRuns } from "@/db/schema";
 import { driveConfigured } from "@/lib/backup/drive";
 import { getCodeBackupRuns, isCodeBackupAvailable } from "@/lib/backup/code";
 import { getBlobBackupRuns } from "@/lib/backup/blob";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 import { PageHeader } from "@/components/page-header";
 import { BackupsPanel } from "@/components/admin/backups-panel";
 import { CodeBackupsPanel } from "@/components/admin/code-backups-panel";
@@ -81,7 +81,7 @@ export default async function BackupsPage() {
           finishedAt: r.finishedAt?.toISOString() ?? null,
         }))}
       />
-      <BlobBackupsPanel configured={configured} blobConfigured={blobConfigured()} initialRuns={blobRuns} />
+      <BlobBackupsPanel configured={configured} filesConfigured={fileStorageConfigured()} initialRuns={blobRuns} />
       <CodeBackupsPanel configured={configured} available={isCodeBackupAvailable()} initialRuns={codeRuns} />
     </div>
   );

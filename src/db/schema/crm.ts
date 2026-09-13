@@ -181,7 +181,7 @@ export const customerTags = pgTable(
   ],
 );
 
-/** Customer documents/attachments (§18). Files live in Vercel Blob; this is
+/** Customer documents/attachments (§18). Files live on the storage volume; this is
  * the metadata + URL. Keyed by normalized email. */
 export const documents = pgTable(
   "documents",

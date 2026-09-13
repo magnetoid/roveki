@@ -119,7 +119,7 @@ export function DocumentsPanel({
 
       {!configured ? (
         <p className="text-sm text-muted-foreground">
-          Document storage is off. Set <code className="font-mono text-xs">BLOB_READ_WRITE_TOKEN</code> to enable.
+          Document storage is off. Set <code className="font-mono text-xs">FILE_STORAGE_DIR</code> to enable.
         </p>
       ) : shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">No documents.</p>

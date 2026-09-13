@@ -3,17 +3,26 @@ import assert from "node:assert/strict";
 import { installTestDb, resetTestDb, teardownTestDb } from "@/lib/test/db";
 
 /**
- * Turnstile is gated to production. A Cloudflare Turnstile site key is locked to
- * an explicit hostname allowlist that never includes a preview deploy's
- * ephemeral `*.vercel.app` host, so on preview the widget loops the challenge
- * forever and the server check fails closed — locking the team out of their own
- * preview. Even with BOTH keys saved, `configured` must be false on a Vercel
- * preview/development target and true only in production (or off-Vercel, i.e.
- * local/tests where `VERCEL_ENV` is unset). See getTurnstileConfig.
+ * Turnstile is gated to production. A Cloudflare Turnstile site key is locked in
+ * the Cloudflare dashboard to an explicit hostname allowlist, and a developer's
+ * localhost is not usually on it — so anywhere but production the widget loops
+ * the challenge forever and the server check fails closed, locking whoever is
+ * working there out of their own login. Even with BOTH keys saved, `configured`
+ * must be false unless NODE_ENV says production.
+ *
+ * The target used to be read from `VERCEL_ENV`, which left it ON in local and
+ * test runs. NODE_ENV is the equivalent off that platform, and being off in
+ * development is the safer half of the change.
  */
 
 let settings: typeof import("@/lib/settings");
-const ORIGINAL_VERCEL_ENV = process.env.VERCEL_ENV;
+const ORIGINAL_NODE_ENV = process.env.NODE_ENV;
+const setEnv = (v: string | undefined) => {
+  // NODE_ENV is readonly in the ambient types; write through a mutable view.
+  const env = process.env as Record<string, string | undefined>;
+  if (v === undefined) delete env.NODE_ENV;
+  else env.NODE_ENV = v;
+};
 
 before(async () => {
   await installTestDb();
@@ -30,32 +39,34 @@ beforeEach(async () => {
 });
 
 after(async () => {
-  if (ORIGINAL_VERCEL_ENV === undefined) delete process.env.VERCEL_ENV;
-  else process.env.VERCEL_ENV = ORIGINAL_VERCEL_ENV;
+  setEnv(ORIGINAL_NODE_ENV);
   await teardownTestDb();
 });
 
-test("both keys set + production target → configured", async () => {
-  process.env.VERCEL_ENV = "production";
+test("both keys set + production → configured", async () => {
+  setEnv("production");
   const cfg = await settings.getTurnstileConfig();
   assert.equal(cfg.configured, true);
   assert.equal(cfg.siteKey, "0x_site_key");
 });
 
-test("both keys set + preview target → NOT configured (graceful-off)", async () => {
-  process.env.VERCEL_ENV = "preview";
+test("both keys set + development → NOT configured (graceful-off)", async () => {
+  setEnv("development");
   const cfg = await settings.getTurnstileConfig();
   assert.equal(cfg.configured, false);
 });
 
-test("both keys set + development target → NOT configured", async () => {
-  process.env.VERCEL_ENV = "development";
+test("both keys set + test → NOT configured", async () => {
+  setEnv("test");
   const cfg = await settings.getTurnstileConfig();
   assert.equal(cfg.configured, false);
 });
 
-test("both keys set + no VERCEL_ENV (local/test) → configured (unchanged)", async () => {
-  delete process.env.VERCEL_ENV;
+test("both keys set + no NODE_ENV at all → NOT configured (fails closed)", async () => {
+  // An unset NODE_ENV is an unknown environment, and an unknown environment is
+  // not production. Better a login without a bot check than a login nobody can
+  // pass — the bot check is defence in depth, the password is the gate.
+  setEnv(undefined);
   const cfg = await settings.getTurnstileConfig();
-  assert.equal(cfg.configured, true);
+  assert.equal(cfg.configured, false);
 });

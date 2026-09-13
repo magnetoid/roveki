@@ -133,8 +133,8 @@ export function AiKeysForm({ initial }: { initial: AiKeysStatus }) {
           <div className="space-y-3">
             <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
               {initial.aiGatewayConfigured
-                ? "Gateway ready — authenticated via Vercel OIDC or a gateway key."
-                : "Not ready. On Vercel this works automatically; locally run `vercel env pull .env.local` (pulls VERCEL_OIDC_TOKEN), or set a gateway key below."}
+                ? "Gateway ready — a gateway key is set."
+                : "Not ready. Set a gateway key below (or AI_GATEWAY_API_KEY in the environment)."}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="gw-key">AI Gateway API key (optional)</Label>
@@ -142,7 +142,7 @@ export function AiKeysForm({ initial }: { initial: AiKeysStatus }) {
                 id="gw-key"
                 type="password"
                 value={gatewayApiKey}
-                placeholder={initial.aiGatewayApiKey ? "••••••••••••" : "leave blank to use Vercel OIDC"}
+                placeholder={initial.aiGatewayApiKey ? "••••••••••••" : "AI Gateway API key"}
                 onChange={(e) => setGatewayApiKey(e.target.value)}
                 className="font-mono text-sm"
                 autoComplete="off"
@@ -150,7 +150,7 @@ export function AiKeysForm({ initial }: { initial: AiKeysStatus }) {
               <p className="text-xs text-muted-foreground">
                 {initial.aiGatewayApiKey
                   ? `Current: ${initial.aiGatewayApiKey}`
-                  : "Not set · only needed for local / non-Vercel use"}
+                  : "Not set"}
               </p>
             </div>
           </div>

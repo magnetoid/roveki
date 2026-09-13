@@ -13,13 +13,13 @@
  * unlike the 6-hourly DB incrementals. Retention keeps the last few weeklies, so
  * a file deleted between fulls is still recoverable from an earlier archive.
  */
-import { get, put } from "@vercel/blob";
+import { getFile, putFile } from "@/lib/storage/files";
 import { gunzipSync } from "node:zlib";
 import { randomUUID } from "node:crypto";
 import { eq, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { documents, settings } from "@/db/schema";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 import { brandFileSlug } from "@/lib/settings";
 import {
   getDriveConfig,
@@ -178,11 +178,9 @@ async function appendBlobBackupRun(run: BlobBackupRun): Promise<void> {
 
 /* ------------------------- fetch / run / restore ------------------------- */
 
-/** Read a private Blob's bytes server-side (same `get` path the download route uses). */
-async function fetchBlobBytes(url: string): Promise<Buffer | null> {
-  const res = await get(url, { access: "private", token: process.env.BLOB_READ_WRITE_TOKEN });
-  if (!res || res.statusCode !== 200 || !res.stream) return null;
-  return Buffer.from(await new Response(res.stream).arrayBuffer());
+/** Read a stored file's bytes (the same path the download route uses). */
+async function fetchBlobBytes(key: string): Promise<Buffer | null> {
+  return getFile(key);
 }
 
 /**
@@ -193,7 +191,7 @@ async function fetchBlobBytes(url: string): Promise<Buffer | null> {
  */
 export async function runBlobBackup(startedBy: number | null): Promise<BlobBackupRun> {
   const now = () => new Date().toISOString();
-  if (!blobConfigured()) return skip("Blob storage isn't configured", startedBy);
+  if (!fileStorageConfigured()) return skip("File storage isn't set up", startedBy);
   const cfg = await getDriveConfig();
   if (!cfg) return skip("Google Drive isn't connected", startedBy);
 
@@ -244,7 +242,7 @@ const WEEKLY_MS = 6.5 * 86_400_000; // weekly, with slack (the backup cron fires
  * ~weekly (they're immutable + low-churn) without re-fetching every blob 6-hourly.
  * Returns null when not due or not configured. */
 export async function runBlobBackupIfDue(): Promise<BlobBackupRun | null> {
-  if (!blobConfigured() || !(await getDriveConfig())) return null;
+  if (!fileStorageConfigured() || !(await getDriveConfig())) return null;
   const lastDone = (await getBlobBackupRuns()).find((r) => r.status === "done");
   if (lastDone && Date.now() - new Date(lastDone.createdAt).getTime() < WEEKLY_MS) return null;
   return runBlobBackup(null);
@@ -271,7 +269,7 @@ function skip(reason: string, startedBy: number | null): BlobBackupRun {
 export async function restoreBlobBackup(id: string): Promise<{ restored: number; missing: number }> {
   const run = (await getBlobBackupRuns()).find((r) => r.id === id);
   if (!run?.driveFileId) throw new BackupError("That blob backup has no archive on Drive.", 404);
-  if (!blobConfigured()) throw new BackupError("Blob storage isn't configured.", 400);
+  if (!fileStorageConfigured()) throw new BackupError("File storage isn't set up.", 400);
   const cfg = await getDriveConfig();
   if (!cfg) throw new BackupError("Google Drive isn't connected.", 400);
 
@@ -291,13 +289,10 @@ export async function restoreBlobBackup(id: string): Promise<{ restored: number;
       missing++;
       continue;
     }
-    const uploaded = await put(m.pathname, bytes, {
-      access: "private",
-      addRandomSuffix: false, // same pathname → same URL, idempotent replays
-      contentType: m.contentType ?? undefined,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
-    await db.update(documents).set({ url: uploaded.url, pathname: uploaded.pathname }).where(eq(documents.id, m.documentId));
+    // No random suffix: the same key restores to the same place, so a replayed
+    // restore is idempotent rather than duplicating every file.
+    const uploaded = await putFile(m.pathname, bytes);
+    await db.update(documents).set({ url: uploaded.key, pathname: uploaded.key }).where(eq(documents.id, m.documentId));
     restored++;
   }
   return { restored, missing };

@@ -8,16 +8,16 @@ import { withHeartbeat } from "@/lib/observability/heartbeat";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/** Held back from the DB dump for the Vercel Blob file copy that follows it. */
+/** Held back from the DB dump for the file copy that follows it. */
 const BLOB_RESERVE_MS = 45_000;
 
-/** Hourly Vercel Cron (see vercel.json): takes an INCREMENTAL backup when
+/** The backup job, by hand (the scheduler runs it 6-hourly): takes an INCREMENTAL backup when
  * something changed since the last run (skipped otherwise, so Drive isn't
  * littered with empty archives), and a weekly FULL. Uploads to Google Drive.
  * Auth mirrors /api/cron. */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  if (!secret && (process.env.NODE_ENV === "production" || process.env.VERCEL)) {
+  if (!secret && process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
   }
   if (secret && !secretsMatch(req.headers.get("authorization"), `Bearer ${secret}`)) {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       // rather than truncated: a partial archive that looks complete restores as
       // data loss, which is worse than no backup at all.
       const r = await runDueBackup({ budgetMs: Math.max(0, maxDuration * 1000 - (Date.now() - startedAt) - BLOB_RESERVE_MS) });
-      // Document FILES live in Vercel Blob, not in the DB archive — copy them to
+      // Document FILES live on the storage volume, not in the DB archive — copy them to
       // Drive ~weekly. Best-effort and isolated: a slow or failed blob copy must
       // never fail the DB backup that just succeeded.
       const blob = await runBlobBackupIfDue().catch((e) => {

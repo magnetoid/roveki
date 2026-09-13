@@ -43,7 +43,7 @@ never into its internals. (ADR 0025.)
 - **WooCommerce is READ-ONLY** — only GET in `src/lib/woo/*` (ADR 0007).
 - **Omnisend push never sends `channels`** — it would alter consent (ADR 0008).
 - **Login always required**; RBAC admin/manager/sales/support; mutations audited.
-- **Secrets only in `.env.local` / Vercel** — never committed.
+- **Secrets only in `.env.local` / the deploy environment** — never committed.
 - **Every push bumps version + "What's new"** (ADR 0018). Rollback of a bad
   `main` deploy is **Neon PITR**, not a local dump (ADR 0019, superseded note).
 - **Single-tenant (`default`) until W7** — do not create a 2nd org/project (ADR 0023).

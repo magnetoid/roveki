@@ -1295,11 +1295,11 @@ export async function runSync(opts: {
     //
     // So: unbounded only where unbounded is safe. On the platform, an absent
     // budget falls back to a finite default rather than to Infinity.
-    const SERVERLESS_FALLBACK_MS = 120_000;
     const reconcileLeft = () => {
       if (opts.budgetMs != null) return opts.budgetMs - (Date.now() - syncStartedAt);
-      if (!process.env.VERCEL) return Number.POSITIVE_INFINITY;
-      return SERVERLESS_FALLBACK_MS - (Date.now() - syncStartedAt);
+      // No caller budget and no request time limit on this host: the reconcile
+      // may take as long as it needs. A caller that wants a bound passes one.
+      return Number.POSITIVE_INFINITY;
     };
 
     if (incremental && (await reconcileDue(db, DELETED_RECONCILE_ENTITY, 20 * 3_600_000))) {

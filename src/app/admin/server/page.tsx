@@ -180,11 +180,11 @@ export default async function ServerPage() {
       <Card>
         <CardHeader>
           <CardTitle>File storage</CardTitle>
-          <CardDescription>Documents, brand assets and landing images live in Vercel Blob; database archives go to Google Drive.</CardDescription>
+          <CardDescription>Documents, brand assets and landing images live on the app&apos;s storage volume; database archives go to Google Drive.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Fact label="Blob files" value={storage.blob.configured ? (storage.blob.files != null ? `${formatNumber(storage.blob.files)}${storage.blob.capped ? "+" : ""}` : "unavailable") : "not configured"} />
-          <Fact label="Blob size" value={storage.blob.bytes != null ? formatBytes(storage.blob.bytes) : null} />
+          <Fact label="Stored files" value={storage.blob.configured ? (storage.blob.files != null ? `${formatNumber(storage.blob.files)}${storage.blob.capped ? "+" : ""}` : "unavailable") : "not configured"} />
+          <Fact label="Storage used" value={storage.blob.bytes != null ? formatBytes(storage.blob.bytes) : null} />
           <Fact label="Drive backup archives" value={storage.driveBackups ? `${storage.driveBackups.runs} (${formatBytes(storage.driveBackups.bytes)})` : null} />
           <Fact label="Last full backup" value={storage.driveBackups?.lastFullAt ? formatRelative(storage.driveBackups.lastFullAt) : null} />
         </CardContent>
@@ -235,9 +235,10 @@ export default async function ServerPage() {
         <CardHeader>
           <CardTitle>Scheduled jobs</CardTitle>
           <CardDescription>
-            Vercel Cron triggers (authenticated with CRON_SECRET). Last <strong>success</strong>, from each job&apos;s
-            own heartbeat — this used to report the last time a job STARTED, which is why a pipeline killed at the
-            platform time limit six nights running still read as healthy here. Full detail and failure reasons on{" "}
+            Run in-process on a schedule; the <code>/api/cron/*</code> routes trigger the same work by hand
+            (authenticated with CRON_SECRET). Last <strong>success</strong>, from each job&apos;s own heartbeat — this
+            used to report the last time a job STARTED, which is why a pipeline killed at a platform time limit six
+            nights running still read as healthy here. Full detail and failure reasons on{" "}
             <Link href="/admin/health" className="underline">App health</Link>.
           </CardDescription>
         </CardHeader>

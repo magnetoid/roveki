@@ -43,7 +43,11 @@ export async function POST(req: NextRequest) {
   // A full re-import of a 100k-order store cannot finish inside a serverless
   // function — it dies at maxDuration leaving a stuck 'running' row. Refuse
   // up front instead of failing silently (see scripts/backfill.ts).
-  if (type === "full" && process.env.VERCEL && wooConfigured) {
+  // A full re-import of a large store can run for tens of minutes. It is fine on
+  // this host — the server process is long-lived — but a hosted function would
+  // be killed mid-run, leaving a stuck 'running' row. Kept as a guard for any
+  // deployment that reintroduces a request time limit via SYNC_FULL_DISABLED.
+  if (type === "full" && process.env.SYNC_FULL_DISABLED === "1" && wooConfigured) {
     return NextResponse.json(
       {
         error:
@@ -55,7 +59,7 @@ export async function POST(req: NextRequest) {
 
   // Run the pipeline in the background and report progress via /api/sync/status.
   // Locally (long-running Node server) it just continues after the response.
-  // On Vercel we hand it to waitUntil so it survives until done (bounded by
+  // Detached: the server process outlives the request (bounded by
   // maxDuration) — a full 100k backfill won't fit there, so use `pnpm backfill`.
   const work = (async () => {
     try {
@@ -69,12 +73,8 @@ export async function POST(req: NextRequest) {
     }
   })();
 
-  if (process.env.VERCEL) {
-    const { waitUntil } = await import("@vercel/functions");
-    waitUntil(work);
-  } else {
+    // Fire-and-forget: the work continues on the long-lived server process.
     void work;
-  }
 
   return NextResponse.json({ started: true, type });
 }

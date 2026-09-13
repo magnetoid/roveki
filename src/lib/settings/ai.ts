@@ -20,7 +20,8 @@ export const DEFAULT_AI_MODEL = "claude-haiku-4-5-20251001";
 
 /** True when AI Gateway auth is available without a stored key: a pulled OIDC token or running on Vercel. */
 export function gatewayEnvAvailable(): boolean {
-  return Boolean(clean(process.env.AI_GATEWAY_API_KEY) || clean(process.env.VERCEL_OIDC_TOKEN) || process.env.VERCEL);
+  // Off Vercel there is no ambient gateway identity — a key is the only way in.
+  return Boolean(clean(process.env.AI_GATEWAY_API_KEY));
 }
 
 /** Whether AI summaries can run, given the selected provider. */

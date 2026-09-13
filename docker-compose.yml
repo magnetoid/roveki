@@ -47,13 +47,18 @@ services:
       # Authenticates the scheduled pipeline. Without it /api/cron refuses to
       # run in production rather than exposing an unauthenticated endpoint.
       CRON_SECRET: ${CRON_SECRET:-}
-      # Absolute public URL of this deployment, no trailing slash.
-      # On Vercel this was inferred from VERCEL_PROJECT_PRODUCTION_URL; nothing
-      # injects it here, so unset means publicAppUrl() is "" and every absolute
-      # URL the app builds is broken: dashboard links in outbound email, Twilio
-      # status callbacks, and the embed/tracking/download URLs the WordPress
-      # plugin reads from publicBaseUrl().
+      # Absolute public URL of this deployment, no trailing slash. Nothing
+      # infers it, so unset means publicAppUrl() is "" and every absolute URL the
+      # app builds is broken: dashboard links in outbound email, Twilio status
+      # callbacks, and the embed/tracking/download URLs the WordPress plugin
+      # reads from publicBaseUrl().
       APP_URL: ${APP_URL:-}
+      # Where uploaded files live: contact documents, brand assets, landing-page
+      # images, feedback screenshots. Must be the mounted volume below — an
+      # unset value leaves file storage OFF (uploads answer "not set up") rather
+      # than writing into the container, where every file would vanish on the
+      # next deploy.
+      FILE_STORAGE_DIR: ${FILE_STORAGE_DIR:-/data/files}
       # Rate limiting, the Live presence view and the query cache. All three
       # fall back to a per-instance memory store when this is unset, so the app
       # runs without it — but that fallback is per-process: it empties on every
@@ -80,6 +85,8 @@ services:
     # public edge. Bind loopback only — do not publish 9108 on 0.0.0.0.
     ports:
       - "127.0.0.1:9108:3000"
+    volumes:
+      - app-files:/data/files
     healthcheck:
       # /login is the one page that is public by design, so this proves the
       # server is routing and rendering without opening a new anonymous
@@ -171,6 +178,10 @@ services:
 
 volumes:
   postgres-data:
-    # The only stateful thing here. Everything else is rebuilt on deploy, so
-    # this volume IS the backup surface — see DEPLOY.md.
+    # Everything else is rebuilt on deploy, so this volume and the one below ARE
+    # the backup surface — see DEPLOY.md.
+    driver: local
+  app-files:
+    # Uploaded files. Not in the database dump (the DB holds only their rows),
+    # so it is backed up separately by the weekly file copy to Drive.
     driver: local

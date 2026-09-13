@@ -18,15 +18,15 @@
  * tables that also carry a bare `email` (rows that were never matched to a
  * contact) are cleared by email too.
  */
-import { del } from "@vercel/blob";
+import { deleteFile } from "@/lib/storage/files";
 import { getClient, getDb } from "@/db";
 import { gdprErasures } from "@/db/schema";
 import { gt } from "drizzle-orm";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 
-/** Deletes one uploaded file. Indirected so a test can observe the URLs handed
- * to Blob storage without a network call (house seam, cf. __setRecomputeOnEvent). */
-let blobDelete = (url: string): Promise<void> => del(url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+/** Deletes one uploaded file. Indirected so a test can observe the keys handed
+ * to storage without touching the disk (house seam, cf. __setRecomputeOnEvent). */
+let blobDelete = (key: string): Promise<void> => deleteFile(key);
 export function __setBlobDelete(fn: (url: string) => Promise<void>) {
   blobDelete = fn;
 }
@@ -303,7 +303,7 @@ export async function gdprDelete(
     `SELECT url FROM documents WHERE customer_key = $1`,
     [customerKey],
   );
-  if (docs.length && blobConfigured()) {
+  if (docs.length && fileStorageConfigured()) {
     for (const d of docs) {
       if (!d.url) continue;
       try {

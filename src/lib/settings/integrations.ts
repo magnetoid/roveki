@@ -452,19 +452,18 @@ export interface TurnstileConfig {
  * treat that as off and leave login untouched.
  *
  * Gated to production. A Turnstile site key is locked in the Cloudflare
- * dashboard to an explicit hostname allowlist, which never includes the
- * ephemeral `*.vercel.app` host of a preview deploy — so on preview the widget
- * loops the challenge forever and can never mint a token, locking the team out
- * of their own preview (and the server check fails closed on the missing token).
- * Turnstile only defends the production login from credential-stuffing, so we
- * treat it as off outside production (graceful-off, per the charter). `VERCEL_ENV`
- * is unset locally and in tests → enabled there (unchanged), off only on Vercel
- * preview/development targets. */
+ * dashboard to an explicit hostname allowlist, which does not usually include a
+ * developer's localhost — so anywhere but production the widget loops the
+ * challenge forever and can never mint a token, locking whoever is working
+ * there out of their own login (the server check fails closed on the missing
+ * token). Turnstile only defends the production login from credential-stuffing,
+ * so it is off outside production (graceful-off, per the charter). An unset
+ * NODE_ENV is treated as not-production, which fails to the safe side. */
 export async function getTurnstileConfig(): Promise<TurnstileConfig> {
   const c = await getCredentials();
   const siteKey = c.turnstileSiteKey ?? null;
   const secretKey = c.turnstileSecretKey ?? null;
-  const productionTarget = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true;
+  const productionTarget = process.env.NODE_ENV === "production";
   return { siteKey, secretKey, configured: productionTarget && Boolean(siteKey && secretKey) };
 }
 

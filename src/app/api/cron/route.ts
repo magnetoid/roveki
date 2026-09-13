@@ -15,8 +15,8 @@ export const maxDuration = 800;
 
 /**
  * Time budget. This route runs FIFTEEN things in sequence, and the last two
- * (Google Calendar + Tasks sync) have no other driver — vercel.json points
- * nothing at them. A platform timeout is NOT a catchable error: it skips every
+ * (Google Calendar + Tasks sync) have no other driver — no scheduler job
+ * targets them directly. A hard timeout is NOT a catchable error: it skips every
  * per-step try/catch below and logs nothing, so an overrun in an earlier step
  * silently means Google sync simply never ran, indefinitely.
  *
@@ -67,16 +67,16 @@ const SYNC_RESERVE_MS = 20_000;
 const SELF_TEST_MIN_MS = 60_000;
 
 /**
- * Vercel Cron entrypoint (see vercel.json). Runs the incremental pipeline:
- * sync changed orders → recompute analytics → refresh segments → push enabled,
- * then emails task/reorder digests to owners (§9). Vercel sends
- * `Authorization: Bearer <CRON_SECRET>` when CRON_SECRET is set.
+ * The nightly job, by hand — the scheduler runs the same steps at 02:00. Runs
+ * the incremental pipeline: sync changed orders → recompute analytics →
+ * refresh segments → push enabled, then emails task/reorder digests to owners
+ * (§9). The caller sends `Authorization: Bearer <CRON_SECRET>` when it is set.
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   // These endpoints are on the public allowlist; without a secret in
   // production anyone could trigger them, so refuse instead of running open.
-  if (!secret && (process.env.NODE_ENV === "production" || process.env.VERCEL)) {
+  if (!secret && process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
   }
   if (secret && !secretsMatch(req.headers.get("authorization"), `Bearer ${secret}`)) {

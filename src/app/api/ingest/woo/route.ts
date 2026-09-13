@@ -52,12 +52,8 @@ async function handle(req: NextRequest): Promise<Response> {
       console.error("[ingest/woo] sync failed:", err);
     }
   })();
-  if (process.env.VERCEL) {
-    const { waitUntil } = await import("@vercel/functions");
-    waitUntil(work);
-  } else {
+    // Fire-and-forget: the work continues on the long-lived server process.
     void work;
-  }
 
   return NextResponse.json({ ok: true, triggered: true });
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { put, del } from "@vercel/blob";
+import { putFile, deleteFile } from "@/lib/storage/files";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { brandAssets } from "@/db/schema";
@@ -7,7 +7,7 @@ import { requireRole } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
 import { handleApiError } from "@/lib/net/api-error";
 import { audit } from "@/lib/audit";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -26,9 +26,9 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const user = await requireRole(...ROLE_SETS.managerUp);
-    if (!blobConfigured()) {
+    if (!fileStorageConfigured()) {
       return NextResponse.json(
-        { error: "File storage isn't configured. Set BLOB_READ_WRITE_TOKEN." },
+        { error: "File storage isn't set up. Set FILE_STORAGE_DIR to a mounted volume." },
         { status: 503 },
       );
     }
@@ -41,21 +41,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "File too large (max 10MB)." }, { status: 400 });
     }
 
-    // Same private store as customer documents — assets are served back only
-    // through the authenticated download route.
-    const blob = await put(`brand/${file.name}`, file, {
-      access: "private",
-      addRandomSuffix: true,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
+    // Same store as customer documents, and equally unreachable from outside —
+    // assets are served back only through the authenticated download route.
+    const stored = await putFile(`brand/${file.name}`, file, { addRandomSuffix: true });
 
     const db = await getDb();
     const [row] = await db
       .insert(brandAssets)
       .values({
         filename: file.name,
-        url: blob.url,
-        pathname: blob.pathname,
+        url: stored.key,
+        pathname: stored.key,
         size: file.size,
         contentType: file.type || null,
         uploadedBy: user.id,
@@ -79,11 +75,11 @@ export async function DELETE(req: Request) {
     const [asset] = await db.select().from(brandAssets).where(eq(brandAssets.id, id)).limit(1);
     if (!asset) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-    if (asset.url && blobConfigured()) {
+    if (asset.url && fileStorageConfigured()) {
       try {
-        await del(asset.url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+        await deleteFile(asset.pathname ?? asset.url);
       } catch (e) {
-        console.error("[brand/assets] blob delete failed (row still removed):", e);
+        console.error("[brand/assets] file delete failed (row still removed):", e);
       }
     }
     await db.delete(brandAssets).where(eq(brandAssets.id, id));

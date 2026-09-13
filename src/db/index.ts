@@ -13,7 +13,7 @@ import { config } from "@/lib/config";
  * Three-mode database, one interface.
  *
  *  - No DATABASE_URL        → PGlite, an embedded Postgres in `./.pgdata` (dev/tests).
- *  - A *.neon.tech URL      → Neon's serverless driver over HTTP (the Vercel path).
+ *  - A *.neon.tech URL      → Neon's serverless driver over HTTP.
  *  - Any other Postgres URL → node-postgres over TCP: a container beside the app,
  *                             Supabase, RDS, or a plain server.
  *

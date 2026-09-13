@@ -41,8 +41,6 @@ yarn-error.log*
 # …but keep the committed template for cloners/deployers.
 !.env.example
 
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
@@ -66,3 +64,6 @@ gate*.log
 playwright-report/
 test-results/
 .e2e-pgdata/
+
+# Local file storage (uploads in development)
+.filestore/

@@ -114,5 +114,5 @@ export async function verifyHunter(): Promise<ValidationResult> {
 
 export async function isAiConfigured(): Promise<boolean> {
   const c = await getCredentials();
-  return Boolean(c.anthropicApiKey || c.aiGatewayApiKey || process.env.VERCEL);
+  return Boolean(c.anthropicApiKey || c.aiGatewayApiKey);
 }

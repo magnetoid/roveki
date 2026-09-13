@@ -6,7 +6,7 @@ import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { driveConfigured, DriveError } from "@/lib/backup/drive";
 import { BackupError } from "@/lib/backup/core";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 import { runBlobBackup, restoreBlobBackup, getBlobBackupRuns } from "@/lib/backup/blob";
 import { audit } from "@/lib/audit";
 
@@ -19,7 +19,7 @@ export async function GET() {
   try {
     await requireRole(...ROLE_SETS.adminOnly);
     const [driveOn, runs] = await Promise.all([driveConfigured(), getBlobBackupRuns()]);
-    return NextResponse.json({ configured: driveOn, blobConfigured: blobConfigured(), runs });
+    return NextResponse.json({ configured: driveOn, fileStorageConfigured: fileStorageConfigured(), runs });
   } catch (err) {
     return handleApiError(err, { tag: "[backups/blob] list failed:" });
   }

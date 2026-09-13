@@ -102,7 +102,7 @@ export function DomainForm({
               Add a <strong>CNAME</strong> record pointing it at{" "}
               <code className="rounded bg-muted px-1 text-xs">{fallbackHost}</code>.
             </li>
-            <li>Add that subdomain to this app in your hosting (Vercel → Project → Domains) and wait for it to verify.</li>
+            <li>Add that subdomain to this app in your hosting (the proxy in front of the app) and wait for it to verify.</li>
             <li>
               Enter <code className="rounded bg-muted px-1 text-xs">https://crm.yourdomain.com</code> above and Save.
             </li>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { putFile } from "@/lib/storage/files";
 import { getDb } from "@/db";
 import { feedback, users } from "@/db/schema";
 import { requireUser, requireRole } from "@/lib/session";
@@ -11,32 +11,27 @@ import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { notifySafe } from "@/lib/messaging/notify";
 import { listUsers } from "@/lib/auth/users";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 import { audit } from "@/lib/audit";
 import type { FeedbackContext } from "@/lib/feedback/types";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Move a base64 screenshot data-URL into Vercel Blob and return its URL, so the
- * (up to ~2 MB) image doesn't bloat the Postgres row. Public access = an
- * unguessable random URL, fine for a low-volume internal tool. Returns the
- * original data-URL unchanged if Blob isn't configured or the upload fails
- * (graceful-off — the report is never lost).
+ * Move a base64 screenshot data-URL onto disk and return its storage key, so
+ * the (up to ~2 MB) image doesn't bloat the Postgres row. Returns the original
+ * data-URL unchanged when storage is off or the write fails (graceful-off — the
+ * report is never lost, it just travels heavier).
  */
 async function storeScreenshot(dataUrl: string): Promise<string> {
-  if (!blobConfigured()) return dataUrl;
+  if (!fileStorageConfigured()) return dataUrl;
   const m = dataUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
   if (!m) return dataUrl;
   const [, contentType, b64] = m;
   const ext = contentType.split("/")[1]?.split("+")[0] || "jpg";
   try {
-    const { url } = await put(`feedback/${randomUUID()}.${ext}`, Buffer.from(b64, "base64"), {
-      access: "public",
-      contentType,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
-    return url;
+    const { key } = await putFile(`feedback/${randomUUID()}.${ext}`, Buffer.from(b64, "base64"));
+    return key;
   } catch (err) {
     console.error("[feedback] screenshot blob upload failed, keeping inline:", err);
     return dataUrl;

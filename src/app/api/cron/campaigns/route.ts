@@ -12,7 +12,7 @@ import { withHeartbeat } from "@/lib/observability/heartbeat";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/** 5-minute Vercel Cron (see vercel.json). Drains due campaign sends AND
+/** The 5-minute tick, by hand (the scheduler runs the same work). Drains due campaign sends AND
  * advances automation enrollments — with EVENT-trigger enrollment only, so a
  * tag_added / reorder_due / lifecycle enrolment (e.g. a landing-page lead)
  * starts within one tick instead of waiting for the daily 2am full run. The
@@ -20,7 +20,7 @@ export const maxDuration = 300;
  * Auth mirrors /api/cron. */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  if (!secret && (process.env.NODE_ENV === "production" || process.env.VERCEL)) {
+  if (!secret && process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
   }
   if (secret && !secretsMatch(req.headers.get("authorization"), `Bearer ${secret}`)) {

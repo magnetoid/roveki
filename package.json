@@ -1,13 +1,12 @@
 {
   "name": "roveki",
-  "version": "0.5.296",
+  "version": "0.5.297",
   "packageManager": "pnpm@10.30.3",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then tsx scripts/validate-env.ts && tsx src/db/migrate.ts; fi && next build",
     "validate-env": "tsx --env-file-if-exists=.env.local scripts/validate-env.ts",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
@@ -48,8 +47,6 @@
     "@lexical/utils": "^0.46.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@neondatabase/serverless": "^1.1.0",
-    "@vercel/blob": "^2.8.0",
-    "@vercel/functions": "^3.9.7",
     "@xyflow/react": "^12.11.1",
     "ai": "^6.0.209",
     "class-variance-authority": "^0.7.1",

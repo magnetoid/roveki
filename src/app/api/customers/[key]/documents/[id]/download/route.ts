@@ -1,24 +1,24 @@
 import { NextResponse } from "next/server";
-import { get } from "@vercel/blob";
+import { getFile, etagFor } from "@/lib/storage/files";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { documents } from "@/db/schema";
 import { requireUser } from "@/lib/session";
 import { handleApiError } from "@/lib/net/api-error";
 import { audit } from "@/lib/audit";
-import { blobConfigured } from "@/lib/compliance/documents";
+import { fileStorageConfigured } from "@/lib/compliance/documents";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Customer documents live in a PRIVATE Blob store, so the raw blob URL is not
-// publicly reachable. This route streams the file back to an authenticated user
-// (every request is already gated by the session proxy) and audits the access.
+// Customer documents are not reachable from anywhere public — the asset proxy
+// serves the landing/ prefix only. This route hands the file to an authenticated
+// user (every request is already gated by the session proxy) and audits the read.
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string; id: string }> }) {
   try {
     const user = await requireUser();
-    if (!blobConfigured()) {
-      return NextResponse.json({ error: "Document storage isn't configured." }, { status: 503 });
+    if (!fileStorageConfigured()) {
+      return NextResponse.json({ error: "Document storage isn't set up." }, { status: 503 });
     }
     const { key, id } = await params;
     const customerKey = decodeURIComponent(key);
@@ -33,8 +33,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
-    const res = await get(doc.url, { access: "private", token: process.env.BLOB_READ_WRITE_TOKEN });
-    if (!res || res.statusCode !== 200) return NextResponse.json({ error: "not found" }, { status: 404 });
+    const bytes = await getFile(doc.pathname ?? doc.url);
+    if (!bytes) return NextResponse.json({ error: "not found" }, { status: 404 });
 
     await audit({
       userId: user.id,
@@ -45,10 +45,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
     });
 
     const safeName = (doc.filename ?? "download").replace(/["\r\n]/g, "");
-    return new Response(res.stream, {
+    return new Response(new Uint8Array(bytes), {
       headers: {
-        "content-type": doc.contentType ?? res.blob.contentType ?? "application/octet-stream",
+        "content-type": doc.contentType ?? "application/octet-stream",
         "content-disposition": `inline; filename="${safeName}"`,
+        "content-length": String(bytes.length),
+        etag: etagFor(bytes),
         "cache-control": "private, no-store",
       },
     });

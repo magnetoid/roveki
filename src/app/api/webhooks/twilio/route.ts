@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const sig = req.headers.get("x-twilio-signature");
   const keyOk = secretsMatch(key, c.inboundWebhookSecret);
   // Validate the signature against the URL Twilio actually signed (built from
-  // publicAppUrl()), NOT req.url — on Vercel req.url's host is the internal
+  // publicAppUrl()), NOT req.url — behind a proxy req.url's host can be the internal
   // deployment URL, which would make the signature never match and silently
   // disable this second factor. Mirrors the voice webhooks (webhook-auth.ts).
   const sigOk = !!sig && !!c.twilioAuthToken && validateTwilioSignature(signedUrl(req), params, sig, c.twilioAuthToken);

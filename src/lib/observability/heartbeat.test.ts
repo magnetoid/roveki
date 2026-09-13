@@ -1,9 +1,10 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
 import { installTestDb, resetTestDb, teardownTestDb } from "@/lib/test/db";
 import { JOBS, OVERDUE_FACTOR, classify, jobSpec, type JobSpec } from "./heartbeat";
+import { buildJobs } from "@/lib/runtime/scheduler";
+import { join } from "node:path";
 
 /**
  * "Should this have run by now?" — the question nothing asked for the seven days
@@ -23,35 +24,37 @@ const HOUR = 3600;
 /* The registry cannot silently miss a job                             */
 /* ------------------------------------------------------------------ */
 
-test("every cron in vercel.json is registered, and every registered job is a real cron", () => {
-  // The OLD dashboard covered two of five crons and rendered a permanent "—" for
-  // the rest, because coverage was a hand-maintained list nobody revisited.
-  // Adding a cron and forgetting to register it now fails the build instead of
-  // quietly creating a job nothing watches.
-  const vercel = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8")) as {
-    crons?: { path: string; schedule: string }[];
-  };
-  const crons = vercel.crons ?? [];
+test("every scheduled job is registered, and every registered job is really scheduled", () => {
+  // The OLD dashboard covered two of five crons and rendered a permanent "—"
+  // for the rest, because coverage was a hand-maintained list nobody revisited.
+  // Adding a job and forgetting to register it now fails the build instead of
+  // quietly creating work that nothing watches.
+  //
+  // The source of truth used to be vercel.json. It is now the in-process
+  // scheduler, which is what actually runs these jobs — a stronger check, since
+  // it compares the health screen against the code rather than against a
+  // platform config file that could itself be stale.
+  const scheduled = buildJobs().filter((j) => j.key.startsWith("/api/cron"));
 
-  // A scan that finds nothing passes while checking nothing. Five crons exist.
-  assert.ok(crons.length >= 5, `expected to read the cron list, found ${crons.length}`);
+  // A scan that finds nothing passes while checking nothing. Five jobs exist.
+  assert.ok(scheduled.length >= 5, `expected to read the job list, found ${scheduled.length}`);
 
-  const declared = new Set(crons.map((c) => c.path));
+  const running = new Set(scheduled.map((j) => j.key));
   const registered = new Set(JOBS.map((j) => j.path));
   assert.deepEqual(
-    crons.filter((c) => !registered.has(c.path)).map((c) => c.path),
+    scheduled.filter((j) => !registered.has(j.key)).map((j) => j.key),
     [],
-    "scheduled in vercel.json but not in JOBS — it would run unmonitored",
+    "scheduled but not in JOBS — it would run unmonitored",
   );
   assert.deepEqual(
-    JOBS.filter((j) => !declared.has(j.path)).map((j) => j.path),
+    JOBS.filter((j) => !running.has(j.path)).map((j) => j.path),
     [],
     "in JOBS but not scheduled — the health screen would report on a job that never runs",
   );
 
-  // The schedule shown to an admin must be the schedule Vercel actually uses.
-  for (const c of crons) {
-    assert.equal(jobSpec(c.path)?.schedule, c.schedule, `${c.path}: schedule drifted from vercel.json`);
+  // The schedule shown to an admin must be the schedule that actually fires.
+  for (const j of scheduled) {
+    assert.equal(jobSpec(j.key)?.schedule, j.cron, `${j.key}: schedule drifted from the scheduler`);
   }
 });
 
@@ -63,6 +66,16 @@ test("each job's stated interval matches its cron expression", () => {
     const m = /^\*\/(\d+) \* \* \* \*$/.exec(schedule);
     if (m) return Number(m[1]) * 60;
     if (/^\d+ \*\/(\d+) \* \* \*$/.test(schedule)) return Number(/^\d+ \*\/(\d+)/.exec(schedule)![1]) * HOUR;
+    // An explicit hour list — "30 3,9,15,21 * * *" — is the other way to say
+    // "every N hours", used where a job is offset to avoid colliding with
+    // another. Evenly spaced by construction; the gap is the interval.
+    const list = /^\d+ (\d+(?:,\d+)+) \* \* \*$/.exec(schedule);
+    if (list) {
+      const hours = list[1].split(",").map(Number);
+      const gaps = hours.slice(1).map((h, i) => h - hours[i]);
+      const wrap = 24 - hours[hours.length - 1] + hours[0];
+      return new Set([...gaps, wrap]).size === 1 ? gaps[0] * HOUR : null;
+    }
     if (/^\d+ \d+ \* \* \*$/.test(schedule)) return 24 * HOUR;
     return null;
   };

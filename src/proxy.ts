@@ -2,13 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/auth";
 import { isPublicPath } from "@/lib/auth/public-paths";
-import { getEdgeMfaPolicy } from "@/lib/runtime/edge-config";
 
-/** Paths a not-yet-enrolled user must still reach so they CAN enrol / sign out.
- * (/api/auth/* and /login are already handled by the always-reachable list above.) */
-function isMfaEnrollPath(pathname: string): boolean {
-  return pathname === "/mfa-setup" || pathname.startsWith("/api/account/mfa/");
-}
 
 /**
  * Pass the request through with a correlation id stamped on it. Every request
@@ -58,24 +52,18 @@ export async function proxy(req: NextRequest) {
 
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   if (session) {
-    // "Required"-2FA edge enforcement. Only a token that explicitly says the user
-    // hasn't enrolled (mfaEnrolled === false) can be blocked — legacy 3/4-part
-    // tokens are `undefined` and skip this entirely, so a deploy never redirects
-    // anyone already signed in. Enrolled users (=== true) also pay nothing: only
-    // the narrow not-enrolled case does an Edge Config read. This never widens
-    // access; server-side requireUser() stays the authoritative gate.
-    if (session.mfaEnrolled === false && !isMfaEnrollPath(pathname)) {
-      const policy = await getEdgeMfaPolicy();
-      if (policy === "required") {
-        if (pathname.startsWith("/api/")) {
-          return NextResponse.json({ error: "Two-factor setup required." }, { status: 403 });
-        }
-        const url = req.nextUrl.clone();
-        url.pathname = "/mfa-setup";
-        url.search = "";
-        return NextResponse.redirect(url);
-      }
-    }
+    // There used to be a "required"-2FA pre-check here, reading the policy from
+    // Vercel Edge Config so an unenrolled user was redirected before any page's
+    // server component ran. It is gone with the rest of the Vercel coupling: the
+    // proxy runs in the edge runtime and cannot read Postgres, and off Vercel the
+    // read always returned undefined, so the check had been inert since the move.
+    //
+    // Nothing is weaker for it. That pre-check was explicitly a defence-in-depth
+    // optimisation; enforcement is, and always was, server-side — requireUser()
+    // refuses an unenrolled user under a "required" policy, and AppShell renders
+    // the blocking enrollment gate. An unenrolled user reaches /mfa-setup and
+    // /api/account/mfa/* the same way they reach anything else: they have a
+    // session, and a session passes through here.
     return passThrough(req);
   }
 

@@ -16,7 +16,7 @@ import { secretsMatch } from "@/lib/auth/auth";
 /**
  * Reconstruct the exact URL Twilio signed. Twilio computes the signature over the
  * webhook URL as we configured it — always built from `publicAppUrl()` — so we
- * validate against that origin, NOT `req.url`, whose host on Vercel can be the
+ * validate against that origin, NOT `req.url`, whose host behind a proxy can be the
  * internal deployment URL rather than the public one we handed to Twilio.
  */
 export function signedUrl(req: Request): string {

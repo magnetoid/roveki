@@ -6,7 +6,7 @@
  * booting a server that throws on every request (the AUTH_SECRET-missing outage
  * class — see the auth/crypto `secret()` guards, which fail closed by design).
  *
- * Wired into `vercel-build` on production, and worth running as a Coolify
+ * Worth running as a Coolify
  * pre-deploy command. Run locally with `pnpm validate-env`.
  * Dependency-free on purpose — importing app modules could itself throw on a
  * missing setting and mask the real diagnosis.
@@ -26,10 +26,11 @@ const RECOMMENDED: { name: string; why: string; skipIf?: () => boolean }[] = [
   { name: "CRON_SECRET", why: "authenticates the scheduled /api/cron pipeline; without it the cron auth check can't run." },
   {
     name: "APP_URL",
-    why: "the public origin every absolute URL is built from (email links, Twilio callbacks, WordPress plugin embeds). On a container nothing supplies it, so unset means those URLs are built from an empty string.",
-    // publicAppUrl() falls back to VERCEL_PROJECT_PRODUCTION_URL, so on Vercel
-    // this is already answered. Nothing injects an equivalent in a container.
-    skipIf: () => Boolean(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+    why: "the public origin every absolute URL is built from (email links, Twilio callbacks, WordPress plugin embeds). Nothing supplies it, so unset means those URLs are built from an empty string.",
+  },
+  {
+    name: "FILE_STORAGE_DIR",
+    why: "where uploaded files live (contact documents, brand assets, landing images). Unset leaves file features off — which is safe, but deliberate: writing into the container would lose every file on the next deploy.",
   },
 ];
 
@@ -48,7 +49,7 @@ for (const r of missingRecommended) {
 if (missingRequired.length > 0) {
   console.error("\n✗ Missing required environment variables:");
   for (const r of missingRequired) console.error(`   • ${r.name} — ${r.why}`);
-  console.error("\nSet them where this deploys from — the Coolify environment, the\nVercel project, or .env.local for a local run — then redeploy.\n");
+  console.error("\nSet them where this deploys from — the Coolify environment, or\n.env.local for a local run — then redeploy.\n");
   process.exit(1);
 }
 

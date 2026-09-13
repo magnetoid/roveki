@@ -18,7 +18,7 @@ import { join, dirname, relative, resolve, extname } from "node:path";
  * reachability walk rather than a grep. In a Next.js app most entrypoints are
  * imported by nothing at all — the framework loads page.tsx / route.ts / layout
  * by convention. Anything that treated those as dead would condemn the app.
- * Likewise `src/db/migrate.ts` is invoked by vercel-build as a SCRIPT PATH
+ * Likewise `src/db/migrate.ts` is invoked by `pnpm db:migrate` (and the container entrypoint) as a SCRIPT PATH
  * (`tsx src/db/migrate.ts`), so it is unimported and absolutely load-bearing:
  * the sweep flagged it, and deleting it would have broken every deploy. It is on
  * the allowlist below with that reason attached, which is the point — an
@@ -44,7 +44,7 @@ const RUNTIME_ENTRY = new Set(["proxy", "middleware", "instrumentation", "instru
  */
 const ALLOWED: Record<string, string> = {
   "src/db/migrate.ts":
-    "run as a script path by `vercel-build` and `pnpm db:migrate` (tsx src/db/migrate.ts), never imported",
+    "run as a script path by `pnpm db:migrate` and the container entrypoint (tsx src/db/migrate.ts), never imported",
 };
 
 function walk(dir: string, out: string[] = []): string[] {

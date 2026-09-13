@@ -38,7 +38,7 @@ function cryptoSecret(): string {
   if (s) return s;
   // Mirror lib/auth: the dev fallback is publicly known, so never accept it in
   // production — encrypting mailbox passwords under a known key is no protection.
-  if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+  if (process.env.NODE_ENV === "production") {
     throw new Error("AUTH_SECRET is not set — refusing to encrypt/decrypt secrets in production.");
   }
   return "roveki-dev-secret-change-me";
@@ -98,7 +98,7 @@ function hasMagic(buf: Buffer, magic: Buffer): boolean {
 export function backupEncryptionAvailable(): boolean {
   if (process.env.AUTH_SECRET) return true;
   // The dev fallback key is fine locally but is public — never "available" in prod.
-  return process.env.NODE_ENV !== "production" && !process.env.VERCEL;
+  return process.env.NODE_ENV !== "production";
 }
 
 /** True if `buf` was produced by `encryptBytes` (vs a plaintext gzip archive).

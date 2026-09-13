@@ -3,11 +3,11 @@
  * standard .tar.gz in memory, and uploads it straight to Google Drive (reusing
  * the same Drive uploader as the database backups). No GitHub, no extra token.
  *
- * Bundling the whole tree into a Vercel function dragged its transitive
+ * Bundling the whole tree into a serverless function dragged its transitive
  * node_modules in and blew the 250 MB function-size limit, so code backup runs
  * only where the source is on disk (local / self-hosted) — isCodeBackupAvailable()
  * gates it, graceful-off on serverless. The collector NEVER includes `.env*`
- * (secrets live only in env, per charter), node_modules, .git, .next, .vercel,
+ * (secrets live only in env, per charter), node_modules, .git, .next,
  * .pgdata or backups.
  *
  * Run history is a small capped list in the `settings` table (key
@@ -36,7 +36,6 @@ const IGNORE_DIRS = new Set([
   "node_modules",
   ".next",
   ".git",
-  ".vercel",
   ".pgdata",
   "backups",
   "coverage",
@@ -129,7 +128,7 @@ export function collectSourceFiles(root: string): {
   return { files, totalBytes, skipped: skippedPaths.length, skippedPaths };
 }
 
-/** True when the app's source tree is on disk (local / self-hosted). On Vercel
+/** True when the app's source tree is on disk (local / self-hosted). In a serverless bundle
  * serverless only compiled output ships — we deliberately DON'T bundle the whole
  * tree into the function (it dragged transitive node_modules in and blew past the
  * 250 MB function-size limit), so code backup is graceful-off there. */

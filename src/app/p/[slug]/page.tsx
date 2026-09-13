@@ -6,7 +6,6 @@ import { getPublishedBySlug, incrementView } from "@/lib/landing/store";
 import { storeEvent } from "@/lib/crm/tracking";
 import { getTurnstileConfig, publicBaseUrl } from "@/lib/settings";
 import { LANDING_RUNTIME } from "@/lib/landing/runtime";
-import { rewriteBlobAssetUrls } from "@/lib/landing/asset-proxy";
 
 export const dynamic = "force-dynamic";
 
@@ -70,8 +69,8 @@ export default async function PublicLandingPage(props: {
       {/* Serve-time white-label rewrite: pages published before the asset proxy
           carry absolute Blob-CDN image URLs — swap them for the relative
           proxied path so existing pages heal with zero migration (#19). */}
-      {page.css ? <style dangerouslySetInnerHTML={{ __html: rewriteBlobAssetUrls(page.css) }} /> : null}
-      <div dangerouslySetInnerHTML={{ __html: rewriteBlobAssetUrls(page.html) }} />
+      {page.css ? <style dangerouslySetInnerHTML={{ __html: page.css }} /> : null}
+      <div dangerouslySetInnerHTML={{ __html: page.html }} />
       <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
       {formEnabled && turnstile.configured && turnstile.siteKey ? (
         <>

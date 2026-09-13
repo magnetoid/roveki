@@ -1,5 +1,5 @@
 /**
- * Task / reorder digest notifications (§9), driven by Vercel Cron — no Inngest.
+ * Task / reorder digest notifications (§9), driven by the nightly scheduler job.
  * Each run computes per-owner due-today + overdue tasks (and a due-to-reorder
  * count) and emails the owner. Delivery rides the standard messaging layer
  * (SMTP mailbox preferred, Resend fallback, simulation-aware); with neither

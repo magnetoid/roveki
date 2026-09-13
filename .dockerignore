@@ -27,7 +27,6 @@ backups
 .git
 .github
 .githooks
-.vercel
 .claude
 .torsor
 

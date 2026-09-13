@@ -29,12 +29,13 @@ export async function POST(req: NextRequest) {
   // pass for contacts, then recompute + segments). Run it in the background and
   // report progress via the sync banner; the fast incremental run stays inline.
   if (type === "full") {
-    // See /api/sync: a full re-import cannot finish inside a serverless function.
-    if (process.env.VERCEL) {
+    // See /api/sync for the same guard: only a host with a request time limit
+    // needs it, and this one has none.
+    if (process.env.SYNC_FULL_DISABLED === "1") {
       return NextResponse.json(
         {
           error:
-            "Full re-imports exceed the serverless time limit. Run `pnpm backfill` from a machine — incremental sync keeps working here.",
+            "Full re-imports are disabled on this deployment. Run `pnpm backfill` from a machine — incremental sync keeps working here.",
         },
         { status: 400 },
       );
@@ -47,12 +48,8 @@ export async function POST(req: NextRequest) {
         console.error("[pipeline] full re-import failed:", err);
       }
     })();
-    if (process.env.VERCEL) {
-      const { waitUntil } = await import("@vercel/functions");
-      waitUntil(work);
-    } else {
-      void work;
-    }
+    // Fire-and-forget: the work continues on the long-lived server process.
+    void work;
     return NextResponse.json({ started: true });
   }
 

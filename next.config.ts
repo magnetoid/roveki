@@ -12,9 +12,9 @@ const nextConfig: NextConfig = {
   // NOTE: the "Back up code" feature used to force the whole source tree into the
   // /api/backups/code function via `outputFileTracingIncludes`. That dragged the
   // transitive node_modules of every included source file into one serverless
-  // function, blowing past Vercel's function-size limit (the deploy failed with a
-  // multi-GB function). It's removed. Code backup now runs only where the source
-  // is on disk (local / self-hosted) and is graceful-off on Vercel — see
+  // function, blowing past the host's function-size limit (the deploy failed with
+  // a multi-GB function). It's removed. Code backup runs where the source is on
+  // disk (local / self-hosted) and is graceful-off in a serverless bundle — see
   // isCodeBackupAvailable() in src/lib/backup/code.ts.
   experimental: {
     // Tree-shake barrel imports (date-fns helpers + the FontAwesome icon set

@@ -1,13 +1,13 @@
 /**
  * One-time full history backfill into HOSTED Postgres (Neon), run from your
  * machine where there's no serverless time limit. A 100k-order pull can take
- * 30+ minutes — far beyond any Vercel function's budget — so it lives here.
+ * 30+ minutes — so it runs from a machine rather than inside a request.
  *
  * Prerequisites in .env.local:
  *   DATABASE_URL   = your Neon connection string (postgresql://…)
  *   WOO_STORE_URL / WOO_CONSUMER_KEY / WOO_CONSUMER_SECRET  (read-only Woo keys)
  *
- * After this completes, Vercel Cron (/api/cron) keeps the cloud DB fresh with
+ * After this completes, the in-process scheduler keeps the database fresh with
  * fast incremental syncs. Does NOT push to Omnisend — do that from the UI/cron.
  *
  * Run with: pnpm backfill
@@ -46,7 +46,7 @@ async function main() {
   const seg = await materializeAll();
   console.log(`  segments: ${seg.segments}, members: ${seg.members}`);
 
-  console.log("✓ backfill complete — deploy to Vercel and let Cron keep it fresh.");
+  console.log("✓ backfill complete — the scheduler keeps it fresh from here.");
   await closeDb();
 }
 

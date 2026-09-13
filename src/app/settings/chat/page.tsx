@@ -17,7 +17,7 @@ export default async function ChatSettingsPage() {
   }
 
   const [config, enabled] = await Promise.all([getChatConfig(), isPluginEnabled("livechat")]);
-  const appUrl = (await publicBaseUrl()) || "https://your-app.vercel.app";
+  const appUrl = (await publicBaseUrl()) || "https://your-crm.example.com";
 
   return (
     <div className="max-w-3xl">

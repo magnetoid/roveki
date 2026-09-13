@@ -4,6 +4,18 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.297",
+    date: "2026-09-13",
+    title: "Five scheduled jobs had stopped running — they are back",
+    changes: [
+      "**Campaign sends, inbound email, nightly digests, follow-up task generation and backups had not run since the app moved servers.** Their schedule lived in the old host's config file, and the new host was never told about it. No error, no alert — the work simply stopped. Everything now runs inside the app itself, on the same cadences, and the App health page goes red if any of them stops again.",
+      "**Document storage works again.** Contact documents, brand assets, landing-page images and feedback screenshots were unavailable because they were stored on the old host's service. They now live on the server, on a volume that survives deploys, and are backed up to Google Drive weekly as before.",
+      "**Every page load stops making two failed requests.** Two analytics scripts from the old host were being fetched from an address that no longer exists.",
+      "Bot protection on the login form is now on in production only. It was also active in local development, where the site key is not valid for localhost, which could lock a developer out of their own login.",
+      "None of this changes what the app does. It is the last of the old host removed, and the settings that were quietly doing nothing now either work or are gone.",
+    ],
+  },
+  {
     version: "0.5.296",
     date: "2026-09-13",
     title: "A browser now opens the app before every release — and found three things",

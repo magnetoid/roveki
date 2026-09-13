@@ -123,6 +123,10 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /MAX_HOPS/,
     why: "hop budget — steps.length * 4; a malformed compile throws rather than spinning",
   },
+  "observability/server-info.ts:walkStore": {
+    by: /WALK_MAX_FILES|WALK_MAX_DIRS/,
+    why: "hard caps on BOTH files (5,000) and directories (2,000), because a file-only cap would not bound a tree that is all directories. Hitting either stops the walk and sets `capped`, so the admin page reports '5,000+' instead of holding the render open",
+  },
   "cache.ts:bustCache": {
     by: /BUST_MAX_PAGES/,
     why: "page-capped SCAN; stopping early only means entries live out their TTL",
@@ -162,13 +166,13 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
    * Their real bounds are now machine-re-checked where they actually are.
    */
   "woo/sync.ts:syncOrders": {
-    // The incremental branch DOES run on the cron, but it is delta-filtered and
-    // checkpoints every page (audit W5), so a platform kill resumes instead of
+    // The incremental branch DOES run on the schedule, but it is delta-filtered
+    // and checkpoints every page (audit W5), so a kill resumes instead of
     // restarting. The full month-windowed branch is the one that could run for
-    // hours — and it cannot be reached on the platform at all.
+    // hours, and it is the one behind the switch.
     inFile: "app/api/sync/route.ts",
-    by: /type === "full" && process\.env\.VERCEL/,
-    why: "full re-imports are REFUSED on Vercel (api/sync/route.ts) and pushed off-platform to `pnpm backfill`; the incremental branch is modified_after-filtered and checkpointed per page via onProgress, so a kill resumes. The refusal now also requires WooCommerce to BE configured — when it is not, this loop is never reached at all, so the bound is narrowed in the only direction that cannot reintroduce the risk",
+    by: /type === "full" && process\.env\.SYNC_FULL_DISABLED === "1"/,
+    why: "a full re-import can be REFUSED by setting SYNC_FULL_DISABLED=1, which is how any host with a request time limit turns it off and pushes the work to `pnpm backfill`. On this host there is no such limit, so the long run is allowed to finish — the server process outlives the request. The incremental branch is modified_after-filtered and checkpointed per page via onProgress, so a kill resumes either way. The refusal also requires WooCommerce to BE configured — when it is not, this loop is never reached at all",
   },
   "woo/sync.ts:syncContacts": {
     // The bound MOVED when the pipeline stopped naming WooCommerce and started

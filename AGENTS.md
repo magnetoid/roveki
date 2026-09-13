@@ -22,8 +22,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `isOmnisendWriteEnabled()`, which is **OFF by default** — until an admin enables it the app never
   writes to Omnisend. Even when enabled, a push must never alter subscription/consent: tag/segment
   writes send no `channels` field (ADR 0008/0021, machine-enforced).
-- **Secrets live only in `.env.local` (gitignored) and Neon/Vercel env** — never committed. `.env*`,
-  `.pgdata`, `.vercel`, `node_modules`, `.next` are gitignored (with a `!.env.example` exception).
+- **Secrets live only in `.env.local` (gitignored) and the deploy environment** — never committed.
+  `.env*`, `.pgdata`, `.filestore`, `node_modules`, `.next` are gitignored (with a `!.env.example` exception).
 - **Login is always required** (no anonymous routes except `/login`, `/api/auth/*`, `/api/cron`). RBAC
   with roles admin / manager / sales / support; mutations are audited.
 - **External-dependency features are gated and graceful-off** — absent an API key the feature hides

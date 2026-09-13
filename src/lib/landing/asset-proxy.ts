@@ -1,18 +1,17 @@
 /**
- * White-label asset proxy for landing-page images (#19 follow-up — the last
- * gap in the white-label coverage map). Uploaded images used to embed raw
- * Vercel Blob CDN URLs (`https://<store>.public.blob.vercel-storage.com/…`)
- * into published page HTML, leaking the vendor domain on brand pages.
+ * White-label asset paths for landing-page images (#19 follow-up — the last gap
+ * in the white-label coverage map). An upload returns a RELATIVE path
+ * (`/api/public/asset/landing/…`), served from whatever domain hosts the page,
+ * so the brand domain — and any future domain change — is automatic.
  *
- * Fix, in two halves:
- *  - new uploads return a RELATIVE proxied path (`/api/public/asset/landing/…`)
- *    — served from whatever domain hosts the page, so the brand domain (and any
- *    future domain change) is automatic;
- *  - already-published pages are rewritten at serve time with
- *    `rewriteBlobAssetUrls`, so existing content heals with zero migration.
+ * Only the `landing/` prefix is ever served. Customer documents and backup
+ * archives live in the same store and must never become publicly reachable,
+ * which is what `isProxyableAssetPath` is for.
  *
- * Only the `landing/` prefix is ever proxied — customer documents and backups
- * live in the same store and must never become publicly reachable.
+ * There used to be a `rewriteBlobAssetUrls` here that swapped absolute Vercel
+ * Blob CDN URLs out of already-published HTML at serve time. It is gone with the
+ * rest of the Vercel coupling: no page can contain such a URL, because the Blob
+ * token was never set on this host, so nothing was ever uploaded to that store.
  */
 
 export const ASSET_PROXY_BASE = "/api/public/asset/";
@@ -27,12 +26,3 @@ export function proxiedAssetUrl(pathname: string): string {
   return ASSET_PROXY_BASE + pathname;
 }
 
-/** Serve-time rewrite for published HTML/CSS: swap absolute Blob-CDN landing
- * URLs for the relative proxied path. Non-landing blob paths (documents…) and
- * unrelated hosts are left untouched. */
-export function rewriteBlobAssetUrls(content: string): string {
-  return content.replace(
-    /https:\/\/[a-z0-9-]+(?:\.public)?\.blob\.vercel-storage\.com\/(landing\/[A-Za-z0-9._-]+)/g,
-    (_m, path: string) => proxiedAssetUrl(path),
-  );
-}

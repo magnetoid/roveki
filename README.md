@@ -71,7 +71,7 @@ search box.
 | **Data** | 84 tables · 110 migrations · ~110k orders mirrored |
 | **Tests** | 249 files · **1,659 passing** |
 | **Decisions** | 26 ADRs · 24 rules across 10 of them machine-checked |
-| **Deploy** | Docker Compose on Coolify · any Postgres · Vercel still supported |
+| **Deploy** | Docker Compose on Coolify · any Postgres · any host that runs the compose file |
 
 ---
 
@@ -89,7 +89,7 @@ guard (`torsor guard`); the rest are held by tests.
 | **Consent is re-checked at send time**, never at enrolment. | A "Do not contact" tag blocks every channel; an Omnisend unsubscribe blocks email. PECR fines rose to £17.5m / 4% of turnover in Feb 2026. | `canContact()` at every send |
 | **Login on every route.** | Anonymous access only for `/login`, `/api/auth/*`, `/api/cron` and signed webhooks. | `proxy.ts` gate · route-auth snapshot test |
 | **Every mutation is audited.** | Append-only `audit_log`: who, what, when. | — |
-| **Secrets never enter git.** | `.env*`, `.pgdata`, `.vercel` gitignored; credentials live in the database or the deployment environment. | — |
+| **Secrets never enter git.** | `.env*`, `.pgdata`, `.filestore` gitignored; credentials live in the database or the deployment environment. | — |
 | **Every push bumps the version and the changelog.** | A release you can't identify is a release you can't roll back. | ADR 0018 · `.githooks/pre-push` |
 
 **Default posture: data flows IN. Sync, ingest, recompute and analytics pull
@@ -161,7 +161,7 @@ Everything about an account on one screen:
   price.
 - **Opportunities** — reorder overdue, at-risk VIP, high recent spend,
   browsed-not-bought, second-order candidate — plus an AI next-action.
-- **Complaints**, **documents** (Vercel Blob), **samples** (with a converted
+- **Complaints**, **documents** (on the storage volume), **samples** (with a converted
   flag), **training** (course + product eligibility for prescriber-gated lines).
 - **Unified timeline** — orders, notes, tasks, messages, calls, deals, web
   events, push sends and complaints in one filterable feed.
@@ -391,7 +391,7 @@ other.
 - **`/admin/errors`** — captured exceptions with fingerprint dedup, release
   tracking and client breadcrumbs, PII-scrubbed.
 - **Request IDs and structured logging** through every route.
-- **Backups** — scheduled archives to Google Drive / Vercel Blob with a
+- **Backups** — scheduled archives to Google Drive with a
   drift-proof engine, plus preview/chain/confirm restore.
 - **Rollback** is Neon Point-in-Time Restore where the database is Neon, and a
   scheduled volume snapshot where Postgres runs beside the app — a container
@@ -417,7 +417,7 @@ other.
 | **Hunter.io / Companies House** | Read | Optional enrichment. |
 | **Google Calendar / Tasks** | Both | Two-way sync on user OAuth. |
 | **Telegram** | Both | Broadcasts + inbound replies. |
-| **Vercel Blob** | Both | Customer documents. |
+| **File storage** | Both | Customer documents, brand assets, landing images — on a mounted volume. |
 | **MCP server** | In | `/api/mcp` (bearer-gated) exposes CRM tools to external AI clients, read-only by default. |
 
 **Always-on safety rails:** consent at send time · WooCommerce read-only ·
@@ -446,7 +446,7 @@ dependencies **graceful-off** (absent a key, a feature hides rather than breaks)
 - **Payments & voice:** hand-rolled `fetch` clients, HMAC verification in
   `node:crypto` — no vendor SDKs
 - **Scheduling:** in-process locally · a **scheduled task calling `/api/cron`**
-  in production (a Coolify scheduled task, or Vercel Cron on Vercel)
+  in production (the in-process scheduler; see DEPLOY.md)
 - **Auth:** library-free DB-backed sessions (signed cookie), RBAC by role, MFA
 - **Time:** one clock — Europe/London, with UTC-pinned test infrastructure
 
@@ -578,18 +578,19 @@ on a missing required variable.
 
 ## ☁️ Deployment & Rollback
 
-Primary target is **Docker Compose on Coolify**. Vercel still works and is still
-supported; nothing was removed to make the move. Full instructions, including
-scheduling and backups, live in [`DEPLOY.md`](DEPLOY.md).
+Target is **Docker Compose on Coolify**, or any host that can run the compose
+file. Full instructions, including scheduling and backups, live in
+[`DEPLOY.md`](DEPLOY.md).
 
-| | Local dev | Coolify (primary) | Vercel |
-|---|---|---|---|
-| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** beside the app, or managed | **Neon** over HTTP |
-| Redis | none (memory fallback) | a `redis` service on the compose network | Upstash / Vercel KV over REST |
-| Driver | PGlite | node-postgres over TCP | Neon serverless |
-| Selected by | `DATABASE_URL` unset | a non-Neon `DATABASE_URL` | a `.neon.tech` host |
-| Scheduler | in-process | Coolify scheduled task → `/api/cron` | Vercel Cron → `/api/cron` |
-| Migrations | `pnpm db:migrate` | entrypoint, before the port opens | automatic in `vercel-build` |
+| | Local dev | Deployed |
+|---|---|---|
+| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** beside the app, or managed |
+| Files | `./.filestore` | the `app-files` volume (`FILE_STORAGE_DIR`) |
+| Redis | none (memory fallback) | a `redis` service on the compose network |
+| Driver | PGlite | node-postgres over TCP (Neon's HTTP driver if the host is `.neon.tech`) |
+| Selected by | `DATABASE_URL` unset | `DATABASE_URL` set |
+| Scheduler | in-process | the same in-process scheduler |
+| Migrations | `pnpm db:migrate` | entrypoint, before the port opens |
 
 The compose file runs three services: the app, the Postgres it owns, and a Redis
 for rate limiting, the Live presence view and the query cache. Only the app is
@@ -618,12 +619,10 @@ Budget about **4 GB of memory** for the build. Below that the Next compile is
 killed and Docker reports exit 137, which looks like a Dockerfile fault and is
 not one.
 
-**One behaviour differs by platform.** *Sync → Full re-import* refuses on Vercel,
-because a 100k-order store cannot finish inside a function timeout and would
-strand a job at "running". A container has no such limit, so the refusal never
-fires there and the import runs to completion from the UI. Roughly a dozen
-branches in the code test for Vercel this way; on a long-running server they are
-correctly false.
+**Full re-imports run from the UI.** A 100k-order store takes 30–40 minutes,
+which a long-running server can see through; on a host with a request time limit
+it would strand a job at "running", so `SYNC_FULL_DISABLED=1` refuses it there
+and `pnpm backfill` does the work from a machine instead.
 
 **Rollback.** On Neon it is Point-in-Time Restore: instant, server-side, no
 egress. A container Postgres has no equivalent unless you set up WAL archiving,
@@ -775,7 +774,7 @@ claim the app makes about itself that isn't true.
 - **`/about`** and **`/help`** in the app — the guided tour and 61 articles.
 - [`AGENTS.md`](AGENTS.md) — conventions for working in this codebase. **Read it
   first**: this is Next.js 16, with breaking changes from most training data.
-- [`DEPLOY.md`](DEPLOY.md) — deploying on Coolify or Vercel, scheduling, backups.
+- [`DEPLOY.md`](DEPLOY.md) — deploying on Coolify or any Docker host, scheduling, backups.
 - `docs/` — design specs, plans, audits and research notes.
 - `.torsor/architecture/decisions/` — the full ADR set.
 

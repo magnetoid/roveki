@@ -2,9 +2,8 @@ import type { Instrumentation } from "next";
 
 /**
  * Next.js instrumentation hook — runs once when the server process starts.
- * Starts the in-process scheduler for LOCAL/self-hosted runs only. On Vercel
- * (serverless, no long-running process) scheduling is handled by Vercel Cron
- * hitting /api/cron — see vercel.json.
+ * Starts the in-process scheduler, which runs every recurring job — see
+ * src/lib/runtime/scheduler.ts.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -37,11 +36,9 @@ export async function register() {
     }
   }
 
-  // In-process scheduler is for local/self-hosted only; Vercel uses Vercel Cron.
-  if (!process.env.VERCEL) {
-    const { startScheduler } = await import("@/lib/runtime/scheduler");
-    startScheduler();
-  }
+  // Every recurring job runs here, in this process — there is no external cron.
+  const { startScheduler } = await import("@/lib/runtime/scheduler");
+  startScheduler();
 }
 
 /** Uncaught server errors (RSC render, route handlers, server actions) → error log. */

@@ -12,7 +12,7 @@ export const maxDuration = 300;
 
 /** Schedule (body.scheduledAt in the future) or send now (no/past scheduledAt).
  * Manager+ — this is bulk outreach. Materializes the audience, then for
- * immediate sends hands the drain loop to waitUntil so progress starts at once. */
+ * immediate sends starts the drain loop at once rather than waiting for a tick. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireRole(...ROLE_SETS.managerUp);
@@ -42,13 +42,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const sendingNow = !when || when.getTime() <= Date.now();
     if (sendingNow && recipients > 0) {
-      const work = processUntilDone(id).catch((err) => console.error("[campaigns] immediate drain failed:", err));
-      try {
-        const { waitUntil } = await import("@vercel/functions");
-        waitUntil(work);
-      } catch {
-        void work; // local dev: run detached
-      }
+      // Detached on purpose: the server process outlives the request, and the
+      // 5-minute scheduler tick picks up anything this drain does not finish.
+      void processUntilDone(id).catch((err) => console.error("[campaigns] immediate drain failed:", err));
     }
     return NextResponse.json({ ok: true, recipients, status: sendingNow ? "sending" : "scheduled" });
   } catch (err) {

@@ -24,7 +24,7 @@ function secret(): string {
   if (s) return s;
   // Mirrors lib/auth.ts: the dev fallback is publicly known — never sign
   // tracking tokens with it where they'd be trusted.
-  if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+  if (process.env.NODE_ENV === "production") {
     throw new Error("AUTH_SECRET is not set — refusing to sign email-tracking tokens in production.");
   }
   return "roveki-dev-secret-change-me";

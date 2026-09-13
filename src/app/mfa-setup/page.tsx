@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { getBranding, getMfaPolicy } from "@/lib/settings";
 import { APP_NAME } from "@/lib/brand";
-import { syncMfaPolicyToEdge } from "@/lib/runtime/edge-config";
+
 import { MfaRequiredGate } from "@/components/users/mfa-required-gate";
 import { MfaMisconfigured } from "./mfa-misconfigured";
 
@@ -32,10 +32,8 @@ export default async function MfaSetupPage() {
   };
   if (policy === "required") return <MfaRequiredGate brand={brand} />;
 
-  // Not enrolled, yet the proxy sent us here → the edge's policy is stricter than
-  // the DB (a stale Edge Config mirror). Reconcile it to DB truth (best-effort —
-  // no-op without a Vercel API token) and show a stable screen with real controls
-  // rather than bouncing to "/" and looping.
-  await syncMfaPolicyToEdge(policy);
+  // Not enrolled, yet something sent us here while the DB policy says 2FA is not
+  // required. Show a stable screen with real controls rather than bouncing to
+  // "/" and looping.
   return <MfaMisconfigured brand={brand} />;
 }

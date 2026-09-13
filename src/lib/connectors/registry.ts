@@ -68,7 +68,7 @@ function resourcesFor(
   creds: Awaited<ReturnType<typeof getCredentials>>,
   appUrl: string,
 ): ConnectorResource[] {
-  const app = appUrl || "https://your-app.vercel.app";
+  const app = appUrl || "https://your-crm.example.com";
   const secret = creds.inboundWebhookSecret;
   switch (id) {
     case "twilio":
@@ -136,7 +136,7 @@ export async function listConnectorViews(): Promise<ConnectorView[]> {
       const guide: ConnectorGuide = {
         ...def.guide,
         // Substitute the deployment URL into guide steps ({app} placeholder).
-        steps: def.guide.steps.map((s) => s.replace(/\{app\}/g, appUrl || "https://your-app.vercel.app")),
+        steps: def.guide.steps.map((s) => s.replace(/\{app\}/g, appUrl || "https://your-crm.example.com")),
       };
       return {
         id: def.id,

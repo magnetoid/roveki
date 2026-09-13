@@ -32,7 +32,7 @@ import { isEmailConfigured } from "@/lib/messaging";
 import { credentialsStatus } from "@/lib/settings";
 import { renderTemplate, DEFAULT_TEMPLATES } from "@/lib/messaging/templates";
 import { reorderUrl } from "@/lib/crm/store-links";
-import { listDocuments, blobConfigured } from "@/lib/compliance/documents";
+import { listDocuments, fileStorageConfigured } from "@/lib/compliance/documents";
 import { listSamples } from "@/lib/crm/samples";
 import { listTraining } from "@/lib/growth/training";
 import { listSegments, listCustomerSegments } from "@/lib/segments/service";
@@ -342,7 +342,7 @@ export default async function CustomerProfilePage({
     { key: "activity", label: "Activity", href: href("activity") },
     { key: "marketing", label: "Marketing", href: href("marketing") },
   ];
-  if (blobConfigured() || docs.length > 0) {
+  if (fileStorageConfigured() || docs.length > 0) {
     tabs.push({ key: "documents", label: "Documents", href: href("documents"), count: docs.length });
   }
   if (dealsOn) tabs.push({ key: "deals", label: "Deals", href: href("deals"), count: deals.length });
@@ -515,7 +515,7 @@ export default async function CustomerProfilePage({
             <DocumentsSection
               customerKey={s.customerKey}
               docs={docs}
-              configured={blobConfigured()}
+              configured={fileStorageConfigured()}
               canEdit={canAssign}
             />
           ) : null}

@@ -1,23 +1,30 @@
 # Deploying Roveki CRM
 
-One codebase, three ways to run it. The database driver is chosen from
+One codebase, two ways to run it. The database driver is chosen from
 `DATABASE_URL` at boot, so nothing but configuration changes between them.
 
-| | Local dev | **Coolify / Docker** | Vercel |
-|---|---|---|---|
-| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** over TCP (container, Supabase, RDS…) | **Neon** over HTTP |
-| Selected by | `DATABASE_URL` unset | `DATABASE_URL` set, host is not `*.neon.tech` | `DATABASE_URL` set, host is `*.neon.tech` |
-| Scheduler | in-process `node-cron` | **Coolify scheduled task** → `/api/cron` | **Vercel Cron** → `/api/cron` |
-| Full backfill | `pnpm backfill` / Sync UI | **Sync UI or `pnpm backfill`** | `pnpm backfill` from your machine only |
+| | Local dev | **Coolify / Docker** |
+|---|---|---|
+| Database | embedded **PGlite** (`./.pgdata`) | **Postgres** over TCP (the `db` container, or any server) |
+| Selected by | `DATABASE_URL` unset | `DATABASE_URL` set |
+| Files | `./.filestore` | the `app-files` volume, via `FILE_STORAGE_DIR` |
+| Scheduler | in-process `node-cron` | in-process `node-cron` (same code) |
+| Full backfill | `pnpm backfill` / Sync UI | **Sync UI or `pnpm backfill`** |
 
 Override the driver with `DATABASE_DRIVER=pg|neon` when the hostname cannot
-settle it — a Neon instance behind a proxy, say.
+settle it — a managed Postgres behind a proxy, say.
 
-**Why the container can do more than Vercel could.** A serverless function is
-stateless and time-limited, so a 30–40 minute full re-import could not finish in
-one invocation and the app refuses to start one there. A container is a
-long-running process: **Full sync from the UI works on Coolify.** The refusal
-you may remember is gated on `process.env.VERCEL` and simply does not apply.
+**Everything recurring runs inside the app process.** `src/lib/runtime/scheduler.ts`
+registers every job — sync, campaign sends, inbound mail, nightly digests,
+auto-tasks, backups — and the `/api/cron/*` routes exist so an operator or an
+external scheduler can trigger the same work by hand. Adding a job there without
+registering it in the heartbeat registry fails the build, so nothing can run
+unmonitored.
+
+**A full re-import works from the UI.** It takes 30–40 minutes on a large store,
+which is fine here: the server process is long-lived and outlives the request.
+Set `SYNC_FULL_DISABLED=1` to refuse it, which is only wanted on a host that
+imposes a request time limit.
 
 ---
 
@@ -53,8 +60,7 @@ Optional integrations, each hidden rather than broken when absent:
 summaries). Store credentials are better entered in **Settings → Connectors**
 in the running app, where they are encrypted at rest.
 
-> `APP_URL` has no platform fallback here. On Vercel the public URL was
-> inferred from `VERCEL_PROJECT_PRODUCTION_URL`; nothing injects an equivalent
+> `APP_URL` has no fallback. Nothing infers the public URL
 > on Coolify, so leaving it unset makes every absolute URL the app builds an
 > empty string — dashboard links in outbound email, Twilio status callbacks,
 > and the embed, tracking and download URLs the WordPress plugin reads.
@@ -137,20 +143,30 @@ To reach the container's Postgres from outside, publish 5432 temporarily or use
 
 ## 5. Scheduling
 
-Vercel Cron is gone; Coolify runs the schedule. In **Coolify → your app →
-Scheduled Tasks**, add tasks with container `app`:
+**Nothing to configure.** Every recurring job runs inside the app process, on
+the schedule declared in `src/lib/runtime/scheduler.ts`:
 
-| Frequency | Command | Does |
+| Frequency | Job | Does |
 |---|---|---|
-| `0 2 * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron` | Incremental sync → recompute → segments → enabled pushes |
-| `*/10 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/imap-poll` | Pull new mailbox messages into the inbox |
-| `*/5 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/campaigns` | Send due campaign batches |
-| `0 * * * *` | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/auto-tasks` | Generate follow-up tasks |
+| `0 */6 * * *` | sync | Incremental Woo sync → recompute → segments. Override with `SYNC_CRON`. |
+| `*/5 * * * *` | campaigns | Send due campaign batches, advance event-triggered automations |
+| `*/10 * * * *` | inbound mail | Pull new mailbox messages into Conversations |
+| `0 2 * * *` | nightly | Task/reorder digests, full automation enrolment, Omnisend mirror |
+| `0 7 * * *` | auto-tasks | Generate follow-up tasks |
+| `30 3,9,15,21` | backup | Drive backup: weekly full, 6-hourly incremental, plus the file copy |
+
+A job that is still running when its next tick arrives skips that tick, and each
+run records a heartbeat visible on **Super Admin → App health**, which turns red
+when one stops. `DISABLE_SCHEDULER=1` turns the lot off.
+
+The `/api/cron/*` routes still exist and run the same work, for triggering a job
+by hand or from an external scheduler:
+
+```bash
+curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://your-crm/api/cron
+```
 
 `-f` matters: without it curl exits 0 on a 500 and a failing job looks healthy.
-
-Unlike Vercel's Hobby plan there is no once-a-day cap and no function time
-limit, so the main pipeline can run as often as your store justifies.
 
 ## 6. Backups
 
@@ -183,19 +199,19 @@ image does not carry. Override with `?sslmode=disable`, `require`, or
 
 ---
 
-# B. Vercel
+# B. Another host
 
-Still supported and unchanged. Create a Neon database, set `DATABASE_URL`,
-`AUTH_SECRET` and `CRON_SECRET` in the project, and register the cron:
+Nothing here is Coolify-specific: it is a Docker Compose file and a long-running
+Node process. Any host that can run the compose file will do.
 
-```json
-{ "crons": [{ "path": "/api/cron", "schedule": "0 2 * * *" }] }
-```
+Two things a host must provide, or the app degrades rather than breaks:
 
-The one limitation to remember: a full re-import cannot finish inside a
-serverless function, so run `pnpm backfill` from a machine with the Neon
-`DATABASE_URL` in `.env.local`. Incremental sync and the **Sync now** button
-work normally.
+- **A persistent volume for `FILE_STORAGE_DIR`.** Without it, file storage stays
+  off and uploads answer "not set up" — deliberate, because writing into the
+  container would lose every document on the next deploy.
+- **No hard request time limit**, if you want full re-imports from the UI. Where
+  there is one, set `SYNC_FULL_DISABLED=1` and run `pnpm backfill` from a machine
+  instead. Incremental sync and **Sync now** are unaffected either way.
 
 ---
 
@@ -204,8 +220,8 @@ work normally.
 - WooCommerce access is **read-only** — GET only, machine-enforced.
 - Omnisend pushes never alter subscription or consent, and the write switch is
   off until an admin enables it.
-- Secrets live in the Coolify environment, the Vercel project, or `.env.local`
-  — never in git. `.env*`, `.pgdata`, `.vercel` are gitignored, and
+- Secrets live in the Coolify environment or `.env.local` — never in git.
+  `.env*`, `.pgdata` and `.filestore` are gitignored, and
   `.dockerignore` keeps them out of image layers.
 - Postgres is not published to the host in `docker-compose.yml`. Reach it with
   `docker compose exec`, rather than opening 5432 to the internet.

@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const body = parsed.data;
   const email = String(body.email ?? "");
   const password = String(body.password ?? "");
-  // Trust the platform's real-client-IP header — Vercel sets x-real-ip and controls
+  // Trust the proxy's real-client-IP header — the edge in front of the app sets x-real-ip and controls
   // x-forwarded-for, whereas the left-most XFF value is caller-supplied and forgeable.
   // Fall back to XFF only for local dev where x-real-ip is absent.
   const ip =

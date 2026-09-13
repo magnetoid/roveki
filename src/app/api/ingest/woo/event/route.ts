@@ -28,7 +28,7 @@ export const maxDuration = 60;
  * rawBody)` (defense-in-depth against amplification). Pre-pairing (no secret yet)
  * we accept, bounded by the rate limit + the authoritative pull.
  *
- * The raw order upsert is awaited (instant + Vercel-safe: the plugin POSTs
+ * The raw order upsert is awaited (instant: the plugin POSTs
  * non-blocking, so it's already gone), while the heavier global recompute is
  * coalesced/debounced and deferred so a burst of order events collapses into one.
  */
@@ -144,12 +144,8 @@ async function scheduleRecompute(): Promise<void> {
       if (recompute.status === "success") await markRecomputeSucceeded(startedAt);
     })
     .catch((e) => console.error("[ingest/woo/event] recompute failed:", e));
-  if (process.env.VERCEL) {
-    const { waitUntil } = await import("@vercel/functions");
-    waitUntil(work);
-  } else {
+    // Fire-and-forget: the work continues on the long-lived server process.
     void work;
-  }
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -240,7 +236,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     // Instant per-customer money: refresh THIS customer's absolute metrics
     // (spend/AOV/last order) right away so Customer-360 is correct in ~1s, without
     // waiting for the coalesced global recompute (which reconciles the GLOBAL r/f/m
-    // quintiles + segments). Awaited (cheap, single-row) and Vercel-safe — the
+    // quintiles + segments). Awaited (cheap, single-row) — the
     // plugin already POSTed non-blocking, so the request time is off the hot path.
     // Instant per-customer money. This is a no-op while a recompute or sync is
     // running (it refuses to write into a rebuild), which is precisely when the

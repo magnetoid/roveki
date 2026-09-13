@@ -11,14 +11,18 @@ tags: [architecture]
 - **Tailwind v4** (CSS-first `@theme`, no `tailwind.config.js`); shadcn/ui **Base UI** variant
   (`render={<Link/>}`, not `asChild`). Tremor components **vendored** under `src/components/tremor/`
   (the `@tremor/react` npm pkg is Tailwind v3 → incompatible). TipTap rich-text composer.
-- **Dual-mode DB:** PGlite (`@electric-sql/pglite`) for local dev / **Neon** serverless Postgres
-  (`@neondatabase/serverless`, `drizzle-orm/neon-http`) on Vercel — selected by presence of `DATABASE_URL`.
+- **Dual-mode DB:** PGlite (`@electric-sql/pglite`) for local dev / **Postgres over TCP**
+  (`node-postgres`) when deployed — selected by presence of `DATABASE_URL`. A `.neon.tech` host
+  additionally selects Neon's HTTP driver.
 - **Drizzle ORM** (`casing: snake_case`) + drizzle-kit migrations (**0000 → 0027**, ~48 tables); migrations are additive-only on Neon.
-- **AI:** Vercel AI SDK (`ai` v6) → Anthropic / AI Gateway (summaries, enrichment, segment generation,
-  copilot). An **MCP server** (`src/app/api/mcp/[transport]/route.ts`, streamable-HTTP, bearer-gated)
-  exposes CRM tools to external AI clients.
-- **Vercel** hosting; **Vercel Cron** (`vercel.json` → `/api/cron`, `CRON_SECRET`); `waitUntil` from
-  `@vercel/functions` for background jobs.
+- **AI:** the `ai` SDK (v6) → Anthropic direct, or the AI Gateway with `AI_GATEWAY_API_KEY`
+  (summaries, enrichment, segment generation, copilot). An **MCP server**
+  (`src/app/api/mcp/[transport]/route.ts`, streamable-HTTP, bearer-gated) exposes CRM tools to
+  external AI clients.
+- **Self-hosted** on Docker Compose (Coolify): app + Postgres + Redis. Every recurring job runs
+  **in-process** (`src/lib/runtime/scheduler.ts`, node-cron); the `/api/cron/*` routes trigger the
+  same work by hand, guarded by `CRON_SECRET`. Background work is a detached promise — the server
+  process outlives the request.
 - **Auth:** library-free (NOT next-auth). scrypt (`node:crypto`) password hashing; HMAC-signed session
   cookie (Web Crypto) carrying `{userId, role}`; enforced in `src/proxy.ts`. **Four roles:
   admin / manager / sales / support** (`src/lib/roles.ts`, ranked via `atLeastRole`).
@@ -26,7 +30,7 @@ tags: [architecture]
   - **Anthropic** (AI summaries/enrichment/segments/copilot; `ANTHROPIC_API_KEY`, default `claude-haiku-4-5-20251001`)
   - **Resend** (digest + transactional email; `RESEND_API_KEY`/`NOTIFY_FROM`)
   - **Twilio** (SMS + WhatsApp, delivery-status webhooks) and **Telegram** (internal alerts) — configured in **Settings → Connections & Channels**, stored in DB
-  - **@vercel/blob** (customer documents; `BLOB_READ_WRITE_TOKEN`)
+  - **File storage** (customer documents, brand assets, landing images; `FILE_STORAGE_DIR` → a mounted volume)
   - **Web Push** (service worker + VAPID; `push_subscriptions`)
   - **Omnisend** — read (contacts, campaign stats) always allowed; write (tags/properties/events) gated by `isOmnisendWriteEnabled`, never sends `channels`
 - Package manager **pnpm**.
@@ -36,10 +40,10 @@ tags: [architecture]
 - **Omnisend push never sends a `channels` field** — `torsor guard` forbids `channels:` in `src/lib/omnisend/push.ts` (ADR 0008).
 - **Next 16 breaking changes** vs training data: `middleware.ts` → **`proxy.ts`** (Node runtime);
   `params`/`searchParams` are Promises; `cookies()` is async. Always check `node_modules/next/dist/docs/`.
-- **PGlite is single-writer** and cannot run on Vercel → the dual-mode split exists for this reason.
+- **PGlite is single-writer** → fine for one local process, which is why the dual-mode split exists.
 - **Tailwind v4** means no v3-targeting libraries (hence vendored Tremor).
 - **Consent is enforced at send time** (`canContact`), never at enrolment — across inbox and automations.
-- Secrets only in `.env.local` + Neon/Vercel env; live Neon password was pasted in chat once and **should be rotated**.
+- Secrets only in `.env.local` + the deploy environment; a live DB password was pasted in chat once and **should be rotated**.
 
 ## Env vars
 `DATABASE_URL` (unset → PGlite), `PGLITE_DIR`, `WOO_STORE_URL`/`WOO_CONSUMER_KEY`/`WOO_CONSUMER_SECRET`,

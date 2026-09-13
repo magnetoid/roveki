@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   for (const [k, v] of form.entries()) params[k] = String(v);
 
   // Auth: URL secret OR a valid Twilio signature. The signature must be computed
-  // over the PUBLIC url Twilio signed (signedUrl) — on Vercel req.url's host is
+  // over the PUBLIC url Twilio signed (signedUrl) — behind a proxy req.url's host is
   // the internal deployment URL, which would make this factor silently never match
   // (mirrors the inbound SMS route).
   const key = new URL(req.url).searchParams.get("key");

@@ -20,7 +20,7 @@
  *    against `created_at`, so it goes overdue on schedule instead of being
  *    excused for lack of a baseline. (`Number(null) === 0` reading as "fresh"
  *    is the same bug that made the previous watchdog useless.)
- *  - **The registry is checked against `vercel.json` by a test.** The old
+ *  - **The registry is checked against the scheduler by a test.** The old
  *    dashboard was blind to two of five crons because its coverage was a
  *    hand-maintained list nobody revisited. Adding a cron without registering it
  *    now fails the build.
@@ -32,9 +32,9 @@ import { getClient } from "@/db";
 /* ------------------------------------------------------------------ */
 
 export interface JobSpec {
-  /** Cron path, exactly as it appears in vercel.json. */
+  /** The job's key — the `/api/cron/*` route that also triggers it by hand. */
   path: string;
-  /** Cron expression, exactly as it appears in vercel.json. */
+  /** Cron expression, exactly as the scheduler registers it. */
   schedule: string;
   /** Plain-English description for the health screen. */
   what: string;
@@ -71,9 +71,14 @@ const HOUR = 3600;
  *
  * `everySeconds` is stated rather than parsed: a cron parser would be a
  * dependency and a source of its own bugs, and these five expressions change
- * about once a year. The test asserts the PATH and SCHEDULE match vercel.json
- * exactly, so the pair can't silently drift — only the derived interval is
- * trusted to a human, and it is checked for plausibility there too.
+ * about once a year. The test asserts the PATH and SCHEDULE match what
+ * `src/lib/runtime/scheduler.ts` actually registers, so the pair can't silently
+ * drift — only the derived interval is trusted to a human, and it is checked
+ * for plausibility there too.
+ *
+ * It used to be checked against `vercel.json`, which is gone with the rest of
+ * the Vercel coupling. Same guarantee, new source of truth: the thing that
+ * really runs these jobs.
  */
 export const JOBS: readonly JobSpec[] = [
   {
@@ -110,7 +115,8 @@ export const JOBS: readonly JobSpec[] = [
   },
   {
     path: "/api/cron/backup",
-    schedule: "0 */6 * * *",
+    // Offset from the sync so a full dump and a full sync never contend.
+    schedule: "30 3,9,15,21 * * *",
     what: "Drive backup: weekly full, 6-hourly incremental",
     everySeconds: 6 * HOUR,
     label: "the Drive backup",

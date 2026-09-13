@@ -12,6 +12,7 @@ import { getCredentials, getServiceCosts, gatewayEnvAvailable, publicBaseUrl } f
 import { PLUGINS, isPluginEnabled } from "@/lib/plugins";
 import { CHANGELOG } from "@/lib/changelog";
 import pkg from "../../../package.json";
+import { fileStorageConfigured, fileStorageRoot } from "@/lib/storage/files";
 
 /* ------------------------------- hosting -------------------------------- */
 
@@ -34,14 +35,14 @@ export async function hostingInfo(): Promise<HostingInfo> {
   const mem = process.memoryUsage();
   const mb = (n: number) => Math.round(n / 1024 / 1024);
   return {
-    platform: process.env.VERCEL ? "Vercel (serverless)" : "Self-hosted / local Node",
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "development",
-    region: process.env.VERCEL_REGION ?? null,
+    platform: "Self-hosted Node (Docker)",
+    environment: process.env.NODE_ENV ?? "development",
+    region: process.env.APP_REGION ?? null,
     nodeVersion: process.version,
     nextVersion: pkg.dependencies.next,
     appVersion: pkg.version,
-    commitSha: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
-    productionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL ?? null,
+    commitSha: (process.env.SOURCE_COMMIT ?? process.env.GIT_COMMIT_SHA)?.slice(0, 7) ?? null,
+    productionUrl: process.env.APP_URL ?? null,
     publicUrl: (await publicBaseUrl().catch(() => "")) || null,
     instanceUptimeSec: Math.round(process.uptime()),
     memory: { rssMb: mb(mem.rss), heapUsedMb: mb(mem.heapUsed), heapTotalMb: mb(mem.heapTotal) },
@@ -133,29 +134,63 @@ export interface StorageStats {
   driveBackups: { runs: number; bytes: number; lastFullAt: string | null } | null;
 }
 
+/**
+ * Files and bytes on the storage volume, walked breadth-first and capped.
+ *
+ * Two caps, both hard, because this runs on a page render: 5,000 files and
+ * 2,000 directories. Either one hit stops the walk and sets `capped`, so the
+ * figures read "12,000+" rather than holding the page open. A file count alone
+ * would not bound it — a tree that is all directories and no files would keep
+ * going — which is the kind of gap the unbudgeted-loop guard exists to catch,
+ * and did catch here.
+ */
+const WALK_MAX_FILES = 5_000;
+const WALK_MAX_DIRS = 2_000;
+
+async function walkStore(root: string): Promise<{ files: number; bytes: number; capped: boolean }> {
+  const { readdir, stat } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  let files = 0;
+  let bytes = 0;
+  let dirs = 0;
+  const queue = [root];
+  while (queue.length) {
+    if (files >= WALK_MAX_FILES || dirs >= WALK_MAX_DIRS) return { files, bytes, capped: true };
+    dirs++;
+    const dir = queue.shift()!;
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true, encoding: "utf8" });
+    } catch {
+      continue; // unreadable or gone mid-walk
+    }
+    for (const e of entries) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) queue.push(full);
+      else {
+        files++;
+        try {
+          bytes += (await stat(full)).size;
+        } catch {/* removed mid-walk */}
+      }
+    }
+  }
+  return { files, bytes, capped: false };
+}
+
 export async function storageStats(): Promise<StorageStats> {
+  const root = fileStorageRoot();
   const out: StorageStats = {
-    blob: { configured: Boolean(process.env.BLOB_READ_WRITE_TOKEN), files: null, bytes: null, capped: false },
+    blob: { configured: root !== null, files: null, bytes: null, capped: false },
     driveBackups: null,
   };
-  if (out.blob.configured) {
+  if (root) {
     try {
-      const { list } = await import("@vercel/blob");
-      let cursor: string | undefined;
-      let files = 0;
-      let bytes = 0;
-      // Cap the walk at ~5k files so a huge store can't slow the page down.
-      for (let page = 0; page < 5; page++) {
-        const res = await list({ cursor, limit: 1000 });
-        files += res.blobs.length;
-        for (const b of res.blobs) bytes += b.size;
-        if (!res.hasMore || !res.cursor) break;
-        cursor = res.cursor;
-        if (page === 4) out.blob.capped = true;
-      }
-      out.blob.files = files;
-      out.blob.bytes = bytes;
-    } catch {/* token invalid / offline */}
+      const walked = await walkStore(root);
+      out.blob.files = walked.files;
+      out.blob.bytes = walked.bytes;
+      out.blob.capped = walked.capped;
+    } catch {/* directory missing until the first upload */}
   }
   try {
     const db = await getDb();
@@ -195,8 +230,8 @@ export interface ServiceInfo {
 export async function serviceCatalog(): Promise<ServiceInfo[]> {
   const c = await getCredentials();
   const services: ServiceInfo[] = [
-    { id: "vercel", name: "Vercel", purpose: "Hosting: Next.js serverless functions, cron jobs, edge network, deploys from GitHub", configured: Boolean(process.env.VERCEL || process.env.VERCEL_PROJECT_PRODUCTION_URL), pricing: "Pro plan per seat + usage (functions, bandwidth)" },
-    { id: "neon", name: "Neon", purpose: "Serverless Postgres — all CRM data; point-in-time restore is the deploy-rollback path", configured: Boolean(process.env.DATABASE_URL), pricing: "Plan + compute/storage/data-transfer usage" },
+    { id: "host", name: "Coolify (self-hosted)", purpose: "Hosting: Docker Compose on the app server — app, Postgres and Redis containers, deploys from GitHub", configured: true, pricing: "The server itself; no per-seat or per-request cost" },
+    { id: "postgres", name: "Postgres", purpose: "All CRM data. A container alongside the app, or any external server via DATABASE_URL", configured: true, pricing: "Included in the server" },
     { id: "woocommerce", name: "WooCommerce", purpose: "The connected store — orders/customers/products sync (STRICTLY read-only)", configured: Boolean(c.wooStoreUrl && c.wooConsumerKey), pricing: "Part of the store's own hosting" },
     { id: "twilio", name: "Twilio", purpose: "SMS / WhatsApp / voice calls + transcription", configured: Boolean(c.twilioAccountSid && c.twilioAuthToken), pricing: "Pure usage: per message / per minute" },
     { id: "resend", name: "Resend", purpose: "Transactional + campaign email delivery (fallback to SMTP)", configured: Boolean(c.resendApiKey), pricing: "Free tier, then per-email volume" },
@@ -204,7 +239,7 @@ export async function serviceCatalog(): Promise<ServiceInfo[]> {
     { id: "omnisend", name: "Omnisend", purpose: "Marketing-platform enrichment (read) + tag/segment push (never consent)", configured: Boolean(c.omnisendApiKey || c.omnisendReadonlyApiKey), pricing: "Store's existing subscription" },
     { id: "google", name: "Google APIs", purpose: "Drive (backups), Calendar + Tasks two-way sync, Sign-in with Google", configured: Boolean(c.googleServiceAccountJson || c.googleClientId), pricing: "Free within API quotas" },
     { id: "ai", name: "AI (Vercel AI Gateway)", purpose: "Kaisha copilot, summaries, call insights, AI drafts — provider-qualified models via the gateway", configured: Boolean(c.aiGatewayApiKey || c.anthropicApiKey || gatewayEnvAvailable()), pricing: "Per-token usage via gateway credits" },
-    { id: "blob", name: "Vercel Blob", purpose: "File storage: contact documents, brand assets, landing-page images, feedback screenshots", configured: Boolean(process.env.BLOB_READ_WRITE_TOKEN), pricing: "Per-GB stored + bandwidth" },
+    { id: "files", name: "File storage", purpose: "Contact documents, brand assets, landing-page images, feedback screenshots — on a mounted volume", configured: fileStorageConfigured(), pricing: "Disk on the server" },
     { id: "upstash", name: "Upstash Redis", purpose: "Cross-instance rate limiting (login lockouts, public endpoints)", configured: Boolean(process.env.UPSTASH_REDIS_REST_URL), pricing: "Free tier, then per-request" },
     { id: "stripe", name: "Stripe", purpose: "Invoices plugin — create + track invoice payment", configured: Boolean(c.stripeSecretKey), pricing: "Per-transaction fees (not a subscription)" },
     { id: "superpayments", name: "Super Payments", purpose: "Payment links plugin", configured: Boolean(c.superSecretKey), pricing: "Per-transaction" },
@@ -381,7 +416,7 @@ export async function appStructure(): Promise<AppStructure> {
     plugins,
     structure: [
       { path: "src/app/", what: "Next.js 16 App Router — pages + API routes (~135 routes); login enforced by src/proxy.ts" },
-      { path: "src/app/api/cron/", what: "Scheduled jobs (Vercel Cron, CRON_SECRET-authenticated)" },
+      { path: "src/app/api/cron/", what: "Manual triggers for the scheduled jobs (CRON_SECRET-authenticated); the scheduler itself is src/lib/runtime/scheduler.ts" },
       { path: "src/app/api/webhooks/", what: "Inbound Twilio SMS/WhatsApp/voice + Stripe + Super Payments (signature-verified)" },
       { path: "src/lib/woo/", what: "WooCommerce READ-ONLY sync client (charter: no writes, machine-enforced)" },
       { path: "src/lib/analytics/", what: "Recompute pipeline: customer metrics, RFM, replenishment, cohorts, pulse" },

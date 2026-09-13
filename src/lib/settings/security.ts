@@ -1,7 +1,7 @@
 /** settings/security.ts — MFA policy, per-role access + MCP access/read-only.
  * Reads/writes via ./core only. */
 import { readStored, mergeCredentials } from "./core";
-import { syncMfaPolicyToEdge } from "../runtime/edge-config";
+
 import type { RoleAccessOverrides, McpRoleAccess } from "@/lib/roles";
 
 export type MfaPolicy = "off" | "optional" | "required";
@@ -14,10 +14,9 @@ export async function getMfaPolicy(): Promise<MfaPolicy> {
 
 /** Set the workspace two-factor policy. */
 export async function setMfaPolicy(policy: MfaPolicy): Promise<void> {
+  // The DB is the only store for this now: requireUser() and the AppShell gate
+  // both read it directly, so there is nothing to mirror anywhere.
   await mergeCredentials({ mfaPolicy: policy });
-  // Mirror to Edge Config (best-effort) so the proxy can enforce "required" at
-  // the edge without a DB hit. No-op unless Edge Config + a Vercel API token exist.
-  await syncMfaPolicyToEdge(policy);
 }
 
 /** Per-role nav-section visibility overrides (Super Admin → Roles). Returns only

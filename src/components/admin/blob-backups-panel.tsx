@@ -19,16 +19,16 @@ export interface BlobBackupRunView {
   error?: string;
 }
 
-/** Super Admin → Backups: copy customer document FILES (private Vercel Blob) to
+/** Super Admin → Backups: copy customer document FILES off the storage volume to
  * Google Drive. The DB archive holds their rows; this holds the actual files, so
  * a restore doesn't leave dangling references. Runs ~weekly automatically. */
 export function BlobBackupsPanel({
   configured,
-  blobConfigured,
+  filesConfigured,
   initialRuns,
 }: {
   configured: boolean;
-  blobConfigured: boolean;
+  filesConfigured: boolean;
   initialRuns: BlobBackupRunView[];
 }) {
   const [runs, setRuns] = useState<BlobBackupRunView[]>(initialRuns);
@@ -76,20 +76,20 @@ export function BlobBackupsPanel({
         <div>
           <CardTitle className="text-base">Document files</CardTitle>
           <CardDescription>
-            The actual customer document files (private Vercel Blob), archived to your Google Drive as a{" "}
-            <code>.tar.gz</code> — the DB backup only holds their rows. Runs weekly automatically; restore re-uploads
-            the files to Blob.
+            The actual customer document files, archived from the storage volume to your Google Drive as a{" "}
+            <code>.tar.gz</code> — the DB backup only holds their rows. Runs weekly automatically; a restore writes
+            them back to the volume.
           </CardDescription>
         </div>
-        <Button size="sm" onClick={runNow} disabled={!configured || !blobConfigured || running} className="shrink-0">
+        <Button size="sm" onClick={runNow} disabled={!configured || !filesConfigured || running} className="shrink-0">
           {running ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
           Back up files now
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
-        {!blobConfigured ? (
+        {!filesConfigured ? (
           <p className="rounded-md border border-amber-500/25 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
-            Blob storage isn&apos;t configured, so there are no document files to back up.
+            File storage isn&apos;t set up, so there are no document files to back up.
           </p>
         ) : !configured ? (
           <p className="text-sm text-muted-foreground">Connect Google Drive (above) to enable document-file backups.</p>

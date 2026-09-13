@@ -5,7 +5,7 @@ import { readStored, mergeCredentials } from "./core";
 export function publicAppUrl(): string {
   const host =
     process.env.APP_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+    "";
   return host.replace(/\/$/, "");
 }
 

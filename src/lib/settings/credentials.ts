@@ -55,7 +55,7 @@ export interface CredentialsStatus {
   aiSummaryModel: string | null;
   aiProvider: string; // "anthropic" | "vercel"
   aiGatewayApiKey: string | null; // masked
-  /** Gateway usable: a stored key, OR a pulled OIDC token / running on Vercel. */
+  /** Gateway usable: a stored key, or AI_GATEWAY_API_KEY in the environment. */
   aiGatewayConfigured: boolean;
   omnisendWriteEnabled: boolean;
   wpWriteEnabled: boolean;

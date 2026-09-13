@@ -59,7 +59,7 @@ export function LandingDesigner({
         storageManager: false, // saved via the landing-pages API
         plugins: [presetWebpage, pluginForms],
         assetManager: {
-          // Upload images to Vercel Blob (falls back to inline if not configured).
+          // Upload images to file storage (falls back to inline if not configured).
           async uploadFile(e: DragEvent) {
             const target = e.target as HTMLInputElement | null;
             const files = e.dataTransfer?.files ?? target?.files;
