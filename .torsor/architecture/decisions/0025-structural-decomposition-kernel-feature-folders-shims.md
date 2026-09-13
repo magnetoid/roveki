@@ -42,8 +42,8 @@ refactor (v0.5.79–111) fixed the structure without changing behaviour.
    `observability/`, `runtime/`.
 
 4. **God-modules become packages behind a permanent one-line re-export shim.**
-   `db/schema.ts`, `lib/settings.ts`, `lib/changelog.ts`, each
-   `export * from "./<pkg>/index"`. The high fan-in importers (schema 125,
+   `db/schema.ts`, `lib/settings.ts`, `lib/changelog.ts`, and since 0.5.298
+   `lib/woo/sync.ts`, each `export * from "./<pkg>/index"`. The high fan-in importers (schema 125,
    settings 154, session 285) never churned. Split-specific invariants:
    - **schema:** proof obligation was a `drizzle-kit generate` **empty diff** —
      the split is table-identical, just reorganised into 16 domain files + a
@@ -55,6 +55,13 @@ refactor (v0.5.79–111) fixed the structure without changing behaviour.
      write; empty-string-clears-field) live there and nowhere else.
    - **changelog:** stays data-as-code; **new releases append to
      `changelog/entries-0.5.ts`** (current-minor file), not the shim.
+   - **woo/sync:** split on the section markers the file already carried
+     (`shared`, `catalog`, `customers`, `orders`, `contacts`, `reconcile`,
+     `lock`, `runner`); `index.ts` re-exports exactly the old public surface.
+     The import graph inside the package is a DAG with `runner` at the top and
+     `lock` on its own so `orders` (push-write lock) never imports the runner
+     (sync lock). The in-process "running" flag lives in `lock.ts` behind
+     `setRunning()`, and the unbudgeted-loop guard keys name the new files.
 
 5. **Page decomposition (B4).** `contacts/[key]/page.tsx` keeps the whole
    data-loading prologue and composes 25 typed panel server components under

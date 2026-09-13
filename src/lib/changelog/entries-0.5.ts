@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.298",
+    date: "2026-09-13",
+    title: "The store sync is eight files instead of one, and project settings are read once",
+    changes: [
+      "**The WooCommerce sync was one 1,400-line file.** It is now a package of eight, split on the seams it already had: shared helpers, catalogue, customers, orders, contacts, deletion reconcile, the lock, and the runner. Nothing changed in what it does — the same functions, the same names, the same 1,700 tests — but a change to how orders are upserted no longer means opening the file that also holds the weekly reconcile. The loop-budget guard was repointed at the new files rather than exempted.",
+      "**Project preferences are read once a minute, not once a page.** Currency, timezone, company name and the pennies setting are needed on every request and were fetched from the database each time, several times per page on the busier screens. They are now held in memory for a minute, and saving them from Settings takes effect at once on the server that saved them.",
+    ],
+  },
+  {
     version: "0.5.297",
     date: "2026-09-13",
     title: "Five scheduled jobs had stopped running — they are back",

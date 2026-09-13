@@ -86,7 +86,21 @@ export const DEFAULT_PROJECT_PREFERENCES: ProjectPreferences = {
   customCustomerTypes: [],
 };
 
+/**
+ * In-process memo, same shape as the credentials blob's in settings/core.ts.
+ * The root layout reads preferences on EVERY request (currency, timezone,
+ * pennies, company name) and a dozen pages read them again, so without this
+ * one row was fetched several times per page view. 60 seconds bounds how stale
+ * another instance can be; the writer below clears its own copy immediately.
+ * Off in tests, which seed rows between calls and must see them.
+ */
+let memo: ProjectPreferences | null = null;
+let memoAt = 0;
+const MEMO_TTL_MS = 60_000;
+const testMode = () => Boolean(process.env.NODE_ENV === "test" || process.env.NODE_TEST_CONTEXT);
+
 export async function getProjectPreferences(): Promise<ProjectPreferences> {
+  if (memo && !testMode() && Date.now() - memoAt < MEMO_TTL_MS) return { ...memo };
   const db = await getDb();
   const [row] = await db.select().from(settings).where(eq(settings.key, KEY));
   const stored = (row?.value as Partial<ProjectPreferences> | undefined) ?? {};
@@ -94,7 +108,9 @@ export async function getProjectPreferences(): Promise<ProjectPreferences> {
   // pre-rename store names to the current one; it is gone because the name it
   // was guarding against is gone from the only database it applies to, and a
   // company name the admin typed should never be silently rewritten on read.
-  return { ...DEFAULT_PROJECT_PREFERENCES, ...stored };
+  memo = { ...DEFAULT_PROJECT_PREFERENCES, ...stored };
+  memoAt = Date.now();
+  return { ...memo }; // a copy: a caller that mutates its result must not edit the memo
 }
 
 /** Merge & upsert a partial update; returns the full saved preferences. */
@@ -106,6 +122,7 @@ export async function saveProjectPreferences(patch: Partial<ProjectPreferences>)
     .insert(settings)
     .values({ key: KEY, value: next, updatedAt: new Date() })
     .onConflictDoUpdate({ target: settings.key, set: { value: next, updatedAt: new Date() } });
+  memo = null; // this instance sees the save at once; others within the TTL
   return next;
 }
 

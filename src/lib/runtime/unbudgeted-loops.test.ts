@@ -135,7 +135,7 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /INVENTORY_MAX_PAGES|MAX_PAGES|pages < /,
     why: "page-capped SCAN over a read-only admin view",
   },
-  "woo/sync.ts:paginate": {
+  "woo/sync/shared.ts:paginate": {
     by: /totalPages/,
     why: "bounded by the store's own x-wp-totalpages; the CONSUMERS carry the clock, not the generator",
   },
@@ -143,17 +143,17 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /limit: 250/,
     why: "admin-triggered one-off import, not on any cron — no function is racing it",
   },
-  "woo/sync.ts:syncCategories": {
+  "woo/sync/catalog.ts:syncCategories": {
     by: /products\/categories/,
     why: "a store's category tree is tens of rows, one page; it is not a collection that grows with trade",
   },
-  "woo/sync.ts:syncCustomers": {
+  "woo/sync/customers.ts:syncCustomers": {
     // Was `by: /if \(!incremental\)|full-scans/` checked in a ±40-line window
-    // around the loop. The gate it names lives in runSync, ~950 lines away, so
+    // around the loop. The gate it names lives in runSync, another file now, so
     // the window could never see it — the alternation was being satisfied by the
     // words "full-scans" in a COMMENT next to the loop. The exemption was true,
     // but nothing was checking the thing it claimed.
-    inFile: "lib/woo/sync.ts",
+    inFile: "lib/woo/sync/runner.ts",
     by: /if \(!incremental\)\s*\{[\s\S]{0,160}?syncCustomers\(/,
     why: "FULL syncs only — runSync calls it inside `if (!incremental)`; a full sync is the operation you want run to completion, and the docs point it off-platform at `pnpm backfill`",
   },
@@ -165,7 +165,7 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
    * down, and by facts that live in OTHER FILES, which is why `inFile` exists.
    * Their real bounds are now machine-re-checked where they actually are.
    */
-  "woo/sync.ts:syncOrders": {
+  "woo/sync/orders.ts:syncOrders": {
     // The incremental branch DOES run on the schedule, but it is delta-filtered
     // and checkpoints every page (audit W5), so a kill resumes instead of
     // restarting. The full month-windowed branch is the one that could run for
@@ -174,7 +174,7 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /type === "full" && process\.env\.SYNC_FULL_DISABLED === "1"/,
     why: "a full re-import can be REFUSED by setting SYNC_FULL_DISABLED=1, which is how any host with a request time limit turns it off and pushes the work to `pnpm backfill`. On this host there is no such limit, so the long run is allowed to finish — the server process outlives the request. The incremental branch is modified_after-filtered and checkpointed per page via onProgress, so a kill resumes either way. The refusal also requires WooCommerce to BE configured — when it is not, this loop is never reached at all",
   },
-  "woo/sync.ts:syncContacts": {
+  "woo/sync/contacts.ts:syncContacts": {
     // The bound MOVED when the pipeline stopped naming WooCommerce and started
     // iterating the connector registry: the Woo ingest step now owns it. Same
     // gate, same reason, new address — which is precisely what this test exists
@@ -183,7 +183,7 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /type === "full" && r\.status === "success"/,
     why: "runs on FULL only — the WooCommerce connector's ingest step gates it explicitly and says so: 'a second Woo pass (heavy), so full only — never the cron tick'",
   },
-  "woo/sync.ts:syncOrderDetails": {
+  "woo/sync/orders.ts:syncOrderDetails": {
     by: /_fields: ORDER_DETAIL_FIELDS/,
     why: "no production caller — invoked only by scripts/backfill-order-details.ts, off-platform, where running to completion is the point (asserted by the no-caller test below)",
   },
@@ -303,7 +303,7 @@ test("syncOrderDetails really has no production caller — the whole basis of it
   // directly rather than trusting the note.
   const callers: string[] = [];
   for (const file of walk(join(process.cwd(), "src"))) {
-    if (file.endsWith("src/lib/woo/sync.ts")) continue;
+    if (file.endsWith("src/lib/woo/sync/orders.ts")) continue; // its own declaration
     if (/syncOrderDetails\s*\(/.test(readFileSync(file, "utf8"))) {
       callers.push(file.replace(`${process.cwd()}/`, ""));
     }

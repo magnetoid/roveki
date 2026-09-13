@@ -184,7 +184,7 @@ test("REGRESSION: and an aborted sweep does not stamp its watermark", () => {
   // nothing is safe; recording the pass as DONE on the strength of a run that
   // never finished would skip the real check for a day on no evidence at all.
   // Asserted at the call site because that is where the decision lives.
-  const src = readFileSync(join(process.cwd(), "src/lib/woo/sync.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  const src = readFileSync(join(process.cwd(), "src/lib/woo/sync/runner.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
   // CALL sites only. The first version of this matched `markReconcileRun(`
   // anywhere and so matched the function's own declaration, where there is
   // obviously no abort check — a test that could never pass, which is the exact
