@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.301",
+    date: "2026-09-14",
+    title: "The two biggest screens in the app were each one enormous file",
+    changes: [
+      "**The draft order editor and the contacts table have been broken up.** The editor was a single component of 1,125 lines; it is now twelve files, each one part of the form or one thing that talks to your store. The contacts table was 809; it is now four.",
+      "Nothing changed in what either screen does. This is about the next change to them being safe to make.",
+      "A browser check now opens the draft editor before every release, confirms all four of its sections are on the page, and types into one to prove the parts are still connected.",
+    ],
+  },
+  {
     version: "0.5.300",
     date: "2026-09-14",
     title: "Roveki connects to Medusa stores",

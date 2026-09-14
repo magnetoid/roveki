@@ -87,6 +87,8 @@ test("the editor is TOLD, rather than finding out by being clicked", () => {
     assert.match(src, /isStoreShippingQuotesEnabled/, `${page} must resolve the setting`);
     assert.match(src, /storeQuotes/, `${page} must pass it down`);
   }
-  const editor = readFileSync(join(process.cwd(), "src/app/orders/drafts/draft-editor.tsx"), "utf8");
-  assert.match(editor, /storeQuotes \? \(/, "the button is rendered conditionally");
+  // The editor is a package (ADR 0025); the switch lives in the card that draws
+  // the button, not in the shim that re-exports the editor.
+  const card = readFileSync(join(process.cwd(), "src/app/orders/drafts/draft-editor/delivery-card.tsx"), "utf8");
+  assert.match(card, /storeQuotes \? \(/, "the button is rendered conditionally");
 });

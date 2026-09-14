@@ -169,3 +169,43 @@ test("an order opens from the list", async () => {
   await expect(page.locator("h1").first()).toBeVisible();
   expect(watched.serverErrors).toEqual([]);
 });
+
+test("the draft order editor renders all four of its sections and takes input", async () => {
+  // The editor was one 1,125-line component and is now a package of twelve
+  // (ADR 0025). The unit tests never render it, so this is the check that the
+  // sections still compose: a card missing from the shell would leave the page
+  // loading cleanly with a whole part of the form simply absent.
+  //
+  // Each section is identified by a string that exists ONLY in that section,
+  // and is real TEXT — an input placeholder is not text, and getByText does not
+  // see one, so a placeholder marker reports every section missing at once.
+  // The first version of this test looked for the card TITLES and passed with a
+  // whole card deleted — "Notes" and "Delivery" both appear elsewhere on the
+  // page — which is the exact failure a guard is supposed to make impossible.
+  // Verified by deleting a card and watching this fail.
+  await page.goto("/orders/drafts/new");
+  const marks: [string, string][] = [
+    ["Customer", "Coupon code (applied at checkout)"],
+    ["Products", "No items yet"],
+    ["Delivery", "Pick delivery now"],
+    ["Notes", "Internal note (private)"],
+  ];
+  for (const [section, mark] of marks) {
+    await expect(page.getByText(mark, { exact: false }).first(), `${section} section is missing`).toBeVisible();
+  }
+
+  // State still crosses the seams: typing in the Customer card has to reach the
+  // shell that owns the field, or the form looks alive and saves nothing.
+  const email = page.getByPlaceholder("customer@example.com");
+  await email.fill("smoke@roveki.test");
+  await expect(email).toHaveValue("smoke@roveki.test");
+
+  // A custom line proves the products card can write back to the shell's lines,
+  // and that the footer reads them: Create draft is disabled while there are none.
+  await expect(page.getByRole("button", { name: /create draft/i })).toBeDisabled();
+  await page.getByRole("button", { name: /custom line/i }).click();
+  await expect(page.getByPlaceholder("Item name").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /create draft/i })).toBeEnabled();
+
+  expect(watched.serverErrors).toEqual([]);
+});
