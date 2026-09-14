@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-01T00:59:51'
 updated: '2026-07-01T00:59:51'
-rules: []
 ---
 
 # ADR 0012: In-app automation engine (approval-first), not Omnisend handoff

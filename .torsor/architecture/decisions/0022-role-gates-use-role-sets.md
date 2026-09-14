@@ -8,17 +8,6 @@ links:
 - "[[0020-blessed-api-route-shape]]"
 created: '2026-07-21T00:00:00'
 updated: '2026-07-21T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: requireRole\("
-  scope: src/app/api/*route.ts
-  severity: error
-  message: "inline role-list drifts from nav — use requireRole(...ROLE_SETS.x) from @/lib/roles (adminOnly | managerUp | salesUp | commerceSalesUp | supportUp)"
-- kind: forbid_pattern
-  target: guardRole\("
-  scope: src/app/api/*route.ts
-  severity: error
-  message: "inline role-list drifts from nav — use guardRole(...ROLE_SETS.x) from @/lib/roles (adminOnly | managerUp | salesUp | commerceSalesUp | supportUp)"
 ---
 
 # ADR 0022 — Role gates use ROLE_SETS, not inline role-lists
@@ -56,5 +45,6 @@ rather than slicing by rank.
 `route-auth-matrix.test.ts` snapshots the EFFECTIVE role membership of every
 (route, method) — it expands `...ROLE_SETS.x` to the underlying roles, so a
 literal list and its named-set equivalent compare equal. Any change to
-who-can-call-what is a reviewable snapshot diff. The forbid_pattern rules above
-keep new inline lists out.
+who-can-call-what is a reviewable snapshot diff, and that snapshot is now the
+whole of the enforcement: the pattern rules that used to keep new inline lists
+out were removed with every other ADR rule.

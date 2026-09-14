@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:25:33'
 updated: '2026-06-24T22:25:33'
-rules: []
 ---
 
 # ADR 0005: Library-free auth (not next-auth) for Next 16 compatibility

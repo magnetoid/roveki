@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-07T18:18:19'
 updated: '2026-07-23T00:00:00'
-rules: []
 ---
 
 # ADR 0019: Local DB backup before every production deploy

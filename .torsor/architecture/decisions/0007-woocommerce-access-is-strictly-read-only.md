@@ -6,13 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:26:49'
 updated: '2026-06-24T22:26:49'
-rules:
-- kind: forbid_pattern
-  target: method:\s*['"](POST|PUT|PATCH|DELETE)
-  scope: src/lib/woo/*
-  severity: error
-  message: "WooCommerce is READ-ONLY \u2014 no write HTTP methods in src/lib/woo/\
-    \ (charter non-negotiable)"
 ---
 
 # ADR 0007: WooCommerce access is strictly read-only

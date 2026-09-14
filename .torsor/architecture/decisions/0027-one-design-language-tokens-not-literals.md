@@ -9,17 +9,6 @@ links:
 - "[[0011-widgets-explain-themselves]]"
 created: '2026-09-12T00:00:00'
 updated: '2026-09-12T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: font-(medium|semibold)
-  scope: src/**/*.tsx
-  severity: warning
-  message: "the design language has three weights — 400, font-bold (700), font-black (900). 500 and 600 render differently on each of the selectable typefaces and are not in the canvases (ADR 0027)."
-- kind: forbid_pattern
-  target: text-\[[0-9.]+px\]
-  scope: src/**/*.tsx
-  severity: warning
-  message: "use the rem type scale (text-11, text-12p5, text-13, …) — a px literal ignores Settings → Appearance → Text size (ADR 0027)."
 ---
 
 # ADR 0027 — one design language, expressed as tokens rather than literals

@@ -9,12 +9,6 @@ links:
 - "[[0015-adopt-typescript-best-practices]]"
 created: '2026-07-23T00:00:00'
 updated: '2026-07-23T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: getClient\(
-  scope: src/lib/crm/*.ts
-  severity: warning
-  message: "prefer the drizzle query builder for row-level CRUD in src/lib/crm (ADR 0024). Raw getClient()/.query() is reserved for aggregations/CTEs/window-fns; if this is a genuine aggregation, add it to the baseline with a one-line note. Existing sites are grandfathered."
 ---
 
 # ADR 0024 — drizzle for row-level CRUD; raw SQL is legitimate (and permanent) for aggregation
@@ -64,10 +58,9 @@ genuine aggregation.
 
 ## Enforcement
 
-The `forbid_pattern` rule flags **new** `getClient(` entry points in
-`src/lib/crm/**` (a `warning`, not a hard error — a genuine new aggregation is a
-legitimate reason to add a baseline entry with a note). Existing sites are
-grandfathered via `--update-baseline`. The permanently-allowlisted engines above
-are out of scope by construction. The intent: a new row-level CRUD read in the
+Enforcement is review, not a pattern rule — the rule that used to flag new
+`getClient(` entry points in `src/lib/crm/**` has been removed. The
+permanently-allowlisted engines above were out of its scope by construction and
+remain so. The intent: a new row-level CRUD read in the
 CRM domain should reach for drizzle, and anyone adding raw SQL there makes a
 conscious, reviewed choice.

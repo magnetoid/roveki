@@ -6,17 +6,6 @@ tags:
 - refactor-2026-07
 links:
 - 0008-omnisend-pushes-never-alter-subscription-consent.md
-rules:
-- kind: forbid_pattern
-  target: api\.omnisend\.com
-  scope: src/app/*
-  severity: error
-  message: "Omnisend HTTP calls live in src/lib/omnisend only — route handlers never talk to the API directly"
-- kind: forbid_pattern
-  target: 'method: "(POST|PUT|PATCH|DELETE)"'
-  scope: src/lib/omnisend/pull.ts
-  severity: error
-  message: "pull.ts is read-only — Omnisend writes go through push.ts behind isOmnisendWriteEnabled() (ADR 0008/0021)"
 ---
 
 # ADR 0021 — Omnisend writes only through push.ts

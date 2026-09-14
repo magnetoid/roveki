@@ -60,8 +60,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `.githooks/pre-push` hook only *reminds* (non-blocking) if no local snapshot exists in the last 7
   days — it does not block a `main` push on it. (Version bump + "What's new" entry per ADR 0018
   remain hard-blocked.)
-
-### Architecture rules (machine-enforced — `torsor guard` flags violations)
-- forbid_pattern: `method:\s*['"](POST|PUT|PATCH|DELETE)` in `src/lib/woo/*` — WooCommerce is READ-ONLY — no write HTTP methods in src/lib/woo/ (charter non-negotiable) (per ADR 0007: WooCommerce access is strictly read-only)
-- forbid_pattern: `channels\s*:` in `src/lib/omnisend/push.ts` — Omnisend push must not send `channels` — it would alter subscription/consent (charter non-negotiable) (per ADR 0008: Omnisend pushes ne…[truncated]
 <!-- /torsor:rules -->

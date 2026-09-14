@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:25:17'
 updated: '2026-09-11T00:00:00'
-rules: []
 ---
 
 # ADR 0003: Dual-mode database: PGlite local / Neon serverless on Vercel

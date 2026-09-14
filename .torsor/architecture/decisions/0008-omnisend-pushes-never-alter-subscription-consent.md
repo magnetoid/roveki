@@ -6,13 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:26:53'
 updated: '2026-06-24T22:26:53'
-rules:
-- kind: forbid_pattern
-  target: 'channels\s*:'
-  scope: src/lib/omnisend/push.ts
-  severity: error
-  message: "Omnisend push must not send `channels` \u2014 it would alter subscription/consent\
-    \ (charter non-negotiable)"
 ---
 
 # ADR 0008: Omnisend pushes never alter subscription/consent

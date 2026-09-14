@@ -6,6 +6,7 @@ import {
   getSuperConfig,
   getLeadFinderConfig,
   isWooConfigured,
+  isMedusaConfigured,
   isOmnisendConfigured,
   isTwilioConfigured,
   isTelegramConfigured,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/settings";
 import { checkTurnstileSecret } from "@/lib/auth/turnstile";
 import { validateWoo } from "@/lib/woo/client";
+import { validateMedusa } from "@/lib/medusa/client";
 import { validateOmnisend } from "@/lib/omnisend/client";
 import { isGa4Configured, validateGa4 } from "@/lib/ga4/client";
 import { validateTwilio, validateTelegram, validateResend } from "@/lib/messaging";
@@ -68,6 +70,53 @@ export const CONNECTORS: ConnectorDef[] = [
         // history. Second Woo pass (heavy), so full only — never the cron tick.
         if (type === "full" && r.status === "success") await syncContacts();
         return { status: r.status === "success" ? "success" : "error", detail: r.status };
+      },
+    },
+  },
+  {
+    id: "medusa",
+    name: "Medusa",
+    category: "Data sources",
+    description:
+      "Read-only Medusa v2 store connection — imports orders, customers and products into the CRM. An ALTERNATIVE to WooCommerce: connect one store, not both.",
+    fields: [
+      { key: "medusaStoreUrl", label: "Store URL", type: "text", placeholder: "https://admin.your-store.com", required: true },
+      {
+        key: "medusaApiKey",
+        label: "Secret API key",
+        type: "password",
+        placeholder: "sk_…",
+        help: "An Admin API key. The CRM only ever reads — it has no write path to your store.",
+        required: true,
+      },
+    ],
+    guide: {
+      intro: "You need a secret API key from your Medusa admin.",
+      steps: [
+        "In the Medusa admin, open Settings → Secret API keys.",
+        "Create a key and give it a name you will recognise, such as \"Roveki CRM\".",
+        "Copy the key and paste it here with your store's admin URL (the host serving /admin).",
+        "Save, then Test — a full import can be started from Settings → Connectors.",
+      ],
+      docsUrl: "https://docs.medusajs.com/api/admin",
+      docsLabel: "Medusa Admin API docs",
+    },
+    configured: isMedusaConfigured,
+    test: validateMedusa,
+    ingest: {
+      // Same slot as WooCommerce, because it plays the same part: the store is
+      // the spine and everything downstream keys off the customers it creates.
+      // Only one of the two is ever configured, so they never contend.
+      order: 10,
+      // The rebuild reads woo_orders, which this writes. A half-written batch
+      // must not reach it.
+      blocksRecompute: true,
+      pull: async ({ type, trigger, budgetMs }) => {
+        // Imported lazily so the Connectors settings page and /api/connectors
+        // don't drag the sync engine in just to render a card.
+        const { runSync } = await import("@/lib/medusa/sync");
+        const r = await runSync({ type, trigger, budgetMs });
+        return { status: r.status === "success" ? "success" : "error", detail: r.error ?? r.status };
       },
     },
   },

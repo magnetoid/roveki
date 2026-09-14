@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:25:37'
 updated: '2026-06-24T22:25:37'
-rules: []
 ---
 
 # ADR 0006: Vercel Cron over Inngest for scheduled work

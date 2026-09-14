@@ -7,11 +7,20 @@ tags: [charter]
 # Project Charter
 
 ## What we are building
-**Roveki** is an internal **Customer 360 CRM** for Roveki.co.uk (B2B skincare / aesthetics
-supplier). It began as a read-only WooCommerce analytics + segmentation tool and was pivoted into a
-multi-user system-of-record: clickable customer profiles with notes, tasks, tags, deals/pipeline,
-AI summaries, opportunity prompts, a comms timeline, profitability/margin, contact details, and a
-salesperson dashboard. Built on the existing custom analytics engine rather than an off-the-shelf CRM.
+**Roveki** is a **CRM and marketing automation application for ecommerce**, and it is **agentic**:
+the software does the work and asks a person to approve it, rather than presenting a dashboard and
+waiting to be read (ADR 0001).
+
+The customer is the unit of work — one profile holding orders, notes, tasks, tags, deals/pipeline,
+AI summaries, opportunity prompts, a comms timeline, profitability/margin and contact details.
+Campaigns, journeys, segments and triggered sends run here rather than being handed to a third-party
+sender. A store is the spine: orders, products and customers flow in read-only from a commerce
+platform — WooCommerce or Medusa — and every derived figure is computed from them by the custom
+analytics engine, which is the differentiator and the reason this is not an off-the-shelf CRM.
+
+It began as a read-only WooCommerce analytics and segmentation tool for a single B2B skincare
+supplier, and the deployment it grew up in is still that. The product it is being built as is the
+sentence above.
 
 ## Why it exists
 Sales/support staff (≤15) need a single place to see everything about a customer — order history,

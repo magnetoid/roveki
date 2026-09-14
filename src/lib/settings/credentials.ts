@@ -7,6 +7,12 @@ export async function isWooConfigured(): Promise<boolean> {
   const c = await getCredentials();
   return Boolean(c.wooStoreUrl && c.wooConsumerKey && c.wooConsumerSecret);
 }
+/** A Medusa v2 store is connected. Medusa and WooCommerce are ALTERNATIVES —
+ * one store connects at a time (charter) — and both write the same mirror. */
+export async function isMedusaConfigured(): Promise<boolean> {
+  const c = await getCredentials();
+  return Boolean(c.medusaStoreUrl && c.medusaApiKey);
+}
 export async function isOmnisendConfigured(): Promise<boolean> {
   const c = await getCredentials();
   return Boolean(c.omnisendApiKey);
@@ -49,6 +55,8 @@ export interface CredentialsStatus {
   wooStoreUrl: string | null;
   wooConsumerKey: string | null; // masked
   wooConsumerSecret: string | null; // masked
+  medusaStoreUrl: string | null;
+  medusaApiKey: string | null; // masked
   omnisendApiKey: string | null; // masked
   omnisendReadonlyApiKey: string | null; // masked
   anthropicApiKey: string | null; // masked
@@ -111,6 +119,8 @@ export async function credentialsStatus(): Promise<CredentialsStatus> {
     wooStoreUrl: c.wooStoreUrl ?? null,
     wooConsumerKey: mask(c.wooConsumerKey),
     wooConsumerSecret: mask(c.wooConsumerSecret),
+    medusaStoreUrl: c.medusaStoreUrl ?? null,
+    medusaApiKey: mask(c.medusaApiKey),
     omnisendApiKey: mask(c.omnisendApiKey),
     omnisendReadonlyApiKey: mask(c.omnisendReadonlyApiKey),
     anthropicApiKey: mask(c.anthropicApiKey),

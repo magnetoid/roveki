@@ -6,14 +6,6 @@ tags:
 links: []
 created: '2026-07-02T04:20:51'
 updated: '2026-07-02T04:20:51'
-rules:
-- name: modular-plugins
-  severity: should
-  rule: "Non-core features must be built as plugins: register in src/lib/plugins.ts\
-    \ PLUGINS and gate their sidebar nav (NavItem.plugin), pages and API routes with\
-    \ isPluginEnabled(<id>). Do not hard-wire non-core features into the always-on\
-    \ core (auth, customers, orders/analytics, inbox, tasks). Plugin secrets go in\
-    \ the credentials settings blob, configured under Super Admin \u2192 Plugins."
 ---
 
 # ADR 0014: Modular, plugin-based architecture — non-core features are pluggable on/off

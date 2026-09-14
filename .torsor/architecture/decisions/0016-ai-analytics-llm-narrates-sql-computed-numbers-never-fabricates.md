@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-04T01:42:55'
 updated: '2026-07-04T01:42:55'
-rules: []
 ---
 
 # ADR 0016: AI-analytics: LLM narrates SQL-computed numbers, never fabricates

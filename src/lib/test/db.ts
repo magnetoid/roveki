@@ -40,13 +40,26 @@ const MIGRATIONS = path.join(ROOT, "drizzle");
 /**
  * Applying all migrations takes ~5s per test process (node --test = one
  * process per file), so the migrated data dir is dumped once and re-loaded
- * from cache, keyed by the migration journal's hash — a new migration
- * invalidates it automatically. ~5s → ~150ms per file.
+ * from cache. ~5s → ~150ms per file.
+ *
+ * The key hashes the migration SQL ITSELF, not just `meta/_journal.json`.
+ * Keying on the journal alone looks sufficient — a new migration is a new
+ * journal entry — but editing an existing .sql leaves the journal untouched,
+ * and that is not a hypothetical: the documented way to give a new table its
+ * touch trigger is to end its generated migration with
+ * `SELECT ensure_touch_triggers();`, by hand, after drizzle-kit wrote the file.
+ * With a journal-keyed cache every test then runs against a schema the
+ * migrations no longer produce, and the guard that exists to catch the missing
+ * trigger passes or fails on a stale snapshot. Hashing the files closes it.
  */
 function cachePath(): string {
-  const journal = fs.readFileSync(path.join(MIGRATIONS, "meta", "_journal.json"));
-  const hash = createHash("sha256").update(journal).digest("hex").slice(0, 16);
-  return path.join(ROOT, "node_modules", ".cache", "roveki-test-db", `${hash}.tar`);
+  const h = createHash("sha256");
+  h.update(fs.readFileSync(path.join(MIGRATIONS, "meta", "_journal.json")));
+  for (const name of fs.readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
+    h.update(name);
+    h.update(fs.readFileSync(path.join(MIGRATIONS, name)));
+  }
+  return path.join(ROOT, "node_modules", ".cache", "roveki-test-db", `${h.digest("hex").slice(0, 16)}.tar`);
 }
 
 export async function installTestDb(): Promise<{ pg: PGlite; db: DB }> {

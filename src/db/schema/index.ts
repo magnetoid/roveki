@@ -8,6 +8,7 @@
 export * from "./_core";
 export * from "./auth";
 export * from "./woo";
+export * from "./medusa";
 export * from "./orders";
 export * from "./analytics";
 export * from "./crm";

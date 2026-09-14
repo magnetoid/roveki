@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:25:28'
 updated: '2026-06-24T22:25:28'
-rules: []
 ---
 
 # ADR 0004: Customer 360 profile is the product's center of gravity

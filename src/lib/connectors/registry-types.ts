@@ -5,6 +5,7 @@ import type { ConnectorStat } from "./stats";
 
 export type ConnectorId =
   | "woocommerce"
+  | "medusa"
   | "omnisend"
   | "twilio"
   | "telegram"

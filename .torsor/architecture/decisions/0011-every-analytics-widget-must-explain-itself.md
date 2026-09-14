@@ -6,12 +6,6 @@ tags:
 links: []
 created: '2026-06-26T11:52:29'
 updated: '2026-06-26T11:52:29'
-rules:
-- id: analytics-widget-description
-  description: Analytics widgets (Card with a chart/table/leaderboard in analytics
-    pages) should include a CardDescription explaining what it shows and how to use
-    it.
-  applies_to: src/app/analytics/**
 ---
 
 # ADR 0011: Every analytics widget must explain itself

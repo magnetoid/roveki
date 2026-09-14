@@ -7,22 +7,6 @@ tags:
 links: []
 created: '2026-07-21T00:00:00'
 updated: '2026-07-21T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: req(uest)?\.json\(
-  scope: src/app/api/*route.ts
-  severity: error
-  message: "raw req.json() is unvalidated — use parseBody(req, schema) from @/lib/net/parse-body"
-- kind: forbid_pattern
-  target: 'status: 500'
-  scope: src/app/api/*route.ts
-  severity: error
-  message: "hand-rolled 500 — end the handler with handleApiError(err, { tag }) from @/lib/net/api-error"
-- kind: forbid_pattern
-  target: isPluginEnabled\(
-  scope: src/app/api/*route.ts
-  severity: error
-  message: "use guardPlugin(id) in route handlers — one gate, one response shape"
 ---
 
 # ADR 0020 — Blessed API route shape

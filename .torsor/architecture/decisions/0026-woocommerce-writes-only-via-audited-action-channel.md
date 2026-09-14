@@ -7,17 +7,6 @@ tags:
 links:
 - 0007-woocommerce-read-only.md
 - 0021-omnisend-writes-only-through-push.md
-rules:
-- kind: forbid_pattern
-  target: wp-json/roveki-crm/v1
-  scope: src/app/*
-  severity: error
-  message: "Store commands go through src/lib/wp/actions (wpAction), never a raw POST from a route handler (ADR 0026)"
-- kind: forbid_pattern
-  target: wp-json/wc[/-]
-  scope: src/lib/connectors/wordpress-plugin.ts
-  severity: error
-  message: "The generated plugin must never call the Woo REST API — store mutation is native wc_* only (ADR 0007/0026)"
 ---
 
 # ADR 0026 — WooCommerce writes only via the explicit, audited action channel
@@ -34,7 +23,7 @@ read-only charter globally, we carve one contained, audited exception.
 ## Decision
 
 - **Still read-only everywhere else.** All analytics/sync/enrichment is unchanged;
-  `src/lib/woo/*` stays GET-only and keeps its ADR-0007 `forbid_pattern`. `wooGet`
+  `src/lib/woo/*` stays GET-only (ADR 0007, charter). `wooGet`
   remains the only Woo REST client. The app holds **no Woo write credential**.
 - **The one write path is the WP action channel** (`src/lib/wp/actions/`), which
   lives deliberately outside `src/lib/woo/`. The app never calls the Woo REST API

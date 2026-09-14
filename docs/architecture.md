@@ -40,7 +40,10 @@ never into its internals. (ADR 0025.)
 
 ## Non-negotiables (charter)
 
-- **WooCommerce is READ-ONLY** — only GET in `src/lib/woo/*` (ADR 0007).
+- **The store is READ-ONLY** — only GET in `src/lib/woo/*` (ADR 0007) and in
+  `src/lib/medusa/*` (ADR 0030). Medusa is the second supported store source and
+  writes the same `woo_*` mirror through `medusa_id_map`, so nothing downstream
+  knows which store it is reading.
 - **Omnisend push never sends `channels`** — it would alter consent (ADR 0008).
 - **Login always required**; RBAC admin/manager/sales/support; mutations audited.
 - **Secrets only in `.env.local` / the deploy environment** — never committed.

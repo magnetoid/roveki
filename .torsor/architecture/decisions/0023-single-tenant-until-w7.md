@@ -9,12 +9,6 @@ links:
 - "[[0013-pivot-to-multi-tenant-multi-project-shared-db-row-level-security]]"
 created: '2026-07-21T00:00:00'
 updated: '2026-07-21T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: \.insert\(\s*(organizations|projects)\s*\)
-  scope: src/**/*.ts
-  severity: error
-  message: "single-tenant until W7 — creating a 2nd org/project needs composite Woo PKs + a scoped DB client + RLS first (ADR 0023). Do not add tenant provisioning yet."
 ---
 
 # ADR 0023 — Single-tenant ('default') until W7; no 2nd project before the prerequisites
@@ -55,9 +49,10 @@ lands, and installs a guard that flags anyone who starts building it.
 
 ## Enforcement
 
-The forbid_pattern rule above flags any `db.insert(organizations|projects)` in
-`src/` — the app has none today (the `"default"` rows are seeded by migration;
-the test fixture re-seeds them with raw SQL, which the rule does not match). If
-someone begins building tenant provisioning, CI points them here. Until W7
+`src/lib/test/single-tenant.test.ts` is the tripwire: a static source scan that
+fails the build the moment someone starts writing tenant provisioning. The app
+inserts no org or project today (the `"default"` rows are seeded by migration).
+A pattern rule used to flag the inserts too; it is gone with the rest, and the
+test is the check that remains — which is the one that runs in CI anyway. Until W7
 ships, **do not insert a second org or project** in any environment — the data
 would interleave irrecoverably across the global keys above.

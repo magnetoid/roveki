@@ -11,17 +11,6 @@ links:
 - "[[0019-local-db-backup-before-every-production-deploy]]"
 created: '2026-09-13T00:00:00'
 updated: '2026-09-13T00:00:00'
-rules:
-- kind: forbid_pattern
-  target: process\.env\.VERCEL
-  scope: src/**/*.ts
-  severity: warning
-  message: "the app is self-hosted; there is no Vercel environment to branch on (ADR 0029). Use NODE_ENV for production, or a named switch such as SYNC_FULL_DISABLED for a host capability."
-- kind: forbid_pattern
-  target: "@vercel/"
-  scope: src/**/*.ts
-  severity: warning
-  message: "Vercel platform packages are removed (ADR 0029). File storage is src/lib/storage/files.ts; background work is a detached promise."
 ---
 
 # ADR 0029 — self-hosted only; the Vercel coupling is removed
@@ -96,8 +85,9 @@ therefore been inert since the move, and enforcement is — and always was —
 
 ## The guards
 
-Two `forbid_pattern` rules, in the frontmatter above: `process.env.VERCEL` and
-`@vercel/` imports under `src/`. The registry-vs-schedule test that used to
-compare `JOBS` against `vercel.json` now compares it against the scheduler
-itself — the same guarantee, checked against the code that actually runs the
+The two pattern rules that guarded `process.env.VERCEL` and `@vercel/` imports
+have been removed along with every other ADR rule; the prose above is now the
+whole of that guidance. What still runs is the registry-vs-schedule test, which
+used to compare `JOBS` against `vercel.json` and now compares it against the
+scheduler itself — the same guarantee, checked against the code that actually runs the
 work rather than against a config file that could be stale.

@@ -4,6 +4,18 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.300",
+    date: "2026-09-14",
+    title: "Roveki connects to Medusa stores",
+    changes: [
+      "**Medusa is now a supported store**, alongside WooCommerce. Add your store URL and a secret API key under Settings → Connectors, press Test, and start an import. Orders, customers, products and categories all come in.",
+      "Everything in the app works on a Medusa store from the first import — the worklist, segments, campaigns, revenue, reorder prediction, exports — because Medusa fills the same customer and order records WooCommerce does. Nothing had to be taught about Medusa.",
+      "**Read-only, exactly like WooCommerce.** The CRM reads your store and never writes to it. There is no write path in the code and two tests refuse to let one be added.",
+      "Connect one store, not both: Medusa and WooCommerce are alternatives.",
+      "Medusa version 2 only. Version 1 stores use different addresses and a different way of writing prices, so connecting one would report wrong totals rather than fail honestly.",
+    ],
+  },
+  {
     version: "0.5.299",
     date: "2026-09-13",
     title: "Three more oversized files broken up on the seams they already had",

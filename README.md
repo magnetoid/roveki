@@ -4,7 +4,7 @@
 
 ### The Customer-360 command center for a B2B skincare & aesthetics distributor.
 
-Roveki CRM sits on top of a WooCommerce store and turns raw order history into a
+Roveki CRM sits on top of a WooCommerce or Medusa store and turns raw order history into a
 multi-user CRM that **knows every account, forecasts every reorder — and now
 grades its own forecasts against what actually happened.** Built for a UK
 distributor selling professional skincare to clinics, prescribers, nurses,
@@ -31,7 +31,7 @@ academies and wholesale partners.
 Omnisend, WooCommerce, Stripe and a spreadsheet can each tell you *part* of the
 story. None of them tell you **what to do next for this account, today.**
 
-It pulls the full WooCommerce order history (**read-only**), computes analytics
+It pulls the full store order history (**read-only**, from WooCommerce or Medusa), computes analytics
 Omnisend can't — RFM, lifecycle, replenishment cadence, predicted next order,
 churn risk, health and engagement — and turns those signals into **action**: a
 bounded daily work queue, a 360° record per account, a deal pipeline with real
@@ -82,7 +82,7 @@ guard (`torsor guard`); the rest are held by tests.
 
 | Rule | Why | Enforced by |
 |---|---|---|
-| **WooCommerce is GET-only. No exceptions.** | The shop is the source of truth and someone's livelihood. A sync bug that writes is unrecoverable. | ADR 0007 · `forbid_pattern` on `src/lib/woo/*` |
+| **The store is GET-only. No exceptions.** | The shop is the source of truth and someone's livelihood. A sync bug that writes is unrecoverable. Applies to WooCommerce and Medusa alike. | ADR 0007 · ADR 0030 · `src/lib/medusa/read-only.test.ts` |
 | **The one exception writes through a signed channel, never the REST API.** | Creating an order from a CRM draft goes through an HMAC-signed command to our own WordPress plugin — rate-limited, audited, and **off by default** (`wpWriteEnabled`). | ADR 0026 |
 | **Omnisend is pull-only by default.** | Pushes are gated behind `isOmnisendWriteEnabled()`, **off by default**. | ADR 0021 |
 | **A push must never alter subscription or consent.** | Tag/segment writes send no `channels` field. Getting this wrong un-subscribes real people. | ADR 0008 · `forbid_pattern` on `omnisend/push.ts` |
@@ -405,6 +405,7 @@ other.
 | Integration | Direction | Notes |
 |---|---|---|
 | **WooCommerce** | **Read-only** | Orders, customers, products, categories. Never written to (ADR 0007). |
+| **Medusa** (v2) | **Read-only** | The same, into the same records, via an id map. An alternative to WooCommerce — connect one store, not both (ADR 0030). |
 | **WordPress plugin** | Out (signed) | Our own plugin, reached by HMAC-signed command for order creation. Off by default (ADR 0026). |
 | **Omnisend** | Read + gated write | Writes are `seg:*` tags and `roveki_*` properties only, and never touch consent (ADR 0008/0021). |
 | **Gmail / any mailbox** | Both | SMTP send + IMAP receive. |

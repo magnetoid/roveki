@@ -25,6 +25,11 @@ export interface Credentials {
   wooStoreUrl?: string;
   wooConsumerKey?: string;
   wooConsumerSecret?: string;
+  /** Medusa v2 Admin API — the second supported store source. One store
+   * connects at a time (charter), so these sit beside the Woo fields rather
+   * than under a source selector. */
+  medusaStoreUrl?: string;
+  medusaApiKey?: string;
   omnisendApiKey?: string;
   omnisendReadonlyApiKey?: string;
   /** Master safety switch: when false (default), the app reads Omnisend but NEVER writes (pushes). */
@@ -292,6 +297,8 @@ type StringCredentialKey =
   | "wooStoreUrl"
   | "wooConsumerKey"
   | "wooConsumerSecret"
+  | "medusaStoreUrl"
+  | "medusaApiKey"
   | "omnisendApiKey"
   | "omnisendReadonlyApiKey"
   | "anthropicApiKey"
@@ -358,6 +365,8 @@ const FIELDS: StringCredentialKey[] = [
   "wooStoreUrl",
   "wooConsumerKey",
   "wooConsumerSecret",
+  "medusaStoreUrl",
+  "medusaApiKey",
   "omnisendApiKey",
   "omnisendReadonlyApiKey",
   "anthropicApiKey",
@@ -456,6 +465,8 @@ export async function getCredentials(): Promise<Credentials> {
     wooStoreUrl: normUrl(s.wooStoreUrl) ?? normUrl(process.env.WOO_STORE_URL),
     wooConsumerKey: clean(s.wooConsumerKey) ?? clean(process.env.WOO_CONSUMER_KEY),
     wooConsumerSecret: clean(s.wooConsumerSecret) ?? clean(process.env.WOO_CONSUMER_SECRET),
+    medusaStoreUrl: normUrl(s.medusaStoreUrl) ?? normUrl(process.env.MEDUSA_STORE_URL),
+    medusaApiKey: clean(s.medusaApiKey) ?? clean(process.env.MEDUSA_API_KEY),
     omnisendApiKey: omWrite,
     omnisendReadonlyApiKey:
       clean(s.omnisendReadonlyApiKey) ?? clean(process.env.OMNISEND_READONLY_API_KEY) ?? omWrite,

@@ -135,6 +135,10 @@ const BOUNDED_OTHERWISE: Record<string, { by: RegExp; why: string; inFile?: stri
     by: /INVENTORY_MAX_PAGES|MAX_PAGES|pages < /,
     why: "page-capped SCAN over a read-only admin view",
   },
+  "medusa/sync/shared.ts:paginate": {
+    by: /offset < count/,
+    why: "bounded by the `count` the Medusa response body reports — unlike WooCommerce's pagination header, no proxy can strip it, so there is no fallback inference to get wrong. The CONSUMERS carry the clock: all three entity passes take a Deadline and break on a page boundary",
+  },
   "woo/sync/shared.ts:paginate": {
     by: /totalPages/,
     why: "bounded by the store's own x-wp-totalpages; the CONSUMERS carry the clock, not the generator",

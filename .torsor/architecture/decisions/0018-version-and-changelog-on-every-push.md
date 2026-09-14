@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-06T00:00:00'
 updated: '2026-07-06T00:00:00'
-rules: []
 ---
 
 # 0018: Bump the version and update "What's new" on every push

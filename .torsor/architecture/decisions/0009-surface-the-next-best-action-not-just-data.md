@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:27:17'
 updated: '2026-06-24T22:27:17'
-rules: []
 ---
 
 # ADR 0009: Surface the next best action, not just data

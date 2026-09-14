@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-06-24T22:25:13'
 updated: '2026-06-24T22:25:13'
-rules: []
 ---
 
 # ADR 0002: CRM north-star: the five customer-outcome goals

@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-04T06:07:47'
 updated: '2026-07-04T06:07:47'
-rules: []
 ---
 
 # ADR 0017: Whole-codebase debug audit + fix-all (2026-07-04)

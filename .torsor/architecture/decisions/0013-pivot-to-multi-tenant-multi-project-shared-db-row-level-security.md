@@ -6,7 +6,6 @@ tags:
 links: []
 created: '2026-07-02T01:44:32'
 updated: '2026-07-02T01:44:32'
-rules: []
 ---
 
 # ADR 0013: Pivot to multi-tenant, multi-project (shared DB + Row-Level Security)

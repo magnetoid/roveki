@@ -6,10 +6,6 @@ tags:
 links: []
 created: '2026-06-26T00:12:33'
 updated: '2026-06-26T00:12:33'
-rules:
-- id: web-research-first
-  text: Web-research the latest APIs/approaches (WebSearch/WebFetch) before implementing
-    non-trivial features; verify against in-repo docs/types.
 ---
 
 # ADR 0010: Always web-research latest tech before implementing
