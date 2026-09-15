@@ -35,6 +35,10 @@ pnpm --silent seed >/dev/null
 # The seed fills the WooCommerce mirror; nearly every screen reads the DERIVED
 # tables, so without this the contacts list, analytics and My Day are all empty
 # and the run proves nothing about a populated app.
+# Non-core features ship OFF; a screen behind a disabled plugin renders
+# nothing, so the smoke run would "pass" by skipping.
+echo "[e2e] creating the fixtures the smoke run needs"
+pnpm --silent e2e:fixtures >/dev/null
 echo "[e2e] building the derived model"
 pnpm --silent recompute >/dev/null
 echo "[e2e] starting on :$E2E_PORT"

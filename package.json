@@ -1,6 +1,6 @@
 {
   "name": "roveki",
-  "version": "0.5.301",
+  "version": "0.5.302",
   "packageManager": "pnpm@10.30.3",
   "private": true,
   "scripts": {
@@ -30,7 +30,8 @@
     "pretest": "node --import tsx src/lib/test/warm-cache.ts",
     "test": "node --import tsx --test 'src/**/*.test.ts'",
     "test:e2e": "playwright test",
-    "reconcile:full": "tsx --env-file-if-exists=.env.local scripts/reconcile-full.ts"
+    "reconcile:full": "tsx --env-file-if-exists=.env.local scripts/reconcile-full.ts",
+    "e2e:fixtures": "tsx --env-file-if-exists=.env.local scripts/e2e-fixtures.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

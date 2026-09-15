@@ -34,7 +34,6 @@ import {
 import "@xyflow/react/dist/style.css";
 import "../../styles/react-flow-theme.css";
 import { Button } from "@/components/ui/button";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import {
   RiAlertLine,
   RiArrowLeftLine,
@@ -57,11 +56,13 @@ import { StepFields } from "./step-card";
 import { newStep } from "./defaults";
 import { nodeTypes, type CanvasNodeData, type FlowNode, type NodeStats } from "./nodes";
 import { InsertEdge } from "./insert-edge";
+import { ReviewDialog } from "./canvas-builder/review-dialog";
+import { useCanvasChecks } from "./canvas-builder/use-canvas-checks";
 import { ZoomReadout, AddStepButton } from "./canvas-chrome";
 import { TestRunDialog } from "./test-run-dialog";
 import { BuilderInspector } from "./builder-inspector";
 import { validateCanvas, linearToCanvas, compileCanvas } from "@/lib/automation/graph";
-import { toFlow, toCanvas, autoLayout } from "@/lib/automation/canvas-layout";
+import { toFlow, autoLayout } from "@/lib/automation/canvas-layout";
 import {
   flowStats,
   flowStatus,
@@ -209,32 +210,7 @@ function CanvasBuilderInner({
 
   /* ---------------- Live validation ---------------- */
 
-  const canvas = useMemo(() => toCanvas(nodes, edges), [nodes, edges]);
-  const errors = useMemo(() => validateCanvas(canvas), [canvas]);
-  const errorNodeIds = useMemo(
-    () => new Set(errors.map((e) => e.nodeId).filter((v): v is string => Boolean(v))),
-    [errors],
-  );
-  const errorMsgByNode = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const e of errors) if (e.nodeId && !m.has(e.nodeId)) m.set(e.nodeId, e.message);
-    return m;
-  }, [errors]);
-
-  /** Steps not reachable from the trigger (allowed, but never run). */
-  const unreachableCount = useMemo(() => {
-    const entry = nodes.find((n) => n.type === "trigger");
-    if (!entry) return 0;
-    const out = new Map<string, string[]>();
-    for (const e of edges) out.set(e.source, [...(out.get(e.source) ?? []), e.target]);
-    const seen = new Set([entry.id]);
-    const queue = [entry.id];
-    while (queue.length) {
-      const id = queue.pop()!;
-      for (const t of out.get(id) ?? []) if (!seen.has(t)) { seen.add(t); queue.push(t); }
-    }
-    return nodes.filter((n) => !seen.has(n.id)).length;
-  }, [nodes, edges]);
+  const { canvas, errors, errorNodeIds, errorMsgByNode, unreachableCount } = useCanvasChecks(nodes, edges);
 
   /* -------- Derived render props (labels, counters, error rings) -------- */
 
@@ -932,52 +908,20 @@ function CanvasBuilderInner({
       {fullHeight ? <TestRunDialog automationId={automation.id} open={testOpen} onClose={() => setTestOpen(false)} /> : null}
 
       {/* Review-before-activate summary. */}
-      <Modal open={reviewOpen} onClose={() => !toggling && setReviewOpen(false)} size="md">
-        <ModalHeader title="Review & activate" onClose={() => !toggling && setReviewOpen(false)} />
-        <ModalBody className="space-y-3 text-sm">
-          <p className="text-muted-foreground">Turning this on will start enrolling contacts. Quick check:</p>
-          <ul className="space-y-1.5">
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Trigger</span>
-              <span className="text-right font-bold">{triggerHeadline(trigger, segmentName)}</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Steps</span>
-              <span className="font-bold">{stepCount}</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Conversion goal</span>
-              <span className="font-bold">{automation.goal ? "Set" : "None"}</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Exit rule</span>
-              <span className="font-bold">{automation.exitRule ? "Set" : "None"}</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Frequency cap</span>
-              <span className="font-bold">{automation.capExempt ? "Ignored" : "Standard"}</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Sending</span>
-              <span className="font-bold">{automation.autoSend ? "Automatic" : "Approval-first"}</span>
-            </li>
-          </ul>
-          {unreachableCount > 0 ? (
-            <p className="rounded-md bg-amber-500/10 px-2.5 py-2 text-xs text-amber-700 dark:text-amber-400">
-              {unreachableCount} step{unreachableCount === 1 ? " isn't" : "s aren't"} connected to the trigger and won&apos;t run.
-            </p>
-          ) : null}
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="ghost" onClick={() => setReviewOpen(false)} disabled={toggling}>
-            Cancel
-          </Button>
-          <Button onClick={() => patchEnabled(true)} disabled={toggling}>
-            {toggling ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCheckboxCircleLine className="size-4" />}
-            Activate
-          </Button>
-        </ModalFooter>
-      </Modal>
+      <ReviewDialog
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+        onConfirm={() => patchEnabled(true)}
+        toggling={toggling}
+        trigger={trigger}
+        segmentName={segmentName}
+        stepCount={stepCount}
+        autoSend={automation.autoSend}
+        capExempt={automation.capExempt}
+        exitRule={automation.exitRule}
+        goal={automation.goal}
+        unreachableCount={unreachableCount}
+      />
     </div>
   );
 }

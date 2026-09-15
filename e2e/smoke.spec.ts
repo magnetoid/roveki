@@ -209,3 +209,28 @@ test("the draft order editor renders all four of its sections and takes input", 
 
   expect(watched.serverErrors).toEqual([]);
 });
+
+test("the campaign wizard renders its chrome and the step it is on", async () => {
+  // The wizard was one 915-line component and is now seven files: header,
+  // footer, dialogs, menu, and two hooks. What it was cut into is the chrome
+  // around the stage, so a dropped piece leaves a page that still loads and
+  // simply cannot be navigated.
+  //
+  // The campaigns plugin ships OFF (ADR 0014) and the e2e database turns it on
+  // deliberately — see scripts/e2e-plugins.ts. Without that this test would
+  // skip, and a test that always skips reads as coverage it is not giving.
+  await page.goto("/campaigns");
+  const first = page.locator('a[href^="/campaigns/"]').first();
+  await expect(first, "the campaigns list has something to open").toBeVisible();
+  // A draft's row links straight into the builder — there is no detail page in
+  // between, because a draft has nothing to report yet.
+  await first.click();
+  await page.waitForURL(/\/campaigns\/\d+\/build/);
+
+  // Header, footer and stage, each from a different file now.
+  await expect(page.getByText("← Exit"), "wizard header is missing").toBeVisible();
+  await expect(page.getByText(/Step \d+ of \d+/), "wizard footer is missing").toBeVisible();
+  await expect(page.getByRole("button", { name: /next:|send|schedule/i }).first()).toBeVisible();
+
+  expect(watched.serverErrors).toEqual([]);
+});

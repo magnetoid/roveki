@@ -4,6 +4,17 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.302",
+    date: "2026-09-15",
+    title: "The campaign wizard and the automation canvas, broken up",
+    changes: [
+      "**The campaign wizard was a single 915-line file.** It is now seven: the header, the footer, the dialogs, the overflow menu, and two pieces of logic — the audience count, and the step list with its rules about how far you may skip ahead.",
+      "**The automation canvas gave up its review dialog and its graph checks.** The rest of that screen is the canvas itself, where the steps and the lines between them genuinely are one thing, so it stays one file.",
+      "Nothing changed in what either screen does.",
+      "A browser check now opens the campaign wizard before every release. Doing that meant the test database had to switch the Campaigns plugin on and create a draft to open — without both, the test passed by finding nothing, which is worse than not having it.",
+    ],
+  },
+  {
     version: "0.5.301",
     date: "2026-09-14",
     title: "The two biggest screens in the app were each one enormous file",
