@@ -143,8 +143,11 @@ export async function approveProposal(
       .where(eq(agentProposals.id, id));
   };
   const subject: Subject = { entity: row.entity ?? undefined, entityId: row.entityId ?? undefined, customerKey: row.customerKey ?? undefined };
+  // `error` is the truth, for the activity log. `shown` is what is safe to put
+  // in front of the approver AND to store on the row — Janus reads the row back
+  // through list_my_proposals, so an internal error message must not live there.
   const fail = async (error: string, shown = error): Promise<Decision> => {
-    await finish("failed", { error });
+    await finish("failed", { error: shown });
     await recordActivity({ tool: row.tool, risk: "risky", outcome: "error", summary: `Approved but not done: ${row.title}`, args: row.payload, subject, proposalId: id, error });
     await audit({ userId: by.userId, action: "janus.proposal.approve", entity: "agent_proposal", entityId: id, detail: { tool: row.tool, title: row.title, outcome: "failed" } });
     return { ok: false, status: "failed", error: shown };

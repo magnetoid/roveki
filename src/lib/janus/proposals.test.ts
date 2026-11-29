@@ -133,7 +133,12 @@ test("an action that is refused or breaks at approval is marked failed, and says
   const broke = await proposals.approveProposal(id, { userId: 12 }, find);
   assert.equal(broke.status, "failed");
   assert.ok(!JSON.stringify(broke).includes("hunter2"), "an internal error was shown to the approver");
-  assert.match((await row(id)).error ?? "", /smtp exploded/, "the real error must be kept for the activity log");
+  // The proposal row is what the approvals screen prints and what Janus reads
+  // back through list_my_proposals — so it carries the safe sentence only. The
+  // real error is kept where people investigate: the activity log.
+  assert.ok(!JSON.stringify(await row(id)).includes("hunter2"), "an internal error was stored on the proposal, where Janus and the queue can read it");
+  const logged = (await pg.query<{ error: string }>(`select error from agent_activity where proposal_id = $1 and outcome = 'error'`, [id])).rows[0];
+  assert.match(logged.error, /smtp exploded/, "the real error must be kept for the activity log");
 });
 
 test("a proposal for a tool that is gone, or no longer risky, is not run", async () => {

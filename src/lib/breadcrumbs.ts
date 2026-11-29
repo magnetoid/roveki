@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   "/deals": "Deals",
   "/pipeline": "Pipeline",
   "/winback": "Win-back",
+  "/janus": "Janus",
   "/automation": "Automation",
   "/automation/approvals": "Approvals",
   "/campaigns": "Campaigns",
@@ -74,6 +75,7 @@ const LABELS: Record<string, string> = {
   // Super Admin
   "/admin": "Super Admin",
   "/admin/plugins": "Plugins",
+  "/admin/janus": "Janus",
   "/admin/plugins/stripe": "Stripe",
   "/admin/plugins/superpayments": "Super Payments",
   "/admin/plugins/leadfinder": "Lead Finder",

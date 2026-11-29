@@ -146,6 +146,20 @@ export function buildJobs(): Job[] {
       },
     },
     {
+      // Roveki wakes Janus, its inside brain, for the day's routines. After the
+      // 07:00 auto-tasks would be too late for a morning worklist and before the
+      // overnight sync too early for fresh figures, so it sits between them.
+      // Graceful-off: does nothing unless an admin has connected Janus AND
+      // switched routines on.
+      key: "scheduler/janus-routines",
+      name: "Janus routines",
+      cron: "30 6 * * *",
+      run: async () => {
+        const { runScheduledRoutines } = await import("@/lib/janus/client");
+        return runScheduledRoutines();
+      },
+    },
+    {
       // Offset an hour from the sync so a full dump and a full sync do not
       // contend for the same database at the same minute.
       key: "/api/cron/backup",

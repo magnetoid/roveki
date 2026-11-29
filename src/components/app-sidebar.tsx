@@ -30,6 +30,9 @@ interface NavItem {
 
 const crm: NavItem[] = [
   { title: "My Day", href: "/dashboard", icon: RiClipboardLine },
+  // Janus is Roveki's inside brain — core, not a plugin. This is where a
+  // manager approves what it asks for and sees what it has been doing.
+  { title: "Janus", href: "/janus", icon: RiSparkling2Line, min: "manager" },
   { title: "Calendar & tasks", href: "/calendar", icon: RiCalendarEventLine },
   { title: "Conversations", href: "/inbox", icon: RiInboxLine },
   { title: "Contacts", href: "/contacts", icon: RiTeamLine },
