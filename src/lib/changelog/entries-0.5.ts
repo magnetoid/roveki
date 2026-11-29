@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.305",
+    date: "2026-11-29",
+    title: "The browser check before each release can run again",
+    changes: [
+      "**The check that opens the app in a real browser before a release had not run since it was added.** Its build step failed every time, for a reason that had nothing to do with the app: the build needs a database to exist, the release image creates a throwaway one first, and the check did not. It does now.",
+      "A test keeps the two in step, so the check cannot quietly stop running the same way again.",
+      "Nothing changed in the app itself.",
+    ],
+  },
+  {
     version: "0.5.304",
     date: "2026-11-29",
     title: "Switching AI Insights off now stops its advice at the source",

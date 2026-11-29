@@ -58,10 +58,17 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      # The same build the image makes: no database, a placeholder secret, so
-      # the run exercises exactly what ships.
+      # The same build the image makes (see the Dockerfile): DATABASE_URL
+      # cleared so the app falls back to embedded PGlite, that throwaway
+      # database migrated first, and a placeholder secret. The migrate is not
+      # optional — `next build` prerenders /offline, whose layout reads the
+      # settings table, and without it the build dies on
+      # `relation "settings" does not exist`. ci-build-migrates.test.ts keeps
+      # this step and the Dockerfile from drifting apart again.
       - name: Build
-        run: DATABASE_URL= AUTH_SECRET=build-placeholder pnpm build
+        run: |
+          DATABASE_URL= AUTH_SECRET=build-placeholder pnpm db:migrate
+          DATABASE_URL= AUTH_SECRET=build-placeholder pnpm build
 
       # Logs in, opens a dozen screens, checks each came back, has a heading,
       # is in the right typeface and logged no errors. Shallow by design — the
