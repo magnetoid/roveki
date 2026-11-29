@@ -165,10 +165,10 @@ export function ApprovalsPanel({
     if (variant === "rail") return <p className="text-xs leading-[1.5] text-muted-foreground">{APPROVAL_RAIL_EMPTY}</p>;
     if (emptyVariant === "panel") return <p className="py-10 text-center text-sm text-muted-foreground">{APPROVALS_EMPTY_TITLE}</p>;
     return (
-      <div className="flex flex-col items-center gap-2 rounded-[10px] border bg-card px-6 py-10 text-center">
+      <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-10 text-center">
         <p className="text-sm font-medium text-foreground">{APPROVALS_EMPTY_TITLE}</p>
-        <p className="max-w-md text-12p5 leading-[1.6] text-muted-foreground">{APPROVALS_EMPTY_BODY}</p>
-        <Link href="/automation" className="mt-1 text-12p5 font-medium text-foreground hover:underline">
+        <p className="max-w-md text-sm leading-[1.6] text-muted-foreground">{APPROVALS_EMPTY_BODY}</p>
+        <Link href="/automation" className="mt-1 text-sm font-medium text-foreground hover:underline">
           Open Automations &rarr;
         </Link>
       </div>
@@ -181,9 +181,9 @@ export function ApprovalsPanel({
     return (
       <div className="flex flex-col gap-2.5">
         {shown.map((a) => (
-          <div key={a.id} className="rounded-[7px] border p-2.5">
+          <div key={a.id} className="rounded-lg border p-2.5">
             <div className="truncate text-xs font-medium text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
-            <div className="mt-[2px] text-11p5 leading-[1.5] text-muted-foreground">
+            <div className="mt-[2px] text-xs leading-[1.5] text-muted-foreground">
               {a.payload.subject ? <span className="text-foreground">{a.payload.subject} — </span> : null}
               {approvalPreview(a.payload.body)}
             </div>
@@ -192,7 +192,7 @@ export function ApprovalsPanel({
                 <>
                   <Button
                     size="sm"
-                    className="h-6 px-2 text-11"
+                    className="h-6 px-2 text-xs"
                     onClick={() => {
                       setConfirming(null);
                       op(a.id, { op: "approve" }, "Sent");
@@ -201,7 +201,7 @@ export function ApprovalsPanel({
                   >
                     Send it
                   </Button>
-                  <Button size="sm" variant="ghost" className="h-6 px-2 text-11" onClick={() => setConfirming(null)} disabled={pending}>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setConfirming(null)} disabled={pending}>
                     Cancel
                   </Button>
                 </>
@@ -209,20 +209,20 @@ export function ApprovalsPanel({
                 <>
                   <Button
                     size="sm"
-                    className="h-6 px-2 text-11"
+                    className="h-6 px-2 text-xs"
                     title="Send this message now"
                     onClick={() => setConfirming(a.id)}
                     disabled={pending}
                   >
                     Approve
                   </Button>
-                  <Button size="sm" variant="outline" className="h-6 px-2 text-11" onClick={() => openEdit(a)} disabled={pending}>
+                  <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => openEdit(a)} disabled={pending}>
                     Edit
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-6 px-2 text-11 text-muted-foreground"
+                    className="h-6 px-2 text-xs text-muted-foreground"
                     title="Don't send this one; the contact carries on through the flow"
                     onClick={() => op(a.id, { op: "skip" }, "Skipped")}
                     disabled={pending}
@@ -319,7 +319,7 @@ export function ApprovalsPanel({
             ) : null}
             {/* The body is a merge-field template the operator wrote, expanded by
                 renderTemplate() — not model output, and never described as such. */}
-            <RichText html={a.payload.body ?? ""} className="mt-1.5 text-12p5 leading-[1.6] text-muted-foreground" />
+            <RichText html={a.payload.body ?? ""} className="mt-1.5 text-sm leading-[1.6] text-muted-foreground" />
           </DraftCard>
         );
       })}

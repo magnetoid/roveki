@@ -118,7 +118,7 @@ export function CalendarMonth({
                         onClick={() => onSelect(e)}
                         title={e.title}
                         className={cn(
-                          "block w-full truncate rounded px-1.5 py-0.5 text-left text-11 leading-tight hover:underline",
+                          "block w-full truncate rounded px-1.5 py-0.5 text-left text-xs leading-tight hover:underline",
                           CALENDAR_KIND_META[e.kind].chip,
                         )}
                       >
@@ -130,7 +130,7 @@ export function CalendarMonth({
                         href={e.href}
                         title={e.title}
                         className={cn(
-                          "block truncate rounded px-1.5 py-0.5 text-11 leading-tight hover:underline",
+                          "block truncate rounded px-1.5 py-0.5 text-xs leading-tight hover:underline",
                           CALENDAR_KIND_META[e.kind].chip,
                         )}
                       >
@@ -139,7 +139,7 @@ export function CalendarMonth({
                     ),
                   )}
                   {dayEvents.length > maxChips ? (
-                    <div className="px-1.5 text-11 text-muted-foreground">+{dayEvents.length - maxChips} more</div>
+                    <div className="px-1.5 text-xs text-muted-foreground">+{dayEvents.length - maxChips} more</div>
                   ) : null}
                 </div>
               ) : null}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { RiArrowDownSLine, RiLoader4Line, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { textToHtml, htmlToText } from "@/lib/html";
 
@@ -100,9 +100,9 @@ export function AiEditMenu({
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        {pending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSparkling2Line className="size-3.5" />}
+        {pending ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SparklesIcon className="size-3.5" />}
         {pending ?? "AI edit"}
-        <RiArrowDownSLine className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDownIcon className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
       </Button>
       {open ? (
         <div

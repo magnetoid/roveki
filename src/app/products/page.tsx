@@ -67,7 +67,7 @@ function CategoryCard({ c, currency }: { c: CategoryRow; currency: string }) {
         </Badge>
       </div>
       <div className="mb-4">
-        <div className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">
+        <div className="text-3xl leading-none font-semibold tracking-tight tabular-nums">
           {m == null ? "—" : m < 1 ? "<1d" : `${Math.round(m)}d`}
         </div>
         <div className="text-xs text-muted-foreground">
@@ -80,15 +80,15 @@ function CategoryCard({ c, currency }: { c: CategoryRow; currency: string }) {
       <div className="mt-auto grid grid-cols-3 gap-2 border-t pt-3 text-center">
         <div>
           <div className="text-sm font-medium tabular-nums">{formatNumber(c.buyersCount)}</div>
-          <div className="text-11 text-muted-foreground">Buyers</div>
+          <div className="text-xs text-muted-foreground">Buyers</div>
         </div>
         <div>
           <div className="text-sm font-medium tabular-nums">{formatPercent(repeat)}</div>
-          <div className="text-11 text-muted-foreground">Repeat</div>
+          <div className="text-xs text-muted-foreground">Repeat</div>
         </div>
         <div>
           <div className="text-sm font-medium tabular-nums">{formatCurrency(c.revenue, currency)}</div>
-          <div className="text-11 text-muted-foreground">Revenue</div>
+          <div className="text-xs text-muted-foreground">Revenue</div>
         </div>
       </div>
     </Link>

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiLoader4Line, RiRouteLine, RiSparkling2Line, RiStackLine } from "@/lib/icons/remix-shim";
+import { LayersIcon, LoaderCircleIcon, PlusIcon, RouteIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -80,10 +80,10 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
     });
   }
 
-  const MODES: { key: Mode; label: string; Icon: typeof RiRouteLine }[] = [
-    { key: "template", label: "From template", Icon: RiStackLine },
-    { key: "blank", label: "Blank canvas", Icon: RiAddLine },
-    { key: "ai", label: "Generate with AI", Icon: RiSparkling2Line },
+  const MODES: { key: Mode; label: string; Icon: typeof RouteIcon }[] = [
+    { key: "template", label: "From template", Icon: LayersIcon },
+    { key: "blank", label: "Blank canvas", Icon: PlusIcon },
+    { key: "ai", label: "Generate with AI", Icon: SparklesIcon },
   ];
 
   return (
@@ -113,7 +113,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               Start from an empty canvas — a single trigger, ready for you to add steps.
             </p>
             <Button onClick={createBlank} disabled={busy !== null} className="gap-1.5">
-              {busy === "blank" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+              {busy === "blank" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
               Open blank builder
             </Button>
           </div>
@@ -128,17 +128,17 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               {AUTOMATION_RECIPES.map((r) => (
                 <div key={r.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
-                    <RiRouteLine className="size-4 text-muted-foreground" />
+                    <RouteIcon className="size-4 text-muted-foreground" />
                     <span className="font-medium">{r.name}</span>
-                    <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-11 text-muted-foreground">{r.category}</span>
+                    <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{r.category}</span>
                   </div>
                   <p className="mt-1 flex-1 text-xs text-muted-foreground">{r.description}</p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-11 text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {triggerSummary(r.trigger)} · {r.steps.length} step{r.steps.length === 1 ? "" : "s"}
                     </span>
                     <Button size="sm" variant="outline" onClick={() => createFromRecipe(r.id)} disabled={busy !== null}>
-                      {busy === r.id ? <RiLoader4Line className="size-4 animate-spin" /> : null} Use
+                      {busy === r.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Use
                     </Button>
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
             />
             <p className="text-xs text-muted-foreground">The draft is created switched off — review the steps in the builder, then enable it.</p>
             <Button onClick={generate} disabled={pending || !description.trim()} className="gap-1.5">
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />}
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4" />}
               {pending ? "Generating…" : "Generate & open builder"}
             </Button>
           </div>

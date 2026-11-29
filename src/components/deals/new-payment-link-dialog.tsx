@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiBankCardLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CreditCardIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import type { PaymentLink } from "@/db/schema";
@@ -95,7 +95,7 @@ export function NewPaymentLinkDialog({
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiBankCardLine className="size-4" /> New payment link
+        <CreditCardIcon className="size-4" /> New payment link
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="4xl">
@@ -158,7 +158,7 @@ export function NewPaymentLinkDialog({
                 Cancel
               </Button>
               <Button onClick={submit} disabled={saving}>
-                {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiBankCardLine className="size-4" />}
+                {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CreditCardIcon className="size-4" />}
                 Create link
               </Button>
             </ModalFooter>

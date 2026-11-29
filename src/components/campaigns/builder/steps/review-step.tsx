@@ -1,6 +1,6 @@
 "use client";
 
-import { RiPencilLine, RiSendPlaneLine, RiLoader4Line, RiAlertLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PencilLineIcon, SendIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { channelMeta } from "@/lib/channels";
 import type { CampaignChannel } from "@/lib/campaigns/types";
@@ -23,7 +23,7 @@ function ReviewCard({
   return (
     <div className="group rounded-xl border p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{label}</div>
+        <div className="text-xs font-semibold text-muted-foreground">{label}</div>
         {stepKey ? (
           <button
             type="button"
@@ -31,7 +31,7 @@ function ReviewCard({
             className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
             aria-label={`Edit ${label}`}
           >
-            <RiPencilLine className="size-3.5" />
+            <PencilLineIcon className="size-3.5" />
           </button>
         ) : null}
       </div>
@@ -102,7 +102,7 @@ export function ReviewStep({
           lives in the Send plan caption, which says it WITH the count. */}
       {warnings.map((w) => (
         <div key={w} className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
-          <RiAlertLine className="mt-0.5 size-4 shrink-0" />
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
           <span>{w}</span>
         </div>
       ))}
@@ -113,7 +113,7 @@ export function ReviewStep({
             <div className="text-sm font-medium">Final preview</div>
             {emailChannel ? (
               <Button size="sm" variant="outline" onClick={sendTest} disabled={testing}>
-                {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send test to me
+                {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />} Send test to me
               </Button>
             ) : null}
           </div>

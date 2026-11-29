@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  RiSearchLine,
-  RiDownloadLine,
-  RiDeleteBinLine,
-  RiLoader4Line,
-  RiCloseLine,
-  RiShieldCheckLine,
-} from "@/lib/icons/remix-shim";
+import { DownloadIcon, LoaderCircleIcon, SearchIcon, ShieldCheckIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiFetch } from "@/lib/net/api-fetch";
@@ -93,7 +86,7 @@ export function ContactDataTool() {
               <div className="truncate text-xs text-muted-foreground">{selected.email ?? selected.customerKey}</div>
             </div>
             <Button variant="ghost" size="xs" onClick={clear} aria-label="Choose a different contact">
-              <RiCloseLine className="size-4" />
+              <XIcon className="size-4" />
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -103,7 +96,7 @@ export function ContactDataTool() {
               className="gap-1"
               render={<a href={`/api/customers/${encodeURIComponent(selected.customerKey)}/gdpr`} />}
             >
-              <RiDownloadLine className="size-3.5" /> Export (GDPR)
+              <DownloadIcon className="size-3.5" /> Export (GDPR)
             </Button>
             {/* A different question from the SAR above, and deliberately its own
                 artefact: "why were we allowed to contact this person?" — the
@@ -114,7 +107,7 @@ export function ContactDataTool() {
               className="gap-1"
               render={<a href={`/api/customers/${encodeURIComponent(selected.customerKey)}/consent`} />}
             >
-              <RiShieldCheckLine className="size-3.5" /> Consent record
+              <ShieldCheckIcon className="size-3.5" /> Consent record
             </Button>
             <Button
               variant="outline"
@@ -123,7 +116,7 @@ export function ContactDataTool() {
               disabled={deleting}
               onClick={() => setConfirming(true)}
             >
-              {deleting ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiDeleteBinLine className="size-3.5" />}
+              {deleting ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <Trash2Icon className="size-3.5" />}
               Delete CRM data
             </Button>
           </div>
@@ -140,7 +133,7 @@ export function ContactDataTool() {
       ) : (
         <div>
           <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
-            <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
+            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => {

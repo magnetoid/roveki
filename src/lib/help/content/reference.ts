@@ -12,7 +12,7 @@ export const SECTION_REFERENCE: HelpSection = {
   id: "reference",
   title: "Reference",
   summary: "What the numbers mean, how customers are identified, and the things that surprise people.",
-  icon: "RiBookmarkLine",
+  icon: "BookmarkIcon",
   articles: [
     {
       slug: "glossary",

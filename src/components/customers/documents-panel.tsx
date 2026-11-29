@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiFileTextLine, RiUploadLine } from "@/lib/icons/remix-shim";
+import { FileTextIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -97,7 +97,7 @@ export function DocumentsPanel({
               }}
             />
             <Button size="sm" variant="outline" className="gap-1" disabled={busy} onClick={() => fileRef.current?.click()}>
-              <RiUploadLine className="size-4" /> {busy ? "Uploading…" : "Upload"}
+              <UploadIcon className="size-4" /> {busy ? "Uploading…" : "Upload"}
             </Button>
           </div>
         ) : null}
@@ -133,7 +133,7 @@ export function DocumentsPanel({
                 rel="noreferrer"
                 className="flex min-w-0 items-center gap-2 hover:underline"
               >
-                <RiFileTextLine className="size-4 shrink-0 text-muted-foreground" />
+                <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate">{d.filename}</span>
               </a>
               {d.type ? <Badge variant="secondary" className="shrink-0">{documentTypeLabel(d.type)}</Badge> : null}
@@ -142,7 +142,7 @@ export function DocumentsPanel({
                 <span suppressHydrationWarning>· {formatRelative(d.createdAt)}</span>
                 {canEdit ? (
                   <button onClick={() => setDeleting(d.id)} className="hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </button>
                 ) : null}
               </div>

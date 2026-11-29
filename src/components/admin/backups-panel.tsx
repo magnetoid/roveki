@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiDownloadLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, DownloadIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { appLocale, formatBytes, formatDateTime, formatNumber } from "@/lib/format";
 
@@ -94,15 +94,15 @@ export function BackupsPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => runNow("full")} disabled={!configured || running !== null}>
-          {running === "full" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
+          {running === "full" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CloudDownloadIcon className="size-4" />}
           Back up now (full)
         </Button>
         <Button size="sm" variant="outline" onClick={() => runNow("incremental")} disabled={!configured || running !== null}>
-          {running === "incremental" ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {running === "incremental" ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Incremental now
         </Button>
         <Button size="sm" variant="outline" onClick={selfTestNow} disabled={!configured || running !== null}>
-          {running === "selftest" ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {running === "selftest" ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Verify restorability
         </Button>
         <span className="text-xs text-muted-foreground">
@@ -150,9 +150,9 @@ export function BackupsPanel({
       )}
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-13">
+        <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
               <th className="p-2.5">When</th>
               <th className="p-2.5">Type</th>
               <th className="p-2.5">Status</th>
@@ -209,7 +209,7 @@ export function BackupsPanel({
                           className="text-muted-foreground"
                           render={<a href={`/api/backups/${r.id}/download`} title="Download the archive (checksum-verified)" />}
                         >
-                          <RiDownloadLine className="size-4" /> Download
+                          <DownloadIcon className="size-4" /> Download
                         </Button>
                       ) : null}
                     </td>

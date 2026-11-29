@@ -32,9 +32,9 @@ export function MicroBar({
   className?: string;
 }) {
   return (
-    <div title={title} className={cn("h-[7px] overflow-hidden rounded-[4px] bg-muted", className)}>
+    <div title={title} className={cn("h-[7px] overflow-hidden rounded-sm bg-muted", className)}>
       <div
-        className="h-full rounded-[4px]"
+        className="h-full rounded-sm"
         style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: colorVar }}
       />
     </div>
@@ -58,7 +58,7 @@ export function BarRows({ rows }: { rows: BarRow[] }) {
     <div className="flex flex-col gap-[11px]">
       {rows.map((r) => (
         <div key={r.label} className="flex flex-col gap-[5px]">
-          <div className="flex justify-between gap-3 text-12p5">
+          <div className="flex justify-between gap-3 text-sm">
             <span className="font-medium text-foreground">{r.label}</span>
             <span className="tabular-nums text-muted-foreground">{r.value}</span>
           </div>
@@ -91,7 +91,7 @@ export function SplitBar({
   const total = segments.reduce((a, s) => a + Math.max(0, s.pct), 0) || 1;
   return (
     <div
-      className={cn("flex overflow-hidden rounded-[7px] bg-muted", className)}
+      className={cn("flex overflow-hidden rounded-lg bg-muted", className)}
       style={{ height }}
       role="img"
       aria-label={segments.map((s) => `${s.label} ${Math.round(s.pct)}%`).join(", ")}
@@ -110,7 +110,7 @@ export function SplitBar({
             {w >= 14 ? (
               <span
                 className={cn(
-                  "truncate text-11p5 font-semibold tabular-nums",
+                  "truncate text-xs font-semibold tabular-nums",
                   s.onDark ? "text-white" : "text-foreground",
                 )}
               >
@@ -154,7 +154,7 @@ export function ColumnBars({
             <div className="flex w-full flex-1 items-end">
               <div
                 title={b.title ?? `${b.label}: ${fmt(b.value)}`}
-                className="w-full rounded-[4px]"
+                className="w-full rounded-sm"
                 style={{
                   height: `${Math.max(2, (b.value / max) * height)}px`,
                   background: b.tone === "muted" ? "var(--muted-foreground)" : TONE_VAR[tone],
@@ -162,7 +162,7 @@ export function ColumnBars({
                 }}
               />
             </div>
-            <span className="w-full truncate text-center text-11 text-muted-foreground">{b.label}</span>
+            <span className="w-full truncate text-center text-xs text-muted-foreground">{b.label}</span>
           </div>
         );
       })}
@@ -203,23 +203,23 @@ export function FlowBars({
   const bar = (v: number, color: string) => (
     <div className="flex h-[18px] flex-1 items-center">
       <div
-        className="flex h-full items-center justify-end rounded-[4px] px-1.5"
+        className="flex h-full items-center justify-end rounded-sm px-1.5"
         style={{ width: `${Math.max(2, (v / max) * 100)}%`, background: color }}
       >
-        <span className="text-10p5 font-semibold tabular-nums text-white">{fmt(v)}</span>
+        <span className="text-2xs font-semibold tabular-nums text-white">{fmt(v)}</span>
       </div>
     </div>
   );
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+      <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground">
         <span className="w-[84px] shrink-0" />
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-[3px]" style={{ background: aColorVar }} aria-hidden />
+          <span className="size-2 rounded-xs" style={{ background: aColorVar }} aria-hidden />
           {aLabel}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-[3px]" style={{ background: bColorVar }} aria-hidden />
+          <span className="size-2 rounded-xs" style={{ background: bColorVar }} aria-hidden />
           {bLabel}
         </span>
       </div>

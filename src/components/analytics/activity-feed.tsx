@@ -1,11 +1,11 @@
-import { RiChat1Line, RiCircleLine, RiListCheck2, RiShoppingBagLine, RiStickyNoteLine } from "@/lib/icons/remix-shim";
+import { CircleIcon, ListChecksIcon, MessageCircleIcon, ShoppingBagIcon, StickyNoteIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 
-const ICON: Record<string, typeof RiCircleLine> = {
-  order: RiShoppingBagLine,
-  note: RiStickyNoteLine,
-  task: RiListCheck2,
-  message: RiChat1Line,
+const ICON: Record<string, typeof CircleIcon> = {
+  order: ShoppingBagIcon,
+  note: StickyNoteIcon,
+  task: ListChecksIcon,
+  message: MessageCircleIcon,
 };
 
 export function ActivityFeed({
@@ -17,7 +17,7 @@ export function ActivityFeed({
   return (
     <ol className="space-y-1">
       {items.map((it, i) => {
-        const Icon = ICON[it.kind] ?? RiCircleLine;
+        const Icon = ICON[it.kind] ?? CircleIcon;
         return (
           <li key={i} className="flex items-start gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/40">
             <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted">

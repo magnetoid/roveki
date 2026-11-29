@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiCheckLine, RiFileCopyLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, CopyIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Copy-to-clipboard button with a transient "Copied" confirmation. */
@@ -23,7 +23,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
         }
       }}
     >
-      {done ? <RiCheckLine className="size-3.5 text-emerald-500" /> : <RiFileCopyLine className="size-3.5" />} {done ? "Copied" : label}
+      {done ? <CheckIcon className="size-3.5 text-emerald-500" /> : <CopyIcon className="size-3.5" />} {done ? "Copied" : label}
     </Button>
   );
 }

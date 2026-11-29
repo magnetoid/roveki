@@ -449,7 +449,7 @@ export default async function CustomerProfilePage({
                   address in the header — resolved from the latest order's own
                   shipping block, falling back to the contact record. */}
               {shipAddressLine || addressLine ? (
-                <p className="text-12p5 text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Ships to{" "}
                   <span className="font-medium text-foreground">
                     {shipContact?.company ? `${shipContact.company}, ` : ""}

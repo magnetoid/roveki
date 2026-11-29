@@ -2,16 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  RiShoppingBag3Line,
-  RiExternalLinkLine,
-  RiFileCopyLine,
-  RiCheckLine,
-  RiLoader4Line,
-  RiErrorWarningLine,
-  RiInformationLine,
-  RiSendPlaneLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, CircleAlertIcon, CopyIcon, ExternalLinkIcon, InfoIcon, LoaderCircleIcon, SendIcon, ShoppingBagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
@@ -236,7 +227,7 @@ export function SendToStore({
     return (
       <section className="rounded-xl border bg-card p-4">
         <div className="flex items-center gap-2 text-sm font-medium">
-          <RiCheckLine className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
           Order #{orderId} created in the store
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -248,18 +239,18 @@ export function SendToStore({
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {canSendPayLink ? (
                 <Button type="button" size="sm" onClick={openCompose}>
-                  <RiSendPlaneLine className="size-4" /> Send pay-link
+                  <SendIcon className="size-4" /> Send pay-link
                 </Button>
               ) : null}
               {!settled ? (
                 <>
                   <Button type="button" variant="outline" size="sm" onClick={copyLink}>
-                    {copied ? <RiCheckLine className="size-4" /> : <RiFileCopyLine className="size-4" />}
+                    {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
                     {copied ? "Copied" : "Copy pay-link"}
                   </Button>
                   <a href={payUrl} target="_blank" rel="noopener noreferrer" className="inline-flex">
                     <Button type="button" variant="ghost" size="sm">
-                      <RiExternalLinkLine className="size-4" /> Open
+                      <ExternalLinkIcon className="size-4" /> Open
                     </Button>
                   </a>
                   <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-xs">{payUrl}</code>
@@ -267,7 +258,7 @@ export function SendToStore({
               ) : null}
               <a href={`/orders/${orderId}`} className="inline-flex">
                 <Button type="button" variant="ghost" size="sm">
-                  <RiExternalLinkLine className="size-4" /> View order
+                  <ExternalLinkIcon className="size-4" /> View order
                 </Button>
               </a>
             </div>
@@ -284,7 +275,7 @@ export function SendToStore({
                     : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
                 }`}
               >
-                {paidInStore ? <RiCheckLine className="mt-0.5 size-4 shrink-0" /> : <RiErrorWarningLine className="mt-0.5 size-4 shrink-0" />}
+                {paidInStore ? <CheckIcon className="mt-0.5 size-4 shrink-0" /> : <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />}
                 <span>
                   {paidInStore ? (
                     <>
@@ -310,7 +301,7 @@ export function SendToStore({
 
             {sent ? (
               <p className="mt-2 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
-                <RiCheckLine className="size-4 shrink-0" /> Pay-link sent to {sent.to}.
+                <CheckIcon className="size-4 shrink-0" /> Pay-link sent to {sent.to}.
                 {/* Only claim a timeline entry when the send was actually filed
                     against a contact — an unmatched address isn't on anyone's. */}
                 {sent.filed ? " It's on the customer's timeline." : " No contact matches that address, so it isn't on a timeline."}
@@ -385,7 +376,7 @@ export function SendToStore({
 
                 {sendError ? (
                   <div className="flex items-start gap-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                    <RiErrorWarningLine className="mt-0.5 size-4 shrink-0" />
+                    <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
                     <span>{sendError}</span>
                   </div>
                 ) : null}
@@ -399,7 +390,7 @@ export function SendToStore({
                       Cancel
                     </Button>
                     <Button type="button" size="sm" onClick={sendPayLink} disabled={sending || !to.trim() || !message.trim()}>
-                      {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                      {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                       {sending ? "Sending…" : channel === "email" ? "Send email" : "Send SMS"}
                     </Button>
                   </div>
@@ -409,7 +400,7 @@ export function SendToStore({
           </>
         ) : payUrlRejected ? (
           <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-            <RiErrorWarningLine className="mt-0.5 size-4 shrink-0" />
+            <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
             <span>
               The store returned a payment link on a different domain, so we didn&apos;t keep it. Open the order in your
               store admin to get the correct link.
@@ -433,7 +424,7 @@ export function SendToStore({
   return (
     <section className="rounded-xl border bg-card p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
-        <RiShoppingBag3Line className="size-4" />
+        <ShoppingBagIcon className="size-4" />
         Create order in store
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -444,7 +435,7 @@ export function SendToStore({
 
       {draftStatus !== "sending" ? (
         <div className="mt-3 flex items-start gap-2 rounded-md border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          <RiInformationLine className="mt-0.5 size-4 shrink-0" />
+          <InfoIcon className="mt-0.5 size-4 shrink-0" />
           {delivery ? (
             <span>
               Delivery on this draft: <strong>{formatCurrency(delivery.amount, currency || appCurrency())}</strong> ({delivery.label}),
@@ -463,7 +454,7 @@ export function SendToStore({
 
       {draftStatus === "sending" ? (
         <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-          <RiInformationLine className="mt-0.5 size-4 shrink-0" />
+          <InfoIcon className="mt-0.5 size-4 shrink-0" />
           <span>
             A previous attempt didn&apos;t finish. <strong>Check your store first</strong> — the order may already exist.
             After a few minutes you can safely try again here: the retry reuses this same draft, so your store returns the
@@ -474,7 +465,7 @@ export function SendToStore({
 
       {blockedReason ? (
         <div className="mt-3 flex items-start gap-2 rounded-md border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          <RiInformationLine className="mt-0.5 size-4 shrink-0" />
+          <InfoIcon className="mt-0.5 size-4 shrink-0" />
           <span>{blockedReason}</span>
         </div>
       ) : (
@@ -495,7 +486,7 @@ export function SendToStore({
             </select>
           </label>
           <Button type="button" onClick={createOrder} disabled={busy}>
-            {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiShoppingBag3Line className="size-4" />}
+            {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ShoppingBagIcon className="size-4" />}
             {busy ? "Creating…" : "Create order in store"}
           </Button>
         </div>
@@ -503,7 +494,7 @@ export function SendToStore({
 
       {error ? (
         <div className="mt-3 flex items-start gap-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-          <RiErrorWarningLine className="mt-0.5 size-4 shrink-0" />
+          <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
           <span>
             {error}
             {stuck ? (

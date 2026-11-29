@@ -4,16 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiCloseCircleLine,
-  RiDeleteBinLine,
-  RiEditBoxLine,
-  RiFileCopyLine,
-  RiLoader4Line,
-  RiMailLine,
-  RiRepeatLine,
-  RiSendPlaneLine,
-} from "@/lib/icons/remix-shim";
+import { CircleXIcon, CopyIcon, LoaderCircleIcon, MailIcon, RepeatIcon, SendIcon, SquarePenIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { CampaignChannel, CampaignStatus } from "@/lib/campaigns/types";
@@ -87,41 +78,41 @@ export function CampaignActions({
     <div className="flex flex-wrap items-center gap-2">
       {status === "draft" ? (
         <Button size="sm" render={<Link href={`/campaigns/${id}/build`} />}>
-          <RiEditBoxLine className="size-4" /> Open builder
+          <SquarePenIcon className="size-4" /> Open builder
         </Button>
       ) : null}
 
       <Button variant="outline" size="sm" onClick={testSend} disabled={busy !== null}>
-        {busy === "Test" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiMailLine className="size-4" />}
+        {busy === "Test" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <MailIcon className="size-4" />}
         Send test to me
       </Button>
 
       {canSend && ["draft", "scheduled"].includes(status) ? (
         <Button size="sm" onClick={() => setConfirming("send")} disabled={busy !== null}>
-          {busy === "Send" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+          {busy === "Send" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
           Send now
         </Button>
       ) : null}
 
       {canSend && ["scheduled", "sending"].includes(status) ? (
         <Button variant="outline" size="sm" onClick={() => setConfirming("cancel")} disabled={busy !== null}>
-          <RiCloseCircleLine className="size-4" /> Cancel
+          <CircleXIcon className="size-4" /> Cancel
         </Button>
       ) : null}
 
       <Button variant="outline" size="sm" onClick={() => duplicate("Duplicate", false)} disabled={busy !== null}>
-        {busy === "Duplicate" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiFileCopyLine className="size-4" />} Duplicate
+        {busy === "Duplicate" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CopyIcon className="size-4" />} Duplicate
       </Button>
 
       {canSend && channel === "email" && ["sent", "partial"].includes(status) ? (
         <Button variant="outline" size="sm" onClick={() => setConfirming("resend")} disabled={busy !== null}>
-          {busy === "Resend" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRepeatLine className="size-4" />} Resend to non-openers
+          {busy === "Resend" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RepeatIcon className="size-4" />} Resend to non-openers
         </Button>
       ) : null}
 
       {canSend && ["draft", "canceled"].includes(status) ? (
         <Button variant="ghost" size="sm" onClick={() => setConfirming("delete")} disabled={busy !== null}>
-          <RiDeleteBinLine className="size-4" /> Delete
+          <Trash2Icon className="size-4" /> Delete
         </Button>
       ) : null}
 

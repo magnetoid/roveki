@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiChat1Line, RiLoader4Line, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MessageCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -101,7 +101,7 @@ export function SendMessagePanel({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <RiChat1Line className="size-4 text-primary" />
+        <MessageCircleIcon className="size-4 text-primary" />
         <h3 className="text-base font-medium">Send message</h3>
       </div>
       <div className="space-y-3 p-4">
@@ -197,13 +197,13 @@ export function SendMessagePanel({
             <div className="flex items-center justify-between gap-2">
               {aiConfigured ? (
                 <Button size="sm" variant="outline" className="gap-1" onClick={draft} disabled={drafting || sending}>
-                  {drafting ? <RiLoader4Line className="animate-spin" /> : <RiSparkling2Line className="size-4" />} Draft with AI
+                  {drafting ? <LoaderCircleIcon className="animate-spin" /> : <SparklesIcon className="size-4" />} Draft with AI
                 </Button>
               ) : (
                 <span className="text-xs text-muted-foreground">{body.length} chars</span>
               )}
               <Button size="sm" onClick={send} disabled={sending || drafting || !body.trim() || !channelReady || !target}>
-                {sending ? <RiLoader4Line className="animate-spin" /> : <RiSendPlaneLine />} Send {labelOf(channel)}
+                {sending ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} Send {labelOf(channel)}
               </Button>
             </div>
           </>

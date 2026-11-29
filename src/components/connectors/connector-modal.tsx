@@ -3,15 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiExternalLinkLine,
-  RiFileCopyLine,
-  RiLoader4Line,
-  RiPlugLine,
-  RiPulseLine,
-  RiSendPlaneLine,
-  RiDownloadLine,
-} from "@/lib/icons/remix-shim";
+import { ActivityIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, LoaderCircleIcon, PlugIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -64,7 +56,7 @@ function ResourceRow({ label, value, multiline }: { label: string; value: string
             toast.success("Copied");
           }}
         >
-          <RiFileCopyLine className="size-3.5" />
+          <CopyIcon className="size-3.5" />
           <span className="sr-only">Copy</span>
         </Button>
       </div>
@@ -253,7 +245,7 @@ export function ConnectorModal({
                 className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
               >
                 {connector.guide.docsLabel ?? "Documentation"}
-                <RiExternalLinkLine className="size-3.5" />
+                <ExternalLinkIcon className="size-3.5" />
               </a>
             ) : null}
           </section>
@@ -282,7 +274,7 @@ export function ConnectorModal({
                         <button
                           type="button"
                           onClick={() => clearField(field.key)}
-                          className="text-11 font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                          className="text-xs font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
                           title="Remove the saved value"
                         >
                           Clear saved
@@ -358,7 +350,7 @@ export function ConnectorModal({
                   a.remove();
                 }}
               >
-                <RiDownloadLine className="size-4" /> Download
+                <DownloadIcon className="size-4" /> Download
               </Button>
             </section>
           ) : null}
@@ -401,7 +393,7 @@ export function ConnectorModal({
                 onClick={sendTestEmail}
                 disabled={emailTesting || !connector.configured}
               >
-                {emailTesting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {emailTesting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                 Send
               </Button>
             </section>
@@ -411,11 +403,11 @@ export function ConnectorModal({
         <div className="space-y-2 border-t p-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={runTest} disabled={busy}>
-              {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPulseLine className="size-4" />}
+              {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ActivityIcon className="size-4" />}
               Test connection
             </Button>
             <Button size="sm" onClick={() => setConfirmSave(true)} disabled={busy || (!hasInput && !connector.configured)}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPlugLine className="size-4" />}
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlugIcon className="size-4" />}
               Connect
             </Button>
           </div>

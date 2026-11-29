@@ -28,7 +28,7 @@ export function StoreActivityCard({ events }: { events: StoreEvent[] }) {
             return (
               <li key={e.id} className="flex items-baseline gap-3 text-sm">
                 <span
-                  className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-11 font-medium ${tone}`}
+                  className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}
                 >
                   {STORE_EVENT_LABELS[e.event] ?? e.event}
                 </span>

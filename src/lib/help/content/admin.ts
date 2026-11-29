@@ -13,7 +13,7 @@ export const SECTION_ADMIN: HelpSection = {
   id: "admin",
   title: "Running the workspace",
   summary: "Super Admin: features, backups, data requests, branding and AI access.",
-  icon: "RiShieldCheckLine",
+  icon: "ShieldCheckIcon",
   articles: [
     {
       slug: "super-admin-tour",

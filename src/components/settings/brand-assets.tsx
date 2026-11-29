@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiFileTextLine, RiLoader4Line, RiUploadLine } from "@/lib/icons/remix-shim";
+import { FileTextIcon, LoaderCircleIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -104,7 +104,7 @@ export function BrandAssets() {
               }}
             />
             <Button variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()}>
-              {uploading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiUploadLine className="size-4" />}{" "}
+              {uploading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <UploadIcon className="size-4" />}{" "}
               Upload
             </Button>
           </div>
@@ -113,7 +113,7 @@ export function BrandAssets() {
       <CardContent>
         {assets === null ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <RiLoader4Line className="size-4 animate-spin" /> Loading assets…
+            <LoaderCircleIcon className="size-4 animate-spin" /> Loading assets…
           </div>
         ) : assets.length === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">
@@ -136,7 +136,7 @@ export function BrandAssets() {
                     />
                   ) : (
                     <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-md border bg-muted/20 p-3 text-center">
-                      <RiFileTextLine className="size-8 text-muted-foreground" />
+                      <FileTextIcon className="size-8 text-muted-foreground" />
                       <span className="max-w-full truncate text-xs text-muted-foreground">{a.filename}</span>
                     </div>
                   )}
@@ -149,9 +149,9 @@ export function BrandAssets() {
                     className="absolute right-1 top-1 bg-background/80 opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
                   >
                     {deletingId === a.id ? (
-                      <RiLoader4Line className="size-3.5 animate-spin" />
+                      <LoaderCircleIcon className="size-3.5 animate-spin" />
                     ) : (
-                      <RiDeleteBinLine className="size-3.5" />
+                      <Trash2Icon className="size-3.5" />
                     )}
                   </Button>
                   <div className="mt-1 truncate text-xs text-muted-foreground" title={a.filename}>

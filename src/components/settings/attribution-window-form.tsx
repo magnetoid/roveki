@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiTimerLine, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon, TimerIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -44,7 +44,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
         <label htmlFor="attribution-window" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <RiTimerLine className="size-3.5" /> Attribution window (days)
+          <TimerIcon className="size-3.5" /> Attribution window (days)
         </label>
         <Input
           id="attribution-window"
@@ -61,7 +61,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
         </p>
       </div>
       <Button size="sm" variant="outline" onClick={saveDays} disabled={busy}>
-        {busy ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save
       </Button>
     </div>
   );

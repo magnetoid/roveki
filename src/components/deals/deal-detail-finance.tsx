@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCloseLine, RiExternalLinkLine, RiFileCopyLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { CopyIcon, ExternalLinkIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -66,8 +66,8 @@ export function InvoicesCard({
           No invoices yet — raise one with “New invoice”.
         </p>
       ) : (
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Invoice</th>
               <th className="px-4 py-2">Status</th>
@@ -122,7 +122,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
         </Link>
       </td>
       <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-10", INVOICE_STATUS_STYLE[inv.status])}>
+        <Badge variant="outline" className={cn("text-2xs", INVOICE_STATUS_STYLE[inv.status])}>
           {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
         </Badge>
       </td>
@@ -136,9 +136,9 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
             <>
               <Button size="sm" disabled={!!busy} onClick={send}>
                 {busy === "send" ? (
-                  <RiLoader4Line className="size-4 animate-spin" />
+                  <LoaderCircleIcon className="size-4 animate-spin" />
                 ) : (
-                  <RiSendPlaneLine className="size-4" />
+                  <SendIcon className="size-4" />
                 )}
                 Send
               </Button>
@@ -149,7 +149,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
                 className="text-red-600"
                 onClick={() => setConfirmingVoid(true)}
               >
-                {busy === "void" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCloseLine className="size-4" />}
+                {busy === "void" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <XIcon className="size-4" />}
                 Void
               </Button>
               <ConfirmDialog
@@ -164,7 +164,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
             </>
           ) : (
             <Button size="sm" variant="outline" render={<Link href={`/invoices/${inv.id}`} />}>
-              <RiExternalLinkLine className="size-4" /> View
+              <ExternalLinkIcon className="size-4" /> View
             </Button>
           )}
         </div>
@@ -235,8 +235,8 @@ export function PaymentLinksCard({
             : "No payment links yet."}
         </p>
       ) : (
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th className="px-4 py-2 text-right">Amount</th>
               <th className="px-4 py-2">Status</th>
@@ -274,7 +274,7 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
         {formatCurrency((link.amountMinor ?? 0) / 100, ccy)}
       </td>
       <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-10", PAYMENT_LINK_STATUS_STYLE[link.status])}>
+        <Badge variant="outline" className={cn("text-2xs", PAYMENT_LINK_STATUS_STYLE[link.status])}>
           {PAYMENT_LINK_STATUS_LABEL[link.status] ?? link.status}
         </Badge>
         {link.description ? (
@@ -287,14 +287,14 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
           {link.url ? (
             <>
               <Button size="sm" variant="ghost" onClick={copy} title="Copy link">
-                <RiFileCopyLine className="size-4" /> Copy link
+                <CopyIcon className="size-4" /> Copy link
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 render={<a href={link.url} target="_blank" rel="noopener noreferrer" />}
               >
-                <RiExternalLinkLine className="size-4" /> Open
+                <ExternalLinkIcon className="size-4" /> Open
               </Button>
             </>
           ) : (

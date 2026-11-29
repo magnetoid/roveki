@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddBoxLine, RiAddLine, RiDeleteBinLine, RiLoader4Line, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PlusIcon, SparklesIcon, SquarePlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,14 +165,14 @@ export function SegmentToolbar({
   return (
     <>
       <Button variant="outline" size="sm" disabled={installing} onClick={install}>
-        {installing ? <RiLoader4Line className="animate-spin" /> : <RiAddBoxLine />}
+        {installing ? <LoaderCircleIcon className="animate-spin" /> : <SquarePlusIcon />}
         {hasSegments ? "Refresh templates" : "Install templates"}
       </Button>
       <Button variant="outline" size="sm" onClick={() => setOpen("manual")}>
-        <RiAddLine /> New list
+        <PlusIcon /> New list
       </Button>
       <Button size="sm" onClick={() => setOpen("dynamic")}>
-        <RiAddLine /> New segment
+        <PlusIcon /> New segment
       </Button>
       {/* key remounts the builder per open-mode so the type preselects cleanly */}
       <SegmentBuilder
@@ -445,18 +445,18 @@ function SegmentBuilder({
                     className="ml-auto"
                     onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, idx) => idx !== i) : rs))}
                   >
-                    <RiDeleteBinLine />
+                    <Trash2Icon />
                   </Button>
                 </div>
               );
             })}
             <Button variant="outline" size="sm" onClick={() => setRows((rs) => [...rs, newRow()])}>
-              <RiAddLine /> Add condition
+              <PlusIcon /> Add condition
             </Button>
           </div>
 
           <div className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm">
-            <RiSparkling2Line className="size-4 text-muted-foreground" />
+            <SparklesIcon className="size-4 text-muted-foreground" />
             <span className="font-medium tabular-nums">{count ?? "…"}</span>
             <span className="text-muted-foreground">customers match</span>
           </div>
@@ -470,7 +470,7 @@ function SegmentBuilder({
           Cancel
         </Button>
         <Button onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="animate-spin" /> : null}
+          {saving ? <LoaderCircleIcon className="animate-spin" /> : null}
           Create segment
         </Button>
       </ModalFooter>

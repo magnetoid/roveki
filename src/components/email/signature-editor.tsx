@@ -5,7 +5,7 @@
  * signature. Saved to the user row; appended to outgoing email on send. */
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { RiCodeSSlashLine, RiEyeLine } from "@/lib/icons/remix-shim";
+import { CodeIcon, EyeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
@@ -46,7 +46,7 @@ export function SignatureEditor({
             onClick={() => setSource((s) => !s)}
             title={source ? "Visual editor" : "Edit HTML source"}
           >
-            {source ? <RiEyeLine /> : <RiCodeSSlashLine />}
+            {source ? <EyeIcon /> : <CodeIcon />}
             {source ? "Visual editor" : "Edit HTML"}
           </Button>
         </div>

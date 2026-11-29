@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RiArrowDownSLine, RiCloseLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -109,7 +109,7 @@ export function CustomerFilters({
           className="flex w-full items-center gap-2 sm:w-auto"
         >
           <div className="relative">
-            <RiSearchLine className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -139,17 +139,17 @@ export function CustomerFilters({
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
           className={cn(
-            "inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-12p5 transition-colors hover:bg-accent",
+            "inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-sm transition-colors hover:bg-accent",
             foldedActive ? "border-foreground/40 text-foreground" : "text-label",
           )}
         >
           More filters
-          <RiArrowDownSLine className={cn("size-3.5 transition-transform", more && "rotate-180")} />
+          <ChevronDownIcon className={cn("size-3.5 transition-transform", more && "rotate-180")} />
         </button>
 
         {hasFilters ? (
           <Button variant="ghost" size="sm" onClick={() => router.push(pathname)}>
-            <RiCloseLine /> Clear
+            <XIcon /> Clear
           </Button>
         ) : null}
       </div>

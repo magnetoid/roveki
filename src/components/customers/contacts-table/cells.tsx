@@ -8,13 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiArrowDownSLine,
-  RiCheckLine,
-  RiFlowChart,
-  RiFileCopyLine,
-  RiPhoneLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, ChevronDownIcon, CopyIcon, PhoneIcon, WorkflowIcon } from "lucide-react";
 import { StatusDot } from "@/components/briefing/chips";
 import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { cn } from "@/lib/utils";
@@ -133,7 +127,7 @@ export function PipelineStageCell({ customerKey, initial }: { customerKey: strin
         }`}
       >
         {stage ? dealStageLabel(stage) : "Set stage"}
-        <RiArrowDownSLine className="size-3" />
+        <ChevronDownIcon className="size-3" />
       </button>
       {open ? (
         <div className="absolute left-0 z-40 mt-1 w-44 rounded-md border bg-popover p-1 shadow-lg">
@@ -148,7 +142,7 @@ export function PipelineStageCell({ customerKey, initial }: { customerKey: strin
                 <span className={`inline-block size-2 rounded-full ${dealStageDotClass(s.value)}`} />
                 {s.label}
               </span>
-              {stage === s.value ? <RiCheckLine className="size-3.5 text-muted-foreground" /> : null}
+              {stage === s.value ? <CheckIcon className="size-3.5 text-muted-foreground" /> : null}
             </button>
           ))}
           {stage ? (
@@ -180,7 +174,7 @@ export function OpenDealBadge({ customerKey, deal }: { customerKey: string; deal
       title={`Open deal: ${deal.title} — click to view`}
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
     >
-      <RiFlowChart className="size-3" />
+      <WorkflowIcon className="size-3" />
       {dealStageLabel(deal.stage)}
     </Link>
   );
@@ -219,7 +213,7 @@ export function ContactCallCell({ phone, compact = false }: { phone: string | nu
         aria-label={`Call ${phone}`}
         className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <RiPhoneLine className="size-3.5" />
+        <PhoneIcon className="size-3.5" />
       </a>
     );
   }
@@ -241,9 +235,9 @@ export function ContactCallCell({ phone, compact = false }: { phone: string | nu
             className="rounded p-0.5 hover:bg-muted"
           >
             {copied ? (
-              <RiCheckLine className="size-3.5 text-emerald-600" />
+              <CheckIcon className="size-3.5 text-emerald-600" />
             ) : (
-              <RiFileCopyLine className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+              <CopyIcon className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
             )}
           </button>
         </span>

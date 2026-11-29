@@ -1,14 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  RiSparkling2Line,
-  RiArrowUpSLine,
-  RiArrowDownSLine,
-  RiAlertLine,
-  RiRefreshLine,
-  RiLoader4Line,
-} from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, ChevronUpIcon, LoaderCircleIcon, RefreshCwIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatNumber } from "@/lib/format";
@@ -25,15 +18,15 @@ const GOOD_WHEN_UP: Record<string, boolean> = {
 
 function DeltaPill({ metricKey, delta }: { metricKey: string; delta: number | null }) {
   if (delta === null) {
-    return <span className="rounded-full bg-muted px-1.5 py-0.5 text-11 text-muted-foreground">new</span>;
+    return <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">new</span>;
   }
   const up = delta >= 0;
   const good = GOOD_WHEN_UP[metricKey] ? up : !up;
-  const Icon = up ? RiArrowUpSLine : RiArrowDownSLine;
+  const Icon = up ? ChevronUpIcon : ChevronDownIcon;
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-1.5 py-0.5 text-11 font-medium tabular-nums",
+        "inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
         good
           ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
           : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
@@ -116,21 +109,21 @@ export function StoreInsights({
       <CardContent className="space-y-3 p-4">
         <div className="flex items-center gap-2">
           <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
-            <RiSparkling2Line className="size-3.5" />
+            <SparklesIcon className="size-3.5" />
           </span>
           <span className="text-sm font-medium">What changed</span>
-          <span className="text-11 text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             last {data.window.days} days vs prior {data.window.days}
           </span>
           <div className="ml-auto flex items-center gap-2">
             {nar && !nar.ai ? (
-              <span className="text-11 text-muted-foreground">rules-based</span>
+              <span className="text-xs text-muted-foreground">rules-based</span>
             ) : nar?.ai ? (
-              <span className="text-11 text-muted-foreground">AI reading</span>
+              <span className="text-xs text-muted-foreground">AI reading</span>
             ) : null}
             {nar ? (
               <Button variant="ghost" size="icon-xs" onClick={() => generate(true)} disabled={loading} title="Regenerate">
-                {loading ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiRefreshLine className="size-3.5" />}
+                {loading ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <RefreshCwIcon className="size-3.5" />}
               </Button>
             ) : null}
           </div>
@@ -140,7 +133,7 @@ export function StoreInsights({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {data.metrics.map((m) => (
             <div key={m.key} className="rounded-xl border bg-card/60 p-2">
-              <div className="text-11 text-muted-foreground">{m.label}</div>
+              <div className="text-xs text-muted-foreground">{m.label}</div>
               <div className="mt-0.5 flex items-center justify-between gap-1">
                 <span className="text-sm font-medium tabular-nums">
                   {m.unit === "percent"
@@ -169,7 +162,7 @@ export function StoreInsights({
           </div>
         ) : (
           <Button variant="outline" size="sm" onClick={() => generate(false)} disabled={loading} className="gap-1.5">
-            <RiSparkling2Line className="size-3.5" /> Generate AI reading
+            <SparklesIcon className="size-3.5" /> Generate AI reading
           </Button>
         )}
 
@@ -177,7 +170,7 @@ export function StoreInsights({
         {watch.length > 0 ? (
           <div className="space-y-1 border-t pt-2">
             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <RiAlertLine className="size-3.5" /> Things to look at
+              <TriangleAlertIcon className="size-3.5" /> Things to look at
             </div>
             <ul className="space-y-1">
               {watch.map((w, i) => (

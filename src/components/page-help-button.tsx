@@ -12,7 +12,7 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { RiQuestionLine, RiBookOpenLine, RiSparkling2Line, RiLoader4Line, RiFileTextLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, BookOpenIcon, CircleHelpIcon, FileTextIcon, LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
@@ -85,7 +85,7 @@ export function PageHelpButton({ path }: { path: string }) {
         title="Help for this page"
         className="flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <RiQuestionLine className="size-4" />
+        <CircleHelpIcon className="size-4" />
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="3xl">
@@ -101,7 +101,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   tab === "howto" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <RiBookOpenLine className="size-4" /> How to use
+                <BookOpenIcon className="size-4" /> How to use
               </button>
               {guide ? (
                 <button
@@ -112,7 +112,7 @@ export function PageHelpButton({ path }: { path: string }) {
                     tab === "guide" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <RiFileTextLine className="size-4" /> Full guide
+                  <FileTextIcon className="size-4" /> Full guide
                 </button>
               ) : null}
               <button
@@ -123,7 +123,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   tab === "about" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <RiSparkling2Line className="size-4" /> About this page
+                <SparklesIcon className="size-4" /> About this page
               </button>
             </div>
 
@@ -148,14 +148,14 @@ export function PageHelpButton({ path }: { path: string }) {
               ) : tab === "guide" && guide ? (
                 <div className="space-y-4">
                   <div>
-                    <div className="text-11 font-semibold uppercase tracking-[0.07em] text-primary">{guide.section}</div>
-                    <h3 className="mt-1 font-heading text-14p5 font-semibold">{guide.title}</h3>
+                    <div className="text-xs font-semibold text-primary">{guide.section}</div>
+                    <h3 className="mt-1 font-heading text-base font-semibold">{guide.title}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{guide.summary}</p>
                   </div>
                   {/* Modal is portalled and a Link inside it won't close it on its own. */}
                   <Button render={<Link href={guide.href} onClick={() => setOpen(false)} />}>
-                    <RiBookOpenLine className="size-4" /> Read the full guide
-                    <RiArrowRightLine className="size-4" />
+                    <BookOpenIcon className="size-4" /> Read the full guide
+                    <ArrowRightIcon className="size-4" />
                   </Button>
                   <p className="text-sm text-muted-foreground">
                     Or browse everything in{" "}
@@ -180,7 +180,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   {aiLoading ? (
                     <div className="space-y-3 py-4" aria-live="polite">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <RiLoader4Line className="size-4 animate-spin text-primary" /> Reading this page…
+                        <LoaderCircleIcon className="size-4 animate-spin text-primary" /> Reading this page…
                       </div>
                       <div className="space-y-2.5">
                         <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
@@ -196,31 +196,31 @@ export function PageHelpButton({ path }: { path: string }) {
                     <div className="space-y-2 py-2 text-sm">
                       <p className="text-muted-foreground">Couldn&rsquo;t generate a reading right now.</p>
                       <Button size="sm" variant="outline" onClick={generate}>
-                        <RiSparkling2Line className="size-4" /> Try again
+                        <SparklesIcon className="size-4" /> Try again
                       </Button>
                     </div>
                   ) : aiText ? (
                     <>
-                      <div className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-primary">
-                        <RiSparkling2Line className="size-3.5" /> AI reading of this page
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                        <SparklesIcon className="size-3.5" /> AI reading of this page
                       </div>
                       <Markdown text={aiText} />
                       <div className="border-t pt-3">
                         <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={generate}>
-                          <RiSparkling2Line className="size-4" /> Regenerate
+                          <SparklesIcon className="size-4" /> Regenerate
                         </Button>
                       </div>
                     </>
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
                       <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <RiSparkling2Line className="size-6" />
+                        <SparklesIcon className="size-6" />
                       </span>
                       <p className="max-w-sm text-sm text-muted-foreground">
                         Get a plain-English reading of everything on this screen right now — the real numbers, what they mean, and what to do next.
                       </p>
                       <Button size="sm" onClick={generate}>
-                        <RiSparkling2Line className="size-4" /> Explain this page
+                        <SparklesIcon className="size-4" /> Explain this page
                       </Button>
                     </div>
                   )}

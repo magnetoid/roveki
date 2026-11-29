@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAlertLine, RiAddLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,7 +73,7 @@ export function ComplaintsPanel({
             Logged complaints{complaints.length ? ` (${complaints.length})` : ""}
           </span>
           <Button size="sm" variant="outline" onClick={() => setOpen((o) => !o)}>
-            <RiAddLine className="size-4" /> Log complaint
+            <PlusIcon className="size-4" /> Log complaint
           </Button>
         </div>
 
@@ -127,7 +127,7 @@ export function ComplaintsPanel({
             {complaints.map((c) => (
               <li key={c.id} className="rounded-xl border bg-card/60 p-2.5 text-sm">
                 <div className="flex items-center gap-2">
-                  <RiAlertLine className="size-4 shrink-0 text-rose-500" />
+                  <TriangleAlertIcon className="size-4 shrink-0 text-rose-500" />
                   <span className="font-medium">{complaintCategoryLabel(c.category)}</span>
                   <Badge className={SEVERITY_TONE[c.severity] ?? SEVERITY_TONE.low}>
                     {complaintSeverityLabel(c.severity)}
@@ -157,7 +157,7 @@ export function ComplaintsPanel({
               return (
                 <li key={o.id} className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-2">
-                    <RiAlertLine className="size-4 shrink-0 text-rose-500" />
+                    <TriangleAlertIcon className="size-4 shrink-0 text-rose-500" />
                     <span>#{o.number ?? o.id}</span>
                     <span className="text-xs text-muted-foreground">{formatDate(o.dateCreated)}</span>
                     <Badge className="bg-rose-100 capitalize text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">

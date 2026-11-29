@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { RiAlertLine, RiArrowRightLine, RiCheckboxCircleLine, RiShoppingCartLine, RiSparkling2Line, RiStickyNoteLine, RiTimeLine, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, CircleCheckIcon, ClockIcon, ShoppingCartIcon, SparklesIcon, StickyNoteIcon, TriangleAlertIcon, UserPlusIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { getDashboard, type DashCustomer, type DashTask, type DashOrder, type DashAbandoned } from "@/lib/crm/dashboard";
 import { getProjectPreferences } from "@/lib/crm/project-preferences";
@@ -76,7 +76,7 @@ function TaskRow({ t, status }: { t: DashTask; status: "overdue" | "today" | "up
     : status === "today"
       ? "font-medium text-foreground"
       : "text-muted-foreground";
-  const StatusIcon = isOverdue ? RiAlertLine : RiTimeLine;
+  const StatusIcon = isOverdue ? TriangleAlertIcon : ClockIcon;
 
   return (
     <div className="group flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-muted/40">
@@ -84,7 +84,7 @@ function TaskRow({ t, status }: { t: DashTask; status: "overdue" | "today" | "up
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-foreground">{t.title}</div>
         <div className={META}>
-          <Badge variant="secondary" className="text-11 font-medium">{taskTypeLabel(t.type)}</Badge>
+          <Badge variant="secondary" className="text-xs font-medium">{taskTypeLabel(t.type)}</Badge>
           {t.customerKey ? (
             <Link href={custHref(t.customerKey)} className="truncate transition-colors hover:text-primary hover:underline">
               {t.customerName}
@@ -131,7 +131,7 @@ function OrderRow({ o, currency }: { o: DashOrder; currency: string }) {
           {o.customerName}
         </Link>
         <div className={META}>
-          <Badge variant="secondary" className="text-11">{o.status ?? "—"}</Badge>
+          <Badge variant="secondary" className="text-xs">{o.status ?? "—"}</Badge>
           <span className="font-medium">#{o.number ?? o.id}</span>
           {o.date ? <span>· {formatRelative(o.date)}</span> : null}
         </div>
@@ -149,7 +149,7 @@ function AbandonedRow({ a }: { a: DashAbandoned }) {
           {a.name}
         </Link>
         <div className={META}>
-          <Badge variant="secondary" className="text-11">
+          <Badge variant="secondary" className="text-xs">
             {a.lastEventType === "add_to_cart" ? "Added to cart" : "Viewed product"}
           </Badge>
           {a.lastEventName ? <span className="truncate font-medium text-foreground">{a.lastEventName}</span> : null}
@@ -164,7 +164,7 @@ function EmptyState({ tone = "muted", children }: { tone?: "muted" | "good"; chi
   if (tone === "good") {
     return (
       <p className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-        <RiCheckboxCircleLine className="size-5 shrink-0" /> {children}
+        <CircleCheckIcon className="size-5 shrink-0" /> {children}
       </p>
     );
   }
@@ -176,9 +176,9 @@ function MoreLink({ shown, total }: { shown: number; total: number }) {
   return (
     <Link
       href="/contacts"
-      className="mt-2 flex items-center gap-1 px-3 text-13 font-medium text-primary transition-colors hover:underline"
+      className="mt-2 flex items-center gap-1 px-3 text-sm font-medium text-primary transition-colors hover:underline"
     >
-      Showing {shown} of {total} — view all <RiArrowRightLine className="size-3.5" />
+      Showing {shown} of {total} — view all <ArrowRightIcon className="size-3.5" />
     </Link>
   );
 }
@@ -246,28 +246,28 @@ export default async function DashboardPage({
           promise work the list does not contain. */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-12p5 text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             {today} · {hello}
           </div>
-          <h1 className="mt-1 font-heading text-19 font-semibold tracking-[-0.02em] text-foreground">
+          <h1 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
             {worklistHeadline(work.rows, gbp)}
           </h1>
-          <p className="mt-1 max-w-[70ch] text-13p5 leading-[1.55] text-pretty text-label">{worklistSupport(work.rows, gbp)}</p>
+          <p className="mt-1 max-w-[70ch] text-sm leading-[1.55] text-pretty text-label">{worklistSupport(work.rows, gbp)}</p>
           <DataAge className="mt-1.5" />
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
             href="#day-plan"
-            className="inline-flex items-center gap-1.5 rounded-[7px] bg-foreground px-3 py-1.5 text-12p5 font-medium text-background transition-colors hover:bg-foreground/85"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
           >
-            <RiSparkling2Line className="size-3.5" /> Plan my day
+            <SparklesIcon className="size-3.5" /> Plan my day
           </Link>
           {/* "Calendar", not the canvas's "+ Task": a task is created from the
               contact it belongs to, and no URL opens an empty one. A button that
               promises a form it cannot show is worse than one that says where it goes. */}
           <Link
             href="/calendar"
-            className="inline-flex items-center rounded-[7px] border px-3 py-1.5 text-12p5 font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Calendar
           </Link>
@@ -309,7 +309,7 @@ export default async function DashboardPage({
             {shown.length > 0 ? (
               <WorklistRows rows={shown} currency={currency} />
             ) : (
-              <div className="rounded-[7px] border border-dashed px-4 py-8 text-center text-12p5 text-muted-foreground">
+              <div className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
                 {kind ? "Nothing of that kind is waiting on you." : "Nothing is waiting on you. Enjoy it."}
               </div>
             )}
@@ -362,8 +362,8 @@ export default async function DashboardPage({
               {overdueTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-rose-700 dark:text-rose-400">
-                      <RiAlertLine className="size-3.5" /> Overdue ({counts.overdueTasks})
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
+                      <TriangleAlertIcon className="size-3.5" /> Overdue ({counts.overdueTasks})
                     </span>
                   }
                 >
@@ -375,8 +375,8 @@ export default async function DashboardPage({
               {todayTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
-                      <RiTimeLine className="size-3.5" /> Due today ({counts.todayTasks})
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                      <ClockIcon className="size-3.5" /> Due today ({counts.todayTasks})
                     </span>
                   }
                 >
@@ -388,7 +388,7 @@ export default async function DashboardPage({
               {upcomingTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       Upcoming ({upcomingTotal}){upcomingTasks.length < upcomingTotal ? ` · showing ${upcomingTasks.length}` : ""}
                     </span>
                   }
@@ -435,7 +435,7 @@ export default async function DashboardPage({
         <Widget
           title={
             <span className="flex items-center gap-2">
-              <RiUserAddLine className="size-4 text-muted-foreground" /> Unassigned high-value — claim these
+              <UserPlusIcon className="size-4 text-muted-foreground" /> Unassigned high-value — claim these
             </span>
           }
           subtitle="Important accounts without an owner, surfaced for fast coverage."
@@ -454,7 +454,7 @@ export default async function DashboardPage({
         <Widget
           title={
             <span className="flex items-center gap-2">
-              <RiShoppingCartLine className="size-4 text-muted-foreground" /> Browsed, no order — {scopeLabel}
+              <ShoppingCartIcon className="size-4 text-muted-foreground" /> Browsed, no order — {scopeLabel}
             </span>
           }
           subtitle="Recent cart adds and product views with no checkout since — warm outreach."
@@ -474,7 +474,7 @@ export default async function DashboardPage({
       </DraggableWidgetList>
 
       {/* Secondary information in collapsible sections to reduce visual clutter */}
-      <CollapsibleSection title={<span className="flex items-center gap-2"><RiSparkling2Line className="size-4" /> New customers — last 14 days</span>}>
+      <CollapsibleSection title={<span className="flex items-center gap-2"><SparklesIcon className="size-4" /> New customers — last 14 days</span>}>
         <Card>
           <CardContent className="px-2">
             {newCustomers.length === 0 ? (
@@ -490,7 +490,7 @@ export default async function DashboardPage({
         </Card>
       </CollapsibleSection>
 
-      <CollapsibleSection title={<span className="flex items-center gap-2"><RiShoppingCartLine className="size-4" /> Latest orders</span>}>
+      <CollapsibleSection title={<span className="flex items-center gap-2"><ShoppingCartIcon className="size-4" /> Latest orders</span>}>
         <Card>
           <CardContent className="px-2">
             {recentOrders.length === 0 ? (
@@ -507,7 +507,7 @@ export default async function DashboardPage({
       </CollapsibleSection>
 
       <CollapsibleSection
-        title={<span className="flex items-center gap-2"><RiStickyNoteLine className="size-4" /> Recent team notes</span>}
+        title={<span className="flex items-center gap-2"><StickyNoteIcon className="size-4" /> Recent team notes</span>}
         defaultOpen
       >
         <Card>
@@ -521,7 +521,7 @@ export default async function DashboardPage({
                 {recentNotes.map((n) => (
                   <div key={n.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                      <Badge variant="secondary" className="text-11">{noteTypeLabel(n.type)}</Badge>
+                      <Badge variant="secondary" className="text-xs">{noteTypeLabel(n.type)}</Badge>
                       <span className="font-medium text-foreground">{n.authorName ?? "—"}</span>
                       on
                       <Link href={custHref(n.customerKey)} className="font-medium text-foreground transition-colors hover:text-primary hover:underline">

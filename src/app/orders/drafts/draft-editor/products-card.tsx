@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { RiCloseLine, RiSearchLine, RiAddLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import type { Line, Product } from "./types";
 import type { ProductSearch } from "./use-product-search";
@@ -69,7 +69,7 @@ export function ProductsCard({
     {/* product search */}
     <div className="relative">
       <div className="flex items-center gap-2 rounded-md border px-2">
-        <RiSearchLine className="size-4 text-muted-foreground" />
+        <SearchIcon className="size-4 text-muted-foreground" />
         <input
           className="h-9 flex-1 bg-transparent text-sm outline-none"
           placeholder="Search products, or click to browse…"
@@ -82,7 +82,7 @@ export function ProductsCard({
           onBlur={() => setTimeout(() => setPickerOpen(false), 150)}
         />
         <Button type="button" variant="ghost" size="sm" onClick={addBlank}>
-          <RiAddLine className="size-4" /> Custom line
+          <PlusIcon className="size-4" /> Custom line
         </Button>
       </div>
       {pickerOpen && results.length > 0 && (
@@ -157,7 +157,7 @@ export function ProductsCard({
             )}
             <span className="w-20 text-right text-sm tabular-nums">{formatCurrency(l.unitAmount * l.quantity, currency)}</span>
             <Button type="button" variant="ghost" size="icon" onClick={() => removeLine(l.key)} aria-label="Remove line">
-              <RiCloseLine className="size-4" />
+              <XIcon className="size-4" />
             </Button>
           </div>
         ))}

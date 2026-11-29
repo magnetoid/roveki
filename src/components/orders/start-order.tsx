@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RiRepeatLine, RiShoppingBag3Line } from "@/lib/icons/remix-shim";
+import { RepeatIcon, ShoppingBagIcon } from "lucide-react";
 
 /**
  * The two ways to start an order from somewhere other than the /orders page:
@@ -54,7 +54,7 @@ export function NewOrderButton({
   const { busy, go } = useStartDraft("/api/orders/drafts/for-customer", { customerKey });
   return (
     <Button type="button" variant={variant} size={size} onClick={go} disabled={busy}>
-      <RiShoppingBag3Line className="size-4" /> {busy ? "Starting…" : "New order"}
+      <ShoppingBagIcon className="size-4" /> {busy ? "Starting…" : "New order"}
     </Button>
   );
 }
@@ -64,7 +64,7 @@ export function ReorderButton({ orderId }: { orderId: number }) {
   const { busy, go } = useStartDraft("/api/orders/drafts/reorder", { orderId });
   return (
     <Button type="button" variant="outline" size="sm" onClick={go} disabled={busy}>
-      <RiRepeatLine className="size-4" /> {busy ? "Creating…" : "Reorder"}
+      <RepeatIcon className="size-4" /> {busy ? "Creating…" : "Reorder"}
     </Button>
   );
 }

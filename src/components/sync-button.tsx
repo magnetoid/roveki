@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiLoader4Line, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SYNC_STARTED_EVENT } from "@/components/sync-status";
 
@@ -52,11 +52,11 @@ export function SyncButton({
   return (
     <Button onClick={run} disabled={busy} size="sm" variant={variant}>
       {busy ? (
-        <RiLoader4Line className="animate-spin" />
+        <LoaderCircleIcon className="animate-spin" />
       ) : type === "full" ? (
-        <RiDownloadCloud2Line />
+        <CloudDownloadIcon />
       ) : (
-        <RiRefreshLine />
+        <RefreshCwIcon />
       )}
       {label ?? (type === "full" ? "Full sync" : "Sync now")}
     </Button>

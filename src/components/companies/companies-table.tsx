@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiBuilding2Line, RiListCheck2, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { Building2Icon, ListChecksIcon, RefreshCwIcon } from "lucide-react";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { COMPANY_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
 import { formatCurrency, formatRelative } from "@/lib/format";
@@ -100,7 +100,7 @@ export function CompaniesSettingsButton() {
         aria-expanded={open}
         className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
       >
-        <RiListCheck2 className="size-4 text-muted-foreground" />
+        <ListChecksIcon className="size-4 text-muted-foreground" />
         Page settings
         <span className="text-xs text-muted-foreground">
           {shownCount}/{OPTIONAL.length}
@@ -110,7 +110,7 @@ export function CompaniesSettingsButton() {
         <div className="flex items-center justify-between px-2 py-1">
           <span className="text-xs font-medium text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <RiRefreshLine className="size-3.5" /> Reset
+            <RefreshCwIcon className="size-3.5" /> Reset
           </button>
         </div>
         <div className="my-1 h-px bg-border" />
@@ -129,8 +129,8 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
-      <table className="w-full text-13">
-        <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+      <table className="w-full text-sm">
+        <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
           <tr>
             <th className="px-4 py-2">Company</th>
             {on("contacts") ? <th className="px-4 py-2 text-right">Contacts</th> : null}
@@ -145,7 +145,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
               <td className="px-4 py-2.5">
                 <Link href={`/companies/${encodeURIComponent(c.name)}`} className="flex items-center gap-2 hover:underline">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <RiBuilding2Line className="size-4" />
+                    <Building2Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{c.name}</span>

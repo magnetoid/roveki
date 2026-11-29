@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiStickyNoteLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, StickyNoteIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { MentionTextarea } from "@/components/notes/mention-textarea";
@@ -55,7 +55,7 @@ export function QuickNoteButton({
   return (
     <>
       <Button variant={variant} size={size} className={className} title={label} onClick={() => setOpen(true)}>
-        <RiStickyNoteLine className="size-4" />
+        <StickyNoteIcon className="size-4" />
         {iconOnly ? <span className="sr-only">{label}</span> : label}
       </Button>
       <QuickNoteModal open={open} onClose={() => setOpen(false)} entity={entity} />
@@ -136,7 +136,7 @@ function QuickNoteModal({
       <ModalBody className="space-y-4">
         {entity ? (
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-            <RiStickyNoteLine className="size-4 shrink-0 text-muted-foreground" />
+            <StickyNoteIcon className="size-4 shrink-0 text-muted-foreground" />
             <span className="text-muted-foreground">Attaching to</span>
             <span className="truncate font-medium text-foreground">{entity.label}</span>
           </div>
@@ -200,7 +200,7 @@ function QuickNoteModal({
           Cancel
         </Button>
         <Button onClick={save} disabled={saving || !body.trim()}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiStickyNoteLine className="size-4" />}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <StickyNoteIcon className="size-4" />}
           Save note
         </Button>
       </ModalFooter>

@@ -28,7 +28,7 @@ export function Text({ className, children }: { className?: string; children: Re
 /** A large, emphasized metric value. */
 export function Metric({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <p className={cn("text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums text-foreground", className)}>{children}</p>
+    <p className={cn("text-3xl leading-none font-semibold tracking-tight tabular-nums text-foreground", className)}>{children}</p>
   );
 }
 

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCheckboxCircleFill, RiCheckboxBlankCircleLine, RiDeleteBinLine, RiGiftLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, CircleIcon, GiftIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/format";
@@ -76,11 +76,11 @@ export function SamplesPanel({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-base font-medium">
-          <RiGiftLine className="size-4 text-pink-500" /> Samples
+          <GiftIcon className="size-4 text-pink-500" /> Samples
         </h3>
         {canEdit ? (
           <Button size="sm" variant="outline" className="gap-1" onClick={() => setOpen((v) => !v)}>
-            <RiAddLine className="size-4" /> Log sample
+            <PlusIcon className="size-4" /> Log sample
           </Button>
         ) : null}
       </div>
@@ -111,12 +111,12 @@ export function SamplesPanel({
                   title={s.converted ? "Converted to an order" : "Mark as converted"}
                   className={`inline-flex items-center gap-1 text-xs font-medium ${s.converted ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  {s.converted ? <RiCheckboxCircleFill className="size-4" /> : <RiCheckboxBlankCircleLine className="size-4" />}
+                  {s.converted ? <CircleCheckIcon className="size-4" /> : <CircleIcon className="size-4" />}
                   {s.converted ? "Converted" : "Not yet"}
                 </button>
                 {canEdit ? (
                   <button onClick={() => setDeleting(s.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </button>
                 ) : null}
               </div>

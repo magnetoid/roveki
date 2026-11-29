@@ -36,23 +36,23 @@ export function LeaderboardTable({
   rank?: boolean;
   empty?: React.ReactNode;
 }) {
-  if (rows.length === 0) return <p className="text-12p5 text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   const maxByKey: Record<string, number> = {};
   for (const c of columns) {
     if (c.bar) maxByKey[c.key] = Math.max(...rows.map((r) => Number(r[c.key]) || 0), 1);
   }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-13">
+      <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-muted/40">
-            {rank ? <th className="w-8 py-[7px] pl-3 pr-2 text-left text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">#</th> : null}
+            {rank ? <th className="w-8 py-[7px] pl-3 pr-2 text-left text-2xs font-semibold text-muted-foreground">#</th> : null}
             {columns.map((c, i) => (
               <th
                 key={c.key}
                 style={c.width ? { width: c.width } : undefined}
                 className={cn(
-                  "py-[7px] text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground",
+                  "py-[7px] text-2xs font-semibold text-muted-foreground",
                   i === 0 && !rank ? "pl-3 pr-2" : "px-2",
                   i === columns.length - 1 && "pr-3",
                   c.align === "right" ? "text-right" : "text-left",
@@ -67,7 +67,7 @@ export function LeaderboardTable({
           {rows.map((r, i) => (
             <tr key={i} className="border-t">
               {rank ? (
-                <td className="py-[9px] pl-3 pr-2 text-11p5 tabular-nums text-muted-foreground">{i + 1}</td>
+                <td className="py-[9px] pl-3 pr-2 text-xs tabular-nums text-muted-foreground">{i + 1}</td>
               ) : null}
               {columns.map((c, ci) => {
                 const raw = r[c.key];
@@ -106,7 +106,7 @@ export function LeaderboardTable({
                     ) : (
                       <>
                         <span>{text}</span>
-                        {sub ? <div className="mt-[1px] text-11p5 font-normal text-muted-foreground">{sub}</div> : null}
+                        {sub ? <div className="mt-[1px] text-xs font-normal text-muted-foreground">{sub}</div> : null}
                       </>
                     )}
                   </td>

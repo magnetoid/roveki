@@ -5,16 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
-import {
-  RiAddLine,
-  RiSearchLine,
-  RiLoader4Line,
-  RiCloseLine,
-  RiArrowRightLine,
-  RiUserAddLine,
-  RiCheckLine,
-  RiErrorWarningLine,
-} from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, CheckIcon, CircleAlertIcon, LoaderCircleIcon, PlusIcon, SearchIcon, UserPlusIcon, XIcon } from "lucide-react";
 
 interface CustomerHit {
   customerKey: string;
@@ -161,7 +152,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
   return (
     <>
       <Button type="button" onClick={openModal}>
-        <RiAddLine className="size-4" /> Create new order
+        <PlusIcon className="size-4" /> Create new order
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="lg">
@@ -188,13 +179,13 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                   <span className="block truncate text-xs text-muted-foreground">{selected.email || selected.customerKey}</span>
                 </span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(null)}>
-                  <RiCloseLine className="size-4" /> Change
+                  <XIcon className="size-4" /> Change
                 </Button>
               </div>
             ) : (
               <>
                 <div className="mt-2 flex items-center gap-2 rounded-md border px-2 focus-within:ring-1 focus-within:ring-ring">
-                  <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
+                  <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
                   <input
                     id="new-order-customer"
                     autoFocus
@@ -213,7 +204,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                       else if (!typed || typedIsEmail) start();
                     }}
                   />
-                  {busy ? <RiLoader4Line className="size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
+                  {busy ? <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
                 </div>
 
                 {hits.length > 0 || offerTyped ? (
@@ -225,7 +216,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                         onClick={() => setSelected(r)}
                         className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
                       >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-medium text-muted-foreground">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
                           {initials(r)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -241,7 +232,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                             {r.phone ? <span className="ml-1.5">· {r.phone}</span> : null}
                           </span>
                         </span>
-                        <RiArrowRightLine className="size-4 shrink-0 text-muted-foreground" />
+                        <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" />
                       </button>
                     ))}
                     {offerTyped ? (
@@ -251,7 +242,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                         className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
                       >
                         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                          <RiUserAddLine className="size-4" />
+                          <UserPlusIcon className="size-4" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm">
@@ -280,7 +271,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
               ["3", "Send to your shop", "Creates the real order + a pay-link to send."],
             ].map(([n, title, body]) => (
               <li key={n} className="flex gap-2">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-background text-10 font-medium text-foreground ring-1 ring-border">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-background text-2xs font-medium text-foreground ring-1 ring-border">
                   {n}
                 </span>
                 <span className="min-w-0">
@@ -294,12 +285,12 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
           {store ? (
             store.ready ? (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <RiCheckLine className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckIcon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 Connected to {host ?? "your store"} — orders you create here appear in your shop.
               </p>
             ) : (
               <p className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-                <RiErrorWarningLine className="mt-0.5 size-4 shrink-0" />
+                <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
                 <span>
                   <strong>Your shop can’t be reached right now</strong>, so this order can’t be created there yet. You can
                   still build it and send it later. {store.detail}
@@ -319,7 +310,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
             </Button>
             <Button type="button" onClick={start} disabled={starting}>
               {starting ? "Starting…" : customer ? "Start order" : "Start without a customer"}
-              <RiArrowRightLine className="size-4" />
+              <ArrowRightIcon className="size-4" />
             </Button>
           </div>
         </ModalFooter>

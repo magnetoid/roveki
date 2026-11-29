@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCalendarEventLine, RiLoader4Line, RiTeamLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { CalendarIcon, LoaderCircleIcon, LockIcon, PlusIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -102,7 +102,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiAddLine className="size-4" /> New event
+        <PlusIcon className="size-4" /> New event
       </Button>
 
       <Modal
@@ -116,7 +116,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
             <ModalHeader
               title={
                 <span className="flex items-center gap-2">
-                  <RiCalendarEventLine className="size-4" /> New event
+                  <CalendarIcon className="size-4" /> New event
                 </span>
               }
               onClose={() => setOpen(false)}
@@ -207,8 +207,8 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                 <label className="text-xs font-medium text-muted-foreground">Calendar</label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {([
-                    { v: "shared", Icon: RiTeamLine, label: "Company", hint: "On the company calendar — the whole team sees it" },
-                    { v: "private", Icon: RiLockLine, label: "Private", hint: "Only you (and admins)" },
+                    { v: "shared", Icon: UsersIcon, label: "Company", hint: "On the company calendar — the whole team sees it" },
+                    { v: "private", Icon: LockIcon, label: "Private", hint: "Only you (and admins)" },
                   ] as const).map(({ v, Icon, label, hint }) => (
                     <button
                       key={v}
@@ -222,7 +222,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                       <Icon className={cn("mt-0.5 size-4 shrink-0", visibility === v ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0">
                         <span className="block text-sm font-medium">{label}</span>
-                        <span className="block text-11 text-muted-foreground">{hint}</span>
+                        <span className="block text-xs text-muted-foreground">{hint}</span>
                       </span>
                     </button>
                   ))}
@@ -235,7 +235,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                 Cancel
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+                {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
                 Create event
               </Button>
             </ModalFooter>

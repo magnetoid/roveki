@@ -3,24 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import {
-  RiSearchLine,
-  RiUser3Line,
-  RiBuilding2Line,
-  RiShakeHandsLine,
-  RiBox3Line,
-  RiArrowRightUpLine,
-  RiLoader4Line,
-  RiStickyNoteLine,
-  RiCheckboxCircleLine,
-  RiChat3Line,
-  RiGroupLine,
-  RiMegaphoneLine,
-  RiFlowChart,
-  RiCalendarEventLine,
-  RiTeamLine,
-  RiBookOpenLine,
-} from "@/lib/icons/remix-shim";
+import { ArrowUpRightIcon, BookOpenIcon, BoxIcon, Building2Icon, CalendarIcon, CircleCheckIcon, HandshakeIcon, LoaderCircleIcon, MegaphoneIcon, MessagesSquareIcon, SearchIcon, StickyNoteIcon, UserIcon, UsersIcon, WorkflowIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SearchGroup, SearchItem } from "@/app/api/search/route";
 
@@ -50,7 +33,7 @@ const PAGES: { label: string; href: string; plugin?: string }[] = [
   { label: "Help & guides", href: "/help" },
 ];
 
-type IconType = typeof RiUser3Line;
+type IconType = typeof UserIcon;
 interface KindMeta {
   Icon: IconType;
   fg: string; // icon colour
@@ -60,21 +43,21 @@ interface KindMeta {
 
 /** Per-type icon + colour so result rows are scannable by type at a glance. */
 const KIND_META: Record<string, KindMeta> = {
-  contact: { Icon: RiUser3Line, fg: "text-sky-600 dark:text-sky-400", chip: "bg-sky-500/10", noun: "Contact" },
-  company: { Icon: RiBuilding2Line, fg: "text-violet-600 dark:text-violet-400", chip: "bg-violet-500/10", noun: "Company" },
-  deal: { Icon: RiShakeHandsLine, fg: "text-emerald-600 dark:text-emerald-400", chip: "bg-emerald-500/10", noun: "Deal" },
-  product: { Icon: RiBox3Line, fg: "text-amber-600 dark:text-amber-400", chip: "bg-amber-500/10", noun: "Product" },
-  note: { Icon: RiStickyNoteLine, fg: "text-yellow-600 dark:text-yellow-400", chip: "bg-yellow-500/10", noun: "Note" },
-  task: { Icon: RiCheckboxCircleLine, fg: "text-blue-600 dark:text-blue-400", chip: "bg-blue-500/10", noun: "Task" },
-  conversation: { Icon: RiChat3Line, fg: "text-teal-600 dark:text-teal-400", chip: "bg-teal-500/10", noun: "Message" },
-  segment: { Icon: RiGroupLine, fg: "text-fuchsia-600 dark:text-fuchsia-400", chip: "bg-fuchsia-500/10", noun: "Segment" },
-  campaign: { Icon: RiMegaphoneLine, fg: "text-rose-600 dark:text-rose-400", chip: "bg-rose-500/10", noun: "Campaign" },
-  automation: { Icon: RiFlowChart, fg: "text-indigo-600 dark:text-indigo-400", chip: "bg-indigo-500/10", noun: "Automation" },
-  event: { Icon: RiCalendarEventLine, fg: "text-orange-600 dark:text-orange-400", chip: "bg-orange-500/10", noun: "Event" },
-  user: { Icon: RiTeamLine, fg: "text-cyan-600 dark:text-cyan-400", chip: "bg-cyan-500/10", noun: "Team" },
-  doc: { Icon: RiBookOpenLine, fg: "text-slate-600 dark:text-slate-400", chip: "bg-slate-500/10", noun: "Guide" },
+  contact: { Icon: UserIcon, fg: "text-sky-600 dark:text-sky-400", chip: "bg-sky-500/10", noun: "Contact" },
+  company: { Icon: Building2Icon, fg: "text-violet-600 dark:text-violet-400", chip: "bg-violet-500/10", noun: "Company" },
+  deal: { Icon: HandshakeIcon, fg: "text-emerald-600 dark:text-emerald-400", chip: "bg-emerald-500/10", noun: "Deal" },
+  product: { Icon: BoxIcon, fg: "text-amber-600 dark:text-amber-400", chip: "bg-amber-500/10", noun: "Product" },
+  note: { Icon: StickyNoteIcon, fg: "text-yellow-600 dark:text-yellow-400", chip: "bg-yellow-500/10", noun: "Note" },
+  task: { Icon: CircleCheckIcon, fg: "text-blue-600 dark:text-blue-400", chip: "bg-blue-500/10", noun: "Task" },
+  conversation: { Icon: MessagesSquareIcon, fg: "text-teal-600 dark:text-teal-400", chip: "bg-teal-500/10", noun: "Message" },
+  segment: { Icon: UsersIcon, fg: "text-fuchsia-600 dark:text-fuchsia-400", chip: "bg-fuchsia-500/10", noun: "Segment" },
+  campaign: { Icon: MegaphoneIcon, fg: "text-rose-600 dark:text-rose-400", chip: "bg-rose-500/10", noun: "Campaign" },
+  automation: { Icon: WorkflowIcon, fg: "text-indigo-600 dark:text-indigo-400", chip: "bg-indigo-500/10", noun: "Automation" },
+  event: { Icon: CalendarIcon, fg: "text-orange-600 dark:text-orange-400", chip: "bg-orange-500/10", noun: "Event" },
+  user: { Icon: UsersIcon, fg: "text-cyan-600 dark:text-cyan-400", chip: "bg-cyan-500/10", noun: "Team" },
+  doc: { Icon: BookOpenIcon, fg: "text-slate-600 dark:text-slate-400", chip: "bg-slate-500/10", noun: "Guide" },
 };
-const PAGE_META: KindMeta = { Icon: RiArrowRightUpLine, fg: "text-muted-foreground", chip: "bg-muted", noun: "Page" };
+const PAGE_META: KindMeta = { Icon: ArrowUpRightIcon, fg: "text-muted-foreground", chip: "bg-muted", noun: "Page" };
 
 /** Wrap the first case-insensitive match of `q` in `text` so users see WHY a row
  * matched. First occurrence only — enough to orient, cheap to compute. */
@@ -232,8 +215,8 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
     items.length ? (
       <div key={label} className="px-2 py-1">
         <div className="flex items-center justify-between px-2 pb-0.5 pt-1.5">
-          <span className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{label}</span>
-          <span className="text-11 tabular-nums text-muted-foreground/50">{items.length}</span>
+          <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+          <span className="text-xs tabular-nums text-muted-foreground/50">{items.length}</span>
         </div>
         {items.map((r, i) => {
           const idx = start + i;
@@ -260,7 +243,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
               </span>
               <kbd
                 className={cn(
-                  "shrink-0 rounded border bg-background px-1.5 py-0.5 text-10 text-muted-foreground transition-opacity",
+                  "shrink-0 rounded border bg-background px-1.5 py-0.5 text-2xs text-muted-foreground transition-opacity",
                   on ? "opacity-100" : "opacity-0",
                 )}
                 aria-hidden
@@ -288,7 +271,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
         aria-label="Search"
       >
         <div className="flex items-center gap-2 border-b px-3">
-          <RiSearchLine className="size-4 text-muted-foreground" />
+          <SearchIcon className="size-4 text-muted-foreground" />
           <input
             ref={inputRef}
             value={q}
@@ -300,14 +283,14 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
             placeholder="Search everything — contacts, companies, deals, notes, tasks, messages…"
             className="flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
           />
-          {loading ? <RiLoader4Line className="size-4 animate-spin text-muted-foreground" /> : null}
+          {loading ? <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" /> : null}
         </div>
 
         <div className="max-h-[55vh] overflow-y-auto py-1">
           {q.trim().length < 2 ? (
             <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
               <span className="flex size-11 items-center justify-center rounded-full bg-muted">
-                <RiSearchLine className="size-5 text-muted-foreground" />
+                <SearchIcon className="size-5 text-muted-foreground" />
               </span>
               <p className="max-w-sm text-sm text-muted-foreground">
                 Search across contacts, companies, deals, products, notes, tasks, conversations, segments, campaigns,
@@ -317,7 +300,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
           ) : rows.length === 0 && !loading ? (
             <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
               <span className="flex size-11 items-center justify-center rounded-full bg-muted">
-                <RiSearchLine className="size-5 text-muted-foreground" />
+                <SearchIcon className="size-5 text-muted-foreground" />
               </span>
               <p className="text-sm text-muted-foreground">
                 No matches for <span className="font-medium text-foreground">“{q.trim()}”</span>.
@@ -328,7 +311,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2 text-11 text-muted-foreground">
+        <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="rounded border bg-background px-1 py-0.5 font-sans">↑</kbd>
@@ -362,9 +345,9 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
         className="flex items-center gap-2 rounded-lg border bg-background/60 px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent sm:w-64"
         aria-label="Search"
       >
-        <RiSearchLine className="size-4" />
+        <SearchIcon className="size-4" />
         <span className="hidden flex-1 text-left sm:inline">Search…</span>
-        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-10 sm:inline">⌘K</kbd>
+        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-2xs sm:inline">⌘K</kbd>
       </button>
       {mounted && open
         ? createPortal(palette, document.body)

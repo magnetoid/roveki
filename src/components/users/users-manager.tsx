@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiPencilLine } from "@/lib/icons/remix-shim";
+import { PencilLineIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatRelative } from "@/lib/format";
@@ -76,7 +76,7 @@ export function UsersManager({
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button size="sm" onClick={() => setOpen((v) => !v)} className="gap-1">
-          <RiAddLine className="size-4" /> Add user
+          <PlusIcon className="size-4" /> Add user
         </Button>
       </div>
 
@@ -119,8 +119,8 @@ export function UsersManager({
       ) : null}
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th className="px-3 py-2">User</th>
               <th className="px-3 py-2">Role</th>
@@ -159,7 +159,7 @@ export function UsersManager({
                 <td className="px-3 py-2">
                   <div className="flex justify-end">
                     <Button variant="outline" size="sm" className="gap-1" onClick={() => setEditingId(u.id)}>
-                      <RiPencilLine className="size-3.5" /> Edit
+                      <PencilLineIcon className="size-3.5" /> Edit
                     </Button>
                   </div>
                 </td>

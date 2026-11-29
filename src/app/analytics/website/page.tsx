@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiCursorLine } from "@/lib/icons/remix-shim";
+import { MousePointer2Icon } from "lucide-react";
 import { requireCommerceUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/tremor/stat";
@@ -62,7 +62,7 @@ export default async function WebsiteAnalyticsPage({
       {a.totals.events === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <RiCursorLine className="size-8 text-muted-foreground" />
+            <MousePointer2Icon className="size-8 text-muted-foreground" />
             <div className="text-sm font-medium">No website data yet</div>
             <p className="max-w-md text-sm text-muted-foreground">
               Add the one-line tracking snippet to your site and visits will appear here within minutes. No custom WooCommerce code — it

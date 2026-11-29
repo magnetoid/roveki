@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiShakeHandsLine } from "@/lib/icons/remix-shim";
+import { HandshakeIcon } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AccessDenied } from "@/components/access-denied";
 import { PluginDisabled } from "@/components/plugin-disabled";
@@ -49,7 +49,7 @@ export default async function SalesAnalyticsPage() {
   if (totals.totalDeals === 0) {
     return (
       <EmptyState
-        icon={RiShakeHandsLine}
+        icon={HandshakeIcon}
         title="No deals yet"
         description="Create deals from a customer profile or the Deals page and the pipeline analytics will appear here."
         action={
@@ -171,7 +171,7 @@ export default async function SalesAnalyticsPage() {
 
       <div className="space-y-2.5">
         <StatStrip stats={stats} cols={4} />
-        <p className="text-12p5 leading-[1.55] text-muted-foreground">
+        <p className="text-sm leading-[1.55] text-muted-foreground">
           <strong className="font-medium text-foreground">Win rate</strong> = converted ÷ (converted + lost), all time.
           The <strong className="font-medium text-foreground">weighted forecast</strong> multiplies each open deal&apos;s
           value by its stage win-probability — the same weighting the Pipeline board uses. Open pipeline, forecast and
@@ -196,7 +196,7 @@ export default async function SalesAnalyticsPage() {
               <p className="mt-3 text-xs leading-[1.5] text-muted-foreground">{narrative.lossCaption}</p>
             </>
           ) : (
-            <p className="text-12p5 text-muted-foreground">No lost deals yet.</p>
+            <p className="text-sm text-muted-foreground">No lost deals yet.</p>
           )}
         </Panel>
 
@@ -221,7 +221,7 @@ export default async function SalesAnalyticsPage() {
               <p className="mt-3 text-xs leading-[1.5] text-muted-foreground">{narrative.flowCaption}</p>
             </>
           ) : (
-            <p className="text-12p5 text-muted-foreground">{narrative.flowCaption}</p>
+            <p className="text-sm text-muted-foreground">{narrative.flowCaption}</p>
           )}
         </Panel>
       </div>
@@ -287,7 +287,7 @@ export default async function SalesAnalyticsPage() {
         {stageTotal > 0 ? (
           <BarRows rows={stageRows} />
         ) : (
-          <p className="text-12p5 text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Every deal so far has been marked lost, so no stage is holding one.
           </p>
         )}

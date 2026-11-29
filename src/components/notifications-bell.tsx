@@ -5,16 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { readClientPrefs, playNotifyBlip } from "@/lib/user/client-prefs";
-import {
-  RiNotification3Line,
-  RiCloseLine,
-  RiShoppingBagLine,
-  RiStickyNoteLine,
-  RiListCheck2,
-  RiChat1Line,
-  RiCircleLine,
-  RiArrowDownSLine,
-} from "@/lib/icons/remix-shim";
+import { BellIcon, ChevronDownIcon, CircleIcon, ListChecksIcon, MessageCircleIcon, ShoppingBagIcon, StickyNoteIcon, XIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -35,11 +26,11 @@ interface ActivityItem {
 }
 
 const POLL_MS = 60_000;
-const ACT_ICON: Record<string, typeof RiCircleLine> = {
-  order: RiShoppingBagLine,
-  note: RiStickyNoteLine,
-  task: RiListCheck2,
-  message: RiChat1Line,
+const ACT_ICON: Record<string, typeof CircleIcon> = {
+  order: ShoppingBagIcon,
+  note: StickyNoteIcon,
+  task: ListChecksIcon,
+  message: MessageCircleIcon,
 };
 
 /**
@@ -222,10 +213,10 @@ export function NotificationsBell() {
             aria-expanded={showNotifs}
             className="flex items-center gap-1 text-base font-medium outline-none"
           >
-            <RiArrowDownSLine className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
+            <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
             Notifications
             {unread > 0 ? (
-              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-medium text-primary-foreground">
+              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium text-primary-foreground">
                 {unread}
               </span>
             ) : null}
@@ -255,7 +246,7 @@ export function NotificationsBell() {
               aria-label="Close"
               className="flex size-7 items-center justify-center rounded-md transition-colors hover:bg-accent"
             >
-              <RiCloseLine className="size-4" />
+              <XIcon className="size-4" />
             </button>
           </div>
         </div>
@@ -303,7 +294,7 @@ export function NotificationsBell() {
                         aria-label="Remove notification"
                         className="mr-1 mt-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-background hover:text-destructive"
                       >
-                        <RiCloseLine className="size-3.5" />
+                        <XIcon className="size-3.5" />
                       </button>
                     </div>
                     {isOpen && n.href ? (
@@ -329,9 +320,9 @@ export function NotificationsBell() {
               type="button"
               onClick={() => setShowActivity((s) => !s)}
               aria-expanded={showActivity}
-              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground outline-none hover:text-foreground"
+              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-xs font-semibold text-muted-foreground outline-none hover:text-foreground"
             >
-              <RiArrowDownSLine className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
+              <ChevronDownIcon className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
               Recent activity
             </button>
             {showActivity ? (
@@ -342,14 +333,14 @@ export function NotificationsBell() {
                 <li className="px-3 py-4 text-sm text-muted-foreground">No recent activity.</li>
               ) : (
                 activity.map((it, i) => {
-                  const Icon = ACT_ICON[it.kind] ?? RiCircleLine;
+                  const Icon = ACT_ICON[it.kind] ?? CircleIcon;
                   return (
                     <li key={i} className="flex items-start gap-2 rounded-md px-2 py-1.5">
                       <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm">{it.title}</div>
                         {it.detail ? <div className="truncate text-xs text-muted-foreground">{it.detail}</div> : null}
-                        <div suppressHydrationWarning className="text-11 text-muted-foreground/80">{formatRelative(it.ts)}</div>
+                        <div suppressHydrationWarning className="text-xs text-muted-foreground/80">{formatRelative(it.ts)}</div>
                       </div>
                     </li>
                   );
@@ -373,9 +364,9 @@ export function NotificationsBell() {
         aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
         className="relative flex size-8 items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <RiNotification3Line className="size-4 text-muted-foreground" />
+        <BellIcon className="size-4 text-muted-foreground" />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-medium leading-none text-primary-foreground">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium leading-none text-primary-foreground">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { RiKey2Line, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { KeyRoundIcon, LoaderCircleIcon } from "lucide-react";
 
 async function post(url: string, body?: unknown, method = "POST"): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   try {
@@ -66,7 +66,7 @@ export function JanusKeyControl({ configured }: { configured: boolean }) {
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={busy} onClick={() => (configured ? setConfirm("replace") : generate())}>
-          {busy ? <RiLoader4Line className="animate-spin" /> : <RiKey2Line />} {configured ? "Replace the key" : "Generate a key"}
+          {busy ? <LoaderCircleIcon className="animate-spin" /> : <KeyRoundIcon />} {configured ? "Replace the key" : "Generate a key"}
         </Button>
         {configured ? (
           <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirm("revoke")}>
@@ -193,7 +193,7 @@ export function JanusConnectionForm({ url, apiKeySet }: { url: string | null; ap
         <p className="text-xs text-muted-foreground">Lets Roveki wake Janus. It is stored, never shown again.</p>
       </div>
       <Button size="sm" disabled={busy} onClick={save}>
-        {busy ? <RiLoader4Line className="animate-spin" /> : null} Save connection
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : null} Save connection
       </Button>
     </div>
   );

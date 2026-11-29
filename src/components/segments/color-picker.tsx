@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCheckLine, RiPaletteLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, PaletteIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEGMENT_PALETTE, segmentColor } from "@/lib/ui/segment-colors";
 
@@ -52,7 +52,7 @@ export function SegmentColorPicker({
         title="Change segment colour"
       >
         <span className={cn("size-3 rounded-full", active.dot)} />
-        <RiPaletteLine className="size-3.5" /> Colour
+        <PaletteIcon className="size-3.5" /> Colour
       </button>
       {open ? (
         <div className="absolute z-30 mt-1 w-44 rounded-lg border bg-popover p-2 shadow-lg">
@@ -69,7 +69,7 @@ export function SegmentColorPicker({
                   current === c.key && "ring-2 ring-foreground",
                 )}
               >
-                {current === c.key ? <RiCheckLine className="size-3.5 text-white" /> : null}
+                {current === c.key ? <CheckIcon className="size-3.5 text-white" /> : null}
               </button>
             ))}
           </div>

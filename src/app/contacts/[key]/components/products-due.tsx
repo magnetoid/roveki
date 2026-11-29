@@ -63,7 +63,7 @@ export function ProductsDue({
       }
       action={
         rows.length > shown.length ? (
-          <Link href="?tab=products" className="text-12p5 font-medium hover:underline">
+          <Link href="?tab=products" className="text-sm font-medium hover:underline">
             All {rows.length} →
           </Link>
         ) : null
@@ -89,7 +89,7 @@ export function ProductsDue({
               <span key="n">
                 <span className="block">{p.productName ?? `#${p.productId}`}</span>
                 {p.brand ? (
-                  <span className="mt-[1px] block text-11p5 font-normal text-muted-foreground">{p.brand}</span>
+                  <span className="mt-[1px] block text-xs font-normal text-muted-foreground">{p.brand}</span>
                 ) : null}
               </span>,
               interval != null ? `${interval} days` : "—",

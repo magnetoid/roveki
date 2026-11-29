@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiAddLine, RiAlertLine, RiCursorLine, RiDeleteBinLine, RiLoader4Line, RiPencilLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MousePointer2Icon, PencilLineIcon, PlusIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -159,7 +159,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="text-sm text-muted-foreground">{s.label}</div>
-            <div className="mt-1 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatNumber(s.value)}</div>
+            <div className="mt-1 text-xl leading-none font-semibold tracking-tight tabular-nums">{formatNumber(s.value)}</div>
           </div>
         ))}
       </div>
@@ -171,7 +171,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
       >
         {widgetKey ? null : (
           <div className="mb-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
-            <RiAlertLine className="mt-0.5 size-4 shrink-0" />
+            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
             <span>
               No site key set yet — set the <strong>chat / site key</strong> in{" "}
               <Link href="/settings/connectors" className="underline">
@@ -195,7 +195,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
       <Card title="On-site popups" desc="Create campaigns the snippet renders by trigger — time on page, scroll depth, exit intent, Nth visit or cart value. Toggle one on to make it live.">
         <div className="mb-3 flex justify-end">
           <Button size="sm" onClick={openNew}>
-            <RiAddLine className="size-4" /> New popup
+            <PlusIcon className="size-4" /> New popup
           </Button>
         </div>
         {popups.length === 0 ? (
@@ -211,7 +211,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate font-medium">{p.name}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-11">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                         <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
                           {meta.label}
                           {p.triggerValue != null && meta.unit ? ` · ${p.triggerValue}${meta.unit === "%" ? "%" : ` ${meta.unit}`}` : ""}
@@ -233,15 +233,15 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   {p.body ? <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.body}</p> : null}
                   {p.ctaText ? (
                     <div className="mt-1.5 inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                      <RiCursorLine className="size-3" /> {p.ctaText}
+                      <MousePointer2Icon className="size-3" /> {p.ctaText}
                     </div>
                   ) : null}
                   <div className="mt-3 flex items-center gap-1 border-t pt-2">
                     <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => openEdit(p)}>
-                      <RiPencilLine className="size-3.5" /> Edit
+                      <PencilLineIcon className="size-3.5" /> Edit
                     </Button>
                     <Button variant="ghost" size="sm" className="ml-auto h-7 gap-1 px-2 text-xs text-rose-600 hover:text-rose-700" onClick={() => setDeleting(p)}>
-                      <RiDeleteBinLine className="size-3.5" />
+                      <Trash2Icon className="size-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   </div>
                 ) : null}
               </div>
-              <p className="text-11 text-muted-foreground">{tm.hint}</p>
+              <p className="text-xs text-muted-foreground">{tm.hint}</p>
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Headline</label>
                 <input
@@ -344,7 +344,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
               Cancel
             </Button>
             <Button onClick={save} disabled={saving}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} {form.id ? "Save changes" : "Create popup"}
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} {form.id ? "Save changes" : "Create popup"}
             </Button>
           </ModalFooter>
         </Modal>

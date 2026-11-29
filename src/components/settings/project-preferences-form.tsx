@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiBuilding2Line, RiGlobalLine, RiCalendar2Line, RiTimeLine, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { Building2Icon, CalendarDaysIcon, ClockIcon, GlobeIcon, LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -74,7 +74,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <RiBuilding2Line className="size-4 text-primary" /> Organisation
+            <Building2Icon className="size-4 text-primary" /> Organisation
           </CardTitle>
           <CardDescription>Company identity used across the CRM and in outbound communications.</CardDescription>
         </CardHeader>
@@ -119,7 +119,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <RiGlobalLine className="size-4 text-primary" /> Regional & format
+            <GlobeIcon className="size-4 text-primary" /> Regional & format
           </CardTitle>
           <CardDescription>Currency, timezone, date format and VAT used for display and scheduling.</CardDescription>
         </CardHeader>
@@ -171,7 +171,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <RiCalendar2Line className="size-4 text-primary" /> Fiscal year
+            <CalendarDaysIcon className="size-4 text-primary" /> Fiscal year
           </CardTitle>
           <CardDescription>The month your financial year begins (UK tax year starts in April).</CardDescription>
         </CardHeader>
@@ -194,7 +194,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <RiTimeLine className="size-4 text-primary" /> Business hours & defaults
+            <ClockIcon className="size-4 text-primary" /> Business hours & defaults
           </CardTitle>
           <CardDescription>Working days, opening hours and the default follow-up window for new tasks.</CardDescription>
         </CardHeader>
@@ -305,7 +305,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
 
       <div className="flex justify-end">
         <Button onClick={save} disabled={saving} className="gap-1">
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />} Save preferences
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />} Save preferences
         </Button>
       </div>
     </div>

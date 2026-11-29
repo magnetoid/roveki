@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCalendar2Line, RiDownloadCloud2Line, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, CloudDownloadIcon, LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -63,7 +63,7 @@ export function HistoryWindowForm({ current }: { current: number }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
         <label htmlFor="history-window" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <RiCalendar2Line className="size-3.5" /> History window (months)
+          <CalendarDaysIcon className="size-3.5" /> History window (months)
         </label>
         <Input
           id="history-window"
@@ -79,10 +79,10 @@ export function HistoryWindowForm({ current }: { current: number }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => run(false)} disabled={busy !== null}>
-          {busy === "save" ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save
+          {busy === "save" ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save
         </Button>
         <Button size="sm" onClick={() => run(true)} disabled={busy !== null}>
-          {busy === "reimport" ? <RiLoader4Line className="animate-spin" /> : <RiDownloadCloud2Line />} Save &amp; re-import full history
+          {busy === "reimport" ? <LoaderCircleIcon className="animate-spin" /> : <CloudDownloadIcon />} Save &amp; re-import full history
         </Button>
       </div>
     </div>

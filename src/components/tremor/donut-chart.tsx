@@ -64,7 +64,7 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{valueFormatter(total)}</span>
+          <span className="text-xl leading-none font-semibold tracking-tight tabular-nums">{valueFormatter(total)}</span>
           <span className="text-xs text-muted-foreground">{centerLabel}</span>
         </div>
       </div>

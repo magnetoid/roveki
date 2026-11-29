@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { RiCameraLine, RiInformationLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { CameraIcon, InfoIcon, LoaderCircleIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { snapshotLogs } from "@/lib/feedback/console-buffer";
@@ -138,23 +138,23 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
 
         <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <RiInformationLine className="size-3.5" /> Attached automatically to help us reproduce it
+            <InfoIcon className="size-3.5" /> Attached automatically to help us reproduce it
           </div>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
             <dt className="text-muted-foreground">Page</dt>
-            <dd className="truncate font-mono text-11" title={ctx?.url ?? pathname}>
+            <dd className="truncate font-mono text-xs" title={ctx?.url ?? pathname}>
               {ctx?.url ?? pathname}
             </dd>
             <dt className="text-muted-foreground">Screen</dt>
             <dd className="text-muted-foreground">{screenLine ?? "measuring…"}</dd>
             <dt className="text-muted-foreground">Build</dt>
-            <dd className="font-mono text-11 text-muted-foreground">{ctx?.appVersion ?? appVersion ?? "—"}</dd>
+            <dd className="font-mono text-xs text-muted-foreground">{ctx?.appVersion ?? appVersion ?? "—"}</dd>
           </dl>
 
           <div className="flex items-center gap-2 border-t pt-2.5">
             <Button variant="outline" size="xs" onClick={retake} disabled={capturing}>
-              {capturing ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiCameraLine className="size-3.5" />}
+              {capturing ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <CameraIcon className="size-3.5" />}
               Retake
             </Button>
             {capturing ? (
@@ -186,7 +186,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
 
       <div className="flex shrink-0 items-center justify-end border-t bg-muted/20 px-4 py-3">
         <Button size="sm" onClick={submit} disabled={sending}>
-          {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
+          {sending ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SendIcon className="size-3.5" />}
           Send feedback
         </Button>
       </div>

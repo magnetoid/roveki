@@ -12,7 +12,7 @@ export const SECTION_SETUP: HelpSection = {
   id: "setup",
   title: "Connect and set up",
   summary: "Getting your store, your channels and your team connected.",
-  icon: "RiPlugLine",
+  icon: "PlugIcon",
   articles: [
     {
       slug: "connect-your-store",

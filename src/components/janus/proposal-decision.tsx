@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RiCheckLine, RiCloseLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 
 /**
  * Approve or decline one of Janus's proposals.
@@ -55,7 +55,7 @@ export function ProposalDecision({ id }: { id: number }) {
         />
         <div className="flex gap-2">
           <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => decide("reject")}>
-            {busy === "reject" ? <RiLoader4Line className="animate-spin" /> : <RiCloseLine />} Decline
+            {busy === "reject" ? <LoaderCircleIcon className="animate-spin" /> : <XIcon />} Decline
           </Button>
           <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => setDeclining(false)}>
             Back
@@ -68,7 +68,7 @@ export function ProposalDecision({ id }: { id: number }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" disabled={busy !== null} onClick={() => decide("approve")}>
-        {busy === "approve" ? <RiLoader4Line className="animate-spin" /> : <RiCheckLine />} Approve
+        {busy === "approve" ? <LoaderCircleIcon className="animate-spin" /> : <CheckIcon />} Approve
       </Button>
       <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => setDeclining(true)}>
         Decline

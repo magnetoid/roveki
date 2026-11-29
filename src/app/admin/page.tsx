@@ -21,7 +21,7 @@ import { usageCopy, isIdle, daysSince, IDLE_DAYS } from "@/lib/admin/usage-copy"
 import { ADMIN_AREAS } from "@/lib/admin/areas";
 import { overdueJobs } from "@/lib/observability/heartbeat";
 import { formatNumber, formatRelative } from "@/lib/format";
-import { RiAlertLine } from "@/lib/icons/remix-shim";
+import { TriangleAlertIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SimulationToggle, SIMULATION_EXPLAINER } from "@/components/admin/simulation-toggle";
 import { DirectoryCard } from "@/components/admin/directory-card";
@@ -116,7 +116,7 @@ export default async function AdminPage() {
           <span className="inline-flex flex-wrap items-center gap-2.5">
             Super Admin
             {/* The role gate made visible — a non-admin never reaches this render. */}
-            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-11p5 font-semibold text-background">
+            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">
               Admin only
             </span>
           </span>
@@ -179,7 +179,7 @@ export default async function AdminPage() {
             },
           ]}
         />
-        <p className="text-11p5 leading-[1.5] text-muted-foreground">
+        <p className="text-xs leading-[1.5] text-muted-foreground">
           The first four count what the store holds; the last four what the team did, from the audit log.
           {censusUnreadable ? " A dash means that count could not be read — not that it is zero." : null}
         </p>
@@ -188,7 +188,7 @@ export default async function AdminPage() {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Daily activity" caption={copy.activityCaption}>
           {usage.daily.length === 0 ? (
-            <p className="text-12p5 leading-[1.5] text-muted-foreground">
+            <p className="text-sm leading-[1.5] text-muted-foreground">
               Nothing to plot yet — a point appears for each London day on which anyone acts.
             </p>
           ) : (
@@ -237,7 +237,7 @@ export default async function AdminPage() {
                     }
                   >
                     {formatRelative(u.lastActive)}
-                    {idle ? <RiAlertLine className="size-3 shrink-0" aria-label="idle account" /> : null}
+                    {idle ? <TriangleAlertIcon className="size-3 shrink-0" aria-label="idle account" /> : null}
                   </span>,
                 ],
               };
@@ -256,7 +256,7 @@ export default async function AdminPage() {
         caption="What the team actually does here — audit-log actions, system rows excluded."
       >
         {actionRows.length === 0 ? (
-          <p className="text-12p5 leading-[1.5] text-muted-foreground">
+          <p className="text-sm leading-[1.5] text-muted-foreground">
             No recorded actions yet. Rows appear here as staff create, edit and send.
           </p>
         ) : (
@@ -266,8 +266,8 @@ export default async function AdminPage() {
 
       <section className="space-y-2.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 className="text-15 font-semibold tracking-[-0.01em] text-foreground">Admin areas</h2>
-          <span className="text-12p5 text-muted-foreground">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">Admin areas</h2>
+          <span className="text-sm text-muted-foreground">
             all {ADMIN_AREAS.length} destinations in this panel, same list the sidebar uses
           </span>
         </div>

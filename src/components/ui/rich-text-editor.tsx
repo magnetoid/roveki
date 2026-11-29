@@ -39,15 +39,7 @@ import {
   FORMAT_TEXT_COMMAND,
   type LexicalEditor,
 } from "lexical";
-import {
-  RiBold,
-  RiItalic,
-  RiH2,
-  RiListUnordered,
-  RiListOrdered,
-  RiLink,
-  RiDoubleQuotesL,
-} from "@/lib/icons/remix-shim";
+import { BoldIcon, Heading2Icon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon, QuoteIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Imperative handle exposed via `onReady` — decoupled from the editor engine. */
@@ -156,27 +148,27 @@ function Toolbar() {
   return (
     <div className="flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
       <button type="button" title="Bold" aria-label="Bold" className={tbBtn(st.bold)} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}>
-        <RiBold className="size-4" />
+        <BoldIcon className="size-4" />
       </button>
       <button type="button" title="Italic" aria-label="Italic" className={tbBtn(st.italic)} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}>
-        <RiItalic className="size-4" />
+        <ItalicIcon className="size-4" />
       </button>
       <button type="button" title="Heading" aria-label="Heading" className={tbBtn(st.heading)} onClick={() => toggleBlock("h2")}>
-        <RiH2 className="size-4" />
+        <Heading2Icon className="size-4" />
       </button>
       <span className="mx-0.5 h-4 w-px bg-border" />
       <button type="button" title="Bullet list" aria-label="Bullet list" className={tbBtn(st.bullet)} onClick={() => toggleList("bullet")}>
-        <RiListUnordered className="size-4" />
+        <ListIcon className="size-4" />
       </button>
       <button type="button" title="Numbered list" aria-label="Numbered list" className={tbBtn(st.ordered)} onClick={() => toggleList("ordered")}>
-        <RiListOrdered className="size-4" />
+        <ListOrderedIcon className="size-4" />
       </button>
       <button type="button" title="Quote" aria-label="Quote" className={tbBtn(st.quote)} onClick={() => toggleBlock("quote")}>
-        <RiDoubleQuotesL className="size-4" />
+        <QuoteIcon className="size-4" />
       </button>
       <span className="mx-0.5 h-4 w-px bg-border" />
       <button type="button" title={st.link ? "Remove link" : "Add link"} aria-label="Link" className={tbBtn(st.link)} onClick={toggleLink}>
-        <RiLink className="size-4" />
+        <LinkIcon className="size-4" />
       </button>
     </div>
   );

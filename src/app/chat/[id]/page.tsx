@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { getSession, sessionMessages } from "@/lib/chat/chat";
 import { customerExistsForEmail } from "@/lib/crm/contacts";
 import { PageHeader } from "@/components/page-header";
@@ -41,7 +41,7 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
           href="/chat"
           className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-4" /> Live chat
+          <ArrowLeftIcon className="size-4" /> Live chat
         </Link>
         <PageHeader title={who} description={sub || undefined}>
           {session.customerKey ? (

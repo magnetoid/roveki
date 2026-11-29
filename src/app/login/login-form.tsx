@@ -353,7 +353,7 @@ export function LoginForm({
       {googleEnabled ? (
         <div className="mt-2.5 flex flex-col gap-2.5">
           <AuthDivider />
-          <SignInWithGoogle href="/api/auth/google/start" className="w-full rounded-[7px]" />
+          <SignInWithGoogle href="/api/auth/google/start" className="w-full rounded-lg" />
         </div>
       ) : null}
     </AuthCard>

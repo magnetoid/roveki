@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RiLoader4Line, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 
 /** "Run now" for one routine. Disabled, with the reason, when Janus is not
  * connected — a button that can only fail teaches nothing. */
@@ -33,7 +33,7 @@ export function RunRoutineButton({ routine, disabledReason }: { routine: string;
 
   return (
     <Button variant="outline" size="sm" disabled={busy || Boolean(disabledReason)} title={disabledReason ?? undefined} onClick={run}>
-      {busy ? <RiLoader4Line className="animate-spin" /> : <RiRefreshLine />} Run now
+      {busy ? <LoaderCircleIcon className="animate-spin" /> : <RefreshCwIcon />} Run now
     </Button>
   );
 }

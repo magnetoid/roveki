@@ -19,7 +19,7 @@ export default async function RolesPage() {
     <div className="space-y-8">
       <div className="space-y-6">
         <div>
-          <h1 className="font-heading text-19 font-semibold tracking-[-0.02em]">Roles &amp; access</h1>
+          <h1 className="font-heading text-xl font-semibold tracking-tight">Roles &amp; access</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Choose which parts of the app each user type sees. Assign a person&apos;s user type under Users &amp; roles;
             this controls what each type can reach.

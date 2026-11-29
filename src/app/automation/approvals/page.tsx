@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { getApprovalsQueue } from "@/lib/automation/approvals-queue";
 import { approvalsHeadline, approvalsSupport, capNote, oldestState } from "@/lib/automation/approvals-copy";
@@ -36,7 +36,7 @@ export default async function AutomationApprovalsPage() {
   return (
     <div className="space-y-5">
       <Link href="/automation" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <RiArrowLeftLine className="size-4" /> Automations
+        <ArrowLeftIcon className="size-4" /> Automations
       </Link>
       <PageHeader title="Approvals" />
 

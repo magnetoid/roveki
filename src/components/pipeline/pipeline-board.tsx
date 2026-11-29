@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAlertLine, RiCloseLine, RiExternalLinkLine, RiTimeLine } from "@/lib/icons/remix-shim";
+import { ClockIcon, ExternalLinkIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { DEAL_STAGES } from "@/lib/crm/constants";
 import { formatCurrency, formatDate, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -51,8 +51,8 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
-      {hint ? <div className="text-11 text-muted-foreground">{hint}</div> : null}
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
+      {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
@@ -150,7 +150,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                 </span>
                 <span className="text-xs text-muted-foreground">{items.length}</span>
               </div>
-              <div className="mb-2 text-11 text-muted-foreground">
+              <div className="mb-2 text-xs text-muted-foreground">
                 {sum > 0 ? (
                   <>
                     {formatCurrency(sum, currency)}
@@ -185,22 +185,22 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                             {d.value ? formatCurrency(d.value, currency) : "—"}
                           </span>
                           <span
-                            className="flex size-5 items-center justify-center rounded-full bg-muted text-10 font-medium text-muted-foreground"
+                            className="flex size-5 items-center justify-center rounded-full bg-muted text-2xs font-medium text-muted-foreground"
                             title={d.ownerName ?? "Unassigned"}
                           >
                             {initials(d.ownerName, "—")}
                           </span>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-11 text-muted-foreground">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                           {d.expectedCloseAt ? (
                             <span className={cn("inline-flex items-center gap-0.5", overdue && "font-medium text-rose-600 dark:text-rose-400")}>
-                              {overdue ? <RiAlertLine className="size-3" /> : null}
+                              {overdue ? <TriangleAlertIcon className="size-3" /> : null}
                               {formatDate(d.expectedCloseAt)}
                             </span>
                           ) : null}
                           {age != null && age >= 14 && isOpenStage(d.stage) ? (
                             <span className="inline-flex items-center gap-0.5" title="Days since created">
-                              <RiTimeLine className="size-3" />
+                              <ClockIcon className="size-3" />
                               {age}d
                             </span>
                           ) : null}
@@ -234,7 +234,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                 </div>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close">
-                <RiCloseLine className="size-4" />
+                <XIcon className="size-4" />
               </Button>
             </div>
 
@@ -291,7 +291,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
 
             <div className="space-y-2 border-t p-3">
               <Button variant="default" className="w-full" render={<Link href={`/deals/${selected.id}`} />}>
-                <RiExternalLinkLine className="size-4" /> Open deal
+                <ExternalLinkIcon className="size-4" /> Open deal
               </Button>
               {selected.customerKey ? (
                 <Button
@@ -299,7 +299,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                   className="w-full"
                   render={<Link href={`/contacts/${encodeURIComponent(selected.customerKey)}`} />}
                 >
-                  <RiExternalLinkLine className="size-4" /> Open Customer 360
+                  <ExternalLinkIcon className="size-4" /> Open Customer 360
                 </Button>
               ) : null}
             </div>

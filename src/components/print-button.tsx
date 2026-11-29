@@ -1,6 +1,6 @@
 "use client";
 
-import { RiPrinterLine } from "@/lib/icons/remix-shim";
+import { PrinterIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -23,7 +23,7 @@ export function PrintButton({ title }: { title: string }) {
 
   return (
     <Button variant="outline" size="sm" onClick={exportPdf}>
-      <RiPrinterLine /> Export PDF
+      <PrinterIcon /> Export PDF
     </Button>
   );
 }

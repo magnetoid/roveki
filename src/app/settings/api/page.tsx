@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { ShieldCheckIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { credentialsStatus } from "@/lib/settings";
 import { PageHeader } from "@/components/page-header";
@@ -26,7 +26,7 @@ export default async function ApiKeysPage() {
         description="Manage credentials for every external API the CRM connects to — stored securely in the database, and never shown back once saved."
       >
         <Button variant="outline" render={<Link href="/settings/connectors" />}>
-          <RiShieldCheckLine /> Validate on Connections
+          <ShieldCheckIcon /> Validate on Connections
         </Button>
       </PageHeader>
       <CredentialsForm initial={creds} />

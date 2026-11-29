@@ -1,18 +1,6 @@
 "use client";
 
-import {
-  RiArrowUpSLine,
-  RiArrowDownSLine,
-  RiDeleteBinLine,
-  RiSendPlaneLine,
-  RiTimerLine,
-  RiGitBranchLine,
-  RiPaletteLine,
-  RiPriceTag3Line,
-  RiCheckboxCircleLine,
-  RiFlaskLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, FlaskConicalIcon, GitBranchIcon, PaletteIcon, SendIcon, TagIcon, TimerIcon, Trash2Icon, type LucideIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { ConditionEditor } from "./condition-editor";
@@ -23,13 +11,13 @@ import type { MessageChannel } from "@/lib/messaging";
 
 const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
-export const STEP_ICONS: Record<AutomationStep["kind"], RemixiconComponentType> = {
-  send_message: RiSendPlaneLine,
-  wait: RiTimerLine,
-  condition: RiGitBranchLine,
-  split: RiFlaskLine,
-  add_tag: RiPriceTag3Line,
-  create_task: RiCheckboxCircleLine,
+export const STEP_ICONS: Record<AutomationStep["kind"], LucideIcon> = {
+  send_message: SendIcon,
+  wait: TimerIcon,
+  condition: GitBranchIcon,
+  split: FlaskConicalIcon,
+  add_tag: TagIcon,
+  create_task: CircleCheckIcon,
 };
 
 /**
@@ -112,7 +100,7 @@ export function StepFields({
               href={designHref}
               className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
             >
-              <RiPaletteLine className="size-3.5" /> {step.designed ? "Edit in email designer" : "Design email"}
+              <PaletteIcon className="size-3.5" /> {step.designed ? "Edit in email designer" : "Design email"}
             </a>
           ) : step.channel === "email" && designHint ? (
             <p className="text-xs text-muted-foreground">{designHint}</p>
@@ -324,13 +312,13 @@ export function StepCard({
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => onMove(-1)} disabled={index === 0} className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30" title="Move up">
-            <RiArrowUpSLine className="size-4" />
+            <ChevronUpIcon className="size-4" />
           </button>
           <button onClick={() => onMove(1)} disabled={index === total - 1} className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30" title="Move down">
-            <RiArrowDownSLine className="size-4" />
+            <ChevronDownIcon className="size-4" />
           </button>
           <button onClick={onDelete} className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete step">
-            <RiDeleteBinLine className="size-4" />
+            <Trash2Icon className="size-4" />
           </button>
         </div>
       </div>

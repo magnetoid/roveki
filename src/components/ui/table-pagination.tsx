@@ -42,23 +42,23 @@ export function TablePagination({
       className={cn(
         "flex flex-wrap items-center justify-between gap-2 text-muted-foreground",
         variant === "footer"
-          ? "border-t bg-muted/30 px-[18px] py-3 text-12p5"
-          : "mt-4 text-12p5",
+          ? "border-t bg-muted/30 px-[18px] py-3 text-sm"
+          : "mt-4 text-sm",
       )}
     >
       <div className="flex flex-wrap items-center gap-3">
         <span>{summary}</span>
         {pageSize && pageSizeHref ? (
           <span className="flex items-center gap-1">
-            <span className="text-11p5 font-medium">Rows</span>
+            <span className="text-xs font-medium">Rows</span>
             {PAGE_SIZES.map((n) => (
               <Link
                 key={n}
                 href={pageSizeHref(n)}
                 className={
                   n === pageSize
-                    ? "rounded-md border border-primary bg-primary/5 px-1.5 py-0.5 text-11p5 font-medium text-foreground"
-                    : "rounded-md border border-transparent px-1.5 py-0.5 text-11p5 hover:bg-muted/50"
+                    ? "rounded-md border border-primary bg-primary/5 px-1.5 py-0.5 text-xs font-medium text-foreground"
+                    : "rounded-md border border-transparent px-1.5 py-0.5 text-xs hover:bg-muted/50"
                 }
               >
                 {n}

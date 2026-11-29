@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiPhoneLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { CALL_OUTCOMES } from "@/lib/crm/constants";
@@ -93,11 +93,11 @@ export function LogCallButton({
           aria-label={`Log a call with ${contactName}`}
           className="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
         >
-          <RiPhoneLine className="size-3.5" />
+          <PhoneIcon className="size-3.5" />
         </button>
       ) : (
         <Button variant="outline" size="sm" className="gap-1" onClick={() => setOpen(true)}>
-          <RiPhoneLine className="size-3.5" /> Log call
+          <PhoneIcon className="size-3.5" /> Log call
         </Button>
       )}
       {open ? (
@@ -164,7 +164,7 @@ export function LogCallButton({
               Cancel
             </Button>
             <Button onClick={save} disabled={pending || !outcome}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4" />}
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4" />}
               Log call
             </Button>
           </ModalFooter>

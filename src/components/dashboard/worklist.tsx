@@ -26,7 +26,7 @@ const KIND_TONE: Record<WorkKind, Tone> = {
 export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency?: string }) {
   const money = (pence: number) => formatCurrency(pence / 100, currency, 0);
   return (
-    <div className="flex flex-col divide-y divide-border/60 rounded-[7px] border bg-card">
+    <div className="flex flex-col divide-y divide-border/60 rounded-lg border bg-card">
       {rows.map((r) => (
         <div
           key={r.key}
@@ -36,7 +36,7 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
           )}
         >
           {r.done ? (
-            <span className="mt-[3px] text-13 text-delta-up" aria-label="Done">
+            <span className="mt-[3px] text-sm text-delta-up" aria-label="Done">
               ✓
             </span>
           ) : (
@@ -47,19 +47,19 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span
                 className={cn(
-                  "text-13 font-semibold leading-snug text-foreground",
+                  "text-sm font-semibold leading-snug text-foreground",
                   r.done && "line-through",
                 )}
               >
                 {r.title}
               </span>
               {r.badge ? (
-                <Chip tone={KIND_TONE[r.kind]} className="text-11">
+                <Chip tone={KIND_TONE[r.kind]} className="text-xs">
                   {r.badge}
                 </Chip>
               ) : null}
             </div>
-            <p className="mt-[3px] text-12p5 leading-[1.45] text-muted-foreground">
+            <p className="mt-[3px] text-sm leading-[1.45] text-muted-foreground">
               {r.customerKey && r.customerName ? (
                 <>
                   <Link
@@ -79,14 +79,14 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
               there is no defensible number behind it. */}
           <div className="shrink-0 pt-[1px] text-right">
             {r.valuePence != null ? (
-              <div className={cn("text-13 font-semibold tabular-nums", TONE_TEXT.ok)}>
+              <div className={cn("text-sm font-semibold tabular-nums", TONE_TEXT.ok)}>
                 {money(r.valuePence)}
               </div>
             ) : null}
             {!r.done ? (
               <Link
                 href={r.href}
-                className="mt-1 inline-block rounded-[7px] bg-foreground px-2.5 py-1 text-11p5 font-medium text-background transition-colors hover:bg-foreground/85"
+                className="mt-1 inline-block rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background transition-colors hover:bg-foreground/85"
               >
                 {r.actionLabel}
               </Link>

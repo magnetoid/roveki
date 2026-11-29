@@ -1,4 +1,4 @@
-import { RiDownloadLine } from "@/lib/icons/remix-shim";
+import { DownloadIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
 import { listSegments } from "@/lib/segments/service";
@@ -19,7 +19,7 @@ function DownloadCard({ title, desc, href }: { title: string; desc: string; href
       </CardHeader>
       <CardContent>
         <Button variant="outline" size="sm" render={<a href={href} />}>
-          <RiDownloadLine /> Download CSV
+          <DownloadIcon /> Download CSV
         </Button>
       </CardContent>
     </Card>

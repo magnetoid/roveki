@@ -54,7 +54,7 @@ export function Markdown({ text, className }: { text: string; className?: string
     if (seg.startsWith("```")) {
       const body = seg.replace(/^```[a-zA-Z0-9]*\n?/, "").replace(/```$/, "");
       blocks.push(
-        <pre key={key++} className="overflow-x-auto rounded-xl border bg-muted/50 p-3 text-12p5 leading-relaxed">
+        <pre key={key++} className="overflow-x-auto rounded-xl border bg-muted/50 p-3 text-sm leading-relaxed">
           <code className="font-mono">{body.replace(/\n$/, "")}</code>
         </pre>,
       );

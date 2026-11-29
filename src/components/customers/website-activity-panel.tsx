@@ -1,16 +1,16 @@
-import { RiBankCardLine, RiCursorLine, RiEyeLine, RiFileTextLine, RiPulseLine, RiShoppingCartLine, RiUserFollowLine } from "@/lib/icons/remix-shim";
+import { ActivityIcon, CreditCardIcon, EyeIcon, FileTextIcon, MousePointer2Icon, ShoppingCartIcon, UserCheckIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 import type { CustomerEvent } from "@/lib/crm/tracking";
 
-const ICON: Record<string, typeof RiEyeLine> = {
-  pageview: RiEyeLine,
-  product_view: RiFileTextLine,
-  add_to_cart: RiShoppingCartLine,
-  checkout_started: RiBankCardLine,
-  checkout: RiBankCardLine,
-  popup_shown: RiCursorLine,
-  popup_clicked: RiCursorLine,
-  identify: RiUserFollowLine,
+const ICON: Record<string, typeof EyeIcon> = {
+  pageview: EyeIcon,
+  product_view: FileTextIcon,
+  add_to_cart: ShoppingCartIcon,
+  checkout_started: CreditCardIcon,
+  checkout: CreditCardIcon,
+  popup_shown: MousePointer2Icon,
+  popup_clicked: MousePointer2Icon,
+  identify: UserCheckIcon,
 };
 const LABEL: Record<string, string> = {
   pageview: "Viewed page",
@@ -47,7 +47,7 @@ export function WebsiteActivityPanel({ events }: { events: CustomerEvent[] }) {
       </div>
       <ul className="space-y-1.5">
       {events.map((e, i) => {
-        const Icon = ICON[e.type] ?? RiPulseLine;
+        const Icon = ICON[e.type] ?? ActivityIcon;
         const label = LABEL[e.type] ?? e.type;
         const detail = e.name || e.path || "";
         return (

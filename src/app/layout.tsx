@@ -15,7 +15,6 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 
-import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";

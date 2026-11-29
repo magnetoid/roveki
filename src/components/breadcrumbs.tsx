@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { RiArrowRightSLine } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon } from "lucide-react";
 import { buildTrail } from "@/lib/breadcrumbs";
 import {
   subscribeBreadcrumbs,
@@ -33,7 +33,7 @@ export function Breadcrumbs() {
         return (
           <Fragment key={`${c.label}-${i}`}>
             {i > 0 ? (
-              <RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground/50" />
+              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/50" />
             ) : null}
             {last ? (
               <span className="truncate text-base font-medium tracking-tight text-foreground sm:text-lg">

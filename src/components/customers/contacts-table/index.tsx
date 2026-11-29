@@ -9,7 +9,7 @@
  */
 import { useMemo } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { RiArrowDownSLine, RiArrowUpSLine, RiArrowUpDownLine } from "@/lib/icons/remix-shim";
+import { ArrowUpDownIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -120,9 +120,9 @@ export function ContactsTable({
                       className={`rounded p-0.5 hover:text-foreground ${active ? "text-foreground" : "text-muted-foreground/50"}`}
                     >
                       {active ? (
-                        curDir === "asc" ? <RiArrowUpSLine className="size-3.5" /> : <RiArrowDownSLine className="size-3.5" />
+                        curDir === "asc" ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />
                       ) : (
-                        <RiArrowUpDownLine className="size-3.5" />
+                        <ArrowUpDownIcon className="size-3.5" />
                       )}
                     </button>
                   </span>

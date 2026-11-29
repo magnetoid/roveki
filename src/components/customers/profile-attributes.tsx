@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiMessage2Line, RiPriceTag3Line } from "@/lib/icons/remix-shim";
+import { MessageSquareIcon, TagIcon } from "lucide-react";
 import { InputDialog } from "@/components/ui/confirm-dialog";
 import { CUSTOMER_TYPES, ACCOUNT_STATUSES } from "@/lib/crm/constants";
 
@@ -118,7 +118,7 @@ export function ProfileAttributes({
       ) : null}
 
       <span className="flex items-center gap-2 text-muted-foreground">
-        <RiMessage2Line className="size-4" />
+        <MessageSquareIcon className="size-4" />
         {whatsapp ? (
           <a
             href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
@@ -145,7 +145,7 @@ export function ProfileAttributes({
       {/* Agreed pricing / discount control (§23) */}
       {agreedPricing || canEdit ? (
         <span className="flex items-center gap-2 text-muted-foreground" title="Agreed pricing — keeps discounting consistent">
-          <RiPriceTag3Line className="size-4" />
+          <TagIcon className="size-4" />
           {agreedPricing ? (
             <span className="font-medium text-foreground">{agreedPricing}</span>
           ) : (

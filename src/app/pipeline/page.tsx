@@ -8,7 +8,7 @@ import { listUsers } from "@/lib/auth/users";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
-import { RiShakeHandsLine } from "@/lib/icons/remix-shim";
+import { HandshakeIcon } from "lucide-react";
 import { PipelineBoard } from "@/components/pipeline/pipeline-board";
 import { DealsViewToggle } from "@/components/deals/deals-view-toggle";
 import { NewDealDialog } from "@/components/deals/new-deal-dialog";
@@ -39,7 +39,7 @@ export default async function PipelinePage() {
       </PageHeader>
       {deals.length === 0 ? (
         <EmptyState
-          icon={RiShakeHandsLine}
+          icon={HandshakeIcon}
           title="No opportunities yet"
           description="Use the New deal button above, or open a customer profile and add a deal to start the pipeline."
         />

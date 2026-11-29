@@ -11,7 +11,7 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useLatestRequest } from "@/hooks/use-latest-request";
-import { RiChat1Line, RiUserAddLine, RiExternalLinkLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { ExternalLinkIcon, MessageCircleIcon, SparklesIcon, UserPlusIcon } from "lucide-react";
 import { StatusDot } from "@/components/briefing/chips";
 import type { Tone } from "@/components/briefing/tone";
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,7 @@ function ChannelTab({
       )}
     >
       {label}
-      {count > 0 ? <span className="rounded-full bg-muted px-1 text-10 tabular-nums">{count}</span> : null}
+      {count > 0 ? <span className="rounded-full bg-muted px-1 text-2xs tabular-nums">{count}</span> : null}
     </button>
   );
 }
@@ -305,7 +305,7 @@ export function Communications({
           {viewTab("all", "All", unreadCount, "Unread in this view", true)}
         </div>
         <Button size="sm" variant="outline" onClick={() => setNewOpen(true)} title="New conversation">
-          <RiUserAddLine className="size-4" /> New
+          <UserPlusIcon className="size-4" /> New
         </Button>
         <div className="ml-auto flex items-center gap-0.5 overflow-x-auto">
           <ChannelTab
@@ -366,7 +366,7 @@ export function Communications({
                 type="button"
                 onClick={() => setStatusTab(s)}
                 className={cn(
-                  "rounded px-2 py-0.5 text-11 font-medium capitalize transition-colors",
+                  "rounded px-2 py-0.5 text-xs font-medium capitalize transition-colors",
                   statusTab === s ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -382,7 +382,7 @@ export function Communications({
             href={callsHref}
             className="flex items-center gap-1.5 border-b bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <RiExternalLinkLine className="size-3.5" /> Open the full call log (recordings &amp; transcripts)
+            <ExternalLinkIcon className="size-3.5" /> Open the full call log (recordings &amp; transcripts)
           </Link>
         ) : null}
 
@@ -435,7 +435,7 @@ export function Communications({
             whether the mail behind it is still arriving. Both are invisible
             otherwise: a stalled poller looks exactly like a quiet morning, and
             the two count groups above measure different things. */}
-        <div className="mt-auto shrink-0 border-t px-3 py-2 text-11 leading-[1.5] text-muted-foreground">
+        <div className="mt-auto shrink-0 border-t px-3 py-2 text-xs leading-[1.5] text-muted-foreground">
           <p>Opening a thread marks it read; Done archives it out of Open.</p>
           <p className="mt-0.5">
             Mine / Unassigned / All count conversations; the channel chips count messages.
@@ -481,14 +481,14 @@ export function Communications({
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <RiChat1Line className="size-6" />
+              <MessageCircleIcon className="size-6" />
             </span>
             <div>
               <p className="font-medium">Select a conversation</p>
               <p className="text-sm text-muted-foreground">Pick one on the left, or start a new one.</p>
             </div>
             <Button size="sm" onClick={() => setNewOpen(true)}>
-              <RiUserAddLine className="size-4" /> New conversation
+              <UserPlusIcon className="size-4" /> New conversation
             </Button>
           </div>
         )}
@@ -506,10 +506,10 @@ export function Communications({
               className="flex items-center justify-center rounded-md p-1 transition-colors hover:bg-muted"
             >
               <span className="flex size-7 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
-                <RiSparkling2Line className="size-4" />
+                <SparklesIcon className="size-4" />
               </span>
             </button>
-            <span className="mt-1 text-10 font-medium tracking-wide text-muted-foreground [writing-mode:vertical-rl]">
+            <span className="mt-1 text-2xs font-medium tracking-wide text-muted-foreground [writing-mode:vertical-rl]">
               AI copilot
             </span>
           </aside>

@@ -20,24 +20,18 @@ import { renderInline } from "@/components/ui/markdown";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import {
-  RiInformationLine,
-  RiLightbulbLine,
-  RiAlertLine,
-  RiShieldCheckLine,
-  RiArrowRightLine,
-} from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, InfoIcon, LightbulbIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
 import type { CalloutTone, HelpBlock, StaticEmbed } from "@/lib/help";
 import { CONCEPTS, TARGETING_WAYS, PLAYS, AUTOMATION_RECIPES, CHANNELS, ACCOUNT_TYPES, TIPS, WORKFLOW } from "@/lib/help/playbook";
 import { METRIC_GROUPS } from "@/lib/help/glossary";
 import { METRIC_HELP } from "@/lib/ui/metric-help";
 import { cn } from "@/lib/utils";
 
-const CALLOUT: Record<CalloutTone, { cls: string; Icon: typeof RiInformationLine }> = {
-  note: { cls: "border-sky-500/40 bg-sky-50/60 dark:bg-sky-500/10", Icon: RiInformationLine },
-  tip: { cls: "border-emerald-500/40 bg-emerald-50/60 dark:bg-emerald-500/10", Icon: RiLightbulbLine },
-  warning: { cls: "border-amber-500/40 bg-amber-50/60 dark:bg-amber-500/10", Icon: RiAlertLine },
-  safety: { cls: "border-violet-500/40 bg-violet-50/60 dark:bg-violet-500/10", Icon: RiShieldCheckLine },
+const CALLOUT: Record<CalloutTone, { cls: string; Icon: typeof InfoIcon }> = {
+  note: { cls: "border-sky-500/40 bg-sky-50/60 dark:bg-sky-500/10", Icon: InfoIcon },
+  tip: { cls: "border-emerald-500/40 bg-emerald-50/60 dark:bg-emerald-500/10", Icon: LightbulbIcon },
+  warning: { cls: "border-amber-500/40 bg-amber-50/60 dark:bg-amber-500/10", Icon: TriangleAlertIcon },
+  safety: { cls: "border-violet-500/40 bg-violet-50/60 dark:bg-violet-500/10", Icon: ShieldCheckIcon },
 };
 
 /** A term/definition pair — the shape most embeds reduce to.
@@ -183,7 +177,7 @@ function Block({ b }: { b: HelpBlock }) {
               {s.then ? <span className="mt-0.5 block text-sm text-muted-foreground">{renderInline(s.then)}</span> : null}
               {s.at ? (
                 <Link href={s.at} className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline">
-                  <RiArrowRightLine className="size-3.5" />
+                  <ArrowRightIcon className="size-3.5" />
                   {s.at}
                 </Link>
               ) : null}
@@ -211,7 +205,7 @@ function Block({ b }: { b: HelpBlock }) {
                   // normal-case: these headings are the guide author's own words
                   // from the markdown, not column names we chose — the app's
                   // small-caps header would rewrite their capitalisation.
-                  <TableHead key={i} className="text-13 normal-case">
+                  <TableHead key={i} className="text-sm normal-case">
                     {renderInline(th)}
                   </TableHead>
                 ))}
@@ -237,7 +231,7 @@ function Block({ b }: { b: HelpBlock }) {
         <div>
           <Button variant="outline" size="sm" render={<Link href={b.href} />}>
             {b.label}
-            <RiArrowRightLine className="size-4" />
+            <ArrowRightIcon className="size-4" />
           </Button>
           {b.sub ? <span className="ml-2 text-xs text-muted-foreground">{b.sub}</span> : null}
         </div>

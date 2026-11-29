@@ -4,10 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiContractLeftRightLine,
-  RiLoader4Line,
-} from "@/lib/icons/remix-shim";
+import { ArrowLeftRightIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -44,7 +41,7 @@ function ContactCard({
         </Link>
         <Badge
           variant="outline"
-          className="px-1 py-0 text-10 font-normal text-muted-foreground"
+          className="px-1 py-0 text-2xs font-normal text-muted-foreground"
         >
           {contact.source === "manual" ? "manual" : "store"}
         </Badge>
@@ -118,14 +115,14 @@ export function MergePairCard({ pair, currency }: { pair: DuplicatePair; currenc
 
   const keepButton = (contact: DuplicateContact) => (
     <Button variant="outline" size="sm" onClick={() => setWinner(contact)}>
-      <RiContractLeftRightLine className="size-3.5" /> Merge → keep this one
+      <ArrowLeftRightIcon className="size-3.5" /> Merge → keep this one
     </Button>
   );
 
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="outline" className="px-1.5 py-0 text-10 font-normal">
+        <Badge variant="outline" className="px-1.5 py-0 text-2xs font-normal">
           {REASON_LABELS[pair.reason]}
         </Badge>
         <span className="truncate">{pair.matched}</span>
@@ -162,9 +159,9 @@ export function MergePairCard({ pair, currency }: { pair: DuplicatePair; currenc
             </Button>
             <Button onClick={confirmMerge} disabled={pending}>
               {pending ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <LoaderCircleIcon className="size-4 animate-spin" />
               ) : (
-                <RiContractLeftRightLine className="size-4" />
+                <ArrowLeftRightIcon className="size-4" />
               )}
               Merge contacts
             </Button>

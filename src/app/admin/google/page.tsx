@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowRightSLine } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { getGoogleCalendarConfig, getCredentials, publicAppUrl } from "@/lib/settings";
 import { PageHeader } from "@/components/page-header";
@@ -119,7 +119,7 @@ export default async function AdminGooglePage() {
                   className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary hover:underline"
                 >
                   {s.hrefLabel}
-                  <RiArrowRightSLine className="size-3.5" />
+                  <ChevronRightIcon className="size-3.5" />
                 </Link>
               ) : null}
             </div>

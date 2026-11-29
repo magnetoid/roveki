@@ -126,7 +126,7 @@ export default async function McpSettingsPage() {
                   <li key={t.name} className={cn("flex items-start gap-3 py-2", disabled && "opacity-50")}>
                     <span
                       className={cn(
-                        "mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-10p5 font-semibold uppercase tracking-[0.07em]",
+                        "mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.07em]",
                         t.write
                           ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                           : "bg-sky-500/10 text-sky-700 dark:text-sky-400",
@@ -136,7 +136,7 @@ export default async function McpSettingsPage() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">
-                        {t.title} <code className="ml-1 rounded bg-muted px-1 py-0.5 font-mono text-10 text-muted-foreground">{t.name}</code>
+                        {t.title} <code className="ml-1 rounded bg-muted px-1 py-0.5 font-mono text-2xs text-muted-foreground">{t.name}</code>
                       </span>
                       <span className="block text-xs text-muted-foreground">
                         {t.description}

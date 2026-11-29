@@ -61,7 +61,7 @@ export function SectionNav({
               href={`#${s.id}`}
               aria-current={on ? "true" : undefined}
               className={[
-                "shrink-0 whitespace-nowrap rounded-[7px] px-[11px] py-[7px] text-12p5 transition-colors",
+                "shrink-0 whitespace-nowrap rounded-lg px-[11px] py-[7px] text-sm transition-colors",
                 on ? "bg-foreground font-medium text-background" : "text-label hover:bg-accent",
               ].join(" ")}
             >
@@ -71,7 +71,7 @@ export function SectionNav({
         })}
       </div>
       <div className="mt-[10px] border-t pt-[10px]">
-        <p className="text-11p5 leading-[1.5] text-muted-foreground lg:px-[11px]">{freshness}</p>
+        <p className="text-xs leading-[1.5] text-muted-foreground lg:px-[11px]">{freshness}</p>
       </div>
     </nav>
   );

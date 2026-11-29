@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { toast } from "sonner";
-import { RiChat1Line, RiLoader4Line, RiMailLine, RiPhoneLine, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MailIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -268,7 +268,7 @@ export function ClientCommunicationTab({
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <RiChat1Line className="size-4 text-primary" /> Customer communication
+                <MessageCircleIcon className="size-4 text-primary" /> Customer communication
               </CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">
                 View message history and contact the selected customer about {productName}.
@@ -278,12 +278,12 @@ export function ClientCommunicationTab({
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 {activeCustomer.email ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1">
-                    <RiMailLine className="size-3.5" /> {activeCustomer.email}
+                    <MailIcon className="size-3.5" /> {activeCustomer.email}
                   </span>
                 ) : null}
                 {activeCustomer.phone ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1">
-                    <RiPhoneLine className="size-3.5" /> {activeCustomer.whatsapp ?? activeCustomer.phone}
+                    <PhoneIcon className="size-3.5" /> {activeCustomer.whatsapp ?? activeCustomer.phone}
                   </span>
                 ) : null}
                 {activeCustomer.customerKey ? (
@@ -300,7 +300,7 @@ export function ClientCommunicationTab({
           <CardContent>
             {loading ? (
               <div className="flex min-h-52 items-center justify-center text-sm text-muted-foreground">
-                <RiLoader4Line className="mr-2 size-4 animate-spin" /> Loading communication history…
+                <LoaderCircleIcon className="mr-2 size-4 animate-spin" /> Loading communication history…
               </div>
             ) : !thread ? (
               <p className="text-sm text-muted-foreground">Select an associated customer to view communication history.</p>
@@ -447,7 +447,7 @@ export function ClientCommunicationTab({
                           disabled={drafting || loading || sending}
                           className="gap-2"
                         >
-                          {drafting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />}
+                          {drafting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4" />}
                           Draft with AI
                         </Button>
                       ) : (
@@ -460,7 +460,7 @@ export function ClientCommunicationTab({
                         disabled={!channelConfigured || !availableTarget || drafting || loading || sending}
                         className="gap-2"
                       >
-                        {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                        {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                         Send {channelLabel(channel)}
                       </Button>
                     </div>

@@ -3,13 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiAddLine,
-  RiDeleteBinLine,
-  RiFileList3Line,
-  RiLoader4Line,
-  RiSearchLine,
-} from "@/lib/icons/remix-shim";
+import { FileTextIcon, LoaderCircleIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { lineSubtotal, type InvoiceLineItem } from "@/lib/stripe/types";
@@ -131,7 +125,7 @@ export function NewDealInvoiceDialog({
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiFileList3Line className="size-4" /> New invoice
+        <FileTextIcon className="size-4" /> New invoice
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="4xl">
@@ -155,7 +149,7 @@ export function NewDealInvoiceDialog({
                   </p>
                 ) : (
                   <div className="relative mt-1">
-                    <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                    <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                     <input
                       value={query}
                       onChange={(e) => search(e.target.value)}
@@ -227,13 +221,13 @@ export function NewDealInvoiceDialog({
                         title="Unit price"
                       />
                       <Button variant="ghost" size="icon-sm" onClick={() => removeLine(i)} title="Remove line">
-                        <RiDeleteBinLine className="size-4" />
+                        <Trash2Icon className="size-4" />
                       </Button>
                     </div>
                   ))}
                 </div>
                 <Button variant="ghost" size="sm" onClick={addLine} className="mt-2 gap-1 text-xs">
-                  <RiAddLine className="size-4" /> Add line
+                  <PlusIcon className="size-4" /> Add line
                 </Button>
               </div>
 
@@ -276,7 +270,7 @@ export function NewDealInvoiceDialog({
                 Subtotal <span className="font-medium tabular-nums">{fmt(subtotal, currency)}</span>
               </span>
               <Button onClick={submit} disabled={saving}>
-                {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiFileList3Line className="size-4" />}
+                {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <FileTextIcon className="size-4" />}
                 {stripeConfigured ? "Create Stripe draft" : "Create draft"}
               </Button>
             </ModalFooter>

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { DEAL_STAGES } from "@/lib/crm/constants";
@@ -81,7 +81,7 @@ export function NewDealDialog({
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiAddLine className="size-4" /> New deal
+        <PlusIcon className="size-4" /> New deal
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="xl" closeOnBackdrop={!dirty} closeOnEscape={!dirty}>
@@ -181,7 +181,7 @@ export function NewDealDialog({
                 Cancel
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+                {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
                 Create deal
               </Button>
             </ModalFooter>

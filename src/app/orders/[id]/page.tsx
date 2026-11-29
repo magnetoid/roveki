@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
@@ -78,9 +78,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href="/orders" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-            <RiArrowLeftLine className="size-4" /> All orders
+            <ArrowLeftIcon className="size-4" /> All orders
           </Link>
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-semibold tracking-[-0.02em]">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold tracking-tight">
             Order #{order.number ?? order.id}
             <Badge className={cn("capitalize", orderStatusBadgeClass(order.status))}>
               {order.status ?? "—"}
@@ -128,8 +128,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-13">
-              <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2">Product</th>
                   <th className="hidden px-4 py-2 sm:table-cell">SKU</th>
@@ -184,7 +184,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             {coupons.length ? (
               <div className="flex flex-wrap gap-1 pt-1">
                 {coupons.map((c) => (
-                  <Badge key={c} variant="outline" className="text-10">{c}</Badge>
+                  <Badge key={c} variant="outline" className="text-2xs">{c}</Badge>
                 ))}
               </div>
             ) : null}

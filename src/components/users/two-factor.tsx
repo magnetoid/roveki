@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiShieldCheckLine, RiClipboardLine } from "@/lib/icons/remix-shim";
+import { ClipboardListIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -28,7 +28,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
         ))}
       </div>
       <Button size="xs" variant="outline" onClick={copy}>
-        <RiClipboardLine className="size-3.5" /> Copy codes
+        <ClipboardListIcon className="size-3.5" /> Copy codes
       </Button>
     </div>
   );
@@ -124,8 +124,8 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
     return (
       <div className="space-y-4">
         <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-          <RiShieldCheckLine className="size-4" /> Two-factor authentication is on
-          {policy === "required" ? <span className="rounded-full bg-muted px-2 py-0.5 text-11 text-muted-foreground">required by workspace</span> : null}.
+          <ShieldCheckIcon className="size-4" /> Two-factor authentication is on
+          {policy === "required" ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">required by workspace</span> : null}.
         </p>
 
         <div className="grid max-w-sm gap-2">
@@ -164,7 +164,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
               variant="outline"
               onClick={() => navigator.clipboard.writeText(setup.secret).then(() => toast.success("Key copied"), () => {})}
             >
-              <RiClipboardLine className="size-3.5" /> Copy
+              <ClipboardListIcon className="size-3.5" /> Copy
             </Button>
           </div>
           <a href={setup.uri} className="text-xs text-primary hover:underline">Open in an authenticator app</a>
@@ -185,7 +185,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
           : "Add a second step at sign-in with an authenticator app. Strongly recommended for admin and manager accounts."}
       </p>
       <Button disabled={busy} onClick={begin}>
-        <RiShieldCheckLine className="size-4" /> Set up two-factor
+        <ShieldCheckIcon className="size-4" /> Set up two-factor
       </Button>
     </div>
   );

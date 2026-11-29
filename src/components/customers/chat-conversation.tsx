@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCloseLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
@@ -88,7 +88,7 @@ export function ChatConversation({
               <div
                 suppressHydrationWarning
                 className={cn(
-                  "mt-0.5 text-10",
+                  "mt-0.5 text-2xs",
                   m.direction === "out" ? "text-primary-foreground/70" : "text-muted-foreground",
                 )}
               >
@@ -117,10 +117,10 @@ export function ChatConversation({
             }}
           />
           <Button size="sm" onClick={send} disabled={sending || !body.trim()}>
-            {sending ? <RiLoader4Line className="animate-spin" /> : <RiSendPlaneLine />}
+            {sending ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />}
           </Button>
           <Button size="sm" variant="outline" onClick={close} title="Close conversation">
-            <RiCloseLine className="size-4" />
+            <XIcon className="size-4" />
           </Button>
         </div>
       )}

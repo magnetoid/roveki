@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiAddLine, RiCheckboxCircleLine, RiRouteLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, PlusIcon, RouteIcon, SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +60,7 @@ export function AutomationsList({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -73,13 +73,13 @@ export function AutomationsList({
         {pendingCount > 0 ? (
           <Link href="/automation/approvals">
             <Badge variant="secondary" className="gap-1">
-              <RiCheckboxCircleLine className="size-3.5" /> {pendingCount} awaiting approval
+              <CircleCheckIcon className="size-3.5" /> {pendingCount} awaiting approval
             </Badge>
           </Link>
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           <Button onClick={() => setNewOpen(true)} className="gap-1">
-            <RiAddLine className="size-4" /> New automation
+            <PlusIcon className="size-4" /> New automation
           </Button>
         </div>
       </div>
@@ -88,12 +88,12 @@ export function AutomationsList({
 
       {automations.length === 0 ? (
         <EmptyState
-          icon={RiRouteLine}
+          icon={RouteIcon}
           title="No automations yet"
           description="Create one to start enrolling customers into a sequence."
           action={
             <Button onClick={() => setNewOpen(true)} variant="outline" className="gap-1">
-              <RiAddLine className="size-4" /> New automation
+              <PlusIcon className="size-4" /> New automation
             </Button>
           }
         />
@@ -157,7 +157,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
             <div className="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
               {a.enrolledCount > 0 ? `${Math.round((a.exitedCount / a.enrolledCount) * 100)}%` : "—"}
             </div>
-            <div className="text-11 text-muted-foreground">Converted</div>
+            <div className="text-xs text-muted-foreground">Converted</div>
           </div>
         ) : null}
       </div>
@@ -193,7 +193,7 @@ function Stat({ label, value, valueClass }: { label: string; value: number; valu
   return (
     <div className="text-center">
       <div className={cn("font-medium tabular-nums", valueClass)}>{value}</div>
-      <div className="text-11 text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
     </div>
   );
 }

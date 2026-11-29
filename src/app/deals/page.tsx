@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiShakeHandsLine } from "@/lib/icons/remix-shim";
+import { HandshakeIcon } from "lucide-react";
 import { londonDayStart, londonDayAfter, londonQuarterStart } from "@/lib/crm/time-sql";
 import { ChipRow } from "@/components/briefing/chips";
 import { DealsViewToggle } from "@/components/deals/deals-view-toggle";
@@ -158,7 +158,7 @@ export default async function DealsPage({
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={RiShakeHandsLine}
+          icon={HandshakeIcon}
           title={allDeals.length === 0 ? "No deals yet" : "No deals match these filters"}
           description={
             allDeals.length === 0
@@ -168,8 +168,8 @@ export default async function DealsPage({
         />
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
-          <table className="w-full text-13">
-            <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
               <tr>
                 <th className="px-4 py-2">Deal</th>
                 <th className="px-4 py-2">Stage</th>

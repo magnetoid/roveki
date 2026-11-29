@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { RiArrowDownSLine, RiMoreLine, RiPencilLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, EllipsisIcon, PencilLineIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
@@ -74,14 +74,14 @@ function BuilderMenu({
   return (
     <div className="relative" ref={ref}>
       <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
-        <RiMoreLine className="size-4" />
+        <EllipsisIcon className="size-4" />
         More
         {approvals > 0 ? (
-          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-10 font-medium tabular-nums text-white">
+          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-2xs font-medium tabular-nums text-white">
             {approvals}
           </span>
         ) : null}
-        <RiArrowDownSLine className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDownIcon className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
       </Button>
       {open ? (
         <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
@@ -98,7 +98,7 @@ function BuilderMenu({
             >
               <span>{it.label}</span>
               {it.count && it.count > 0 ? (
-                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-10 font-medium tabular-nums">
+                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-2xs font-medium tabular-nums">
                   {it.count}
                 </span>
               ) : null}
@@ -273,7 +273,7 @@ export function BuilderShell({
               className="min-w-0 flex-1 rounded-lg border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button size="sm" className="gap-1.5" onClick={() => void saveName()}>
-              <RiPencilLine className="size-4" /> Save
+              <PencilLineIcon className="size-4" /> Save
             </Button>
           </div>
         </ModalBody>

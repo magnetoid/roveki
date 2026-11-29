@@ -13,7 +13,7 @@ export const SECTION_START: HelpSection = {
   id: "start",
   title: "Start here",
   summary: "What this app is for, how work moves through it, and what to do first.",
-  icon: "RiFlagLine",
+  icon: "FlagIcon",
   articles: [
     {
       slug: "what-is-this-app",

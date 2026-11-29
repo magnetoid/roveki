@@ -3,15 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiCheckboxCircleLine,
-  RiErrorWarningLine,
-  RiLoader4Line,
-  RiPhoneLine,
-  RiRefreshLine,
-  RiSaveLine,
-  RiSendPlaneLine,
-} from "@/lib/icons/remix-shim";
+import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon, PhoneIcon, RefreshCwIcon, SaveIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -167,7 +159,7 @@ export function SoftphoneCard({ initial }: { initial: TwilioStatus }) {
         </div>
         <div className="sm:col-span-2">
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save softphone settings
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save softphone settings
           </Button>
         </div>
       </CardContent>
@@ -276,7 +268,7 @@ export function VoiceOptionsCard({ initial }: { initial: VoiceSettings }) {
         </Field>
         <div className="sm:col-span-2">
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save call options
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save call options
           </Button>
         </div>
       </CardContent>
@@ -405,7 +397,7 @@ export function CredentialsCard({
         </Field>
         <div className="sm:col-span-2">
           <Button onClick={onSave} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save Twilio settings
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save Twilio settings
           </Button>
         </div>
       </CardContent>
@@ -471,14 +463,14 @@ export function TestToolsCard() {
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => run("connection")} disabled={busy !== null}>
-            {busy === "connection" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />}
+            {busy === "connection" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
             Test connection
           </Button>
           {conn ? (
             <span
               className={`inline-flex items-center gap-1 text-xs ${conn.ok ? "text-emerald-600" : "text-rose-600"}`}
             >
-              {conn.ok ? <RiCheckboxCircleLine className="size-4" /> : <RiErrorWarningLine className="size-4" />}
+              {conn.ok ? <CircleCheckIcon className="size-4" /> : <CircleAlertIcon className="size-4" />}
               {conn.message}
             </span>
           ) : null}
@@ -489,11 +481,11 @@ export function TestToolsCard() {
             <div className="flex gap-2">
               <Input value={to} placeholder="+44 7700 900123" onChange={(e) => setTo(e.target.value)} type="tel" />
               <Button size="sm" variant="outline" onClick={() => run("sms", { to: to.trim() })} disabled={busy !== null || !to.trim()}>
-                {busy === "sms" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {busy === "sms" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                 SMS
               </Button>
               <Button size="sm" variant="outline" onClick={() => run("whatsapp", { to: to.trim() })} disabled={busy !== null || !to.trim()}>
-                {busy === "whatsapp" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {busy === "whatsapp" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                 WhatsApp
               </Button>
             </div>
@@ -502,7 +494,7 @@ export function TestToolsCard() {
             <div className="flex gap-2">
               <Input value={callTo} placeholder="+44 7700 900456" onChange={(e) => setCallTo(e.target.value)} type="tel" />
               <Button size="sm" variant="outline" onClick={() => run("call", { to: callTo.trim() })} disabled={busy !== null || !callTo.trim()}>
-                {busy === "call" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4" />}
+                {busy === "call" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4" />}
                 Call
               </Button>
             </div>
@@ -543,7 +535,7 @@ export function NumbersCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         <Button size="sm" variant="outline" onClick={load} disabled={loading}>
-          {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />}
+          {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
           {numbers ? "Refresh" : "Show my numbers"}
         </Button>
         {numbers ? (
@@ -574,7 +566,7 @@ export function NumbersCard() {
 
 function Cap({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-11 text-primary">
+    <span className="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-xs text-primary">
       {children}
     </span>
   );

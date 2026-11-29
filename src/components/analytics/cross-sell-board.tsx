@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import type { CrossSellOpportunity } from "@/lib/analytics/cross-sell";
 
@@ -21,16 +21,16 @@ export function CrossSellBoard({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-12p5 leading-[1.5] text-muted-foreground">
+      <p className="text-sm leading-[1.5] text-muted-foreground">
         No cross-sell opportunities yet — these appear once there are enough co-purchases to compute reliable product
         affinity (run a recompute after syncing orders).
       </p>
     );
   }
-  const head = "py-[7px] text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground";
+  const head = "py-[7px] text-2xs font-semibold text-muted-foreground";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-13">
+      <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b">
             <th className={`${head} text-left`}>Buys this → rarely that</th>
@@ -48,7 +48,7 @@ export function CrossSellBoard({
                   <Link href={`/products/${r.anchorId}`} className="truncate font-medium text-foreground hover:underline">
                     {r.anchorName ?? `#${r.anchorId}`}
                   </Link>
-                  <RiArrowRightLine className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                   <Link href={`/products/${r.recommendId}`} className="truncate text-label hover:underline">
                     {r.recommendName ?? `#${r.recommendId}`}
                   </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +36,7 @@ export default async function AdminJanusPage() {
     <div className="space-y-6">
       <div>
         <Link href="/admin" className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-          <RiArrowLeftLine className="size-3.5" /> Super Admin
+          <ArrowLeftIcon className="size-3.5" /> Super Admin
         </Link>
         <PageHeader
           title="Janus"

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiFileCopyLine, RiCheckLine, RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
 
 /** Per-product suggested reorder line (§17): a ready-to-send sentence plus a
  * copy action and an optional store reorder link. Pure presentation + clipboard. */
@@ -29,7 +29,7 @@ export function SuggestedReorder({ text, link }: { text: string; link: string | 
           onClick={copy}
           className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-muted-foreground hover:bg-muted"
         >
-          {copied ? <RiCheckLine className="size-3" /> : <RiFileCopyLine className="size-3" />} Copy
+          {copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />} Copy
         </button>
         {link ? (
           <a
@@ -38,7 +38,7 @@ export function SuggestedReorder({ text, link }: { text: string; link: string | 
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-muted-foreground hover:bg-muted"
           >
-            <RiExternalLinkLine className="size-3" /> Reorder link
+            <ExternalLinkIcon className="size-3" /> Reorder link
           </a>
         ) : null}
       </div>

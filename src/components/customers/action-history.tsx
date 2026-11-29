@@ -1,38 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  RiCalendarEventLine,
-  RiChat1Line,
-  RiCheckboxCircleLine,
-  RiCursorLine,
-  RiErrorWarningLine,
-  RiGiftLine,
-  RiListCheck2,
-  RiNotification3Line,
-  RiShakeHandsLine,
-  RiShoppingBagLine,
-  RiStickyNoteLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { BellIcon, CalendarIcon, CircleAlertIcon, CircleCheckIcon, GiftIcon, HandshakeIcon, ListChecksIcon, MessageCircleIcon, MousePointer2Icon, ShoppingBagIcon, StickyNoteIcon, type LucideIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ActionEvent, ActionKind } from "@/lib/crm/action-history";
 
-const STYLE: Record<ActionKind, { icon: RemixiconComponentType; ring: string; fg: string }> = {
-  order: { icon: RiShoppingBagLine, ring: "bg-blue-100 dark:bg-blue-500/15", fg: "text-blue-600 dark:text-blue-400" },
-  issue: { icon: RiErrorWarningLine, ring: "bg-rose-100 dark:bg-rose-500/15", fg: "text-rose-600 dark:text-rose-400" },
-  complaint: { icon: RiErrorWarningLine, ring: "bg-orange-100 dark:bg-orange-500/15", fg: "text-orange-600 dark:text-orange-400" },
-  note: { icon: RiStickyNoteLine, ring: "bg-amber-100 dark:bg-amber-500/15", fg: "text-amber-600 dark:text-amber-400" },
-  task: { icon: RiListCheck2, ring: "bg-violet-100 dark:bg-violet-500/15", fg: "text-violet-600 dark:text-violet-400" },
-  task_done: { icon: RiCheckboxCircleLine, ring: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-400" },
-  meeting: { icon: RiCalendarEventLine, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
-  sample: { icon: RiGiftLine, ring: "bg-pink-100 dark:bg-pink-500/15", fg: "text-pink-600 dark:text-pink-400" },
-  message: { icon: RiChat1Line, ring: "bg-sky-100 dark:bg-sky-500/15", fg: "text-sky-600 dark:text-sky-400" },
-  message_in: { icon: RiChat1Line, ring: "bg-teal-100 dark:bg-teal-500/15", fg: "text-teal-600 dark:text-teal-400" },
-  deal: { icon: RiShakeHandsLine, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
-  web: { icon: RiCursorLine, ring: "bg-cyan-100 dark:bg-cyan-500/15", fg: "text-cyan-600 dark:text-cyan-400" },
-  push: { icon: RiNotification3Line, ring: "bg-fuchsia-100 dark:bg-fuchsia-500/15", fg: "text-fuchsia-600 dark:text-fuchsia-400" },
+const STYLE: Record<ActionKind, { icon: LucideIcon; ring: string; fg: string }> = {
+  order: { icon: ShoppingBagIcon, ring: "bg-blue-100 dark:bg-blue-500/15", fg: "text-blue-600 dark:text-blue-400" },
+  issue: { icon: CircleAlertIcon, ring: "bg-rose-100 dark:bg-rose-500/15", fg: "text-rose-600 dark:text-rose-400" },
+  complaint: { icon: CircleAlertIcon, ring: "bg-orange-100 dark:bg-orange-500/15", fg: "text-orange-600 dark:text-orange-400" },
+  note: { icon: StickyNoteIcon, ring: "bg-amber-100 dark:bg-amber-500/15", fg: "text-amber-600 dark:text-amber-400" },
+  task: { icon: ListChecksIcon, ring: "bg-violet-100 dark:bg-violet-500/15", fg: "text-violet-600 dark:text-violet-400" },
+  task_done: { icon: CircleCheckIcon, ring: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-400" },
+  meeting: { icon: CalendarIcon, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
+  sample: { icon: GiftIcon, ring: "bg-pink-100 dark:bg-pink-500/15", fg: "text-pink-600 dark:text-pink-400" },
+  message: { icon: MessageCircleIcon, ring: "bg-sky-100 dark:bg-sky-500/15", fg: "text-sky-600 dark:text-sky-400" },
+  message_in: { icon: MessageCircleIcon, ring: "bg-teal-100 dark:bg-teal-500/15", fg: "text-teal-600 dark:text-teal-400" },
+  deal: { icon: HandshakeIcon, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
+  web: { icon: MousePointer2Icon, ring: "bg-cyan-100 dark:bg-cyan-500/15", fg: "text-cyan-600 dark:text-cyan-400" },
+  push: { icon: BellIcon, ring: "bg-fuchsia-100 dark:bg-fuchsia-500/15", fg: "text-fuchsia-600 dark:text-fuchsia-400" },
 };
 
 // Filter categories → the underlying event kinds they include.

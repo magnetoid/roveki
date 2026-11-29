@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -159,7 +159,7 @@ export function BrandForm({ initial }: { initial: BrandProfile }) {
         <div className="flex flex-col gap-2">
           <div>
             <Button onClick={save} disabled={pending}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />} Save
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />} Save
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">

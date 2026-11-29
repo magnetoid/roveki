@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiLoader4Line, RiSaveLine, RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -147,10 +147,10 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save credentials
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save credentials
           </Button>
           <Button variant="outline" render={<Link href="/settings/connectors" />}>
-            <RiShieldCheckLine /> Validate on Connections
+            <ShieldCheckIcon /> Validate on Connections
           </Button>
         </div>
       </CardContent>

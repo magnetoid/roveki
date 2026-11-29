@@ -6,7 +6,7 @@
  * component). */
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiNotification3Line } from "@/lib/icons/remix-shim";
+import { BellIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -32,7 +32,7 @@ function Row({ title, description, children }: { title: string; description?: st
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{children}</div>;
+  return <div className="text-xs font-semibold text-muted-foreground">{children}</div>;
 }
 
 export function NotificationsSettings({ initial }: { initial: UserPreferences }) {
@@ -142,7 +142,7 @@ export function NotificationsSettings({ initial }: { initial: UserPreferences })
         </Row>
 
         <Button variant="outline" size="sm" onClick={testNotification}>
-          <RiNotification3Line className="size-4" /> Send test notification
+          <BellIcon className="size-4" /> Send test notification
         </Button>
       </CardContent>
     </Card>

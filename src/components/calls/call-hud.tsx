@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiPhoneLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon } from "lucide-react";
 import type { CallView } from "@/lib/calls/calls";
 
 const LIVE = ["initiated", "ringing", "in-progress"];
@@ -112,12 +112,12 @@ export function CallHud() {
           disabled={ending === c.id}
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
         >
-          {ending === c.id ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4 rotate-[135deg]" />}
+          {ending === c.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4 rotate-[135deg]" />}
           Hang up
         </button>
       </div>
       {calls.length > 1 ? (
-        <div className="border-t px-3 py-1 text-center text-11 text-muted-foreground">+{calls.length - 1} more active</div>
+        <div className="border-t px-3 py-1 text-center text-xs text-muted-foreground">+{calls.length - 1} more active</div>
       ) : null}
     </div>
   );

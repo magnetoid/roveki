@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { RiRefreshLine } from "@/lib/icons/remix-shim";
+import { RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/components/error-reporter";
 
@@ -26,14 +26,14 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <div>
-        <h1 className="font-heading text-19 font-semibold tracking-[-0.02em]">Something went wrong</h1>
+        <h1 className="font-heading text-xl font-semibold tracking-tight">Something went wrong</h1>
         <p className="mt-1 max-w-md text-sm text-muted-foreground">
           This page hit an unexpected error. Trying again usually fixes it — if a link or filter brought you here, it may have been malformed.
         </p>
       </div>
       <div className="flex items-center gap-2">
         <Button onClick={reset}>
-          <RiRefreshLine className="size-4" /> Try again
+          <RefreshCwIcon className="size-4" /> Try again
         </Button>
         <Button variant="outline" render={<Link href="/" />}>
           Back to Store Pulse

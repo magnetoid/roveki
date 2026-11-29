@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { RiLoader4Line, RiNotification3Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { BellIcon, LoaderCircleIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { unsubscribeThisDevice } from "@/lib/push/unsubscribe-device";
 
@@ -115,7 +115,7 @@ export function PushOptIn() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <RiNotification3Line className="size-4 text-muted-foreground" />
+            <BellIcon className="size-4 text-muted-foreground" />
             Push notifications on this device
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -136,11 +136,11 @@ export function PushOptIn() {
           {state === "on" ? (
             <>
               <Button type="button" variant="outline" size="sm" onClick={sendTest} disabled={testing}>
-                {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                 Test
               </Button>
               <Button type="button" variant="secondary" size="sm" onClick={disable} disabled={busy}>
-                {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+                {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
                 Disable
               </Button>
             </>
@@ -151,7 +151,7 @@ export function PushOptIn() {
               onClick={enable}
               disabled={busy || state === "unsupported" || state === "denied" || state === "checking"}
             >
-              {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+              {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
               Enable
             </Button>
           )}

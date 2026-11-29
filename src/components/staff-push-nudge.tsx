@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { RiNotification3Line, RiLoader4Line, RiCloseLine } from "@/lib/icons/remix-shim";
+import { BellIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -96,13 +96,13 @@ export function StaffPushNudge() {
   if (!show) return null;
   return (
     <div className="flex items-center gap-3 border-b bg-primary/5 px-4 py-2 text-sm md:px-6 print:hidden">
-      <RiNotification3Line className="size-4 shrink-0 text-primary" />
+      <BellIcon className="size-4 shrink-0 text-primary" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         Turn on notifications to get new tasks, messages and approvals as popups on this device — even when the app is
         closed.
       </span>
       <Button type="button" size="sm" onClick={enable} disabled={busy} className="shrink-0">
-        {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+        {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
         Enable
       </Button>
       <button
@@ -111,7 +111,7 @@ export function StaffPushNudge() {
         aria-label="Dismiss"
         className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted"
       >
-        <RiCloseLine className="size-4" />
+        <XIcon className="size-4" />
       </button>
     </div>
   );

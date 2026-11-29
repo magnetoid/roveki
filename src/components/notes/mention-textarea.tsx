@@ -134,7 +134,7 @@ export function MentionTextarea({
                 i === hi ? "bg-accent" : "hover:bg-accent",
               )}
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-10 font-medium text-muted-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-medium text-muted-foreground">
                 {initials(u.name ?? u.email)}
               </span>
               <span className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export function MentionTextarea({
               </span>
             </button>
           ))}
-          <div className="px-2 py-1 text-10 text-muted-foreground">Mentioned teammates get notified</div>
+          <div className="px-2 py-1 text-2xs text-muted-foreground">Mentioned teammates get notified</div>
         </div>
       ) : null}
     </div>

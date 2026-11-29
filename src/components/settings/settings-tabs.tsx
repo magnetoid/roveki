@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { atLeastRole } from "@/lib/roles";
 import { COST_OF_GOODS_ENABLED } from "@/lib/billing/cost-of-goods";
@@ -75,7 +75,7 @@ export function SettingsTabs({ role, enabledPlugins = [] }: { role?: string; ena
     return (
       <div className="mb-6 print:hidden">
         <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <RiArrowLeftLine className="size-4" /> Super Admin
+          <ArrowLeftIcon className="size-4" /> Super Admin
         </Link>
       </div>
     );
@@ -95,7 +95,7 @@ export function SettingsTabs({ role, enabledPlugins = [] }: { role?: string; ena
   const isActive = (href: string) => pathname === href || pathname.startsWith(href);
   return (
     <div className="mb-6 print:hidden">
-      <div className="mb-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{heading}</div>
+      <div className="mb-1.5 text-xs font-semibold text-muted-foreground">{heading}</div>
       <nav className="flex flex-wrap gap-1 border-b">
         {tabs.map((t) => (
           <Link

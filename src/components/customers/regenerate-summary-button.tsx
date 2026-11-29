@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { RiRefreshLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/net/api-fetch";
 
@@ -35,9 +35,9 @@ export function RegenerateSummaryButton({
   return (
     <Button variant="outline" size="sm" onClick={regenerate} disabled={pending}>
       {pending ? (
-        <RiRefreshLine className="size-4 animate-spin" />
+        <RefreshCwIcon className="size-4 animate-spin" />
       ) : (
-        <RiSparkling2Line className="size-4 text-violet-500" />
+        <SparklesIcon className="size-4 text-violet-500" />
       )}{" "}
       Regenerate AI summary
     </Button>

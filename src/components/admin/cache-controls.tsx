@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RiDeleteBinLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 
 /**
  * Clear one cache namespace (or all of them).
@@ -45,7 +45,7 @@ export function CacheControls({ namespace, label }: { namespace: string; label: 
   const working = busy || pending;
   return (
     <Button type="button" variant="outline" size="sm" onClick={clear} disabled={working}>
-      {working ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDeleteBinLine className="size-4" />}
+      {working ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Trash2Icon className="size-4" />}
       Clear
     </Button>
   );

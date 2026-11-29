@@ -16,7 +16,7 @@
  */
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import type { RemixiconComponentType } from "@/lib/icons/remix-shim";
+import type { LucideIcon } from "lucide-react";
 import { TONE_TEXT, TONE_TINT, type Tone } from "@/components/briefing/tone";
 
 export function DirectoryCard({
@@ -28,7 +28,7 @@ export function DirectoryCard({
   tone = "neutral",
 }: {
   href: string;
-  icon: RemixiconComponentType;
+  icon: LucideIcon;
   title: string;
   /** One lower-case line: what you go there to do. */
   desc: string;
@@ -43,13 +43,13 @@ export function DirectoryCard({
     <Link
       href={href}
       className={cn(
-        "group flex items-start gap-2.5 rounded-[9px] border p-3 transition-colors",
+        "group flex items-start gap-2.5 rounded-lg border p-3 transition-colors",
         tinted ? TONE_TINT[tone] : "bg-card hover:border-primary/40 hover:bg-muted/40",
       )}
     >
       <span
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-[7px]",
+          "flex size-7 shrink-0 items-center justify-center rounded-lg",
           tinted ? cn(TONE_TINT[tone], TONE_TEXT[tone], "border-0") : "bg-primary/10 text-primary",
         )}
         aria-hidden
@@ -57,11 +57,11 @@ export function DirectoryCard({
         <Icon className="size-3.5" />
       </span>
       <span className="min-w-0">
-        <span className="block text-12p5 font-semibold leading-[1.3] text-foreground">
+        <span className="block text-sm font-semibold leading-[1.3] text-foreground">
           {title}
           {status ? <span className={cn("font-semibold", TONE_TEXT[tone])}> · {status}</span> : null}
         </span>
-        <span className="mt-[2px] block text-11 leading-[1.4] text-muted-foreground">{desc}</span>
+        <span className="mt-[2px] block text-xs leading-[1.4] text-muted-foreground">{desc}</span>
       </span>
     </Link>
   );

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiSparkling2Line, RiLoader4Line, RiArrowGoBackLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SparklesIcon, Undo2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -93,14 +93,14 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
         onClick={() => setOpen(true)}
         title={aiOn ? "Generate a segment from a description" : "Configure AI in Settings to enable"}
       >
-        <RiSparkling2Line className="size-4 text-violet-500" /> AI segment
+        <SparklesIcon className="size-4 text-violet-500" /> AI segment
       </Button>
 
       <Modal open={open} onClose={() => { setOpen(false); reset(); }} size="lg">
         <ModalHeader
           title={
             <span className="flex items-center gap-2">
-              <RiSparkling2Line className="size-4 text-violet-500" /> AI segment generator
+              <SparklesIcon className="size-4 text-violet-500" /> AI segment generator
             </span>
           }
           description="Describe the customers in plain English. The AI drafts the rules — you review the live count before saving."
@@ -152,7 +152,7 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
                 </p>
               </div>
               <button onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                <RiArrowGoBackLine className="size-3.5" /> Edit description
+                <Undo2Icon className="size-3.5" /> Edit description
               </button>
             </div>
           )}
@@ -161,13 +161,13 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
         <ModalFooter>
           {!result ? (
             <Button onClick={generate} disabled={!aiOn || loading || !description.trim()} className="gap-1">
-              {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />} Generate
+              {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4" />} Generate
             </Button>
           ) : (
             <>
               <Button variant="outline" onClick={() => setOpen(false)} disabled={creating}>Cancel</Button>
               <Button onClick={create} disabled={creating} className="gap-1">
-                {creating ? <RiLoader4Line className="size-4 animate-spin" /> : null} Create segment
+                {creating ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Create segment
               </Button>
             </>
           )}

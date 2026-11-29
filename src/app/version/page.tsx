@@ -1,4 +1,4 @@
-import { RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { SparklesIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { CHANGELOG, buildVersion } from "@/lib/changelog";
 import { PageHeader } from "@/components/page-header";
@@ -23,7 +23,7 @@ export default async function VersionPage() {
           className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground"
           title="Running build — package version · deployed commit"
         >
-          <RiSparkling2Line className="size-3.5" /> {buildVersion()}
+          <SparklesIcon className="size-3.5" /> {buildVersion()}
         </span>
       </PageHeader>
 

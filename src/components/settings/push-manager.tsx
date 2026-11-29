@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCloseLine, RiExternalLinkLine, RiFileTextLine, RiKey2Line, RiLoader4Line, RiNotification3Line, RiNotificationBadgeLine, RiRefreshLine, RiSearchLine, RiSendPlaneLine, RiTeamLine } from "@/lib/icons/remix-shim";
+import { BellDotIcon, BellIcon, ExternalLinkIcon, FileTextIcon, KeyRoundIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, SendIcon, UsersIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -187,11 +187,11 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
     return (
       <Card title="Enable Web Push" desc="Generate a VAPID keypair to start collecting subscribers. The private key is stored securely and signs your push messages; the public key goes in the website snippet.">
         <div className="flex items-center gap-3 rounded-xl border border-dashed bg-muted/30 p-4">
-          <RiNotification3Line className="size-5 text-muted-foreground" />
+          <BellIcon className="size-5 text-muted-foreground" />
           <div className="flex-1 text-sm text-muted-foreground">Push is not set up yet.</div>
           {isAdmin ? (
             <Button onClick={() => generateKeys(false)} disabled={busy}>
-              {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiKey2Line className="size-4" />} Generate VAPID keys
+              {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <KeyRoundIcon className="size-4" />} Generate VAPID keys
             </Button>
           ) : (
             <span className="text-sm text-muted-foreground">Ask an admin to generate keys.</span>
@@ -208,17 +208,17 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <RiNotificationBadgeLine className="size-4 text-emerald-500" /> Status
+            <BellDotIcon className="size-4 text-emerald-500" /> Status
           </div>
-          <div className="mt-1 text-14p5 font-semibold text-emerald-600">Active</div>
+          <div className="mt-1 text-base font-semibold text-emerald-600">Active</div>
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="text-sm text-muted-foreground">Subscribers</div>
-          <div className="mt-1 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{stats.subscribers}</div>
+          <div className="mt-1 text-xl leading-none font-semibold tracking-tight tabular-nums">{stats.subscribers}</div>
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="text-sm text-muted-foreground">Identified</div>
-          <div className="mt-1 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{stats.linked}</div>
+          <div className="mt-1 text-xl leading-none font-semibold tracking-tight tabular-nums">{stats.linked}</div>
           <div className="mt-1 text-xs text-muted-foreground">
             Browser sign-ups are anonymous. The sign-up page is public, so an email typed into it proves nothing —
             accepting one let anyone attach their own device to someone else&rsquo;s account.
@@ -252,12 +252,12 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                     {selected.name} <span className="text-muted-foreground">· {selected.email}</span>
                   </span>
                   <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">
-                    <RiCloseLine className="size-3.5" />
+                    <XIcon className="size-3.5" />
                   </button>
                 </div>
               ) : (
                 <>
-                  <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                  <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <input
                     value={query}
                     onChange={(e) => searchCustomers(e.target.value)}
@@ -317,7 +317,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                     if (next) loadTemplates();
                   }}
                 >
-                  <RiFileTextLine className="size-3.5" /> Templates
+                  <FileTextIcon className="size-3.5" /> Templates
                 </Button>
                 {tplOpen ? (
                   <div className="absolute z-20 mt-1 max-h-56 w-60 overflow-y-auto rounded-md border bg-popover shadow-lg">
@@ -352,7 +352,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
 
           <div className="flex justify-end">
             <Button onClick={requestSend} disabled={sending || stats.subscribers === 0}>
-              {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send push
+              {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />} Send push
             </Button>
           </div>
           {stats.subscribers === 0 ? (
@@ -372,7 +372,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <a href={swUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-                {swUrl} <RiExternalLinkLine className="size-3.5" />
+                {swUrl} <ExternalLinkIcon className="size-3.5" />
               </a>
               <CopyButton text={swUrl} label="Copy URL" />
             </div>
@@ -423,7 +423,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
               disabled={busy}
               className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline disabled:opacity-50"
             >
-              <RiRefreshLine className="size-3.5" /> Regenerate keys (invalidates all subscriptions)
+              <RefreshCwIcon className="size-3.5" /> Regenerate keys (invalidates all subscriptions)
             </button>
           ) : null}
         </div>
@@ -433,9 +433,9 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       {recent.length ? (
         <Card title="Recent sends">
           <div className="overflow-x-auto">
-            <table className="w-full text-13">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                   <th className="py-2 pr-3">Title</th>
                   <th className="py-2 pr-3">Target</th>
                   <th className="py-2 pr-3 text-right">Sent</th>
@@ -449,7 +449,7 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                     <td className="py-2 pr-3 font-medium">{r.title}</td>
                     <td className="py-2 pr-3 text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
-                        <RiTeamLine className="size-3" /> {r.target}
+                        <UsersIcon className="size-3" /> {r.target}
                       </span>
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.sent}</td>

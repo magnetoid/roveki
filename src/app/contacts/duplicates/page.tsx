@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine, RiErrorWarningLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CircleAlertIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { AccessDenied } from "@/components/access-denied";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ export default async function DuplicatesPage() {
         description="One place to clean the account base: merge duplicate contacts, normalize company spellings, and review look-alike staff accounts. Merges and renames persist — future store syncs keep folding the duplicates into the record you kept, and every merge stays visible below."
       >
         <Button variant="outline" size="sm" render={<Link href="/contacts" />}>
-          <RiArrowLeftLine /> Back to customers
+          <ArrowLeftIcon /> Back to customers
         </Button>
       </PageHeader>
 
@@ -120,7 +120,7 @@ export default async function DuplicatesPage() {
               {userGroups.map((g, i) => (
                 <div key={i} className="rounded-xl border bg-card p-4">
                   <div className="mb-2 flex items-center gap-2 text-sm">
-                    <RiErrorWarningLine className="size-4 text-amber-500" />
+                    <CircleAlertIcon className="size-4 text-amber-500" />
                     <span className="font-medium">{g.users.length} accounts</span>
                     <span className="text-muted-foreground">· {g.reason}</span>
                   </div>

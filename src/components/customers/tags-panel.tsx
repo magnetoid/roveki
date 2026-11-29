@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCloseLine, RiPriceTag3Line } from "@/lib/icons/remix-shim";
+import { PlusIcon, TagIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SUGGESTED_TAGS } from "@/lib/crm/constants";
 
@@ -53,7 +53,7 @@ export function TagsPanel({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <RiPriceTag3Line className="size-4 text-muted-foreground" />
+      <TagIcon className="size-4 text-muted-foreground" />
       {tags.length === 0 && !adding ? (
         <span className="text-sm text-muted-foreground">No tags</span>
       ) : null}
@@ -69,7 +69,7 @@ export function TagsPanel({
             className="text-muted-foreground hover:text-destructive"
             aria-label={`Remove ${t}`}
           >
-            <RiCloseLine className="size-3" />
+            <XIcon className="size-3" />
           </button>
         </span>
       ))}
@@ -102,7 +102,7 @@ export function TagsPanel({
           onClick={() => setAdding(true)}
           className="inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
         >
-          <RiAddLine className="size-3" /> Tag
+          <PlusIcon className="size-3" /> Tag
         </button>
       )}
     </div>

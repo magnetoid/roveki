@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiMagicLine, RiSaveLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon, WandSparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -65,7 +65,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <RiMagicLine className="size-4 text-primary" /> AI customization
+          <WandSparklesIcon className="size-4 text-primary" /> AI customization
         </CardTitle>
         <CardDescription>
           Pick the model, train the AI with your own house instructions, and tune advanced options. Applies to
@@ -142,7 +142,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
         </details>
 
         <Button onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save customization
+          {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save customization
         </Button>
       </CardContent>
     </Card>

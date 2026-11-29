@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiDeleteBinLine, RiFileCopyLine, RiLayoutLeftLine, RiLoader4Line, RiLoopLeftLine, RiMailLine, RiPaletteLine, RiPencilLine } from "@/lib/icons/remix-shim";
+import { CopyIcon, LoaderCircleIcon, MailIcon, PaletteIcon, PanelLeftIcon, PencilLineIcon, PlusIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -196,13 +196,13 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={restoreDefaults} disabled={seeding}>
-            {seeding ? <RiLoader4Line className="size-4 animate-spin" /> : <RiLoopLeftLine className="size-4" />} Restore defaults
+            {seeding ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RotateCcwIcon className="size-4" />} Restore defaults
           </Button>
           <Button variant="outline" size="sm" onClick={openNewHtml}>
-            <RiLayoutLeftLine className="size-4" /> New HTML email
+            <PanelLeftIcon className="size-4" /> New HTML email
           </Button>
           <Button size="sm" onClick={openNew}>
-            <RiAddLine className="size-4" /> New template
+            <PlusIcon className="size-4" /> New template
           </Button>
         </div>
       </div>
@@ -220,15 +220,15 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                 <div className="min-w-0">
                   <div className="truncate font-medium">{r.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className={cn("rounded px-1.5 py-0.5 text-11 font-medium", channelMeta(r.channel).badge)}>
+                    <span className={cn("rounded px-1.5 py-0.5 text-xs font-medium", channelMeta(r.channel).badge)}>
                       {channelLabel(r.channel)}
                     </span>
                     {r.format === "html" ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 py-0.5 text-11 font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
-                        <RiLayoutLeftLine className="size-3" /> HTML
+                      <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                        <PanelLeftIcon className="size-3" /> HTML
                       </span>
                     ) : null}
-                    {r.category ? <span className="rounded bg-muted px-1.5 py-0.5 text-11 text-muted-foreground">{r.category}</span> : null}
+                    {r.category ? <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{r.category}</span> : null}
                   </div>
                 </div>
                 <button
@@ -242,7 +242,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
 
               {r.subject ? (
                 <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                  <RiMailLine className="size-3" /> <span className="truncate">{r.subject}</span>
+                  <MailIcon className="size-3" /> <span className="truncate">{r.subject}</span>
                 </div>
               ) : null}
               <p className="mt-2 line-clamp-3 flex-1 whitespace-pre-wrap text-sm text-muted-foreground">{htmlToText(r.body)}</p>
@@ -251,19 +251,19 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                 <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => openEdit(r)}>
                   {r.format === "html" ? (
                     <>
-                      <RiPaletteLine className="size-3.5" /> Design
+                      <PaletteIcon className="size-3.5" /> Design
                     </>
                   ) : (
                     <>
-                      <RiPencilLine className="size-3.5" /> Edit
+                      <PencilLineIcon className="size-3.5" /> Edit
                     </>
                   )}
                 </Button>
                 <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => copyBody(r)}>
-                  <RiFileCopyLine className="size-3.5" /> Copy
+                  <CopyIcon className="size-3.5" /> Copy
                 </Button>
                 <Button variant="ghost" size="sm" className="ml-auto h-7 gap-1 px-2 text-xs text-rose-600 hover:text-rose-700" onClick={() => setDeleting(r)}>
-                  <RiDeleteBinLine className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </Button>
               </div>
             </div>
@@ -332,7 +332,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
 
               {form.format === "html" ? (
                 <div className="flex items-start gap-2 rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-                  <RiPaletteLine className="mt-0.5 size-4 shrink-0 text-violet-500" />
+                  <PaletteIcon className="mt-0.5 size-4 shrink-0 text-violet-500" />
                   <span>
                     You&rsquo;ll build the email in the drag-drop designer next — headings, images, buttons and
                     columns, with <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{first_name}"}</code>-style
@@ -367,7 +367,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                       key={v}
                       type="button"
                       onClick={() => insertVar(v)}
-                      className="rounded border bg-muted/40 px-1.5 py-0.5 font-mono text-11 hover:bg-muted"
+                      className="rounded border bg-muted/40 px-1.5 py-0.5 font-mono text-xs hover:bg-muted"
                     >
                       {"{"}{v}{"}"}
                     </button>
@@ -397,7 +397,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
               Cancel
             </Button>
             <Button onClick={save} disabled={saving}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null}{" "}
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}{" "}
               {form.format === "html" && !form.id ? "Create & design →" : form.id ? "Save changes" : "Create template"}
             </Button>
           </ModalFooter>

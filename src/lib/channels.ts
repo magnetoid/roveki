@@ -5,19 +5,11 @@
  * a channel looks the same everywhere. Icons are plain React components, safe to
  * import from both server and client modules.
  */
-import {
-  RiMailLine,
-  RiMessage2Line,
-  RiChat3Line,
-  RiChat1Line,
-  RiSendPlaneLine,
-  RiPhoneLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { MailIcon, MessageCircleIcon, MessageSquareIcon, MessagesSquareIcon, PhoneIcon, SendIcon, type LucideIcon } from "lucide-react";
 
 export interface ChannelMeta {
   label: string;
-  Icon: RemixiconComponentType;
+  Icon: LucideIcon;
   /** Solid background class for avatar/status dots. */
   dot: string;
   /** Text color class for inline icons/labels. */
@@ -29,42 +21,42 @@ export interface ChannelMeta {
 export const CHANNEL_META: Record<string, ChannelMeta> = {
   email: {
     label: "Email",
-    Icon: RiMailLine,
+    Icon: MailIcon,
     dot: "bg-slate-400",
     accent: "text-slate-600 dark:text-slate-300",
     badge: "bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300",
   },
   sms: {
     label: "SMS",
-    Icon: RiMessage2Line,
+    Icon: MessageSquareIcon,
     dot: "bg-emerald-500",
     accent: "text-emerald-600 dark:text-emerald-400",
     badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
   },
   whatsapp: {
     label: "WhatsApp",
-    Icon: RiChat3Line,
+    Icon: MessagesSquareIcon,
     dot: "bg-green-500",
     accent: "text-green-600 dark:text-green-400",
     badge: "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300",
   },
   telegram: {
     label: "Telegram",
-    Icon: RiSendPlaneLine,
+    Icon: SendIcon,
     dot: "bg-sky-500",
     accent: "text-sky-600 dark:text-sky-400",
     badge: "bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
   },
   call: {
     label: "Call",
-    Icon: RiPhoneLine,
+    Icon: PhoneIcon,
     dot: "bg-violet-500",
     accent: "text-violet-600 dark:text-violet-400",
     badge: "bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
   },
   chat: {
     label: "Chat",
-    Icon: RiChat1Line,
+    Icon: MessageCircleIcon,
     dot: "bg-amber-500",
     accent: "text-amber-600 dark:text-amber-400",
     badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
@@ -76,7 +68,7 @@ export function channelMeta(c: string): ChannelMeta {
   return (
     CHANNEL_META[c] ?? {
       label: c,
-      Icon: RiChat1Line,
+      Icon: MessageCircleIcon,
       dot: "bg-muted-foreground",
       accent: "text-muted-foreground",
       badge: "bg-muted text-muted-foreground",

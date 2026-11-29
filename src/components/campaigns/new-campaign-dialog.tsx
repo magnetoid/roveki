@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiLoader4Line, RiMegaphoneLine, RiMailLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MailIcon, MegaphoneIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -41,9 +41,9 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              { key: "template", label: "From template", Icon: RiMegaphoneLine },
-              { key: "blank", label: "Blank", Icon: RiAddLine },
-            ] as { key: Mode; label: string; Icon: typeof RiAddLine }[]
+              { key: "template", label: "From template", Icon: MegaphoneIcon },
+              { key: "blank", label: "Blank", Icon: PlusIcon },
+            ] as { key: Mode; label: string; Icon: typeof PlusIcon }[]
           ).map((m) => (
             <button
               key={m.key}
@@ -70,7 +70,7 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
               disabled={busy !== null}
               className="gap-1.5"
             >
-              {busy === "blank" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+              {busy === "blank" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
               Open blank builder
             </Button>
           </div>
@@ -83,7 +83,7 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
               {starters.map((t) => (
                 <div key={t.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
-                    <RiMailLine className="size-4 text-muted-foreground" />
+                    <MailIcon className="size-4 text-muted-foreground" />
                     <span className="font-medium">{t.name}</span>
                   </div>
                   <p className="mt-1 flex-1 text-xs text-muted-foreground">{t.description}</p>
@@ -96,7 +96,7 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
                       create({ name: t.name, channel: t.channel, subject: t.subject, body: t.body }, t.id)
                     }
                   >
-                    {busy === t.id ? <RiLoader4Line className="size-4 animate-spin" /> : null} Use
+                    {busy === t.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Use
                   </Button>
                 </div>
               ))}

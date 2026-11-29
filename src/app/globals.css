@@ -46,36 +46,14 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   /* ---------------------------------------------------------------- type ---
-   * The canvases' type scale, as rem.
-   *
-   * Each name IS its size in pixels at the default 16px root ("p" reads as the
-   * decimal point), so `text-12p5` is the canvases' 12.5px caption and the
-   * source still says what the design says. They are rem rather than px for
-   * one reason: Settings → Appearance → Text size scales the ROOT font size,
-   * and a px literal ignores it. The app was accumulating hundreds of
-   * `text-[12.5px]` literals, each one a spot the accessibility setting could
-   * no longer reach.
-   *
-   * 12, 14, 16 and 18 are deliberately absent — those are text-xs / -sm /
-   * -base / -lg already, and a second name for a size that has one is how a
-   * scale starts drifting.
-   */
-  --text-9: 0.5625rem;
-  --text-10: 0.625rem;
-  --text-10p5: 0.65625rem;
-  --text-11: 0.6875rem;
-  --text-11p5: 0.71875rem;
-  --text-12p5: 0.78125rem;
-  --text-13: 0.8125rem;
-  --text-13p5: 0.84375rem;
-  --text-14p5: 0.90625rem;
-  --text-15: 0.9375rem;
-  --text-16p5: 1.03125rem;
-  --text-19: 1.1875rem;
-  --text-21: 1.3125rem;
-  --text-23: 1.4375rem;
-  --text-26: 1.625rem;
-  --text-30: 1.875rem;
+   * Tailwind's own scale (text-xs … text-3xl), plus one step below it for
+   * badges and counters. The app used to carry a private scale of 16 sizes
+   * (text-12p5, text-13, …) that set most content at 12.5–13.5px; the shadcn
+   * "Standard" look the owner chose sets content at 14px (text-sm), and
+   * ui-standard.test.ts now refuses the old names. Everything stays in rem, so
+   * Settings → Appearance → Text size still scales all of it. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -126,13 +104,8 @@
   --chart-8: oklch(0.704 0.140 182.503); /* teal    */
   /* Every corner in the app derives from this one value (--radius-sm through
    * --radius-4xl are multiples of it), so a change here is consistent by
-   * construction — no component drifts to its own rounding. 0.5rem reads a
-   * little crisper and more like a tool than the softer 0.625rem it replaced. */
-  /* 7px, the corner the redesign canvases use throughout — 20 of their 23
-     non-pill radii. Every rounded-lg in the app derives from this, and the
-     scale below lands on the canvas's other radii too: sm 4.2, md 5.6,
-     xl 9.8, 2xl 12.6 against its 4, 6, 10 and 12. */
-  --radius: 0.4375rem;
+   * construction. 0.5rem is shadcn's default, the "Standard" look. */
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -188,6 +161,16 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* lucide icons draw at 24px by default. The app's icons used to be
+   * FontAwesome, which sizes to the text (1em) and sits on the baseline; an icon
+   * with no size class keeps doing that. Any size-* utility still wins (the
+   * utilities layer beats base). */
+  svg.lucide {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
   }
   body {
     @apply bg-background text-foreground;

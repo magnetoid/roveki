@@ -98,7 +98,7 @@ export function SettingRow({
         <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
         <span className="min-w-0 text-right text-xs font-medium text-foreground">{children}</span>
       </div>
-      {hint ? <p className="mt-[3px] text-11p5 leading-[1.45] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-[3px] text-xs leading-[1.45] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -170,7 +170,7 @@ export function SettingsRail({
                 <button
                   type="button"
                   onClick={onChooseProducts}
-                  className="rounded-[6px] border px-2 py-[3px] text-11p5 font-medium transition-colors hover:bg-accent"
+                  className="rounded-md border px-2 py-[3px] text-xs font-medium transition-colors hover:bg-accent"
                 >
                   Specific products — change…
                 </button>
@@ -200,7 +200,7 @@ export function SettingsRail({
                 Product page
               </SettingRow>
             </div>
-            <p className="mt-2.5 text-11p5 leading-[1.45] text-muted-foreground">{PRODUCT_SNAPSHOT_CAPTION}</p>
+            <p className="mt-2.5 text-xs leading-[1.45] text-muted-foreground">{PRODUCT_SNAPSHOT_CAPTION}</p>
           </>
         ) : selected.kind === "footer" ? (
           <p className="text-xs leading-[1.5] text-muted-foreground">
@@ -220,11 +220,11 @@ export function SettingsRail({
             {brand.color ? (
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="size-3 shrink-0 rounded-[4px] border"
+                  className="size-3 shrink-0 rounded-sm border"
                   style={{ backgroundColor: brand.color }}
                   aria-hidden
                 />
-                <span className="font-mono text-11p5">{brand.color}</span>
+                <span className="font-mono text-xs">{brand.color}</span>
               </span>
             ) : (
               <span className="text-muted-foreground">Not set</span>
@@ -237,7 +237,7 @@ export function SettingsRail({
             <span className="tabular-nums">{width}</span>
           </SettingRow>
         </div>
-        <p className="mt-2.5 text-11p5 leading-[1.45] text-muted-foreground">
+        <p className="mt-2.5 text-xs leading-[1.45] text-muted-foreground">
           {BRAND_ACCENT_CAPTION}{" "}
           <Link href="/settings/brand" className="font-medium text-foreground hover:underline">
             Change in Settings → Brand

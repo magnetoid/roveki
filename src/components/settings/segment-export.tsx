@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RiDownloadLine } from "@/lib/icons/remix-shim";
+import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Pick a segment and download its members as CSV (centralised in Settings → Export). */
@@ -24,11 +24,11 @@ export function SegmentExport({ segments }: { segments: { id: number; name: stri
       </select>
       {id ? (
         <Button variant="outline" size="sm" render={<a href={`/api/segments/${id}/export`} />}>
-          <RiDownloadLine /> Export CSV
+          <DownloadIcon /> Export CSV
         </Button>
       ) : (
         <Button variant="outline" size="sm" disabled>
-          <RiDownloadLine /> Export CSV
+          <DownloadIcon /> Export CSV
         </Button>
       )}
     </div>

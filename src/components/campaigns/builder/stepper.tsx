@@ -1,6 +1,6 @@
 "use client";
 
-import { RiCheckLine } from "@/lib/icons/remix-shim";
+import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT } from "@/components/briefing/tone";
 import type { StepKey } from "@/lib/campaigns/builder-state";
@@ -71,7 +71,7 @@ export function BuilderStepper({
           >
             <span
               className={cn(
-                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-10 font-semibold",
+                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-2xs font-semibold",
                 s.done
                   ? "bg-delta-up text-white"
                   : isActive
@@ -79,12 +79,12 @@ export function BuilderStepper({
                     : "border text-muted-foreground",
               )}
             >
-              {s.done ? <RiCheckLine className="size-3" /> : i + 1}
+              {s.done ? <CheckIcon className="size-3" /> : i + 1}
             </span>
             <span className="hidden min-w-0 flex-1 sm:block">
               <span
                 className={cn(
-                  "block truncate text-12p5 leading-[1.3]",
+                  "block truncate text-sm leading-[1.3]",
                   isActive ? "font-semibold text-foreground" : reachable ? "font-medium text-foreground" : "font-medium text-muted-foreground/60",
                 )}
               >
@@ -92,7 +92,7 @@ export function BuilderStepper({
               </span>
               <span
                 className={cn(
-                  "mt-[2px] block truncate text-11p5 leading-[1.3]",
+                  "mt-[2px] block truncate text-xs leading-[1.3]",
                   !reachable ? "text-muted-foreground/60" : s.blocker ? cn("font-medium", TONE_TEXT.warn) : "text-muted-foreground",
                 )}
               >

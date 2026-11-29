@@ -14,7 +14,7 @@ export const SECTION_MARKETING: HelpSection = {
   id: "marketing",
   title: "Marketing",
   summary: "Segments, campaigns, automations, landing pages and popups.",
-  icon: "RiMegaphoneLine",
+  icon: "MegaphoneIcon",
   articles: [
     {
       slug: "segments-and-lists",

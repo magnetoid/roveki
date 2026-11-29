@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiGitMergeLine, RiLoader4Line, RiArrowGoBackLine } from "@/lib/icons/remix-shim";
+import { GitMergeIcon, LoaderCircleIcon, Undo2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -71,7 +71,7 @@ export function MergedCustomersPanel({ merges }: { merges: MergeRecordView[] }) 
             <TableRow key={m.oldKey}>
               <TableCell>
                 <span className="flex items-center gap-1.5 font-medium">
-                  <RiGitMergeLine className="size-3.5 text-sky-600" /> {m.oldKey}
+                  <GitMergeIcon className="size-3.5 text-sky-600" /> {m.oldKey}
                 </span>
               </TableCell>
               <TableCell>
@@ -86,7 +86,7 @@ export function MergedCustomersPanel({ merges }: { merges: MergeRecordView[] }) 
               </TableCell>
               <TableCell className="text-right">
                 <Button variant="ghost" size="xs" className="gap-1 text-muted-foreground" onClick={() => setTarget(m)}>
-                  <RiArrowGoBackLine className="size-3.5" /> Unmerge
+                  <Undo2Icon className="size-3.5" /> Unmerge
                 </Button>
               </TableCell>
             </TableRow>
@@ -113,7 +113,7 @@ export function MergedCustomersPanel({ merges }: { merges: MergeRecordView[] }) 
               Cancel
             </Button>
             <Button onClick={confirmUnmerge} disabled={pending}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiArrowGoBackLine className="size-4" />}
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Undo2Icon className="size-4" />}
               Unmerge
             </Button>
           </ModalFooter>

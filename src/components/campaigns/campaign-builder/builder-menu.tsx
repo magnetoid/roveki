@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RiMoreLine, RiExternalLinkLine, RiPencilLine, RiArrowDownSLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, EllipsisIcon, ExternalLinkIcon, PencilLineIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -43,9 +43,9 @@ export function BuilderMenu({ detailsHref, onRename }: { detailsHref: string; on
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <RiMoreLine className="size-4" />
+        <EllipsisIcon className="size-4" />
         <span className="hidden sm:inline">More</span>
-        <RiArrowDownSLine className={cn("size-3 transition-transform", open ? "rotate-180" : "")} />
+        <ChevronDownIcon className={cn("size-3 transition-transform", open ? "rotate-180" : "")} />
       </Button>
       {open ? (
         <div
@@ -61,7 +61,7 @@ export function BuilderMenu({ detailsHref, onRename }: { detailsHref: string; on
             }}
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-accent"
           >
-            <RiPencilLine className="size-4 text-muted-foreground" /> Rename…
+            <PencilLineIcon className="size-4 text-muted-foreground" /> Rename…
           </button>
           <Link
             href={detailsHref}
@@ -69,7 +69,7 @@ export function BuilderMenu({ detailsHref, onRename }: { detailsHref: string; on
             onClick={() => setOpen(false)}
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-accent"
           >
-            <RiExternalLinkLine className="size-4 text-muted-foreground" /> Campaign details
+            <ExternalLinkIcon className="size-4 text-muted-foreground" /> Campaign details
           </Link>
         </div>
       ) : null}

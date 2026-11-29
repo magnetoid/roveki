@@ -15,7 +15,7 @@
  */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine, RiFlaskLine, RiPaletteLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, FlaskConicalIcon, PaletteIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
 import { isPluginEnabled } from "@/lib/plugins";
@@ -206,7 +206,7 @@ export default async function CampaignDetailPage({
                 {/* Mono + truncate + title rather than BarRows' plain label: a
                     tracking URL runs past 100 characters and its tail is the
                     part that distinguishes it from the link above. */}
-                <span className="min-w-0 truncate font-mono text-11 text-foreground" title={l.url}>
+                <span className="min-w-0 truncate font-mono text-xs text-foreground" title={l.url}>
                   {linkLabel(l.url)}
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -221,7 +221,7 @@ export default async function CampaignDetailPage({
             </div>
           ))}
           {perLink.length > LINKS_SHOWN ? (
-            <p className="text-11p5 text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               +{formatNumber(perLink.length - LINKS_SHOWN)} more link{perLink.length - LINKS_SHOWN === 1 ? "" : "s"}
             </p>
           ) : null}
@@ -235,14 +235,14 @@ export default async function CampaignDetailPage({
       caption={`Last-touch: an order counts here when it followed this campaign's click within ${attrWindow} day${attrWindow === 1 ? "" : "s"}.`}
       action={
         attributed.total > 0 ? (
-          <span className="text-11p5 tabular-nums text-muted-foreground">
+          <span className="text-xs tabular-nums text-muted-foreground">
             {formatNumber(attributed.total)} total
           </span>
         ) : null
       }
     >
       {attributed.rows.length === 0 ? (
-        <p className="text-12p5 leading-[1.5] text-muted-foreground">
+        <p className="text-sm leading-[1.5] text-muted-foreground">
           No orders attributed yet — orders placed within the {attrWindow}-day window after a click appear here.
         </p>
       ) : (
@@ -252,7 +252,7 @@ export default async function CampaignDetailPage({
               <span className="min-w-0">
                 <Link
                   href={`/contacts/${encodeURIComponent(o.customerKey)}`}
-                  className="text-12p5 font-medium text-foreground hover:underline"
+                  className="text-sm font-medium text-foreground hover:underline"
                 >
                   {o.customerName ?? o.customerKey}
                 </Link>{" "}
@@ -260,16 +260,16 @@ export default async function CampaignDetailPage({
                     to the order the revenue came from. */}
                 <Link
                   href={`/orders/${o.orderId}`}
-                  className="text-11p5 tabular-nums text-muted-foreground hover:text-foreground hover:underline"
+                  className="text-xs tabular-nums text-muted-foreground hover:text-foreground hover:underline"
                 >
                   #{o.number ?? o.orderId}
                 </Link>
-                <span className="text-11p5 text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {" "}
                   · clicked → ordered {clickToOrderGap(o.clickedAt, o.dateCreated)}
                 </span>
               </span>
-              <span className="shrink-0 text-12p5 font-semibold tabular-nums text-foreground">
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
                 {formatCurrency(o.revenue, currency)}
               </span>
             </div>
@@ -286,14 +286,14 @@ export default async function CampaignDetailPage({
 
       <Link
         href="/campaigns"
-        className="inline-flex items-center gap-1 text-12p5 text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <RiArrowLeftLine className="size-4" /> Campaigns
+        <ArrowLeftIcon className="size-4" /> Campaigns
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 text-19 font-semibold tracking-[-0.02em] text-foreground">
+          <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
             {campaign.name}
             <Chip tone={STATUS_TONE[campaign.status]} dot why={STATUS_WHY[campaign.status]}>
               {CAMPAIGN_STATUS_LABEL[campaign.status]}
@@ -301,11 +301,11 @@ export default async function CampaignDetailPage({
             <Chip why={`Sent over ${meta.label}.`}>{meta.label}</Chip>
             {ab ? (
               <Chip tone="info" why="Two subject lines were tested on a sample; the winner went to everyone else.">
-                <RiFlaskLine className="size-3" /> A/B
+                <FlaskConicalIcon className="size-3" /> A/B
               </Chip>
             ) : null}
           </h1>
-          <p className="mt-1.5 text-12p5 text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {campaign.segmentName ? (
               <>
                 Audience:{" "}
@@ -540,20 +540,20 @@ export default async function CampaignDetailPage({
       {/* The only place staff can read the HTML that actually went out, and the
           only entry point to the designer from this page — so it is collapsed,
           not dropped. */}
-      <details className="rounded-[10px] border bg-card">
-        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-13 font-medium text-foreground">
+      <details className="rounded-xl border bg-card">
+        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-sm font-medium text-foreground">
           What we sent
           {campaign.subject ? (
             <span className="min-w-0 truncate font-normal text-muted-foreground">{campaign.subject}</span>
           ) : null}
         </summary>
-        <div className="border-t px-4 py-3.5 text-13">
+        <div className="border-t px-4 py-3.5 text-sm">
           {campaign.status === "draft" && isEmail ? (
             <Link
               href={`/campaigns/${id}/design`}
               className={buttonVariants({ variant: "outline", size: "sm", className: "mb-3" })}
             >
-              <RiPaletteLine className="size-4" /> Design email
+              <PaletteIcon className="size-4" /> Design email
             </Link>
           ) : null}
           {campaign.body && looksLikeHtml(campaign.body) ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { RiPencilLine, RiAlertLine, RiCheckboxCircleLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, PencilLineIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CategoryBar } from "@/components/tremor/category-bar";
 import { Eyebrow } from "@/components/briefing/primitives";
@@ -68,7 +68,7 @@ export function SummaryRail({
             value: (
               <span className="line-clamp-2 font-medium">
                 {subject || <span className="font-normal text-muted-foreground">Not written yet</span>}
-                {abEnabled ? <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-10 font-medium text-primary">A/B</span> : null}
+                {abEnabled ? <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-2xs font-medium text-primary">A/B</span> : null}
               </span>
             ),
           },
@@ -78,7 +78,7 @@ export function SummaryRail({
   ];
 
   return (
-    <div className="space-y-3 rounded-[10px] border bg-card p-4">
+    <div className="space-y-3 rounded-xl border bg-card p-4">
       <Eyebrow>Campaign summary</Eyebrow>
       {rows.map((r) => {
         const rowIssues = issues[r.key] ?? [];
@@ -87,9 +87,9 @@ export function SummaryRail({
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 {r.ok ? (
-                  <RiCheckboxCircleLine className="size-3.5 text-delta-up" />
+                  <CircleCheckIcon className="size-3.5 text-delta-up" />
                 ) : (
-                  <RiAlertLine className={cn("size-3.5", TONE_TEXT.warn)} />
+                  <TriangleAlertIcon className={cn("size-3.5", TONE_TEXT.warn)} />
                 )}
                 {r.label}
               </span>
@@ -99,7 +99,7 @@ export function SummaryRail({
                 className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
                 aria-label={`Edit ${r.label}`}
               >
-                <RiPencilLine className="size-3.5" />
+                <PencilLineIcon className="size-3.5" />
               </button>
             </div>
             <div className={cn("min-w-0", r.ok ? "" : "opacity-80")}>{r.value}</div>

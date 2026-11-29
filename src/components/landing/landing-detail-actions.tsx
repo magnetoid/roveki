@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiExternalLinkLine, RiLoader4Line, RiPaletteLine } from "@/lib/icons/remix-shim";
+import { ExternalLinkIcon, LoaderCircleIcon, PaletteIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LandingStatus } from "@/lib/landing/types";
 
@@ -59,15 +59,15 @@ export function LandingDetailActions({
     <div className="flex flex-wrap items-center gap-2">
       {published ? null : (
         <Button size="sm" render={<Link href={`/landing-pages/${id}/build`} />}>
-          <RiPaletteLine className="size-4" /> Open builder
+          <PaletteIcon className="size-4" /> Open builder
         </Button>
       )}
       <Button variant="outline" size="sm" render={<Link href={`/landing-pages/${id}/design`} />}>
-        <RiPaletteLine className="size-4" /> Open designer
+        <PaletteIcon className="size-4" /> Open designer
       </Button>
       {published ? (
         <Button variant="outline" size="sm" render={<a href={publicUrl} target="_blank" rel="noreferrer" />}>
-          <RiExternalLinkLine className="size-4" /> View live
+          <ExternalLinkIcon className="size-4" /> View live
         </Button>
       ) : null}
       {canManage && !published ? (
@@ -77,12 +77,12 @@ export function LandingDetailActions({
           disabled={busy || !hasDesign}
           title={hasDesign ? undefined : "Design the page first"}
         >
-          {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null} Publish
+          {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Publish
         </Button>
       ) : null}
       {canManage && published ? (
         <Button variant="outline" size="sm" className="text-delta-down" onClick={() => publish("unpublish")} disabled={busy}>
-          {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null} Unpublish
+          {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Unpublish
         </Button>
       ) : null}
     </div>

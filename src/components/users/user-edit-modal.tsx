@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiKey2Line, RiLoader4Line, RiSendPlaneLine, RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { KeyRoundIcon, LoaderCircleIcon, SendIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
@@ -156,7 +156,7 @@ export function UserEditModal({
           </label>
           <div className="flex justify-end">
             <Button size="sm" onClick={saveProfile} disabled={pending || !profileDirty}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save changes
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save changes
             </Button>
           </div>
         </section>
@@ -174,11 +174,11 @@ export function UserEditModal({
               {emailConfigured ? (
                 <Button variant="outline" size="sm" className="gap-1" disabled={!user.active || acting}
                   onClick={() => void action("sendResetLink", `Reset link emailed to ${user.email}`)}>
-                  <RiSendPlaneLine className="size-3.5" /> Email reset link
+                  <SendIcon className="size-3.5" /> Email reset link
                 </Button>
               ) : null}
               <Button variant="outline" size="sm" className="gap-1" onClick={() => setSettingPassword(true)}>
-                <RiKey2Line className="size-3.5" /> Set password
+                <KeyRoundIcon className="size-3.5" /> Set password
               </Button>
             </SecurityRow>
           )}
@@ -191,7 +191,7 @@ export function UserEditModal({
               <Badge variant={user.mfaEnabled ? "default" : "outline"}>{user.mfaEnabled ? "On" : "Off"}</Badge>
               {user.mfaEnabled ? (
                 <Button variant="outline" size="sm" className="gap-1" disabled={acting} onClick={() => setConfirming("mfa")}>
-                  <RiShieldCheckLine className="size-3.5" /> Reset
+                  <ShieldCheckIcon className="size-3.5" /> Reset
                 </Button>
               ) : null}
             </SecurityRow>

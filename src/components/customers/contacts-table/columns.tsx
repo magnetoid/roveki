@@ -76,7 +76,7 @@ export const COLUMNS: Column[] = [
             {r.source === "manual" || r.source === "subscriber" ? (
               <Badge
                 variant="outline"
-                className={`ml-1.5 px-1 py-0 align-middle text-10 font-normal ${
+                className={`ml-1.5 px-1 py-0 align-middle text-2xs font-normal ${
                   r.source === "subscriber" ? "border-sky-500/30 text-sky-600 dark:text-sky-400" : "text-muted-foreground"
                 }`}
               >

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { getGoogleCalendarConfig } from "@/lib/settings";
 import { getGcalAccount, hasTasksScope, hasCalendarScope } from "@/lib/gcal/accounts";
@@ -16,12 +16,12 @@ export default async function CalendarSettingsPage() {
   return (
     <div>
       <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <RiArrowLeftLine className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Back
       </Link>
 
       <div className="max-w-2xl space-y-4">
         <div>
-          <h2 className="text-14p5 font-semibold">Personal calendar</h2>
+          <h2 className="text-base font-semibold">Personal calendar</h2>
           <p className="text-sm text-muted-foreground">
             Connect your own Google account for two-way <strong>Calendar</strong> sync — your Google events come in as private to
             you, and events you create here sync back out. This is separate from the shared company calendar.

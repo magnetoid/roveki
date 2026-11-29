@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -51,7 +51,7 @@ export function ConfirmDialog({
     <Modal open={open} onClose={close} size="md" closeOnBackdrop={!pending}>
       <ModalHeader title={title} onClose={close} />
       {description ? (
-        <div className="p-4 text-12p5 leading-[1.5] text-muted-foreground">{description}</div>
+        <div className="p-4 text-sm leading-[1.5] text-muted-foreground">{description}</div>
       ) : null}
       <ModalFooter>
         {/* Focus lands on the SAFE action: Enter/Space never destroys by default,
@@ -60,7 +60,7 @@ export function ConfirmDialog({
           Cancel
         </Button>
         <Button variant={destructive ? "destructive" : "default"} onClick={confirm} disabled={pending}>
-          {pending ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           {confirmLabel}
         </Button>
       </ModalFooter>
@@ -121,7 +121,7 @@ export function InputDialog({
         }}
       >
         <div className="space-y-2 p-4">
-          {label ? <label className="text-12p5 font-medium">{label}</label> : null}
+          {label ? <label className="text-sm font-medium">{label}</label> : null}
           <Input name="value" defaultValue={initialValue} placeholder={placeholder} autoFocus />
         </div>
         <ModalFooter>
@@ -129,7 +129,7 @@ export function InputDialog({
             Cancel
           </Button>
           <Button type="submit" disabled={pending}>
-            {pending ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+            {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
             {submitLabel}
           </Button>
         </ModalFooter>

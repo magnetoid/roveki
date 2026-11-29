@@ -47,7 +47,7 @@ export function ChannelStep({
             >
               <meta.Icon className={cn("size-5", channel === c ? "text-primary" : meta.accent)} />
               {meta.label}
-              {!ready ? <span className="text-10 text-muted-foreground">not set up</span> : null}
+              {!ready ? <span className="text-2xs text-muted-foreground">not set up</span> : null}
             </button>
           );
         })}

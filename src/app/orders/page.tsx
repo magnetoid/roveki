@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { companyHref } from "@/lib/crm/company-links";
 import { isPluginEnabled } from "@/lib/plugins";
-import { RiSearchLine } from "@/lib/icons/remix-shim";
+import { SearchIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { CreateOrderButton } from "./create-order-button";
 import { DateRangePicker } from "@/components/date-range-picker";
@@ -211,7 +211,7 @@ export default async function OrdersPage({
       aria-current={showDrafts ? "page" : undefined}
       title="Orders assembled in the CRM. They exist only here until you create them in the store."
       className={cn(
-        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-medium transition-colors",
+        "inline-flex items-center gap-[7px] rounded-lg border border-dashed px-3 py-[5px] text-sm font-medium transition-colors",
         showDrafts ? "border-foreground bg-foreground text-background" : "text-foreground hover:bg-accent",
       )}
     >
@@ -238,7 +238,7 @@ export default async function OrdersPage({
         ) : null}
         <DateRangePicker label="Order date" />
         <form className="relative">
-          <RiSearchLine className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input name="q" defaultValue={q} placeholder="Search orders…" className="w-56 pl-8" />
           {from ? <input type="hidden" name="from" value={from} /> : null}
           {to ? <input type="hidden" name="to" value={to} /> : null}
@@ -268,7 +268,7 @@ export default async function OrdersPage({
       )}
 
       {/* One card: filters, rows and the page footer read as a single object. */}
-      <section className="overflow-hidden rounded-[10px] border bg-card">
+      <section className="overflow-hidden rounded-xl border bg-card">
         {showChipBar ? (
           <div className="border-b px-[18px] py-3">
             <ChipRow groups={groups} trailing={draftChip} />
@@ -282,8 +282,8 @@ export default async function OrdersPage({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-13">
-                <thead className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-muted/30 text-left text-xs font-semibold text-muted-foreground">
                   <tr>
                     <th className={cn(TH, "min-w-[120px]")}>Draft</th>
                     <th className={TH}>Customer</th>
@@ -303,7 +303,7 @@ export default async function OrdersPage({
                         {d.wooOrderId ? (
                           <Link
                             href={`/orders/${d.wooOrderId}`}
-                            className="block text-11p5 text-muted-foreground hover:underline"
+                            className="block text-xs text-muted-foreground hover:underline"
                           >
                             Order #{d.wooOrderId}
                           </Link>
@@ -323,7 +323,7 @@ export default async function OrdersPage({
                             order the customer already paid is the kind of thing
                             that gets chased twice. */}
                         {d.storeStatus && d.storeStatus !== d.status ? (
-                          <span className="ml-1.5 text-11p5 text-muted-foreground">
+                          <span className="ml-1.5 text-xs text-muted-foreground">
                             store: {orderStatusLabel(d.storeStatus)}
                           </span>
                         ) : null}
@@ -357,8 +357,8 @@ export default async function OrdersPage({
           // narrow screen every column — including Date — stays reachable by
           // scrolling, matching the contacts-table decision.
           <div className="overflow-x-auto">
-            <table className="w-full text-13">
-              <thead className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-muted/30 text-left text-xs font-semibold text-muted-foreground">
                 <tr>
                   <th className={cn(TH, "min-w-[104px]")}>Order</th>
                   <th className={cn(TH, "min-w-[112px]")}>Date</th>
@@ -395,7 +395,7 @@ export default async function OrdersPage({
                         {origin ? (
                           <span
                             title={fromDraft ? "Created from a CRM draft" : "Where this order was placed"}
-                            className="block lowercase text-11p5 text-muted-foreground"
+                            className="block lowercase text-xs text-muted-foreground"
                           >
                             {origin}
                           </span>
@@ -403,7 +403,7 @@ export default async function OrdersPage({
                       </td>
                       <td className={cn(TD, "whitespace-nowrap")}>
                         <span className="block">{formatDate(o.dateCreated)}</span>
-                        <span className="block text-11p5 text-muted-foreground">
+                        <span className="block text-xs text-muted-foreground">
                           {formatRelative(o.dateCreated)}
                         </span>
                       </td>
@@ -419,7 +419,7 @@ export default async function OrdersPage({
                           <span className="block truncate font-medium">{o.customerName ?? "Guest"}</span>
                         )}
                         {o.customerKey && o.customerName !== o.customerKey ? (
-                          <span className="block truncate text-11p5 text-muted-foreground">{o.customerKey}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{o.customerKey}</span>
                         ) : null}
                         {/* The account the order belongs to. Kept even though a
                             row is tight: it is the only path from an order to its
@@ -428,12 +428,12 @@ export default async function OrdersPage({
                           companiesPluginOn ? (
                             <Link
                               href={companyHref(o.company, true) ?? "#"}
-                              className="block truncate text-11p5 text-muted-foreground hover:underline"
+                              className="block truncate text-xs text-muted-foreground hover:underline"
                             >
                               {o.company}
                             </Link>
                           ) : (
-                            <span className="block truncate text-11p5 text-muted-foreground">{o.company}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{o.company}</span>
                           )
                         ) : null}
                       </td>
@@ -443,7 +443,7 @@ export default async function OrdersPage({
                         {refunded ? (
                           <span
                             title="Refunded back to the customer, recorded in the store"
-                            className={cn("block text-11p5 tabular-nums", TONE_TEXT.risk)}
+                            className={cn("block text-xs tabular-nums", TONE_TEXT.risk)}
                           >
                             −{formatCurrency(o.refundedTotal, currency)} refunded
                           </span>

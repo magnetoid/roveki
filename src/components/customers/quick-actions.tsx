@@ -3,17 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiAlertLine,
-  RiCustomerService2Line,
-  RiExternalLinkLine,
-  RiFileCopyLine,
-  RiMoreLine,
-  RiPhoneLine,
-  RiPriceTag3Line,
-  RiShoppingBag3Line,
-  RiStarLine,
-} from "@/lib/icons/remix-shim";
+import { CopyIcon, EllipsisIcon, ExternalLinkIcon, HeadsetIcon, PhoneIcon, ShoppingBagIcon, StarIcon, TagIcon, TriangleAlertIcon } from "lucide-react";
 import { MESSAGE_TEMPLATES, renderTemplate } from "@/lib/messaging/templates";
 import { apiFetch } from "@/lib/net/api-fetch";
 import { QuickEditContact } from "./quick-edit-contact";
@@ -104,63 +94,63 @@ export function QuickActions({
   }
 
   const item =
-    "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-12p5 font-medium transition-colors hover:bg-accent disabled:opacity-50";
+    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50";
 
   return (
     <details className="relative print:hidden">
         <summary
           aria-label="More actions"
           title="More actions"
-          className="inline-flex h-8 cursor-pointer list-none items-center rounded-[7px] border px-2.5 text-12p5 font-medium transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
+          className="inline-flex h-8 cursor-pointer list-none items-center rounded-lg border px-2.5 text-sm font-medium transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
         >
-          <RiMoreLine className="size-4" />
+          <EllipsisIcon className="size-4" />
         </summary>
-        <div className="absolute right-0 z-30 mt-1.5 flex w-60 flex-col gap-0.5 rounded-[10px] border bg-popover p-1.5 shadow-lg">
+        <div className="absolute right-0 z-30 mt-1.5 flex w-60 flex-col gap-0.5 rounded-xl border bg-popover p-1.5 shadow-lg">
           {wooHref ? (
             <a className={item} href={wooHref} target="_blank" rel="noreferrer">
-              <RiExternalLinkLine className="size-3.5 text-muted-foreground" /> Open in WooCommerce
+              <ExternalLinkIcon className="size-3.5 text-muted-foreground" /> Open in WooCommerce
             </a>
           ) : null}
           {omnisendHref ? (
             <a className={item} href={omnisendHref} target="_blank" rel="noreferrer">
-              <RiExternalLinkLine className="size-3.5 text-muted-foreground" /> Open in Omnisend
+              <ExternalLinkIcon className="size-3.5 text-muted-foreground" /> Open in Omnisend
             </a>
           ) : null}
           <a className={item} href="?tab=orders">
-            <RiShoppingBag3Line className="size-3.5 text-muted-foreground" /> View all orders
+            <ShoppingBagIcon className="size-3.5 text-muted-foreground" /> View all orders
           </a>
           <a className={item} href={`/chat?customer=${encodeURIComponent(customerKey)}`}>
-            <RiCustomerService2Line className="size-3.5 text-muted-foreground" /> Help desk
+            <HeadsetIcon className="size-3.5 text-muted-foreground" /> Help desk
           </a>
 
           {canEdit ? (
             <>
               <div className="my-1 border-t" />
               <button type="button" className={item} disabled={pending} onClick={bookCallback}>
-                <RiPhoneLine className="size-3.5 text-muted-foreground" /> Book callback tomorrow
+                <PhoneIcon className="size-3.5 text-muted-foreground" /> Book callback tomorrow
               </button>
               <a className={item} href="?tab=deals#deals">
-                <RiPriceTag3Line className="size-3.5 text-muted-foreground" /> New quote
+                <TagIcon className="size-3.5 text-muted-foreground" /> New quote
               </a>
               <button type="button" className={item} disabled={pending} onClick={() => addTag("VIP")}>
-                <RiStarLine className="size-3.5 text-muted-foreground" /> Tag as VIP
+                <StarIcon className="size-3.5 text-muted-foreground" /> Tag as VIP
               </button>
               <button type="button" className={item} disabled={pending} onClick={() => addTag("At risk")}>
-                <RiAlertLine className="size-3.5 text-muted-foreground" /> Tag as at-risk
+                <TriangleAlertIcon className="size-3.5 text-muted-foreground" /> Tag as at-risk
               </button>
             </>
           ) : null}
 
           <div className="my-1 border-t" />
-          <label className="flex items-center gap-2 px-2 py-1.5 text-12p5 text-muted-foreground">
-            <RiFileCopyLine className="size-3.5 shrink-0" />
+          <label className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted-foreground">
+            <CopyIcon className="size-3.5 shrink-0" />
             <select
               defaultValue=""
               onChange={(e) => {
                 if (e.target.value) copyTemplate(e.target.value);
                 e.target.value = "";
               }}
-              className="h-7 w-full rounded-[6px] border bg-background px-1.5 text-xs"
+              className="h-7 w-full rounded-md border bg-background px-1.5 text-xs"
               title="Copy a message template"
             >
               <option value="">Copy template…</option>

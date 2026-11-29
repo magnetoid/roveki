@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { ShieldCheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -55,7 +55,7 @@ export function MfaPolicyControl({ policy }: { policy: Policy }) {
     <div className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-center gap-2">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <RiShieldCheckLine className="size-5" />
+          <ShieldCheckIcon className="size-5" />
         </span>
         <div>
           <div className="font-medium">Two-factor authentication</div>

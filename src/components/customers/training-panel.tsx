@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiDeleteBinLine, RiGraduationCapLine } from "@/lib/icons/remix-shim";
+import { GraduationCapIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/format";
@@ -64,11 +64,11 @@ export function TrainingPanel({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-base font-medium">
-          <RiGraduationCapLine className="size-4 text-sky-500" /> Training
+          <GraduationCapIcon className="size-4 text-sky-500" /> Training
         </h3>
         {canEdit ? (
           <Button size="sm" variant="outline" className="gap-1" onClick={() => setOpen((v) => !v)}>
-            <RiAddLine className="size-4" /> Record training
+            <PlusIcon className="size-4" /> Record training
           </Button>
         ) : null}
       </div>
@@ -96,7 +96,7 @@ export function TrainingPanel({
               </div>
               {canEdit ? (
                 <button onClick={() => setDeleting(t.id)} disabled={pending} className="shrink-0 text-muted-foreground hover:text-destructive">
-                  <RiDeleteBinLine className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </button>
               ) : null}
             </li>

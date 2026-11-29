@@ -47,7 +47,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
     </div>
   );
 }

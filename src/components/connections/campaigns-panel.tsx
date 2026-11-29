@@ -1,4 +1,4 @@
-import { RiMailLine } from "@/lib/icons/remix-shim";
+import { MailIcon } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -24,7 +24,7 @@ export function CampaignsPanel({
     <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <RiMailLine className="size-4" /> Recent Omnisend campaigns
+          <MailIcon className="size-4" /> Recent Omnisend campaigns
         </CardTitle>
         <CardDescription>
           Account-level send / open / click aggregates from Omnisend (read-only). Per-contact
@@ -47,9 +47,9 @@ export function CampaignsPanel({
               <Stat label="Revenue" value={formatCurrency(totals.revenue, currency)} />
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-13">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                  <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                     <th className="py-2 pr-3">Campaign</th>
                     <th className="py-2 pr-3">Sent</th>
                     <th className="py-2 pr-3">Sent #</th>
@@ -88,7 +88,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
     </div>
   );
 }

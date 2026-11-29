@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiFlaskLine } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { TONE_TEXT, TONE_TINT } from "@/components/briefing/tone";
@@ -62,22 +62,22 @@ export function SimulationToggle({ enabled }: { enabled: boolean }) {
   return (
     <div
       title={SIMULATION_EXPLAINER}
-      className={cn("flex items-center gap-3 rounded-[9px] border px-3 py-2", on ? TONE_TINT.warn : "bg-card")}
+      className={cn("flex items-center gap-3 rounded-lg border px-3 py-2", on ? TONE_TINT.warn : "bg-card")}
     >
       <span
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-[7px]",
+          "flex size-7 shrink-0 items-center justify-center rounded-lg",
           on ? "bg-amber-500 text-white" : "bg-muted text-muted-foreground",
         )}
         aria-hidden
       >
-        <RiFlaskLine className="size-3.5" />
+        <FlaskConicalIcon className="size-3.5" />
       </span>
       <div className="min-w-0">
         <div className={cn("text-xs font-semibold", on ? TONE_TEXT.warn : "text-foreground")}>Simulation mode</div>
         {/* The truthful state line. Simulation blocks OUTBOUND SENDS only —
             every figure on screen, and the store reads behind them, stay live. */}
-        <div className="text-11 leading-[1.35] text-muted-foreground">
+        <div className="text-xs leading-[1.35] text-muted-foreground">
           {on ? "outbound sends blocked · store reads unaffected" : "outbound sends are live"}
         </div>
       </div>

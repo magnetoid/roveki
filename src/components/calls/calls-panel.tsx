@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RiLoader4Line, RiPhoneLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CallView } from "@/lib/calls/calls";
 import { CallInsights } from "./call-insights";
@@ -72,7 +72,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
     <div>
       <div className="mb-3 flex items-center gap-2">
         <div className="relative flex-1">
-          <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -81,7 +81,7 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
           />
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
-          <RiPhoneLine className="size-4" /> New call
+          <PhoneIcon className="size-4" /> New call
         </Button>
       </div>
 
@@ -164,7 +164,7 @@ function CallRowView({
 
       {c.transcriptStatus === "pending" ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <RiLoader4Line className="size-3.5 animate-spin" /> Transcribing…
+          <LoaderCircleIcon className="size-3.5 animate-spin" /> Transcribing…
         </p>
       ) : c.transcriptStatus === "failed" ? (
         <p className="mt-2 text-xs text-muted-foreground">Transcript unavailable</p>

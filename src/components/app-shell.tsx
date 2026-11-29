@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { RiArrowDownSLine, RiArrowLeftLine, RiFeedbackLine, RiFlaskLine, RiBookOpenLine, RiLogoutBoxRLine, RiSettings3Line, RiShieldCheckLine, RiSparkling2Line, RiUser3Line } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, BookOpenIcon, ChevronDownIcon, FlaskConicalIcon, LogOutIcon, MessageSquareMoreIcon, SettingsIcon, ShieldCheckIcon, SparklesIcon, UserIcon } from "lucide-react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BrandingProvider } from "@/components/branding-provider";
@@ -122,7 +122,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
           <span className="block text-sm font-medium">{user.name || user.email}</span>
           <span className="block text-xs capitalize text-muted-foreground">{user.role}</span>
         </span>
-        <RiArrowDownSLine className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDownIcon className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open ? (
@@ -139,16 +139,16 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
               (theme/font/text size/density), calling number and security all live
               on it, so the old floating "Quick settings" popup was removed. */}
           <Link href="/settings/account" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <RiUser3Line className="size-4" /> My account
+            <UserIcon className="size-4" /> My account
           </Link>
           {atLeastRole(user.role, "manager") ? (
             <Link href="/settings" role="menuitem" className={item} onClick={() => setOpen(false)}>
-              <RiSettings3Line className="size-4" /> Project settings
+              <SettingsIcon className="size-4" /> Project settings
             </Link>
           ) : null}
           {user.role === "admin" ? (
             <Link href="/admin" role="menuitem" className={item} onClick={() => setOpen(false)}>
-              <RiShieldCheckLine className="size-4" /> Super Admin
+              <ShieldCheckIcon className="size-4" /> Super Admin
             </Link>
           ) : null}
           <button
@@ -161,13 +161,13 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
             }}
             className={item}
           >
-            <RiFeedbackLine className="size-4" /> Send feedback
+            <MessageSquareMoreIcon className="size-4" /> Send feedback
           </button>
           <Link href="/version" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <RiSparkling2Line className="size-4" /> What&apos;s new
+            <SparklesIcon className="size-4" /> What&apos;s new
           </Link>
           <Link href="/help" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <RiBookOpenLine className="size-4" /> Help &amp; guides
+            <BookOpenIcon className="size-4" /> Help &amp; guides
           </Link>
           <div className="my-1 h-px bg-border" />
           <button
@@ -177,14 +177,14 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
             disabled={signingOut}
             className={`${item} text-destructive hover:bg-destructive/10 disabled:opacity-60`}
           >
-            <RiLogoutBoxRLine className="size-4" /> {signingOut ? "Signing out…" : "Sign out"}
+            <LogOutIcon className="size-4" /> {signingOut ? "Signing out…" : "Sign out"}
           </button>
           {appVersion ? (
             <Link
               href="/version"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block px-2 pb-1 pt-1.5 text-10 tabular-nums text-muted-foreground/70 hover:text-foreground hover:underline"
+              className="block px-2 pb-1 pt-1.5 text-2xs tabular-nums text-muted-foreground/70 hover:text-foreground hover:underline"
               title="App version · deployed commit — view what's new"
             >
               {appVersion}
@@ -320,7 +320,7 @@ export function AppShell({
                 href="/"
                 className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                <RiArrowLeftLine className="size-4" />
+                <ArrowLeftIcon className="size-4" />
                 <span className="hidden sm:inline">Back to app</span>
               </Link>
               <Separator orientation="vertical" className="mr-1 h-5" />
@@ -333,10 +333,10 @@ export function AppShell({
           {!adminChrome && !docsChrome && taskBadge ? <TaskBadge counts={taskBadge} /> : null}
           {simulation ? (
             <span
-              className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-100 px-2 py-0.5 text-11 font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
               title="Simulation mode is on — all outbound sends are blocked and simulated"
             >
-              <RiFlaskLine className="size-3" /> Simulation
+              <FlaskConicalIcon className="size-3" /> Simulation
             </span>
           ) : null}
           {/* Quick-note + page-help hide below sm: on a phone the title is the

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCalendarScheduleLine, RiCheckLine, RiCloseLine, RiEyeLine } from "@/lib/icons/remix-shim";
+import { CalendarClockIcon, CheckIcon, EyeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TASK_TYPES, TASK_PRIORITIES, taskTypeLabel } from "@/lib/crm/constants";
@@ -98,7 +98,7 @@ export function TasksPanel({
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium">Tasks &amp; reminders</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
-          <RiAddLine className="size-4" /> Add task
+          <PlusIcon className="size-4" /> Add task
         </Button>
       </div>
 
@@ -186,7 +186,7 @@ export function TasksPanel({
                       <Badge variant="outline">{taskTypeLabel(t.type)}</Badge>
                       {t.dueAt ? (
                         <span suppressHydrationWarning className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-rose-600" : ""}`}>
-                          <RiCalendarScheduleLine className="size-3" /> {overdue ? "Overdue " : "Due "}
+                          <CalendarClockIcon className="size-3" /> {overdue ? "Overdue " : "Due "}
                           {formatRelative(t.dueAt)}
                         </span>
                       ) : null}
@@ -196,7 +196,7 @@ export function TasksPanel({
                           className="inline-flex items-center gap-1"
                           title={`Watching: ${t.watchers.map(userName).join(", ")}`}
                         >
-                          <RiEyeLine className="size-3" /> {t.watchers.length}
+                          <EyeIcon className="size-3" /> {t.watchers.length}
                         </span>
                       ) : null}
                       {t.status === "cancelled" ? <span>· cancelled</span> : null}
@@ -211,7 +211,7 @@ export function TasksPanel({
                         disabled={pending}
                         className="rounded p-1 text-muted-foreground hover:bg-emerald-100 hover:text-emerald-700 dark:hover:bg-emerald-500/15"
                       >
-                        <RiCheckLine className="size-4" />
+                        <CheckIcon className="size-4" />
                       </button>
                       <button
                         title="Cancel"
@@ -219,7 +219,7 @@ export function TasksPanel({
                         disabled={pending}
                         className="rounded p-1 text-muted-foreground hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-500/15"
                       >
-                        <RiCloseLine className="size-4" />
+                        <XIcon className="size-4" />
                       </button>
                     </div>
                   ) : (

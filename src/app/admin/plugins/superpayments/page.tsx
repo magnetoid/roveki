@@ -30,9 +30,9 @@ export default async function SuperPaymentsPluginPage() {
           <span className="flex items-center gap-2">
             Super Payments
             {enabled ? (
-              <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
+              <Badge variant="outline" className="border-emerald-500 text-2xs text-emerald-600">on</Badge>
             ) : (
-              <Badge variant="outline" className="text-10">off</Badge>
+              <Badge variant="outline" className="text-2xs">off</Badge>
             )}
           </span>
         }

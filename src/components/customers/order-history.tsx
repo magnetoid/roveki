@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { RiArrowRightSLine } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon } from "lucide-react";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass } from "@/lib/ui/labels";
 import { ReorderButton } from "@/components/orders/start-order";
@@ -131,8 +131,8 @@ export function OrderHistory({
       </div>
 
       <div className="max-h-[30rem] overflow-auto rounded-md border">
-        <table className="w-full text-13">
-          <thead className="sticky top-0 bg-card text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+        <table className="w-full text-sm">
+          <thead className="sticky top-0 bg-card text-left text-xs font-semibold text-muted-foreground">
             <tr className="border-b">
               <th className="w-6 px-2 py-2"></th>
               <th className="px-2 py-2">Date</th>
@@ -156,7 +156,7 @@ export function OrderHistory({
                   <tbody key={o.id} className="border-b last:border-0">
                     <tr className="cursor-pointer hover:bg-muted/40" onClick={() => toggle(o.id)}>
                       <td className="px-2 py-2 text-muted-foreground">
-                        <RiArrowRightSLine className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
+                        <ChevronRightIcon className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
                       </td>
                       <td className="whitespace-nowrap px-2 py-2">{formatDate(o.dateCreated)}</td>
                       <td className="px-2 py-2">

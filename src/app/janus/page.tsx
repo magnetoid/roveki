@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { RiCheckLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { CheckIcon, SparklesIcon } from "lucide-react";
 import { ProposalDecision } from "@/components/janus/proposal-decision";
 import { ProposalPreview, type ProposalRecord } from "@/components/janus/proposal-preview";
 import { getClient } from "@/db";
@@ -128,7 +128,7 @@ export default async function JanusPage() {
           Waiting for your decision {pending.length > 0 ? <Badge variant="secondary">{pending.length === 50 ? "50+" : pending.length}</Badge> : null}
         </h2>
         {pending.length === 0 ? (
-          <EmptyState icon={RiCheckLine} title="Nothing is waiting." description="When Janus wants to send, delete or change many records at once, it asks here first." />
+          <EmptyState icon={CheckIcon} title="Nothing is waiting." description="When Janus wants to send, delete or change many records at once, it asks here first." />
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
             {pending.map((p) => (
@@ -196,7 +196,7 @@ export default async function JanusPage() {
       <section className="space-y-3">
         <h2 className="text-base font-medium">What Janus has been doing lately</h2>
         {activity.length === 0 ? (
-          <EmptyState icon={RiSparkling2Line} title="Nothing yet." description="Each time Janus looks at or changes something it is recorded. The most recent are listed here." />
+          <EmptyState icon={SparklesIcon} title="Nothing yet." description="Each time Janus looks at or changes something it is recorded. The most recent are listed here." />
         ) : (
           <div className="rounded-md border">
             <Table>

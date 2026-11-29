@@ -4,20 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiArrowLeftLine,
-  RiCheckLine,
-  RiPencilLine,
-  RiLoader4Line,
-  RiPaletteLine,
-  RiFileTextLine,
-  RiGlobalLine,
-  RiSendPlaneLine,
-  RiEyeLine,
-  RiDashboardLine,
-  RiExternalLinkLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, GaugeIcon, GlobeIcon, LoaderCircleIcon, PaletteIcon, PencilLineIcon, SendIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,11 +89,11 @@ export function LandingBuilder({
   };
   const canPublishNow = green.content && slugValid && !slugError;
 
-  const SECTIONS: { key: SectionKey; label: string; icon: RemixiconComponentType; done: boolean; optional?: boolean }[] = [
-    { key: "content", label: "Content", icon: RiPaletteLine, done: green.content },
-    { key: "form", label: "Lead form", icon: RiFileTextLine, done: green.form },
-    { key: "seo", label: "SEO", icon: RiGlobalLine, done: green.seo, optional: true },
-    { key: "publish", label: "Publish", icon: RiSendPlaneLine, done: page.status === "published" },
+  const SECTIONS: { key: SectionKey; label: string; icon: LucideIcon; done: boolean; optional?: boolean }[] = [
+    { key: "content", label: "Content", icon: PaletteIcon, done: green.content },
+    { key: "form", label: "Lead form", icon: FileTextIcon, done: green.form },
+    { key: "seo", label: "SEO", icon: GlobeIcon, done: green.seo, optional: true },
+    { key: "publish", label: "Publish", icon: SendIcon, done: page.status === "published" },
   ];
 
   async function publish() {
@@ -143,7 +130,7 @@ export function LandingBuilder({
     <div className="flex min-h-0 flex-1 flex-col bg-background" onPointerDownCapture={() => setTouched(true)}>
       <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4">
         <Link href="/landing-pages" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <RiArrowLeftLine className="size-4" /> <span className="hidden sm:inline">All pages</span>
+          <ArrowLeftIcon className="size-4" /> <span className="hidden sm:inline">All pages</span>
         </Link>
         <div className="mx-1 h-5 w-px bg-border" />
         {editingName ? (
@@ -169,18 +156,18 @@ export function LandingBuilder({
         ) : (
           <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-medium" title="Rename page">
             <span className="truncate">{name}</span>
-            <RiPencilLine className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+            <PencilLineIcon className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </button>
         )}
         <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
           {savedLabel ? (
             <span className="inline-flex items-center gap-1">
-              {saving ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiCheckLine className="size-3.5 text-emerald-500" />}
+              {saving ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <CheckIcon className="size-3.5 text-emerald-500" />}
               {savedLabel}
             </span>
           ) : null}
           <Link href={`/landing-pages/${id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium transition-colors hover:bg-accent hover:text-foreground" title="Submissions, settings, stats">
-            <RiDashboardLine className="size-3.5" /> <span className="hidden sm:inline">Overview</span>
+            <GaugeIcon className="size-3.5" /> <span className="hidden sm:inline">Overview</span>
           </Link>
           <span className="rounded-full bg-muted px-2 py-0.5 font-medium capitalize">{page.status}</span>
         </span>
@@ -201,14 +188,14 @@ export function LandingBuilder({
                 >
                   <span
                     className={cn(
-                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-11 font-medium",
+                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
                       s.done ? "border-emerald-500 bg-emerald-500 text-white" : "border-muted-foreground/30 text-muted-foreground",
                     )}
                   >
-                    {s.done ? <RiCheckLine className="size-3.5" /> : i + 1}
+                    {s.done ? <CheckIcon className="size-3.5" /> : i + 1}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{s.label}</span>
-                  {s.optional && !s.done ? <span className="hidden text-10 text-muted-foreground md:inline">optional</span> : null}
+                  {s.optional && !s.done ? <span className="hidden text-2xs text-muted-foreground md:inline">optional</span> : null}
                 </button>
               </li>
             ))}
@@ -221,13 +208,13 @@ export function LandingBuilder({
               <Section title="The page" hint="Design the page in the visual editor. Everything else here just wraps around it.">
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" render={<Link href={`/landing-pages/${id}/design`} />}>
-                    <RiPaletteLine className="size-4" /> {hasDesign ? "Edit in designer" : "Open the designer"}
+                    <PaletteIcon className="size-4" /> {hasDesign ? "Edit in designer" : "Open the designer"}
                   </Button>
                 </div>
                 {hasDesign ? (
                   <div className="overflow-hidden rounded-lg border">
                     <div className="flex items-center gap-1.5 border-b bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
-                      <RiEyeLine className="size-3.5" /> Preview
+                      <EyeIcon className="size-3.5" /> Preview
                     </div>
                     <iframe title="Landing preview" sandbox="allow-same-origin" srcDoc={`<style>${page.css}</style>${page.html}`} className="h-96 w-full bg-white" />
                   </div>
@@ -321,7 +308,7 @@ export function LandingBuilder({
         <div className="text-sm">
           {canPublishNow ? (
             <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-              <RiCheckLine className="size-4" /> Ready to publish
+              <CheckIcon className="size-4" /> Ready to publish
             </span>
           ) : (
             <span className="text-muted-foreground">{!hasDesign ? "Design the page to continue" : "Set a valid URL to publish"}</span>
@@ -329,11 +316,11 @@ export function LandingBuilder({
         </div>
         <div className="ml-auto flex items-center gap-2">
           <Link href={`/landing-pages/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <RiExternalLinkLine className="size-4" /> <span className="hidden sm:inline">Overview</span>
+            <ExternalLinkIcon className="size-4" /> <span className="hidden sm:inline">Overview</span>
           </Link>
           {canPublish ? (
             <Button onClick={publish} disabled={!canPublishNow || publishing}>
-              {publishing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+              {publishing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
               Publish
             </Button>
           ) : (
@@ -349,7 +336,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-heading text-14p5 font-semibold">{title}</h2>
+        <h2 className="font-heading text-base font-semibold">{title}</h2>
         {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
       </div>
       {children}
@@ -371,7 +358,7 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
     <li className="flex items-center gap-2">
       <span className={cn("flex size-4 items-center justify-center rounded-full text-white", ok ? "bg-emerald-500" : "bg-muted-foreground/30")}>
-        {ok ? <RiCheckLine className="size-3" /> : null}
+        {ok ? <CheckIcon className="size-3" /> : null}
       </span>
       <span className={ok ? "" : "text-muted-foreground"}>{label}</span>
     </li>

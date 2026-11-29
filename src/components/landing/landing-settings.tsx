@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_FORM_CONFIG, type LandingSeo, type LandingFormConfig } from "@/lib/landing/types";
@@ -138,7 +138,7 @@ export function LandingSettings({
       </section>
 
       <Button onClick={save} disabled={saving}>
-        {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save settings
+        {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save settings
       </Button>
     </div>
   );

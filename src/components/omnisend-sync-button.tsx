@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Starts a read-only Omnisend pull (contacts + gap-fill + campaign stats) in
@@ -45,7 +45,7 @@ export function OmnisendSyncButton({
 
   return (
     <Button onClick={run} disabled={busy} size="sm" variant={variant}>
-      {busy ? <RiLoader4Line className="animate-spin" /> : <RiDownloadCloud2Line />}
+      {busy ? <LoaderCircleIcon className="animate-spin" /> : <CloudDownloadIcon />}
       {label}
     </Button>
   );

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiShoppingBag3Line, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, ShoppingBagIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass, orderStatusLabel, orderStatusRank } from "@/lib/crm/constants";
@@ -142,7 +142,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
-          <RiShoppingBag3Line className="size-4 text-muted-foreground" /> Orders
+          <ShoppingBagIcon className="size-4 text-muted-foreground" /> Orders
         </CardTitle>
         <select
           value={preset}
@@ -190,11 +190,11 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Orders</div>
-            <div className="text-21 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatNumber(totals.count)}</div>
+            <div className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{formatNumber(totals.count)}</div>
           </div>
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Revenue</div>
-            <div className="text-21 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
+            <div className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
           </div>
         </div>
 
@@ -237,7 +237,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
 
         <div className="flex justify-end">
           <Link href={allHref} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-            View all orders <RiArrowRightLine className="size-4" />
+            View all orders <ArrowRightIcon className="size-4" />
           </Link>
         </div>
       </CardContent>

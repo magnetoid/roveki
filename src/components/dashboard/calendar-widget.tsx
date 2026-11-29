@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, format } from "date-fns";
-import { RiArrowRightSLine } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon } from "lucide-react";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import type { CalendarEvent } from "@/lib/calendar/calendar-meta";
@@ -35,7 +35,7 @@ export function CalendarWidget({ weekStartsOn = 1, workingDays }: { weekStartsOn
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="text-sm font-medium leading-snug">{month ? format(month, "MMMM") : " "}</CardTitle>
           <Link href="/calendar" className="flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
-            Open calendar <RiArrowRightSLine className="size-4" />
+            Open calendar <ChevronRightIcon className="size-4" />
           </Link>
         </div>
       </CardHeader>

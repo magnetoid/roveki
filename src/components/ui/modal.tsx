@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { RiCloseLine } from "@/lib/icons/remix-shim";
+import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -227,15 +227,15 @@ export function ModalHeader({
   return (
     <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
       <div className="min-w-0">
-        <div id={titleId} className="text-14p5 font-semibold">{title}</div>
+        <div id={titleId} className="text-base font-semibold">{title}</div>
         {description ? (
-          <p className="mt-1 text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
+          <p className="mt-1 text-sm leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {children}
         <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
-          <RiCloseLine className="size-4" />
+          <XIcon className="size-4" />
         </Button>
       </div>
     </div>

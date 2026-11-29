@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RiArrowLeftLine, RiUser3Line, RiCheckLine, RiArrowDownSLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/briefing/chips";
 import { initials, dayKey, dayLabel } from "@/lib/format";
@@ -58,12 +58,12 @@ function AssignMenu({
     <div ref={rootRef} className="relative">
       <Button variant="outline" size="xs" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
         {assigneeName ? (
-          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-9 font-medium text-primary">
+          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-2xs font-medium text-primary">
             {initials(assigneeName)}
           </span>
         ) : null}
         {assigneeName ? `Assigned: ${assigneeName}` : "Assign"}
-        <RiArrowDownSLine className="size-3.5" />
+        <ChevronDownIcon className="size-3.5" />
       </Button>
       {open ? (
         <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-md border bg-popover py-1 shadow-md">
@@ -259,12 +259,12 @@ export function ThreadPane({
     <>
       <div className="flex items-center gap-2.5 border-b bg-card px-4 py-2.5">
         <button type="button" onClick={onBack} className="rounded-md p-1 hover:bg-muted md:hidden" aria-label="Back">
-          <RiArrowLeftLine className="size-4" />
+          <ArrowLeftIcon className="size-4" />
         </button>
         {/* No channel dot on the avatar any more — every message line in the
             timeline now names its own channel, and a single badge here was only
             ever true of the LATEST message. */}
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-muted text-11 font-semibold text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
           {initials(title)}
         </span>
         <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export function ThreadPane({
             <span className="truncate text-sm font-semibold">{title}</span>
             {vip ? (
               <Chip
-                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-10p5 text-background"
+                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-2xs text-background"
                 why="Top-band account by order frequency and spend"
               >
                 VIP
@@ -281,7 +281,7 @@ export function ThreadPane({
             {reorderPill ? (
               <Chip
                 tone="warn"
-                className="shrink-0 px-1.5 py-0 text-10p5"
+                className="shrink-0 px-1.5 py-0 text-2xs"
                 why="From their own reorder cadence, not a calendar rule"
               >
                 {reorderPill}
@@ -305,7 +305,7 @@ export function ThreadPane({
               title={selection.conv.convStatus === "done" ? "Reopen this conversation" : "Mark this conversation done"}
               className={cn(selection.conv.convStatus === "done" ? undefined : "text-delta-up")}
             >
-              <RiCheckLine className="size-3.5" />
+              <CheckIcon className="size-3.5" />
               {selection.conv.convStatus === "done" ? "Reopen" : "Mark done"}
             </Button>
           </>
@@ -320,7 +320,7 @@ export function ThreadPane({
             className={cn(railOpen && "xl:hidden")}
             render={<Link href={`/contacts/${encodeURIComponent(customerKey)}`} />}
           >
-            <RiUser3Line className="size-3.5" /> Profile
+            <UserIcon className="size-3.5" /> Profile
           </Button>
         ) : null}
       </div>
@@ -356,12 +356,12 @@ export function ThreadPane({
                 <div key={m.id}>
                   {showDay ? (
                     <div className="flex items-center justify-center py-2.5">
-                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-11 font-medium text-muted-foreground">{dayLabel(m.createdAt)}</span>
+                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">{dayLabel(m.createdAt)}</span>
                     </div>
                   ) : null}
                   {showChannelDivider && !showDay ? (
                     <div className="flex items-center justify-center py-1.5">
-                      <span className="text-11 text-muted-foreground">— switched to {chan(m.channel).label} —</span>
+                      <span className="text-xs text-muted-foreground">— switched to {chan(m.channel).label} —</span>
                     </div>
                   ) : null}
                   <MessageItem m={m} customerKey={customerKey} callsHref={callsHref} threadSubject={threadSubject} />

@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  RiCheckboxCircleLine,
-  RiErrorWarningLine,
-  RiLoader4Line,
-  RiShieldCheckLine,
-} from "@/lib/icons/remix-shim";
+import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface AuditCheck {
@@ -57,7 +52,7 @@ export function IntegrityCheck() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={run} disabled={loading}>
-          {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiShieldCheckLine className="size-4" />}
+          {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ShieldCheckIcon className="size-4" />}
           {loading ? "Running checks…" : "Run checks"}
         </Button>
         {result ? (
@@ -81,14 +76,14 @@ export function IntegrityCheck() {
           {result.checks.map((c) => (
             <li key={c.name} className="flex items-start gap-2.5 px-3 py-2 text-sm">
               {c.ok ? (
-                <RiCheckboxCircleLine className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <RiErrorWarningLine className="mt-0.5 size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <CircleAlertIcon className="mt-0.5 size-4 shrink-0 text-rose-600 dark:text-rose-400" />
               )}
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{c.name}</span>
                 {detailText(c.detail) ? (
-                  <span className="mt-0.5 block break-all font-mono text-11 text-muted-foreground">
+                  <span className="mt-0.5 block break-all font-mono text-xs text-muted-foreground">
                     {detailText(c.detail)}
                   </span>
                 ) : null}

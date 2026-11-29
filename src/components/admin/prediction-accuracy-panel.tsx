@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RiBarChartLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { ChartColumnIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PredictionAccuracy } from "@/lib/analytics/predictions/accuracy";
 import type { BacktestResult } from "@/lib/analytics/predictions/backtest";
@@ -20,7 +20,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
       {hint ? <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
@@ -73,7 +73,7 @@ export function PredictionAccuracyPanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={run} disabled={loading}>
-          {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiBarChartLine className="size-4" />}
+          {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ChartColumnIcon className="size-4" />}
           {loading ? "Scoring…" : "Score the forecasts"}
         </Button>
         {b ? (
@@ -132,9 +132,9 @@ export function PredictionAccuracyPanel() {
             <section className="space-y-2">
               <h4 className="text-sm font-medium">What each confidence label is actually worth</h4>
               <div className="overflow-x-auto">
-                <table className="w-full text-13">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                    <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                       <th className="py-1.5 pr-3">Confidence</th>
                       <th className="py-1.5 pr-3">Predicted date was right</th>
                       <th className="py-1.5 pr-3">Typical miss</th>
@@ -239,9 +239,9 @@ export function PredictionAccuracyPanel() {
             <section className="space-y-2">
               <h4 className="text-sm font-medium">Is the churn risk believable?</h4>
               <div className="overflow-x-auto">
-                <table className="w-full text-13">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                    <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                       <th className="py-1.5 pr-3">Risk the app gave</th>
                       <th className="py-1.5 pr-3">Customers</th>
                       <th className="py-1.5 pr-3">Average score</th>

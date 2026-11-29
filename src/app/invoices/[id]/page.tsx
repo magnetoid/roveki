@@ -54,7 +54,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         title={
           <span className="flex items-center gap-2">
             Invoice {inv.number ?? `#${inv.id}`}
-            <Badge variant="outline" className={cn("text-10", STATUS_STYLE[inv.status])}>
+            <Badge variant="outline" className={cn("text-2xs", STATUS_STYLE[inv.status])}>
               {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
             </Badge>
           </span>
@@ -85,8 +85,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         {/* Line items */}
         <div className="lg:col-span-2">
           <div className="overflow-hidden rounded-xl border bg-card">
-            <table className="w-full text-13">
-              <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2">Description</th>
                   <th className="px-4 py-2 text-right">Qty</th>

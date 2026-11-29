@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { QuickNoteButton } from "@/components/notes/quick-note-button";
 import { AccessDenied } from "@/components/access-denied";
@@ -76,13 +76,13 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
           href="/deals"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
         >
-          <RiArrowLeftLine className="size-4" /> Back to deals
+          <ArrowLeftIcon className="size-4" /> Back to deals
         </Link>
       </div>
 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-semibold tracking-[-0.02em]">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold tracking-tight">
             {deal.title}
             <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
               <span className={cn("size-1.5 rounded-full", STAGE_DOT[deal.stage] ?? "bg-muted-foreground")} />

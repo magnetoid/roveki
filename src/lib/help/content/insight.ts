@@ -14,7 +14,7 @@ export const SECTION_INSIGHT: HelpSection = {
   id: "insight",
   title: "Figures and insight",
   summary: "Store Pulse, analytics, cohorts and AI — and what each number is counting.",
-  icon: "RiBarChartLine",
+  icon: "ChartColumnIcon",
   articles: [
     {
       slug: "store-pulse",

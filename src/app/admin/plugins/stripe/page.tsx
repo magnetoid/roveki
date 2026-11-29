@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { ExternalLinkIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -31,9 +31,9 @@ export default async function StripePluginPage() {
           <span className="flex items-center gap-2">
             Stripe
             {enabled ? (
-              <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
+              <Badge variant="outline" className="border-emerald-500 text-2xs text-emerald-600">on</Badge>
             ) : (
-              <Badge variant="outline" className="text-10">off</Badge>
+              <Badge variant="outline" className="text-2xs">off</Badge>
             )}
           </span>
         }
@@ -75,7 +75,7 @@ export default async function StripePluginPage() {
       <div className="text-sm">
         {enabled ? (
           <Link href="/invoices" className="inline-flex items-center gap-1 text-primary hover:underline">
-            Open Invoices <RiExternalLinkLine className="size-4" />
+            Open Invoices <ExternalLinkIcon className="size-4" />
           </Link>
         ) : (
           <span className="text-muted-foreground">Turn the plugin on to show Invoices in the sidebar.</span>

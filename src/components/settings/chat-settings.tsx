@@ -7,14 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiLoader4Line,
-  RiSaveLine,
-  RiRefreshLine,
-  RiChat1Line,
-  RiFlaskLine,
-  RiInboxLine,
-} from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, InboxIcon, LoaderCircleIcon, MessageCircleIcon, RefreshCwIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -102,10 +95,10 @@ export function ChatSettings({
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" render={<Link href="/chat/playground" />}>
-            <RiFlaskLine className="size-4" /> Open chat playground
+            <FlaskConicalIcon className="size-4" /> Open chat playground
           </Button>
           <Button variant="outline" size="sm" render={<Link href="/inbox?channel=chat" />}>
-            <RiInboxLine className="size-4" /> View chats in Conversations
+            <InboxIcon className="size-4" /> View chats in Conversations
           </Button>
         </CardContent>
       </Card>
@@ -129,7 +122,7 @@ export function ChatSettings({
               spellCheck={false}
             />
             <Button type="button" variant="outline" size="sm" onClick={() => setSiteKey(genKey())}>
-              <RiRefreshLine className="size-4" /> Generate
+              <RefreshCwIcon className="size-4" /> Generate
             </Button>
           </div>
         </CardContent>
@@ -184,7 +177,7 @@ export function ChatSettings({
                   className="flex size-9 items-center justify-center rounded-full text-white shadow"
                   style={{ backgroundColor: accent }}
                 >
-                  <RiChat1Line className="size-4" />
+                  <MessageCircleIcon className="size-4" />
                 </span>
               </span>
             </div>
@@ -221,7 +214,7 @@ export function ChatSettings({
           </label>
 
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save chat settings
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save chat settings
           </Button>
         </CardContent>
       </Card>

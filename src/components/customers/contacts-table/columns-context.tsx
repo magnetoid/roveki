@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { RiListCheck2, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { ListChecksIcon, RefreshCwIcon } from "lucide-react";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { ALL_KEYS, MANDATORY, OPTIONAL, normalize } from "./columns";
 
@@ -98,7 +98,7 @@ export function ColumnsButton() {
         aria-expanded={open}
         className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
       >
-        <RiListCheck2 className="size-4 text-muted-foreground" />
+        <ListChecksIcon className="size-4 text-muted-foreground" />
         Columns
         <span className="text-xs text-muted-foreground">
           {shownCount}/{OPTIONAL.length}
@@ -108,7 +108,7 @@ export function ColumnsButton() {
         <div className="flex items-center justify-between px-2 py-1">
           <span className="text-xs font-medium text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <RiRefreshLine className="size-3.5" /> Reset
+            <RefreshCwIcon className="size-3.5" /> Reset
           </button>
         </div>
         <div className="my-1 h-px bg-border" />

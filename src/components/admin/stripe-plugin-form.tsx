@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiPulseLine } from "@/lib/icons/remix-shim";
+import { ActivityIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function StripePluginForm({
@@ -92,11 +92,11 @@ export function StripePluginForm({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Save keys
         </Button>
         <Button size="sm" variant="outline" onClick={runTest} disabled={testing}>
-          {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPulseLine className="size-4" />}
+          {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ActivityIcon className="size-4" />}
           Test connection
         </Button>
         {test ? (

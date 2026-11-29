@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RiInformationLine } from "@/lib/icons/remix-shim";
+import { InfoIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** A label with a dotted underline + info icon that explains the metric on hover. */
@@ -12,7 +12,7 @@ export function MetricHint({ label, help }: { label: ReactNode; help: string }) 
         }
       >
         {label}
-        <RiInformationLine className="size-3 shrink-0 text-muted-foreground/60" />
+        <InfoIcon className="size-3 shrink-0 text-muted-foreground/60" />
       </TooltipTrigger>
       <TooltipContent className="max-w-xs text-pretty leading-relaxed">{help}</TooltipContent>
     </Tooltip>

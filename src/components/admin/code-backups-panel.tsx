@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiDownloadLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, DownloadIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatBytes, formatDateTime } from "@/lib/format";
@@ -50,7 +50,7 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
           </CardDescription>
         </div>
         <Button size="sm" onClick={runNow} disabled={!configured || !available || running} className="shrink-0">
-          {running ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
+          {running ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CloudDownloadIcon className="size-4" />}
           Back up code now
         </Button>
       </CardHeader>
@@ -67,9 +67,9 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
           <p className="text-sm text-muted-foreground">No code backups yet — use “Back up code now”.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-13">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                   <th className="p-2.5">When</th>
                   <th className="p-2.5">File</th>
                   <th className="p-2.5 text-right">Files</th>
@@ -109,7 +109,7 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
                           className="text-muted-foreground"
                           render={<a href={`/api/backups/code/${r.id}/download`} title="Download the archive (checksum-verified)" />}
                         >
-                          <RiDownloadLine className="size-4" /> Download
+                          <DownloadIcon className="size-4" /> Download
                         </Button>
                       ) : null}
                     </td>

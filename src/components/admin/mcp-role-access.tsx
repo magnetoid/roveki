@@ -49,7 +49,7 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-heading text-14p5 font-semibold">MCP server access</h2>
+        <h2 className="font-heading text-base font-semibold">MCP server access</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Which user levels may connect their own AI client (Claude, etc.) to this workspace with a personal MCP key.
           The workspace-wide MCP key (Settings → API) always has full access and is unaffected. Read-only mode is set in
@@ -57,8 +57,8 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
         </p>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5">User type</th>
               <th className="px-4 py-2.5 text-right">May use MCP</th>

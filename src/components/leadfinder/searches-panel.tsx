@@ -3,11 +3,7 @@
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiSearchLine, RiLoader4Line, RiRefreshLine, RiDeleteBinLine,
-  RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiUserAddLine,
-  RiMapPinLine, RiPhoneLine, RiExternalLinkLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, LoaderCircleIcon, MapPinIcon, PhoneIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { LeadProspect, LeadSearch } from "@/db/schema";
@@ -189,7 +185,7 @@ export function SearchesPanel({
             ))}
           </select>
           <Button type="submit" disabled={searching}>
-            {searching ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSearchLine className="size-4" />}
+            {searching ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SearchIcon className="size-4" />}
             Search
           </Button>
         </div>
@@ -221,7 +217,7 @@ export function SearchesPanel({
                 {/* Thread header */}
                 <div className="flex items-center gap-2 px-3 py-2.5">
                   <button type="button" onClick={() => toggle(s.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                    {isOpen ? <RiArrowDownSLine className="size-4 shrink-0 text-muted-foreground" /> : <RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground" />}
+                    {isOpen ? <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /> : <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}
                     <span className="truncate font-medium">{s.query}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {s.resultCount} result{s.resultCount === 1 ? "" : "s"}
@@ -230,7 +226,7 @@ export function SearchesPanel({
                   </button>
                   <span suppressHydrationWarning className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{relTime(s.lastRunAt)}</span>
                   <Button size="xs" variant="ghost" title="Re-scrape this search" disabled={busyId === s.id} onClick={() => refresh(s.id)}>
-                    {busyId === s.id ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiRefreshLine className="size-3.5" />}
+                    {busyId === s.id ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <RefreshCwIcon className="size-3.5" />}
                   </Button>
                   {confirmDel === s.id ? (
                     <span className="flex items-center gap-1">
@@ -239,7 +235,7 @@ export function SearchesPanel({
                     </span>
                   ) : (
                     <Button size="xs" variant="ghost" title="Delete this saved search" onClick={() => setConfirmDel(s.id)}>
-                      <RiDeleteBinLine className="size-3.5" />
+                      <Trash2Icon className="size-3.5" />
                     </Button>
                   )}
                 </div>
@@ -320,7 +316,7 @@ function ResultRow({
           {place.mapsUrl ? (
             <a href={place.mapsUrl} target="_blank" rel="noreferrer" title="Open in Google Maps" className="inline-flex max-w-full items-center gap-1 font-medium hover:text-primary hover:underline">
               <span className="truncate">{place.name}</span>
-              <RiMapPinLine className="size-3 shrink-0 text-muted-foreground" />
+              <MapPinIcon className="size-3 shrink-0 text-muted-foreground" />
             </a>
           ) : (
             <span className="truncate font-medium">{place.name}</span>
@@ -331,13 +327,13 @@ function ResultRow({
           {place.address ? <span className="truncate">{place.address}</span> : null}
           {place.phone ? (
             <a href={`tel:${place.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-1 hover:text-primary hover:underline">
-              <RiPhoneLine className="size-3" /> {place.phone}
+              <PhoneIcon className="size-3" /> {place.phone}
             </a>
           ) : null}
           {place.website ? (
             <a href={place.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
               <span className="truncate">{shortDomain(place.website)}</span>
-              <RiExternalLinkLine className="size-3" />
+              <ExternalLinkIcon className="size-3" />
             </a>
           ) : null}
           {ratingText(place.rating, place.ratingCount) ? <span>{ratingText(place.rating, place.ratingCount)}</span> : null}
@@ -349,13 +345,13 @@ function ResultRow({
             href={`/contacts/${encodeURIComponent(badge.key)}`}
             className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium hover:underline", badge.cls)}
           >
-            <RiCheckLine className="size-3" /> {badge.label}
+            <CheckIcon className="size-3" /> {badge.label}
           </Link>
         ) : savedStatus === "imported" ? (
           <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">In contacts</span>
         ) : (
           <Button size="xs" variant="outline" disabled={adding} onClick={onAdd}>
-            {adding ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiUserAddLine className="size-3.5" />}
+            {adding ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <UserPlusIcon className="size-3.5" />}
             Add contact
           </Button>
         )}

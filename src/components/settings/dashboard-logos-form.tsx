@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUploadLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { downscaleImage } from "@/lib/image/downscale";
@@ -82,7 +82,7 @@ export function DashboardLogosForm({
         </span>
         <label className="cursor-pointer">
           <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
-            <RiUploadLine className="size-3.5" /> Upload
+            <UploadIcon className="size-3.5" /> Upload
           </span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0], set)} />
         </label>
@@ -108,7 +108,7 @@ export function DashboardLogosForm({
         {slot(logoDark, setLogoDark, "Dark mode", "Optional — a light-coloured logo for dark theme. Falls back to the light logo.", true)}
         <div>
           <Button size="sm" onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="size-3.5 animate-spin" /> : null}
+            {saving ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : null}
             Save logo
           </Button>
         </div>

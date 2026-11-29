@@ -70,7 +70,7 @@ export function ChannelChips({
         })}
       </div>
       {selected && !selected.ok && selected.reason ? (
-        <p className="mt-1.5 text-11p5 leading-snug text-muted-foreground">{selected.reason}</p>
+        <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{selected.reason}</p>
       ) : null}
     </div>
   );

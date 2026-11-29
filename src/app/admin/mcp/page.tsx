@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine, RiCheckLine, RiCloseLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CheckIcon, XIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,7 +39,7 @@ export default async function AdminMcpPage() {
           href="/admin"
           className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-3.5" /> Super Admin
+          <ArrowLeftIcon className="size-3.5" /> Super Admin
         </Link>
         <PageHeader
           title="MCP server"
@@ -68,11 +68,11 @@ export default async function AdminMcpPage() {
               Workspace key:{" "}
               {keyStatus.configured ? (
                 <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                  <RiCheckLine className="size-3.5" /> Configured{keyStatus.source === "env" ? " (env)" : ""}
+                  <CheckIcon className="size-3.5" /> Configured{keyStatus.source === "env" ? " (env)" : ""}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
-                  <RiCloseLine className="size-3.5" /> Not set
+                  <XIcon className="size-3.5" /> Not set
                 </span>
               )}
             </span>

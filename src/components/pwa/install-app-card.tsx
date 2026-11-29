@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { RiDownloadLine, RiCheckboxCircleLine, RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, DownloadIcon, ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** The (non-standard, Chromium-only) install prompt event. */
@@ -83,7 +83,7 @@ export function InstallAppCard() {
   if (installed) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <RiCheckboxCircleLine className="size-4 text-emerald-500" />
+        <CircleCheckIcon className="size-4 text-emerald-500" />
         You&apos;re using the installed app. It opens in its own window and works with notifications and offline pages.
       </p>
     );
@@ -97,7 +97,7 @@ export function InstallAppCard() {
           signed in.
         </p>
         <Button size="sm" onClick={install} disabled={busy}>
-          <RiDownloadLine className="size-3.5" /> Install app
+          <DownloadIcon className="size-3.5" /> Install app
         </Button>
       </div>
     );
@@ -106,7 +106,7 @@ export function InstallAppCard() {
   if (ios) {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <RiExternalLinkLine className="mt-0.5 size-4 shrink-0" />
+        <ExternalLinkIcon className="mt-0.5 size-4 shrink-0" />
         On iPhone/iPad: tap the <span className="font-medium">Share</span> button in Safari, then{" "}
         <span className="font-medium">Add to Home Screen</span> to install the CRM as an app.
       </p>

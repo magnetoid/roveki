@@ -15,7 +15,7 @@ export const SECTION_STRATEGY: HelpSection = {
   id: "strategy",
   title: "Strategy & plays",
   summary: "What to send, to whom, and when — the operating manual for a B2B skincare account base.",
-  icon: "RiCompass3Line",
+  icon: "CompassIcon",
   articles: [
     {
       slug: "ways-to-reach-an-account",

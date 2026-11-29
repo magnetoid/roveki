@@ -92,7 +92,7 @@ export default async function AdminCachePage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Entries held</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{inventory.total}</p>
+            <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{inventory.total}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {inventory.perInstance ? "on the copy that served this page" : "across the whole app"}
             </p>
@@ -103,7 +103,7 @@ export default async function AdminCachePage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Served from cache</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{pct(counters.hits, counters.misses)}</p>
+            <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{pct(counters.hits, counters.misses)}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {counters.hits + counters.misses} reads in the last {since(counters.since)}
             </p>
@@ -114,7 +114,7 @@ export default async function AdminCachePage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Recomputed</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{counters.misses}</p>
+            <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{counters.misses}</p>
             <p className="mt-1 text-xs text-muted-foreground">queries that had to run in full</p>
           </CardContent>
         </Card>

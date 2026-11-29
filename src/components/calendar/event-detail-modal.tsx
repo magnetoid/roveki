@@ -4,24 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiLoader4Line,
-  RiMapPinLine,
-  RiUser3Line,
-  RiTeamLine,
-  RiLockLine,
-  RiPencilLine,
-  RiDeleteBinLine,
-  RiExternalLinkLine,
-  RiTimeLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, ClockIcon, ExternalLinkIcon, LoaderCircleIcon, LockIcon, MapPinIcon, PencilLineIcon, Trash2Icon, UserIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { CALENDAR_KIND_META, type CalendarEvent } from "@/lib/calendar/calendar-meta";
 import { TASK_PRIORITIES } from "@/lib/crm/constants";
-import { RiCheckLine } from "@/lib/icons/remix-shim";
 import { appLocale } from "@/lib/format";
 
 const EVENT_KINDS = [
@@ -227,25 +216,25 @@ export function EventDetailModal({
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium", meta.chip)}>{meta.label}</span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
-                {event.isPrivate ? <RiLockLine className="size-3.5" /> : <RiTeamLine className="size-3.5" />}
+                {event.isPrivate ? <LockIcon className="size-3.5" /> : <UsersIcon className="size-3.5" />}
                 {event.isPrivate ? "Private" : "Company"}
               </span>
             </div>
 
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-muted-foreground">
-                <RiTimeLine className="size-4 shrink-0" />
+                <ClockIcon className="size-4 shrink-0" />
                 <span className="text-foreground">{fmtRange(event.date, event.endsAt)}</span>
               </div>
               {event.location ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <RiMapPinLine className="size-4 shrink-0" />
+                  <MapPinIcon className="size-4 shrink-0" />
                   <span className="text-foreground">{event.location}</span>
                 </div>
               ) : null}
               {event.customerName || event.customerKey ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <RiUser3Line className="size-4 shrink-0" />
+                  <UserIcon className="size-4 shrink-0" />
                   {event.customerKey ? (
                     <Link href={`/contacts/${encodeURIComponent(event.customerKey)}`} className="text-foreground hover:underline">
                       {event.customerName || event.customerKey}
@@ -338,8 +327,8 @@ export function EventDetailModal({
               <label className="text-xs font-medium text-muted-foreground">Calendar</label>
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {([
-                  { v: "shared", Icon: RiTeamLine, label: "Company" },
-                  { v: "private", Icon: RiLockLine, label: "Private" },
+                  { v: "shared", Icon: UsersIcon, label: "Company" },
+                  { v: "private", Icon: LockIcon, label: "Private" },
                 ] as const).map(({ v, Icon, label }) => (
                   <button
                     key={v}
@@ -368,7 +357,7 @@ export function EventDetailModal({
               Cancel
             </Button>
             <Button onClick={isTask ? saveTask : save} disabled={saving}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save changes
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save changes
             </Button>
           </>
         ) : isTask ? (
@@ -379,16 +368,16 @@ export function EventDetailModal({
               onClick={completeTask}
               disabled={completing}
             >
-              {completing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCheckLine className="size-4" />} Mark done
+              {completing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CheckIcon className="size-4" />} Mark done
             </Button>
             <div className="flex items-center gap-2">
               {event.href && event.href !== "#" ? (
                 <Button render={<Link href={event.href} />} variant="outline">
-                  <RiExternalLinkLine className="size-4" /> Open
+                  <ExternalLinkIcon className="size-4" /> Open
                 </Button>
               ) : null}
               <Button onClick={() => setEditing(true)}>
-                <RiPencilLine className="size-4" /> Edit
+                <PencilLineIcon className="size-4" /> Edit
               </Button>
             </div>
           </>
@@ -400,17 +389,17 @@ export function EventDetailModal({
               onClick={() => setConfirmingDelete(true)}
               disabled={deleting}
             >
-              {deleting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDeleteBinLine className="size-4" />} Delete
+              {deleting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Trash2Icon className="size-4" />} Delete
             </Button>
             <Button onClick={() => setEditing(true)}>
-              <RiPencilLine className="size-4" /> Edit
+              <PencilLineIcon className="size-4" /> Edit
             </Button>
           </>
         ) : (
           <>
             <span />
             <Button render={<Link href={event.href} />} variant="outline">
-              <RiExternalLinkLine className="size-4" /> Open
+              <ExternalLinkIcon className="size-4" /> Open
             </Button>
           </>
         )}

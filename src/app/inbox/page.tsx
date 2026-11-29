@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { PluginDisabled } from "@/components/plugin-disabled";
 import { Communications } from "@/components/inbox/communications";
 import { CallsPanel } from "@/components/calls/calls-panel";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { htmlToText } from "@/lib/html";
 import { formatRelative } from "@/lib/format";
 import { channelLabel, ALL_CHANNELS } from "@/lib/channels";
@@ -48,7 +48,7 @@ async function UnknownSenderThread({
           href="/inbox"
           className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs hover:bg-muted/50"
         >
-          <RiArrowLeftLine className="size-3.5" /> Back to inbox
+          <ArrowLeftIcon className="size-3.5" /> Back to inbox
         </Link>
       </PageHeader>
 
@@ -108,7 +108,7 @@ export default async function InboxPage({
             href="/inbox"
             className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs hover:bg-muted/50"
           >
-            <RiArrowLeftLine className="size-3.5" /> Back to conversations
+            <ArrowLeftIcon className="size-3.5" /> Back to conversations
           </Link>
         </PageHeader>
         <CallsPanel initial={calls} />

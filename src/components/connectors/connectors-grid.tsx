@@ -94,7 +94,7 @@ function ConnectorCard({ connector: c, onOpen }: { connector: ConnectorView; onO
         <p className="text-xs text-muted-foreground">Not connected</p>
       )}
       {c.lastTest?.checkedAt ? (
-        <p className="mt-auto text-10 text-muted-foreground" suppressHydrationWarning>
+        <p className="mt-auto text-2xs text-muted-foreground" suppressHydrationWarning>
           Checked {formatChecked(c.lastTest.checkedAt)}
         </p>
       ) : null}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import type { RemixiconComponentType } from "@/lib/icons/remix-shim";
+import type { LucideIcon } from "lucide-react";
 
 /**
  * Standardised empty-state block: a tinted icon, a title, an optional
@@ -14,7 +14,7 @@ export function EmptyState({
   action,
   className,
 }: {
-  icon?: RemixiconComponentType;
+  icon?: LucideIcon;
   title: string;
   description?: string;
   action?: ReactNode;
@@ -28,9 +28,9 @@ export function EmptyState({
         </span>
       ) : null}
       <div>
-        <div className="text-14p5 font-semibold">{title}</div>
+        <div className="text-base font-semibold">{title}</div>
         {description ? (
-          <p className="mx-auto mt-1 max-w-md text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}
 
       </div>

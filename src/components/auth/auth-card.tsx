@@ -58,7 +58,7 @@ export function BrandLockup({ name, logo = null, logoDark = null, className }: B
       >
         {initial}
       </span>
-      <span className="text-base font-semibold tracking-[-0.01em] text-foreground">{name}</span>
+      <span className="text-base font-semibold tracking-tight text-foreground">{name}</span>
     </div>
   );
 }
@@ -86,9 +86,9 @@ export function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <div className="w-full max-w-[380px] rounded-xl border bg-card px-7 py-[30px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         {brand ? <BrandLockup {...brand} /> : null}
-        <h1 className={cn("text-lg font-semibold tracking-[-0.01em] text-foreground", brand && "mt-5")}>{title}</h1>
+        <h1 className={cn("text-lg font-semibold tracking-tight text-foreground", brand && "mt-5")}>{title}</h1>
         {description ? (
-          <p className="mt-[5px] text-12p5 leading-[1.55] text-muted-foreground">{description}</p>
+          <p className="mt-[5px] text-sm leading-[1.55] text-muted-foreground">{description}</p>
         ) : null}
         {children ? <div className="mt-[18px]">{children}</div> : null}
         {footer ? <div className="mt-[14px] text-center text-xs text-muted-foreground">{footer}</div> : null}
@@ -99,18 +99,18 @@ export function AuthCard({
 
 /** Shared geometry for the auth screens' stacked full-width controls, so the
  *  dark primary CTA and `SignInWithGoogle` (h-10) line up instead of stepping. */
-export const AUTH_CONTROL = "h-10 w-full rounded-[7px]";
+export const AUTH_CONTROL = "h-10 w-full rounded-lg";
 
 /** The dark primary action ("Continue", "Verify", "Set new password"). */
-export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-13 font-medium text-background hover:bg-foreground/85`;
+export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-sm font-medium text-background hover:bg-foreground/85`;
 
 /** Field control height, matching the CTA above it. The md: repeat is not
  *  decorative — `Input` carries `md:text-sm`, which would otherwise win back
  *  the size on every desktop viewport. */
-export const AUTH_FIELD = "h-10 rounded-[7px] px-3 text-13 md:text-13";
+export const AUTH_FIELD = "h-10 rounded-lg px-3 text-sm md:text-sm";
 
 /** Field label: 11.5px/700 in the Briefing label colour, 4px above its input. */
-export const AUTH_LABEL = "mb-1 text-11p5 font-medium text-label";
+export const AUTH_LABEL = "mb-1 text-xs font-medium text-label";
 
 /** The small centred link that ends a card ("Forgot password?", "Back to sign in"). */
 export const AUTH_LINK =
@@ -121,7 +121,7 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="my-0.5 flex items-center gap-2.5">
       <span className="h-px flex-1 bg-border" />
-      <span className="text-11 text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className="h-px flex-1 bg-border" />
     </div>
   );
@@ -136,7 +136,7 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
 export function AuthError({ children }: { children?: React.ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-12p5 leading-[1.5] text-destructive">
+    <p role="alert" className="text-sm leading-[1.5] text-destructive">
       {children}
     </p>
   );

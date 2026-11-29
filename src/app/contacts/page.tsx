@@ -292,7 +292,7 @@ export default async function CustomersPage({
 
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <CustomerFilters tags={tags} />
-                <span className="text-12p5 text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   Sorted by{" "}
                   <span className="font-medium text-foreground">
                     {SORT_LABEL[sortLabel] ?? sortLabel}, {sortDir}

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RiCalendar2Line, RiCloseLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -217,9 +217,9 @@ export function DateRangePicker({
           }
         >
           {pending ? (
-            <RiLoader4Line className="animate-spin text-muted-foreground" />
+            <LoaderCircleIcon className="animate-spin text-muted-foreground" />
           ) : (
-            <RiCalendar2Line className={hasRange ? "text-primary" : ""} />
+            <CalendarDaysIcon className={hasRange ? "text-primary" : ""} />
           )}
           <span className="max-w-[15rem] truncate">{text}</span>
         </PopoverTrigger>
@@ -233,7 +233,7 @@ export function DateRangePicker({
                 ] as const
               ).map(([heading, presets]) => (
                 <div key={heading} className="flex flex-col">
-                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-2xs font-semibold text-muted-foreground">
                     {heading}
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -259,7 +259,7 @@ export function DateRangePicker({
               ))}
               {withCompare ? (
                 <div className="flex flex-col border-t pt-1">
-                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-2xs font-semibold text-muted-foreground">
                     Compare
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -296,7 +296,7 @@ export function DateRangePicker({
                     setOpen(false);
                   }}
                 >
-                  <RiCloseLine className="size-3.5" /> {emptyLabel}
+                  <XIcon className="size-3.5" /> {emptyLabel}
                 </Button>
               ) : null}
             </div>
@@ -314,7 +314,7 @@ export function DateRangePicker({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 border-t p-2">
                 <div className="flex items-end gap-2">
-                  <label className="flex flex-col gap-0.5 text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                  <label className="flex flex-col gap-0.5 text-2xs font-semibold text-muted-foreground">
                     From
                     <input
                       type="date"
@@ -324,7 +324,7 @@ export function DateRangePicker({
                       onChange={(e) => setEnd("from", e.target.value)}
                     />
                   </label>
-                  <label className="flex flex-col gap-0.5 text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                  <label className="flex flex-col gap-0.5 text-2xs font-semibold text-muted-foreground">
                     To
                     <input
                       type="date"
@@ -355,7 +355,7 @@ export function DateRangePicker({
       </Popover>
       {hasRange ? (
         <Button variant="ghost" size="icon-sm" onClick={() => apply(undefined)} aria-label="Clear dates">
-          <RiCloseLine />
+          <XIcon />
         </Button>
       ) : null}
     </div>

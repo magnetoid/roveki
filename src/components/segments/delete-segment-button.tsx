@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -29,7 +29,7 @@ export function DeleteSegmentButton({ id, name }: { id: number; name: string }) 
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setConfirming(true)} disabled={busy}>
-        {busy ? <RiLoader4Line className="animate-spin" /> : <RiDeleteBinLine />}
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : <Trash2Icon />}
         Delete
       </Button>
       <ConfirmDialog

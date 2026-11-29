@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiDeleteBinLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog, InputDialog } from "@/components/ui/confirm-dialog";
@@ -103,7 +103,7 @@ export function DealsPanel({
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium">Opportunities</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
-          <RiAddLine className="size-4" /> Add deal
+          <PlusIcon className="size-4" /> Add deal
         </Button>
       </div>
 
@@ -174,7 +174,7 @@ export function DealsPanel({
                 <div className="flex shrink-0 items-center gap-2">
                   <Badge className={dealStageClass(d.stage)}>{dealStageLabel(d.stage)}</Badge>
                   <button onClick={() => setDeleting(d.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </button>
                 </div>
               </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiFlaskLine, RiTargetLine, RiShieldCheckLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, LoaderCircleIcon, ShieldCheckIcon, TargetIcon } from "lucide-react";
 import { appCurrency, formatCurrency, formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -19,9 +19,9 @@ const EMPTY_EXIT: SegmentCriteria = { match: "all", conditions: [{ field: "hasTa
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl border bg-card px-3 py-2">
-      <div className="text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      {hint ? <div className="text-10 text-muted-foreground">{hint}</div> : null}
+      {hint ? <div className="text-2xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
@@ -127,7 +127,7 @@ export function ConversionPanel({
           ) : null}
         </div>
         <Button variant="outline" size="sm" onClick={() => setTestOpen(true)}>
-          <RiFlaskLine className="size-4" /> Test run
+          <FlaskConicalIcon className="size-4" /> Test run
         </Button>
       </div>
 
@@ -135,7 +135,7 @@ export function ConversionPanel({
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <RiTargetLine className="size-4 text-muted-foreground" /> Conversion goal
+            <TargetIcon className="size-4 text-muted-foreground" /> Conversion goal
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
             <input
@@ -158,7 +158,7 @@ export function ConversionPanel({
             </p>
             <ConditionEditor value={goalCriteria} onChange={setGoalCriteria} />
             <Button size="sm" onClick={() => saveGoal({ criteria: goalCriteria })} disabled={savingGoal}>
-              {savingGoal ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save goal
+              {savingGoal ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save goal
             </Button>
           </div>
         ) : (
@@ -173,7 +173,7 @@ export function ConversionPanel({
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <RiShieldCheckLine className="size-4 text-muted-foreground" /> Exit rule
+            <ShieldCheckIcon className="size-4 text-muted-foreground" /> Exit rule
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
             <input
@@ -196,7 +196,7 @@ export function ConversionPanel({
             </p>
             <ConditionEditor value={exitCriteria} onChange={setExitCriteria} />
             <Button size="sm" onClick={() => saveExitRule({ criteria: exitCriteria })} disabled={savingExit}>
-              {savingExit ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save exit rule
+              {savingExit ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save exit rule
             </Button>
           </div>
         ) : (

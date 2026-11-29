@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine, RiSettings3Line } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, SettingsIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { getChatConfig } from "@/lib/settings";
 import { isPluginEnabled } from "@/lib/plugins";
@@ -21,7 +21,7 @@ export default async function ChatPlaygroundPage() {
         href="/inbox?channel=chat"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <RiArrowLeftLine className="size-4" /> Conversations
+        <ArrowLeftIcon className="size-4" /> Conversations
       </Link>
       <PageHeader
         title="Chat playground"
@@ -29,7 +29,7 @@ export default async function ChatPlaygroundPage() {
       >
         {isAdmin ? (
           <Button variant="outline" size="sm" render={<Link href="/settings/chat" />}>
-            <RiSettings3Line className="size-4" /> Chat settings
+            <SettingsIcon className="size-4" /> Chat settings
           </Button>
         ) : null}
       </PageHeader>
@@ -44,7 +44,7 @@ export default async function ChatPlaygroundPage() {
           </p>
           {isAdmin ? (
             <Button className="mt-3" size="sm" render={<Link href="/settings/chat" />}>
-              <RiSettings3Line className="size-4" /> Go to Chat settings
+              <SettingsIcon className="size-4" /> Go to Chat settings
             </Button>
           ) : null}
         </div>
@@ -57,7 +57,7 @@ export default async function ChatPlaygroundPage() {
           </p>
           {isAdmin ? (
             <Button className="mt-3" size="sm" render={<Link href="/settings/chat" />}>
-              <RiSettings3Line className="size-4" /> Go to Chat settings
+              <SettingsIcon className="size-4" /> Go to Chat settings
             </Button>
           ) : null}
         </div>

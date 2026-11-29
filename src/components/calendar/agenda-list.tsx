@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { format, isSameDay } from "date-fns";
-import { RiMapPinLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { LockIcon, MapPinIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { capitalize } from "@/lib/format";
 import { CALENDAR_KIND_META, type CalendarEvent } from "@/lib/calendar/calendar-meta";
@@ -62,11 +62,11 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
                     {e.title}
                   </button>
                   {isRealEvent && e.isPrivate ? (
-                    <RiLockLine className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private event" />
+                    <LockIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private event" />
                   ) : null}
                   {isRealEvent && e.location ? (
                     <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
-                      <RiMapPinLine className="size-3.5" />
+                      <MapPinIcon className="size-3.5" />
                       <span className="max-w-[160px] truncate">{e.location}</span>
                     </span>
                   ) : null}
@@ -80,7 +80,7 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
                   ) : e.customerName ? (
                     <span className="shrink-0 text-xs text-muted-foreground">{e.customerName}</span>
                   ) : null}
-                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-11", meta.chip)}>
+                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-xs", meta.chip)}>
                     {isRealEvent && e.eventKind ? capitalize(e.eventKind) : meta.label}
                   </span>
                 </div>

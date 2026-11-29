@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiBuilding2Line, RiLoader4Line, RiShakeHandsLine } from "@/lib/icons/remix-shim";
+import { Building2Icon, HandshakeIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import type { CompanyDupGroup } from "@/lib/crm/dedup";
@@ -41,7 +41,7 @@ function GroupCard({ group, currency }: { group: CompanyDupGroup; currency: stri
   return (
     <div className="rounded-xl border bg-card p-4">
       <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-        <RiBuilding2Line className="size-4 text-muted-foreground" />
+        <Building2Icon className="size-4 text-muted-foreground" />
         {group.variants.length} spellings of the same company
       </div>
       <div className="space-y-1.5">
@@ -63,7 +63,7 @@ function GroupCard({ group, currency }: { group: CompanyDupGroup; currency: stri
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">Every other spelling&apos;s contacts move to the selected name.</span>
         <Button size="sm" onClick={merge} disabled={merging}>
-          {merging ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiShakeHandsLine className="size-3.5" />}
+          {merging ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <HandshakeIcon className="size-3.5" />}
           Merge into selected
         </Button>
       </div>

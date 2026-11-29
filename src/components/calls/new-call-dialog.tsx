@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { RiCloseLine, RiLoader4Line, RiPhoneLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon, SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 
@@ -131,13 +131,13 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
                     {selected.email ? <span className="text-muted-foreground"> · {selected.email}</span> : null}
                   </span>
                   <button onClick={() => setSelected(null)} className="rounded-full p-0.5 hover:bg-muted">
-                    <RiCloseLine className="size-3" />
+                    <XIcon className="size-3" />
                   </button>
                 </span>
               </div>
             ) : (
               <div className="relative mt-1">
-                <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 <input
                   value={query}
                   onChange={(e) => {
@@ -200,7 +200,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
 
         <ModalFooter>
           <Button onClick={submit} disabled={pending}>
-            {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4" />}
+            {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4" />}
             Call now
           </Button>
         </ModalFooter>

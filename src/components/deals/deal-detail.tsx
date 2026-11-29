@@ -5,15 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { companyHref } from "@/lib/crm/company-links";
-import {
-  RiBuilding2Line,
-  RiCloseLine,
-  RiLoader4Line,
-  RiPencilLine,
-  RiSaveLine,
-  RiSearchLine,
-  RiUser3Line,
-} from "@/lib/icons/remix-shim";
+import { Building2Icon, LoaderCircleIcon, PencilLineIcon, SaveIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEAL_STAGES } from "@/lib/crm/constants";
 import { InvoicesCard, PaymentLinksCard } from "@/components/deals/deal-detail-finance";
@@ -123,7 +115,7 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-medium">Details</h2>
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}
           Save
         </Button>
       </div>
@@ -297,7 +289,7 @@ function CustomerAttach({
   return (
     <div>
       <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <RiUser3Line className="size-3.5" /> Customer
+        <UserIcon className="size-3.5" /> Customer
       </div>
       {deal.customerKey ? (
         <div className="flex items-center justify-between gap-2">
@@ -333,7 +325,7 @@ function CustomerAttach({
 
       {picking ? (
         <div className="relative mt-2">
-          <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <input
             autoFocus
             value={query}
@@ -388,7 +380,7 @@ function CompanyAttach({
   return (
     <div>
       <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <RiBuilding2Line className="size-3.5" /> Company
+        <Building2Icon className="size-3.5" /> Company
       </div>
       {editing ? (
         <div className="flex items-center gap-2">
@@ -406,7 +398,7 @@ function CompanyAttach({
             ))}
           </datalist>
           <Button size="sm" disabled={busy} onClick={save}>
-            <RiSaveLine className="size-4" />
+            <SaveIcon className="size-4" />
           </Button>
           <Button
             size="sm"
@@ -416,7 +408,7 @@ function CompanyAttach({
               setEditing(false);
             }}
           >
-            <RiCloseLine className="size-4" />
+            <XIcon className="size-4" />
           </Button>
         </div>
       ) : (
@@ -433,7 +425,7 @@ function CompanyAttach({
             <span className="text-sm text-muted-foreground">No company set</span>
           )}
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(true)}>
-            <RiPencilLine className="size-4" /> {deal.companyName ? "Edit" : "Set"}
+            <PencilLineIcon className="size-4" /> {deal.companyName ? "Edit" : "Set"}
           </Button>
         </div>
       )}

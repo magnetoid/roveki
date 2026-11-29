@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { RiSparkling2Line, RiRefreshLine, RiBookOpenLine } from "@/lib/icons/remix-shim";
+import { BookOpenIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatRelative } from "@/lib/format";
@@ -20,7 +20,7 @@ function AdviceCard({ item }: { item: PlaybookItem }) {
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-medium">{item.title}</h3>
         {item.priority ? (
-          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-10 font-medium capitalize ${PRIORITY_CLS[item.priority] ?? ""}`}>
+          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium capitalize ${PRIORITY_CLS[item.priority] ?? ""}`}>
             {item.priority}
           </span>
         ) : null}
@@ -102,10 +102,10 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex items-center gap-2">
           <span className="flex size-6 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
-            <RiSparkling2Line className="size-3.5" />
+            <SparklesIcon className="size-3.5" />
           </span>
           <span className="text-sm font-medium">What the AI suggests</span>
-          <span className="hidden text-11 text-muted-foreground sm:inline">grounded in your current numbers</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">grounded in your current numbers</span>
           <Button
             variant="outline"
             size="sm"
@@ -114,7 +114,7 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
             disabled={loading}
             title="Regenerate from the latest numbers"
           >
-            <RiRefreshLine className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
+            <RefreshCwIcon className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>
         </div>
 
@@ -144,16 +144,16 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
           <div className="rounded-xl border border-amber-300 bg-amber-50/60 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
             <p>{error}</p>
             <Button variant="outline" size="sm" className="mt-2 gap-1" onClick={refresh}>
-              <RiRefreshLine className="size-3.5" /> Try again
+              <RefreshCwIcon className="size-3.5" /> Try again
             </Button>
           </div>
         ) : data?.unavailable ? (
           <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-            <RiBookOpenLine className="mb-1 size-4" /> AI advice isn&apos;t available here for your role.
+            <BookOpenIcon className="mb-1 size-4" /> AI advice isn&apos;t available here for your role.
           </div>
         ) : data && !data.configured ? (
           <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-            <RiBookOpenLine className="mb-1 size-4" />
+            <BookOpenIcon className="mb-1 size-4" />
             AI advice is off. Add a provider in{" "}
             <Link href="/settings/ai" className="font-medium text-foreground hover:underline">
               Settings → AI APIs
@@ -168,7 +168,7 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
                 <AdviceCard key={i} item={item} />
               ))}
             </div>
-            <p className="text-11 text-muted-foreground" suppressHydrationWarning>
+            <p className="text-xs text-muted-foreground" suppressHydrationWarning>
               {data.stale ? "Showing last saved advice · " : ""}
               {data.createdAt ? `Updated ${formatRelative(data.createdAt)}` : ""}
               {data.model ? ` · ${data.model.replace(/^vercel:/, "")}` : ""}

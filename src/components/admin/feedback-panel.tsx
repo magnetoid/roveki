@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAlertLine, RiBugLine, RiErrorWarningLine, RiLightbulbLine, RiLoader4Line, RiUser3Line } from "@/lib/icons/remix-shim";
+import { BugIcon, CircleAlertIcon, LightbulbIcon, LoaderCircleIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import type { FeedbackContext } from "@/lib/feedback/types";
@@ -26,10 +26,10 @@ export interface FeedbackItem {
   reporterEmail: string | null;
 }
 
-const TYPE_META: Record<string, { label: string; Icon: typeof RiBugLine; cls: string }> = {
-  bug: { label: "Bug", Icon: RiBugLine, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
-  issue: { label: "Issue", Icon: RiErrorWarningLine, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
-  recommendation: { label: "Recommendation", Icon: RiLightbulbLine, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
+const TYPE_META: Record<string, { label: string; Icon: typeof BugIcon; cls: string }> = {
+  bug: { label: "Bug", Icon: BugIcon, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
+  issue: { label: "Issue", Icon: CircleAlertIcon, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+  recommendation: { label: "Recommendation", Icon: LightbulbIcon, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
 };
 
 // Only high/urgent get a visible pill — normal/low stay uncluttered.
@@ -72,7 +72,7 @@ function FeedbackContextView({ context, userAgent }: { context: FeedbackContext;
   if (userAgent) rows.push({ label: "Agent", value: <span className="break-all text-muted-foreground">{userAgent}</span> });
 
   return (
-    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-11">
+    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-xs">
       {rows.map((r) => (
         <div key={r.label} className="contents">
           <dt className="text-muted-foreground">{r.label}</dt>
@@ -192,13 +192,13 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
               </span>
               {prio ? (
                 <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", prio.cls)}>
-                  <RiAlertLine className="size-3" /> {prio.label}
+                  <TriangleAlertIcon className="size-3" /> {prio.label}
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <RiUser3Line className="size-3" /> {f.reporter || f.reporterEmail || "Unknown"}
+                <UserIcon className="size-3" /> {f.reporter || f.reporterEmail || "Unknown"}
               </span>
-              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-11 text-muted-foreground">{f.page}</span> : null}
+              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{f.page}</span> : null}
               <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatDateTime(f.createdAt)}</span>
               <select
                 value={f.status}
@@ -233,9 +233,9 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
                   <img src={f.screenshot} alt="Reporter's screenshot" className="max-h-[28rem] w-auto rounded-md border" />
                 ) : null}
                 {f.logs ? (
-                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">{f.logs}</pre>
+                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-xs leading-relaxed">{f.logs}</pre>
                 ) : null}
-                {!f.context && f.userAgent ? <p className="text-11 text-muted-foreground">{f.userAgent}</p> : null}
+                {!f.context && f.userAgent ? <p className="text-xs text-muted-foreground">{f.userAgent}</p> : null}
               </div>
             ) : null}
             <div className="mt-3 border-t pt-3">
@@ -249,7 +249,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
               />
               <div className="mt-1.5">
                 <Button size="xs" variant="outline" onClick={() => saveNote(f.id)} disabled={savingNote === f.id}>
-                  {savingNote === f.id ? <RiLoader4Line className="size-3 animate-spin" /> : null} Save note
+                  {savingNote === f.id ? <LoaderCircleIcon className="size-3 animate-spin" /> : null} Save note
                 </Button>
               </div>
             </div>

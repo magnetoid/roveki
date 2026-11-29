@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RiLoader4Line, RiSearchLine, RiCheckLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -86,7 +86,7 @@ export function ProductPicker({
       />
       <ModalBody className="space-y-3">
         <div className="relative">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             autoFocus
             value={q}
@@ -94,7 +94,7 @@ export function ProductPicker({
             placeholder="Search by name or SKU…"
             className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
           />
-          {loading ? <RiLoader4Line className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
+          {loading ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
         </div>
         <div className="max-h-80 overflow-y-auto rounded-md border">
           {results.length === 0 && !loading ? (
@@ -116,7 +116,7 @@ export function ProductPicker({
                     // eslint-disable-next-line @next/next/no-img-element -- external store CDN, fixed 40px thumb
                     <img src={p.imageUrl} alt="" className="size-10 shrink-0 rounded-md border object-cover" />
                   ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-10 text-muted-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-2xs text-muted-foreground">
                       No img
                     </span>
                   )}
@@ -134,7 +134,7 @@ export function ProductPicker({
                         on ? "border-primary bg-primary text-white" : "border-muted-foreground/30",
                       )}
                     >
-                      {on ? <RiCheckLine className="size-3.5" /> : null}
+                      {on ? <CheckIcon className="size-3.5" /> : null}
                     </span>
                   ) : null}
                 </button>

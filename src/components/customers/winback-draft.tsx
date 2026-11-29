@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiFileCopyLine, RiLoader4Line, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { CopyIcon, LoaderCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
@@ -62,14 +62,14 @@ export function WinbackDraft({ customerKey, name }: { customerKey: string; name:
   return (
     <>
       <Button size="sm" variant="outline" onClick={generate}>
-        <RiSparkling2Line className="size-3.5 text-violet-500" /> Draft win-back
+        <SparklesIcon className="size-3.5 text-violet-500" /> Draft win-back
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} size="lg">
         <ModalHeader title={`Win-back draft · ${name}`} onClose={() => setOpen(false)} />
         <ModalBody>
           {loading ? (
             <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
-              <RiLoader4Line className="size-4 animate-spin" /> Writing a personalized win-back…
+              <LoaderCircleIcon className="size-4 animate-spin" /> Writing a personalized win-back…
             </div>
           ) : (
             <RichTextEditor value={text} onChange={setText} minHeight="10rem" placeholder="Your win-back email…" />
@@ -87,10 +87,10 @@ export function WinbackDraft({ customerKey, name }: { customerKey: string; name:
             }}
             disabled={!text}
           >
-            <RiFileCopyLine className="size-4" /> Copy
+            <CopyIcon className="size-4" /> Copy
           </Button>
           <Button onClick={send} disabled={!text || sending}>
-            {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send email
+            {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />} Send email
           </Button>
         </ModalFooter>
       </Modal>

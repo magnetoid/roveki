@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiEdit2Line, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { LogCallButton } from "@/components/customers/log-call-button";
@@ -225,7 +225,7 @@ export function QuickEditContactModal({
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save changes
+            {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save changes
           </Button>
         </div>
       </ModalFooter>
@@ -260,7 +260,7 @@ export function QuickEditContact({ customerKey, name }: { customerKey: string; n
   return (
     <>
       <Button variant="outline" size="sm" onClick={open} disabled={loading}>
-        {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiEdit2Line className="size-4" />} Quick edit
+        {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PencilIcon className="size-4" />} Quick edit
       </Button>
       {initial ? <QuickEditContactModal customerKey={customerKey} name={name} initial={initial} onClose={close} /> : null}
     </>
@@ -288,7 +288,7 @@ export function QuickEditRowButton({
         aria-label={`Quick edit ${name}`}
         className="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:opacity-50"
       >
-        {loading ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiEdit2Line className="size-3.5" />}
+        {loading ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <PencilIcon className="size-3.5" />}
       </button>
       {initial ? (
         <QuickEditContactModal

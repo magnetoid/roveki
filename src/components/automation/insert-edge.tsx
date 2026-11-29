@@ -63,7 +63,7 @@ export function InsertEdge(props: EdgeProps) {
         >
           {data.branchLabel ? (
             <span
-              className="mb-0.5 rounded px-1 text-10 font-medium leading-tight"
+              className="mb-0.5 rounded px-1 text-2xs font-medium leading-tight"
               style={{ color: data.branchColor, background: "var(--card)" }}
             >
               {data.branchLabel}
@@ -89,7 +89,7 @@ export function InsertEdge(props: EdgeProps) {
                         className="fixed z-[61] w-44 -translate-x-1/2 rounded-md border bg-popover p-1 shadow-lg"
                         style={{ left: menuPos.left, top: menuPos.top }}
                       >
-                        <div className="px-2 py-1 text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                        <div className="px-2 py-1 text-2xs font-semibold text-muted-foreground">
                           Insert step
                         </div>
                         {STEP_PICKER.map((s) => {

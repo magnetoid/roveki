@@ -1,6 +1,6 @@
 "use client";
 
-import { RiFlaskLine } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -65,7 +65,7 @@ export function SubjectStep({
       <div className="rounded-xl border p-3">
         <label className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-            <RiFlaskLine className="size-4 text-primary" /> A/B test the subject
+            <FlaskConicalIcon className="size-4 text-primary" /> A/B test the subject
           </span>
           <Switch
             checked={abEnabled}

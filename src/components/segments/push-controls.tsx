@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiFlaskLine, RiLoader4Line, RiSaveLine, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, LoaderCircleIcon, SaveIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,13 +132,13 @@ export function PushControls({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={saveConfig} disabled={saving}>
-              {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save settings
+              {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save settings
             </Button>
             <Button variant="secondary" size="sm" onClick={() => run(true)} disabled={busy !== null}>
-              {busy === "dry" ? <RiLoader4Line className="animate-spin" /> : <RiFlaskLine />} Dry run
+              {busy === "dry" ? <LoaderCircleIcon className="animate-spin" /> : <FlaskConicalIcon />} Dry run
             </Button>
             <Button size="sm" onClick={() => run(false)} disabled={busy !== null || !omnisendConfigured}>
-              {busy === "push" ? <RiLoader4Line className="animate-spin" /> : <RiSendPlaneLine />} Push to Omnisend
+              {busy === "push" ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} Push to Omnisend
             </Button>
           </div>
         </div>

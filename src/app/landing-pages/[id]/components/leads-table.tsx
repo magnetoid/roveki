@@ -76,19 +76,19 @@ export function LeadsTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-[10px] border bg-card px-6 py-10 text-center">
+      <div className="rounded-xl border bg-card px-6 py-10 text-center">
         <p className="text-sm font-medium text-foreground">{empty.title}</p>
-        <p className="mx-auto mt-1.5 max-w-md text-12p5 leading-[1.6] text-muted-foreground">{empty.body}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-[1.6] text-muted-foreground">{empty.body}</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       <div className="overflow-x-auto">
-        <table className="w-full text-12p5">
+        <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+            <tr className="border-b bg-muted/30 text-left text-xs font-semibold text-muted-foreground">
               <th className="px-[18px] py-2 font-semibold">Contact</th>
               <th className="hidden w-[170px] px-[18px] py-2 font-semibold sm:table-cell">Company</th>
               <th className="hidden w-[110px] px-[18px] py-2 font-semibold md:table-cell">Consent</th>
@@ -116,7 +116,7 @@ export function LeadsTable({
                       )}
                       <LeadChip r={r} />
                     </div>
-                    <div className="mt-[2px] text-11p5 text-muted-foreground">{secondary}</div>
+                    <div className="mt-[2px] text-xs text-muted-foreground">{secondary}</div>
                   </td>
                   <td className={cn("hidden px-[18px] py-[11px] sm:table-cell", company ? "text-label" : "text-muted-foreground/60")}>
                     {company ?? "—"}

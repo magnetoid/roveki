@@ -1,6 +1,6 @@
 "use client";
 
-import { RiCheckLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, LockIcon } from "lucide-react";
 import { Chip } from "@/components/briefing/chips";
 import { listTimestamp, initials } from "@/lib/format";
 import { channelMeta as chan } from "@/lib/channels";
@@ -10,7 +10,7 @@ import type { TriagedConversation } from "@/lib/messaging/inbox-state";
 
 /** Every chip on the row is a badge inside a 12px line, so they all run one
  * notch tighter than the Briefing default. */
-const ROW_CHIP = "px-1.5 py-0 text-10p5 font-medium";
+const ROW_CHIP = "px-1.5 py-0 text-2xs font-medium";
 
 export function ConversationListRow({
   c,
@@ -37,27 +37,29 @@ export function ConversationListRow({
           done && "opacity-60",
         )}
       >
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-11 font-semibold text-muted-foreground">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
           {initials(c.name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-semibold" : "font-medium")}>
-              <span className="truncate text-13">{c.name}</span>
+              <span className="truncate text-sm">{c.name}</span>
               {/* Owner-scoped mail is the one thing nothing else on this row can
                   tell you — it is the only visible trace of visibleMailboxSql. */}
               {c.private ? (
-                <RiLockLine
+                <LockIcon
                   className="size-3 shrink-0 text-violet-500"
+                  role="img"
                   aria-label="Contains private-mailbox email"
-                  title="Contains email from your private mailbox"
-                />
+                >
+                  <title>Contains email from your private mailbox</title>
+                </LockIcon>
               ) : null}
             </span>
             {/* An absolute stamp, not "3 hours ago": a list is read as a column,
                 and clock times align where durations don't. Computed against
                 today, so the hydration diff is suppressed like every other. */}
-            <span suppressHydrationWarning className="shrink-0 text-11 tabular-nums text-muted-foreground">
+            <span suppressHydrationWarning className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {listTimestamp(c.createdAt)}
             </span>
           </span>
@@ -124,7 +126,7 @@ export function ConversationListRow({
           done && "text-emerald-600 dark:text-emerald-400",
         )}
       >
-        <RiCheckLine className="size-3.5" />
+        <CheckIcon className="size-3.5" />
       </button>
     </li>
   );

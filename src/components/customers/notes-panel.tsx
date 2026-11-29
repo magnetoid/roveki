@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCalendarCheckLine, RiDeleteBinLine, RiLockLine, RiPushpin2Line } from "@/lib/icons/remix-shim";
+import { CalendarCheckIcon, LockIcon, PinIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -85,14 +85,14 @@ export function NotesPanel({
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium">Notes</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
-          <RiAddLine className="size-4" /> Add note
+          <PlusIcon className="size-4" /> Add note
         </Button>
       </div>
 
       {open ? (
         <div className="space-y-2 rounded-xl border p-3">
           <RichTextEditor value={body} onChange={setBody} placeholder="Write a note…" minHeight="4.5rem" />
-          <p className="text-11 text-muted-foreground">Type @name to notify a teammate (bell + push).</p>
+          <p className="text-xs text-muted-foreground">Type @name to notify a teammate (bell + push).</p>
           <div className="flex flex-wrap items-center gap-3">
             <select value={type} onChange={(e) => setType(e.target.value)} className={fieldCls}>
               {NOTE_TYPES.map((t) => (
@@ -108,7 +108,7 @@ export function NotesPanel({
               <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} /> Private
             </label>
             <label className="flex items-center gap-1.5 text-sm text-muted-foreground" title="Follow-up date">
-              <RiCalendarCheckLine className="size-4" />
+              <CalendarCheckIcon className="size-4" />
               <input
                 type="date"
                 value={followUpAt}
@@ -134,8 +134,8 @@ export function NotesPanel({
               <li key={n.id} className={`rounded-xl border p-3 ${n.pinned ? "border-amber-300 bg-amber-50/50 dark:bg-amber-500/5" : ""}`}>
                 <div className="mb-1 flex items-center gap-2">
                   <Badge variant="outline">{noteTypeLabel(n.type)}</Badge>
-                  {n.pinned ? <RiPushpin2Line className="size-3.5 text-amber-600" /> : null}
-                  {n.isPrivate ? <RiLockLine className="size-3.5 text-muted-foreground" /> : null}
+                  {n.pinned ? <PinIcon className="size-3.5 text-amber-600" /> : null}
+                  {n.isPrivate ? <LockIcon className="size-3.5 text-muted-foreground" /> : null}
                   <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                     {n.authorName ?? "—"} · {formatRelative(n.createdAt)}
                   </span>
@@ -143,7 +143,7 @@ export function NotesPanel({
                 <RichText html={n.body} className="text-sm" />
                 {n.followUpAt ? (
                   <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/30 dark:text-violet-300">
-                    <RiCalendarCheckLine className="size-3.5" /> Follow up {formatDate(n.followUpAt)}
+                    <CalendarCheckIcon className="size-3.5" /> Follow up {formatDate(n.followUpAt)}
                   </div>
                 ) : null}
                 {canEdit ? (
@@ -160,7 +160,7 @@ export function NotesPanel({
                       disabled={pending}
                       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
                     >
-                      <RiDeleteBinLine className="size-3" /> Delete
+                      <Trash2Icon className="size-3" /> Delete
                     </button>
                   </div>
                 ) : null}

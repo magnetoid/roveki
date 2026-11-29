@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiSparkling2Line, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -52,7 +52,7 @@ export function SubjectIdeas({
   return (
     <div className="space-y-2">
       <Button size="sm" variant="outline" onClick={fetchIdeas} disabled={busy}>
-        {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4 text-primary" />}
+        {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4 text-primary" />}
         {mode === "ab" ? "Suggest a B subject" : "Suggest subjects"}
       </Button>
       {ideas.length > 0 ? (
@@ -115,7 +115,7 @@ export function DraftWithAi({
   return (
     <div className="space-y-2 rounded-xl border border-dashed p-3">
       <div className="flex items-center gap-1.5 text-sm font-medium">
-        <RiSparkling2Line className="size-4 text-primary" /> Draft with AI
+        <SparklesIcon className="size-4 text-primary" /> Draft with AI
       </div>
       <textarea
         value={prompt}
@@ -127,7 +127,7 @@ export function DraftWithAi({
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Writes a first draft in your brand voice — you edit before anything sends.</p>
         <Button size="sm" onClick={draft} disabled={busy}>
-          {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />} Draft
+          {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4" />} Draft
         </Button>
       </div>
     </div>

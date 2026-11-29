@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,7 +74,7 @@ export function PreferencesForm({ initial }: { initial: UserPreferences }) {
         </div>
 
         <Button onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save preferences
+          {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save preferences
         </Button>
       </CardContent>
     </Card>

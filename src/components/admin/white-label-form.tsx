@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUploadLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Branding } from "@/lib/settings";
@@ -93,7 +93,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
           </span>
           <label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
-              <RiUploadLine className="size-3.5" /> Upload
+              <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogo)} />
           </label>
@@ -119,7 +119,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
           </span>
           <label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
-              <RiUploadLine className="size-3.5" /> Upload
+              <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogoDark)} />
           </label>
@@ -140,12 +140,12 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
               // eslint-disable-next-line @next/next/no-img-element -- data-URL preview
               <img src={favicon} alt="Favicon preview" className="max-h-full max-w-full object-contain" />
             ) : (
-              <span className="text-10 text-muted-foreground">None</span>
+              <span className="text-2xs text-muted-foreground">None</span>
             )}
           </span>
           <label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
-              <RiUploadLine className="size-3.5" /> Upload
+              <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 128, square: true, mime: "image/png" }, setFavicon)} />
           </label>
@@ -172,7 +172,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       </section>
 
       <Button onClick={save} disabled={saving}>
-        {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save branding
+        {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save branding
       </Button>
     </div>
   );

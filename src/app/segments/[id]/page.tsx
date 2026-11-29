@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine, RiDownloadLine, RiTeamLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, DownloadIcon, UsersIcon } from "lucide-react";
 import { getSegment } from "@/lib/segments/service";
 import { describeCriteria } from "@/lib/segments/describe";
 import { listCustomers, storeCurrency, type CustomerFilter } from "@/lib/analytics/queries";
@@ -95,18 +95,18 @@ export default async function SegmentDetailPage({
     <ContactsColumnsProvider initialColumns={prefs.contactColumns}>
       <SetBreadcrumb label={seg.name} />
       <Button variant="ghost" size="sm" className="mb-3" render={<Link href="/segments" />}>
-        <RiArrowLeftLine /> All segments
+        <ArrowLeftIcon /> All segments
       </Button>
 
       <PageHeader title={seg.name} description={seg.description ?? undefined}>
         {seg.mode === "manual" ? <AddContactsButton segmentId={id} /> : null}
         {canExport ? (
           <Button variant="outline" size="sm" render={<a href={`/api/segments/${id}/export`} />}>
-            <RiDownloadLine /> Export CSV
+            <DownloadIcon /> Export CSV
           </Button>
         ) : null}
         <Button variant="secondary" size="sm" render={<Link href={`/contacts?segmentId=${id}`} />}>
-          <RiTeamLine /> Open in Customers
+          <UsersIcon /> Open in Customers
         </Button>
         <ColumnsButton />
         {!seg.isPrebuilt ? <DeleteSegmentButton id={id} name={seg.name} /> : null}

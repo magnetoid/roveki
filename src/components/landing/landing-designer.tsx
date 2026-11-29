@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { Editor } from "grapesjs";
-import { RiArrowLeftLine, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANDING_TEMPLATES, LEAD_FORM_HTML } from "@/lib/landing/templates";
 import "grapesjs/dist/css/grapes.min.css";
@@ -160,7 +160,7 @@ export function LandingDesigner({
     <div className="flex h-svh flex-col overflow-hidden">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4">
         <Link href={`/landing-pages/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <RiArrowLeftLine className="size-4" /> Exit
+          <ArrowLeftIcon className="size-4" /> Exit
         </Link>
         <div className="mx-1 h-5 w-px bg-border" />
         <div className="min-w-0">
@@ -172,7 +172,7 @@ export function LandingDesigner({
             Templates
           </Button>
           <Button onClick={save} disabled={!ready || saving}>
-            {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />}
+            {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}
             Save
           </Button>
         </div>
@@ -181,7 +181,7 @@ export function LandingDesigner({
         {!ready ? (
           <div className="absolute inset-0 z-10 grid place-items-center bg-background text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2">
-              <RiLoader4Line className="size-4 animate-spin" /> Loading the editor…
+              <LoaderCircleIcon className="size-4 animate-spin" /> Loading the editor…
             </span>
           </div>
         ) : null}
@@ -190,7 +190,7 @@ export function LandingDesigner({
         {pickTemplate ? (
           <div className="absolute inset-0 z-20 grid place-items-center bg-background/80 p-6 backdrop-blur-sm">
             <div className="w-full max-w-2xl rounded-xl border bg-card p-5 shadow-lg">
-              <div className="mb-1 text-14p5 font-semibold">Start from a template</div>
+              <div className="mb-1 text-base font-semibold">Start from a template</div>
               <p className="mb-4 text-sm text-muted-foreground">Pick a layout to begin — you can change everything. Or start from a blank canvas.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {LANDING_TEMPLATES.map((t) => (

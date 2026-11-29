@@ -14,7 +14,7 @@ export const SECTION_SALES: HelpSection = {
   id: "sales",
   title: "Selling",
   summary: "Finding new business, working deals, quoting, and winning back accounts.",
-  icon: "RiShakeHandsLine",
+  icon: "HandshakeIcon",
   articles: [
     {
       slug: "find-new-leads",

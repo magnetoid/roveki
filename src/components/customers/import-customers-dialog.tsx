@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Papa from "papaparse";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUploadLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { formatNumber } from "@/lib/format";
@@ -103,7 +103,7 @@ export function ImportCustomersDialog() {
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <RiUploadLine /> Import CSV
+        <UploadIcon /> Import CSV
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="4xl">
@@ -142,7 +142,7 @@ export function ImportCustomersDialog() {
             Close
           </Button>
           <Button onClick={submit} disabled={pending || !rows.length}>
-            {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiUploadLine className="size-4" />}
+            {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <UploadIcon className="size-4" />}
             Import {rows.length ? formatNumber(rows.length) : ""} row(s)
           </Button>
         </ModalFooter>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiRefreshLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -82,7 +82,7 @@ export function BlobBackupsPanel({
           </CardDescription>
         </div>
         <Button size="sm" onClick={runNow} disabled={!configured || !filesConfigured || running} className="shrink-0">
-          {running ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
+          {running ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CloudDownloadIcon className="size-4" />}
           Back up files now
         </Button>
       </CardHeader>
@@ -97,9 +97,9 @@ export function BlobBackupsPanel({
           <p className="text-sm text-muted-foreground">No document-file backups yet — use “Back up files now”.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-13">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                   <th className="p-2.5">When</th>
                   <th className="p-2.5">File</th>
                   <th className="p-2.5 text-right">Files</th>
@@ -125,7 +125,7 @@ export function BlobBackupsPanel({
                     <td className="whitespace-nowrap p-2.5 text-right">
                       {r.status === "done" ? (
                         <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setConfirmId(r.id)} disabled={restoring === r.id}>
-                          {restoring === r.id ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />} Restore
+                          {restoring === r.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />} Restore
                         </Button>
                       ) : null}
                     </td>

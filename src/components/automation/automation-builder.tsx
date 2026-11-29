@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiSaveLine, RiDeleteBinLine, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, SaveIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TriggerPicker } from "./trigger-picker";
@@ -114,18 +114,18 @@ export function AutomationBuilder({
 
       {/* Trigger */}
       <div className="rounded-xl border bg-card p-4">
-        <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">Trigger</h3>
+        <h3 className="mb-3 text-sm font-medium text-muted-foreground">Trigger</h3>
         <TriggerPicker value={trigger} onChange={setTrigger} segments={segments} />
         {trigger.type === "segment" ? (
           <Button variant="outline" size="sm" className="mt-3 gap-1" onClick={enrollFromTrigger} disabled={enrolling || !trigger.segmentId}>
-            <RiUserAddLine className="size-4" /> Enroll matching now
+            <UserPlusIcon className="size-4" /> Enroll matching now
           </Button>
         ) : null}
       </div>
 
       {/* Steps */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Sequence</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">Sequence</h3>
         {canvasOwned ? (
           <p className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             This flow is edited on the <span className="font-medium text-foreground">Canvas</span> tab — the sequence
@@ -138,7 +138,7 @@ export function AutomationBuilder({
           <ol className="space-y-1.5">
             {steps.map((s, i) => (
               <li key={i} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-medium">{i + 1}</span>
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">{i + 1}</span>
                 <span className="truncate">{stepSummary(s)}</span>
               </li>
             ))}
@@ -162,7 +162,7 @@ export function AutomationBuilder({
         {canvasOwned ? null : (
           <div className="relative">
             <Button variant="outline" className="gap-1" onClick={() => setPicking((p) => !p)}>
-              <RiAddLine className="size-4" /> Add step
+              <PlusIcon className="size-4" /> Add step
             </Button>
             {picking ? (
               <div className="absolute z-20 mt-1 w-64 rounded-xl border bg-popover p-1 shadow-lg">
@@ -181,10 +181,10 @@ export function AutomationBuilder({
       {/* Actions */}
       <div className="flex items-center justify-between border-t pt-4">
         <Button variant="ghost" className="gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
-          <RiDeleteBinLine className="size-4" /> Delete
+          <Trash2Icon className="size-4" /> Delete
         </Button>
         <Button className="gap-1" onClick={save} disabled={saving}>
-          <RiSaveLine className="size-4" /> Save
+          <SaveIcon className="size-4" /> Save
         </Button>
       </div>
 

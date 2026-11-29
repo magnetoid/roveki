@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine, RiMapPinLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, MapPinIcon } from "lucide-react";
 import { contactDisplayName, initials, toNumber } from "@/lib/format";
 import { REORDER_LABELS } from "@/lib/ui/labels";
 import { BackLink } from "@/components/back-link";
@@ -116,14 +116,14 @@ export function IdentityHeader({
     <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 border-b bg-background px-4 pb-4 pt-1 sm:-mx-5 sm:px-5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 print:static">
       <BackLink
         fallbackHref="/contacts"
-        className="inline-flex items-center gap-1 text-12p5 text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <RiArrowLeftLine className="size-3.5" /> Contacts
+        <ArrowLeftIcon className="size-3.5" /> Contacts
       </BackLink>
 
       <div className="mt-2.5 flex flex-wrap items-start gap-4">
         <span
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-foreground text-15 font-semibold text-background"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-base font-semibold text-background"
           aria-hidden
         >
           {initials(heading)}
@@ -131,10 +131,10 @@ export function IdentityHeader({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="font-heading text-21 font-semibold leading-tight tracking-[-0.02em]">{heading}</h1>
+            <h1 className="font-heading text-2xl font-semibold leading-tight tracking-tight">{heading}</h1>
             <ContactPresenceDot email={s.email ?? s.customerKey} />
             {health.status === "VIP" ? (
-              <span className="inline-flex items-center rounded-[6px] bg-foreground px-2 py-[3px] text-11p5 font-semibold text-background">
+              <span className="inline-flex items-center rounded-md bg-foreground px-2 py-[3px] text-xs font-semibold text-background">
                 VIP
               </span>
             ) : (
@@ -171,7 +171,7 @@ export function IdentityHeader({
               : null}
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-12p5 text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             {showPerson ? <span className="font-medium text-foreground">{person}</span> : null}
             {s.email ? (
               <>
@@ -205,7 +205,7 @@ export function IdentityHeader({
                   title={addressLine}
                   className="inline-flex items-center gap-1 hover:text-foreground hover:underline"
                 >
-                  <RiMapPinLine className="size-3.5" /> {place}
+                  <MapPinIcon className="size-3.5" /> {place}
                 </a>
               </>
             ) : null}
@@ -243,7 +243,7 @@ export function IdentityHeader({
           <LogCallButton customerKey={s.customerKey} contactName={person} contactPhone={contact?.phone ?? null} />
           <a
             href="#send-message"
-            className="inline-flex h-8 items-center rounded-[7px] border px-3 text-12p5 font-medium transition-colors hover:bg-accent"
+            className="inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-accent"
           >
             Message
           </a>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RiFileList2Line, RiLayoutLeftLine } from "@/lib/icons/remix-shim";
+import { FileTextIcon, PanelLeftIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Segmented List | Board switch shared by /deals (list) and /pipeline (board)
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function DealsViewToggle() {
   const pathname = usePathname();
   const board = pathname.startsWith("/pipeline");
-  const item = (href: string, active: boolean, Icon: typeof RiFileList2Line, label: string, first: boolean) => (
+  const item = (href: string, active: boolean, Icon: typeof FileTextIcon, label: string, first: boolean) => (
     <Link
       href={href}
       className={cn(
@@ -24,8 +24,8 @@ export function DealsViewToggle() {
   );
   return (
     <div className="inline-flex overflow-hidden rounded-md border">
-      {item("/deals", !board, RiFileList2Line, "List", true)}
-      {item("/pipeline", board, RiLayoutLeftLine, "Pipeline", false)}
+      {item("/deals", !board, FileTextIcon, "List", true)}
+      {item("/pipeline", board, PanelLeftIcon, "Pipeline", false)}
     </div>
   );
 }
