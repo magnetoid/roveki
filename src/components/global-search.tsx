@@ -24,25 +24,28 @@ import {
 import { cn } from "@/lib/utils";
 import type { SearchGroup, SearchItem } from "@/app/api/search/route";
 
-// Static pages users can jump to (client-side filtered, instant). Kept small and
-// generic so it works regardless of role/plugin gating on the nav.
-const PAGES: { label: string; href: string }[] = [
+// Static pages users can jump to (client-side filtered, instant). Kept small.
+// An entry that belongs to a plugin carries its id and is dropped while that
+// plugin is off — this list is a second menu, and a menu must not offer a page
+// that would only say it has been switched off. plugin-gate-manifest.test.ts
+// fails if an entry under a plugin's pages is missing its marker.
+const PAGES: { label: string; href: string; plugin?: string }[] = [
   { label: "Overview", href: "/" },
   { label: "My Day", href: "/dashboard" },
   { label: "Calendar", href: "/calendar" },
   { label: "Conversations", href: "/inbox" },
   { label: "Contacts", href: "/contacts" },
-  { label: "Companies", href: "/companies" },
-  { label: "Lead Finder", href: "/leads" },
-  { label: "Deals", href: "/deals" },
-  { label: "Pipeline", href: "/pipeline" },
+  { label: "Companies", href: "/companies", plugin: "companies" },
+  { label: "Lead Finder", href: "/leads", plugin: "leadfinder" },
+  { label: "Deals", href: "/deals", plugin: "deals" },
+  { label: "Pipeline", href: "/pipeline", plugin: "deals" },
   { label: "Analytics", href: "/analytics" },
-  { label: "Sales analytics", href: "/analytics/sales" },
+  { label: "Sales analytics", href: "/analytics/sales", plugin: "deals" },
   { label: "Segments", href: "/segments" },
-  { label: "Products", href: "/products" },
-  { label: "Cohorts", href: "/cohorts" },
-  { label: "Automation", href: "/automation" },
-  { label: "Win-back", href: "/winback" },
+  { label: "Products", href: "/products", plugin: "commerce" },
+  { label: "Cohorts", href: "/cohorts", plugin: "commerce" },
+  { label: "Automation", href: "/automation", plugin: "automation" },
+  { label: "Win-back", href: "/winback", plugin: "winback" },
   { label: "Settings", href: "/settings" },
   { label: "Help & guides", href: "/help" },
 ];
@@ -109,7 +112,7 @@ function scopeForPath(pathname: string): { type: string; scope: string } | null 
   return null;
 }
 
-export function GlobalSearch() {
+export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   // Memoized so it's referentially stable for the search effect's deps.
@@ -170,7 +173,10 @@ export function GlobalSearch() {
 
   // Pages group (client-side, instant).
   const ql = q.trim().toLowerCase();
-  const pageMatches = ql.length >= 1 ? PAGES.filter((p) => p.label.toLowerCase().includes(ql)).slice(0, 5) : [];
+  const pageMatches =
+    ql.length >= 1
+      ? PAGES.filter((p) => (!p.plugin || enabledPlugins.includes(p.plugin)) && p.label.toLowerCase().includes(ql)).slice(0, 5)
+      : [];
 
   const close = useCallback(() => {
     setOpen(false);

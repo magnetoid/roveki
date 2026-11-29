@@ -348,7 +348,7 @@ export function AppShell({
           ) : null}
           {user ? (
             <div className="ml-auto flex items-center gap-1.5">
-              {!adminChrome && !docsChrome ? <GlobalSearch /> : null}
+              {!adminChrome && !docsChrome ? <GlobalSearch enabledPlugins={enabledPlugins ?? []} /> : null}
               {/* A standalone note has nowhere to live but the Notes board, so the
                   header button goes when that plugin is off. Notes on a contact,
                   deal or company are core and keep their own buttons. */}

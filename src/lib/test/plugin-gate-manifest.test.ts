@@ -17,6 +17,12 @@ import { PLUGINS } from "@/lib/plugins";
  * it proves a gate is *present*, not that it is *correct*. The behaviour is
  * covered by the plugin-off tests beside the features.
  *
+ * "Carries the gate" means more than naming the flag. A page must ask the
+ * switch AND have a way to refuse (the PluginDisabled card, notFound() or a
+ * redirect) — a page that only reads the flag to draw a badge is not gated. A
+ * route must gate every handler it exports. Comments are stripped first, so a
+ * gate that was commented out does not count.
+ *
  * A file that is ungated ON PURPOSE goes in EXEMPT with its reason — that diff
  * is the review trigger. KNOWN_GAPS is the honest remainder: routes found
  * ungated when the manifest was introduced, whose behaviour was deliberately
@@ -38,6 +44,14 @@ const EXEMPT: Record<string, string> = {
   "/api/push/staff/unsubscribe": "staff notifications are core; they only share the /api/push path",
   "/api/push/sw.js": "the static service-worker script — serves no data",
   "/api/push/unsubscribe": "a subscriber must always be able to leave, plugin on or off",
+  // Setup and preview pages. Each reads its plugin's flag only to SHOW the
+  // state: they are where the plugin is configured before it is switched on,
+  // so they have to open while it is off.
+  "/admin/plugins/stripe": "the plugin's own setup page — opens while off so the keys can be added first",
+  "/admin/plugins/superpayments": "the plugin's own setup page — opens while off so the keys can be added first",
+  "/admin/plugins/leadfinder": "the plugin's own setup page — opens while off so the keys can be added first",
+  "/settings/chat": "live-chat setup — shows the widget snippet and the plugin's state while off",
+  "/chat/playground": "live-chat preview for setup — shows the plugin's state rather than refusing",
 };
 
 /** Found ungated when this manifest was introduced (2026-11-28) and left as
@@ -82,11 +96,32 @@ function appFiles(): AppFile[] {
 
 const under = (route: string, prefix: string) => route === prefix || route.startsWith(prefix + "/");
 
-const gateOf = (id: string) => new RegExp(`(isPluginEnabled|guardPlugin)\\("${id}"\\)`);
+const gateOf = (id: string) => new RegExp(`(isPluginEnabled|guardPlugin)\\("${id}"\\)`, "g");
 
-/** The plugin that owns a file, if any. */
+/** Source with comments removed, so a commented-out gate is not a gate. */
+const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
+/** How a page turns a visitor away once it has learned its plugin is off. */
+const REFUSAL = /<PluginDisabled\b|notFound\(\)|redirect\(/;
+const HANDLER = /export (?:async )?function (?:GET|POST|PUT|PATCH|DELETE)\b|export const (?:GET|POST|PUT|PATCH|DELETE)\b/g;
+
+/** Does this file actually refuse while its plugin is off? */
+function isGated(file: AppFile, id: string): boolean {
+  const src = code(file.source);
+  const gates = (src.match(gateOf(id)) ?? []).length;
+  if (file.kind === "page") return gates > 0 && REFUSAL.test(src);
+  // Every exported handler needs its own gate — one gated GET beside an
+  // ungated POST is a route that is half off.
+  const handlers = (src.match(HANDLER) ?? []).length;
+  return gates > 0 && gates >= handlers;
+}
+
+/** The plugin that owns a file, if any. A route handler placed under a plugin's
+ * PAGE prefix (a route.ts beside its pages) belongs to that plugin too. */
 function ownerOf(file: AppFile) {
-  return PLUGINS.find((p) => (file.kind === "page" ? p.surfaces.pages : p.surfaces.api).some((x) => under(file.route, x)));
+  return PLUGINS.find((p) =>
+    (file.kind === "page" ? p.surfaces.pages : [...p.surfaces.api, ...p.surfaces.pages]).some((x) => under(file.route, x)),
+  );
 }
 
 const FILES = appFiles();
@@ -97,7 +132,7 @@ function ungated(kind: AppFile["kind"]): string[] {
   for (const file of FILES) {
     if (file.kind !== kind) continue;
     const owner = ownerOf(file);
-    if (!owner || gateOf(owner.id).test(file.source) || file.route in ALLOWED) continue;
+    if (!owner || isGated(file, owner.id) || file.route in ALLOWED) continue;
     bad.push(`${file.route} (plugin "${owner.id}")`);
   }
   return bad;
@@ -168,7 +203,7 @@ test("every exemption still names an ungated file under a real plugin", () => {
     const owner = file ? ownerOf(file) : undefined;
     if (!file) stale.push(`${route}: no such page or route any more`);
     else if (!owner) stale.push(`${route}: not under any plugin's surfaces`);
-    else if (gateOf(owner.id).test(file.source)) stale.push(`${route}: now gated by "${owner.id}" — remove the entry`);
+    else if (isGated(file, owner.id)) stale.push(`${route}: now gated by "${owner.id}" — remove the entry`);
   }
   assert.deepEqual(stale, []);
   const both = Object.keys(EXEMPT).filter((r) => r in KNOWN_GAPS);
@@ -185,4 +220,26 @@ test("a sidebar item inside a plugin's pages carries its marker", () => {
     if (owner && !line.includes(`plugin: "${owner.id}"`)) unmarked.push(`${title} (${href}) needs plugin: "${owner.id}"`);
   }
   assert.deepEqual(unmarked, []);
+});
+
+test("a ⌘K page entry inside a plugin's pages carries its marker, and the palette filters on it", () => {
+  // The command palette's static page list is a second menu. It used to be
+  // "generic regardless of plugin gating", which meant ⌘K went on offering
+  // Win-back and Companies after they were switched off.
+  const palette = fs.readFileSync(path.join(ROOT, "src", "components", "global-search.tsx"), "utf8");
+  const entries = [...palette.matchAll(/\{ label: "([^"]+)", href: "([^"]+)"[^}]*\}/g)];
+  assert.ok(entries.length >= 10, `expected to parse the palette's page list, found ${entries.length}`);
+  const unmarked: string[] = [];
+  for (const [line, label, href] of entries) {
+    const owner = PLUGINS.find((p) => p.surfaces.pages.some((x) => under(href, x)));
+    if (owner && !line.includes(`plugin: "${owner.id}"`)) unmarked.push(`${label} (${href}) needs plugin: "${owner.id}"`);
+  }
+  assert.deepEqual(unmarked, []);
+  assert.match(
+    code(palette),
+    /PAGES\.filter\(\(p\) => \(!p\.plugin \|\| enabledPlugins\.includes\(p\.plugin\)\)/,
+    "the palette must drop page entries whose plugin is not enabled",
+  );
+  const shell = fs.readFileSync(path.join(ROOT, "src", "components", "app-shell.tsx"), "utf8");
+  assert.match(shell, /<GlobalSearch enabledPlugins=\{enabledPlugins/, "AppShell must hand the palette the enabled plugins");
 });

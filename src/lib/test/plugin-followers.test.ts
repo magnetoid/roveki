@@ -31,7 +31,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 /** Files allowed to build a `/companies/<name>` link without companyHref(). */
 const COMPANY_LINK_BUILDERS: Record<string, string> = {
   "lib/crm/company-links.ts": "the helper itself",
-  "app/api/search/route.ts": "company results are only built behind isPluginEnabled(\"companies\") — asserted below",
+  "app/api/search/route.ts": "builds two company links, both only while Companies is on — each asserted below",
   "lib/crm/notes.ts":
     "a note attached to a company keeps its link, exactly as a note attached to a deal does; the page behind it says the plugin is off",
   "app/api/notes/route.ts": "the same note → entity link, built for the note that was just saved",
@@ -64,6 +64,17 @@ test("search returns no company results while Companies is off", () => {
   assert.match(src, /isPluginEnabled\("companies"\)/, "the search route never asks whether Companies is on");
   // The companies query itself must sit behind the flag, the way deals do.
   assert.match(src, /companiesOn\s*\?\s*c\.query/, "the companies query is not conditional on the plugin");
+  // A note attached to a company is the second place this route links into the
+  // plugin. Off, that note has no page to land on and must drop out of the
+  // results, exactly like a note with no entity at all.
+  assert.match(
+    src,
+    /r\.entity_type === "company" && r\.entity_id && companiesOn/,
+    "a note attached to a company still links to /companies while the plugin is off",
+  );
+  // Exactly the two reviewed above. A third company link in this route has to
+  // be looked at before this number changes.
+  assert.equal((src.match(/\/companies\/\$\{/g) ?? []).length, 2);
 });
 
 test("the header quick-note button follows the Notes board switch", () => {

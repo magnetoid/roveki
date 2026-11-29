@@ -239,7 +239,9 @@ export async function GET(req: Request) {
         ? `/contacts/${encodeURIComponent(r.customer_key)}`
         : r.entity_type === "deal" && r.entity_id
           ? `/deals/${encodeURIComponent(r.entity_id)}`
-          : r.entity_type === "company" && r.entity_id
+          : // Companies is a plugin: off, a note on a company has no page to
+            // land on, so it drops out like any note without one.
+            r.entity_type === "company" && r.entity_id && companiesOn
             ? `/companies/${encodeURIComponent(r.entity_id)}`
             : null;
       if (href) noteItems.push({ kind: "note", label: r.snippet, sub: "Note", href });
