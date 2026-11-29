@@ -216,7 +216,7 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
             <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-bold">{m.label}</span>
+                  <span className="truncate font-medium">{m.label}</span>
                   {m.lastError ? (
                     <Badge variant="outline" className="border-rose-400 text-rose-600 dark:text-rose-400">
                       Error
@@ -259,7 +259,7 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
         </div>
       ) : (
         <div className="rounded-xl border bg-card p-4">
-          <div className="mb-3 text-sm font-bold">{editingId === "new" ? "Connect a mailbox" : "Edit mailbox"}</div>
+          <div className="mb-3 text-sm font-medium">{editingId === "new" ? "Connect a mailbox" : "Edit mailbox"}</div>
           <div className="grid gap-3">
             <div className="grid gap-2">
               <Label htmlFor="mb-provider">Provider</Label>

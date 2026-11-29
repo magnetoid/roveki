@@ -41,7 +41,7 @@ function ProviderButton({
         active ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
       )}
     >
-      <span className="flex items-center gap-1.5 text-sm font-bold">
+      <span className="flex items-center gap-1.5 text-sm font-medium">
         {icon}
         {title}
       </span>

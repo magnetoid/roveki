@@ -36,7 +36,7 @@ export function FactRows({ rows, className }: { rows: FactRow[]; className?: str
     <div className={cn("flex flex-col gap-[9px]", className)}>
       {rows.map((r) => {
         const value = (
-          <span className={cn("text-right text-12p5 font-bold tabular-nums", TONE_TEXT[r.tone ?? "neutral"], !r.tone && "text-foreground")}>
+          <span className={cn("text-right text-12p5 font-medium tabular-nums", TONE_TEXT[r.tone ?? "neutral"], !r.tone && "text-foreground")}>
             {r.value}
           </span>
         );
@@ -87,7 +87,7 @@ export function DotList({
           <>
             <StatusDot tone={i.tone} className="mt-[6px]" />
             <span className="min-w-0">
-              <span className="block text-12p5 font-bold text-foreground">{i.title}</span>
+              <span className="block text-12p5 font-medium text-foreground">{i.title}</span>
               {i.detail ? (
                 <span className="mt-[2px] block text-xs leading-[1.45] text-muted-foreground">{i.detail}</span>
               ) : null}
@@ -149,7 +149,7 @@ export function PersonRow({
       )}
     >
       <span
-        className="mt-[1px] inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-black text-foreground"
+        className="mt-[1px] inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-semibold text-foreground"
         aria-hidden
       >
         {initialsOf(name)}
@@ -157,17 +157,17 @@ export function PersonRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {href ? (
-            <Link href={href} className="text-13 font-bold text-foreground hover:underline">
+            <Link href={href} className="text-13 font-medium text-foreground hover:underline">
               {name}
             </Link>
           ) : (
-            <span className="text-13 font-bold text-foreground">{name}</span>
+            <span className="text-13 font-medium text-foreground">{name}</span>
           )}
           {badges?.map((b) => (
             <span
               key={b.key}
               title={b.why}
-              className={cn("text-11 font-black uppercase tracking-[0.04em]", TONE_TEXT[b.tone])}
+              className={cn("text-11 font-semibold uppercase tracking-[0.04em]", TONE_TEXT[b.tone])}
             >
               {b.label}
             </span>
@@ -219,7 +219,7 @@ export function MiniTable({
                 key={c.key}
                 style={c.width ? { width: c.width } : undefined}
                 className={cn(
-                  "border-b pb-[7px] text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground",
+                  "border-b pb-[7px] text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground",
                   c.align === "right" ? "text-right" : "text-left",
                 )}
               >
@@ -237,7 +237,7 @@ export function MiniTable({
                   className={cn(
                     "py-[9px] align-top",
                     columns[i]?.align === "right" ? "text-right tabular-nums" : "text-left",
-                    i === 0 ? "font-bold text-foreground" : "text-muted-foreground",
+                    i === 0 ? "font-medium text-foreground" : "text-muted-foreground",
                     r.tone && i === r.cells.length - 1 ? TONE_TEXT[r.tone] : null,
                   )}
                 >

@@ -24,7 +24,7 @@ export default async function MailSettingsPage() {
         {/* Personal email */}
         <section className="space-y-3">
           <div>
-            <h2 className="text-14p5 font-black">Personal email</h2>
+            <h2 className="text-14p5 font-semibold">Personal email</h2>
             <p className="text-sm text-muted-foreground">
               Connect your own Gmail / Google Workspace (or other) mailbox to send and receive email from inside the CRM. Your
               personal mailbox is fully isolated in Conversations — only you see it, not other operators or admins. The shared

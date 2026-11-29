@@ -35,7 +35,7 @@ export default async function PluginsPage() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold">{p.name}</span>
+                <span className="font-medium">{p.name}</span>
                 <Badge variant="outline" className="text-10">{p.category}</Badge>
                 {p.enabled ? (
                   <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>

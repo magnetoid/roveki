@@ -80,7 +80,7 @@ export default async function CohortsPage({
             ) : (
               cohorts.map((c) => (
                 <TableRow key={c.cohortMonth}>
-                  <TableCell className="font-bold">{c.cohortMonth}</TableCell>
+                  <TableCell className="font-medium">{c.cohortMonth}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(c.cohortSize)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCurrency(c.revenue, currency)}</TableCell>
                   <RateCell repeat={c.repeat30} size={c.cohortSize} />

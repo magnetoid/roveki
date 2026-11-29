@@ -86,18 +86,18 @@ export function CallHud() {
     <div className="fixed bottom-4 right-4 z-50 w-72 animate-rise overflow-hidden rounded-xl border bg-card shadow-lg print:hidden">
       <div className="flex items-center gap-2 border-b px-3 py-2">
         <span className={`inline-block size-2 rounded-full ${ringing ? "animate-pulse bg-amber-500" : "bg-emerald-500"}`} />
-        <span className="text-sm font-bold">{ringing ? "Ringing your phone…" : "On call"}</span>
+        <span className="text-sm font-medium">{ringing ? "Ringing your phone…" : "On call"}</span>
         {!ringing ? (
           <span className="ml-auto text-xs tabular-nums text-muted-foreground">{elapsed(c.startedAt, now)}</span>
         ) : null}
       </div>
       <div className="space-y-0.5 px-3 py-2">
         {c.customerName && c.customerKey ? (
-          <Link href={`/contacts/${encodeURIComponent(c.customerKey)}`} className="text-sm font-bold hover:underline">
+          <Link href={`/contacts/${encodeURIComponent(c.customerKey)}`} className="text-sm font-medium hover:underline">
             {c.customerName}
           </Link>
         ) : (
-          <div className="text-sm font-bold">{c.customerName ?? c.clientNumber}</div>
+          <div className="text-sm font-medium">{c.customerName ?? c.clientNumber}</div>
         )}
         <div className="text-xs text-muted-foreground">{c.clientNumber}</div>
         {!ringing ? (
@@ -110,7 +110,7 @@ export function CallHud() {
         <button
           onClick={() => hangUp(c.id)}
           disabled={ending === c.id}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-sm font-bold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
         >
           {ending === c.id ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4 rotate-[135deg]" />}
           Hang up

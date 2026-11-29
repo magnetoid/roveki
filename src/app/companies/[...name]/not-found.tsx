@@ -11,7 +11,7 @@ export default function CompanyNotFound() {
         <RiBuilding2Line className="size-6" />
       </span>
       <div>
-        <h1 className="font-heading text-14p5 font-black">Company not found</h1>
+        <h1 className="font-heading text-14p5 font-semibold">Company not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           We couldn&apos;t find a company by that name — it may have been renamed, or none of its contacts have a
           company set.

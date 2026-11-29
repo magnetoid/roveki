@@ -117,11 +117,11 @@ export function MessagePreview({
         {/* "From" stays muted and the name black: the sender is the line, the
             word is only the grammar holding it. */}
         <div className={cn("text-11", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
-          From <span className={cn("font-black", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</span>
+          From <span className={cn("font-semibold", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</span>
         </div>
         <div
           className={cn(
-            "mt-[3px] truncate font-black",
+            "mt-[3px] truncate font-semibold",
             rail ? "text-12p5" : "text-sm",
             previewDark ? "text-neutral-200" : "text-foreground",
           )}
@@ -156,7 +156,7 @@ function FooterNote({ note }: { note: PreviewFooterNote }) {
     <p
       className={cn(
         "border-t px-3 py-2 text-10p5 leading-[1.45]",
-        note.warn ? cn("font-bold", TONE_TEXT.warn, TONE_TINT.warn) : "text-muted-foreground",
+        note.warn ? cn("font-medium", TONE_TEXT.warn, TONE_TINT.warn) : "text-muted-foreground",
       )}
     >
       {note.text}
@@ -225,7 +225,7 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
                 onClick={() => pick(r)}
                 className="flex w-full flex-col rounded px-2 py-1 text-left hover:bg-accent"
               >
-                <span className="truncate text-xs font-bold">{r.name}</span>
+                <span className="truncate text-xs font-medium">{r.name}</span>
                 {r.email ? <span className="truncate text-11 text-muted-foreground">{r.email}</span> : null}
               </button>
             </li>
@@ -258,7 +258,7 @@ export function PreviewControls({
         {compact ? "as" : <><RiEyeLine className="size-3.5" /> Preview as</>}
       </span>
       {realContact ? (
-        <span className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2 py-1 font-bold">
+        <span className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2 py-1 font-medium">
           {realContact.label}
           <button type="button" onClick={() => setRealContact(null)} className="text-muted-foreground hover:text-foreground" aria-label="Clear real contact">
             ✕
@@ -307,7 +307,7 @@ export function PreviewToggles({ state, className }: { state: PreviewState; clas
               key={mode}
               type="button"
               onClick={() => setPreviewWidth(w)}
-              className={cn("px-2 py-1 font-bold transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+              className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
             >
               {mode}
             </button>
@@ -323,7 +323,7 @@ export function PreviewToggles({ state, className }: { state: PreviewState; clas
               key={mode}
               type="button"
               onClick={() => setPreviewDark(dark)}
-              className={cn("px-2 py-1 font-bold transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+              className={cn("px-2 py-1 font-medium transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
             >
               {mode}
             </button>

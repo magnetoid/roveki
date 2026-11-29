@@ -104,7 +104,7 @@ export function NewPaymentLinkDialog({
             <ModalBody className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Amount *</label>
+                  <label className="text-xs font-medium text-muted-foreground">Amount *</label>
                   <input
                     type="number"
                     min={0}
@@ -116,7 +116,7 @@ export function NewPaymentLinkDialog({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Currency</label>
+                  <label className="text-xs font-medium text-muted-foreground">Currency</label>
                   <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls + " mt-1"}>
                     {CURRENCIES.map((c) => (
                       <option key={c} value={c}>
@@ -128,7 +128,7 @@ export function NewPaymentLinkDialog({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Billing email</label>
+                <label className="text-xs font-medium text-muted-foreground">Billing email</label>
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -138,7 +138,7 @@ export function NewPaymentLinkDialog({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Description</label>
+                <label className="text-xs font-medium text-muted-foreground">Description</label>
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}

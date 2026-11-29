@@ -20,7 +20,7 @@ export default async function VersionPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="What's new" description="Everything that's changed recently — new features, improvements and fixes, newest first.">
         <span
-          className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-bold tabular-nums text-muted-foreground"
+          className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground"
           title="Running build — package version · deployed commit"
         >
           <RiSparkling2Line className="size-3.5" /> {buildVersion()}
@@ -39,7 +39,7 @@ export default async function VersionPage() {
             <Card>
               <CardContent className="space-y-2 py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <h2 className="font-heading text-base font-bold">{entry.title}</h2>
+                  <h2 className="font-heading text-base font-medium">{entry.title}</h2>
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {entry.version} · {formatDate(entry.date)}
                   </span>

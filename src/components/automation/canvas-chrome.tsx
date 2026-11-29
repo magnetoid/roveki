@@ -24,7 +24,7 @@ export function ZoomReadout() {
   const { zoom } = useViewport();
   return (
     <span
-      className="pointer-events-none absolute bottom-3 left-[52px] z-10 rounded-[6px] border bg-card px-2.5 py-1 text-11 font-bold text-muted-foreground"
+      className="pointer-events-none absolute bottom-3 left-[52px] z-10 rounded-[6px] border bg-card px-2.5 py-1 text-11 font-medium text-muted-foreground"
       title="Scroll to zoom, drag the background to pan"
     >
       Zoom {Math.round(zoom * 100)}% · drag to pan
@@ -63,7 +63,7 @@ export function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) 
     <div ref={ref} className="absolute bottom-3 right-3 z-10">
       {open ? (
         <div role="menu" className="absolute bottom-11 right-0 w-60 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
-          <div className="px-2.5 py-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">Add step</div>
+          <div className="px-2.5 py-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">Add step</div>
           {STEP_PICKER.map((sp) => {
             const Icon = STEP_ICONS[sp.kind];
             return (
@@ -80,7 +80,7 @@ export function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) 
               >
                 <Icon className="mt-[3px] size-3.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0">
-                  <span className="block text-12p5 font-bold">{sp.label}</span>
+                  <span className="block text-12p5 font-medium">{sp.label}</span>
                   <span className="block text-11p5 leading-[1.4] text-muted-foreground">{sp.hint}</span>
                 </span>
               </button>

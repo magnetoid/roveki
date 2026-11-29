@@ -53,7 +53,7 @@ export default async function SalesAnalyticsPage() {
         title="No deals yet"
         description="Create deals from a customer profile or the Deals page and the pipeline analytics will appear here."
         action={
-          <Link href="/deals" className="text-sm font-bold text-primary hover:underline">
+          <Link href="/deals" className="text-sm font-medium text-primary hover:underline">
             Go to Deals →
           </Link>
         }
@@ -172,8 +172,8 @@ export default async function SalesAnalyticsPage() {
       <div className="space-y-2.5">
         <StatStrip stats={stats} cols={4} />
         <p className="text-12p5 leading-[1.55] text-muted-foreground">
-          <strong className="font-bold text-foreground">Win rate</strong> = converted ÷ (converted + lost), all time.
-          The <strong className="font-bold text-foreground">weighted forecast</strong> multiplies each open deal&apos;s
+          <strong className="font-medium text-foreground">Win rate</strong> = converted ÷ (converted + lost), all time.
+          The <strong className="font-medium text-foreground">weighted forecast</strong> multiplies each open deal&apos;s
           value by its stage win-probability — the same weighting the Pipeline board uses. Open pipeline, forecast and
           time to close carry no comparison because deals keep no stage history, so there is no honest prior period to
           measure them against.
@@ -254,19 +254,19 @@ export default async function SalesAnalyticsPage() {
             cells: [
               o.ownerId == null ? <span className="text-muted-foreground">Unassigned</span> : o.ownerName,
               o.ownerId == null && o.openCount > 0 ? (
-                <span className={cn("font-bold", TONE_TEXT.warn)}>{formatNumber(o.openCount)}</span>
+                <span className={cn("font-medium", TONE_TEXT.warn)}>{formatNumber(o.openCount)}</span>
               ) : (
                 formatNumber(o.openCount)
               ),
               formatCurrency(o.openValue, currency),
               formatCurrency(o.weightedValue, currency),
               o.wonLast90Count > 0 ? (
-                <span className={cn("font-bold", TONE_TEXT.ok)}>{formatNumber(o.wonLast90Count)}</span>
+                <span className={cn("font-medium", TONE_TEXT.ok)}>{formatNumber(o.wonLast90Count)}</span>
               ) : (
                 dash
               ),
               o.wonLast90Count > 0 ? (
-                <span className="font-bold text-foreground">{formatCurrency(o.wonLast90Value, currency)}</span>
+                <span className="font-medium text-foreground">{formatCurrency(o.wonLast90Value, currency)}</span>
               ) : (
                 dash
               ),
@@ -279,7 +279,7 @@ export default async function SalesAnalyticsPage() {
         title="Stage snapshot"
         caption="Where deals sit right now, in pipeline order. A snapshot approximation, not true stage-to-stage conversion — a deal only counts in its CURRENT stage, so stages it has already passed through read lower than their historical throughput. Lost deals are excluded; see loss reasons above."
         action={
-          <Link href="/deals" className="text-xs font-bold text-muted-foreground hover:text-foreground">
+          <Link href="/deals" className="text-xs font-medium text-muted-foreground hover:text-foreground">
             Open pipeline →
           </Link>
         }

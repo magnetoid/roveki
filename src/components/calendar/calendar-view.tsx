@@ -104,7 +104,7 @@ export function CalendarView({
           <Button variant="outline" size="icon-sm" onClick={() => setMonth((m) => subMonths(m, 1))} aria-label="Previous month">
             <RiArrowLeftSLine className="size-4" />
           </Button>
-          <div className="min-w-[150px] text-center text-base font-bold">{format(month, "MMMM yyyy")}</div>
+          <div className="min-w-[150px] text-center text-base font-medium">{format(month, "MMMM yyyy")}</div>
           <Button variant="outline" size="icon-sm" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Next month">
             <RiArrowRightSLine className="size-4" />
           </Button>
@@ -125,7 +125,7 @@ export function CalendarView({
                 title={o.title}
                 className={cn(
                   "rounded px-2 py-1 text-sm transition-colors",
-                  viewFilter === o.value ? "bg-muted font-bold" : "text-muted-foreground hover:text-foreground",
+                  viewFilter === o.value ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {o.label}
@@ -136,13 +136,13 @@ export function CalendarView({
           <div className="flex items-center gap-1 rounded-md border p-0.5">
             <button
               onClick={() => setView("month")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "month" ? "bg-muted font-bold" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "month" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
               <RiCalendar2Line className="size-4" /> Month
             </button>
             <button
               onClick={() => setView("agenda")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "agenda" ? "bg-muted font-bold" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "agenda" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
               <RiListUnordered className="size-4" /> Agenda
             </button>

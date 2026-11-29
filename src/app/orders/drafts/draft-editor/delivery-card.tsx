@@ -122,7 +122,7 @@ export function DeliveryCard({
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={cn("font-bold", advice.stale && "text-muted-foreground line-through")}>
+          <span className={cn("font-medium", advice.stale && "text-muted-foreground line-through")}>
             {suggestion.uncertain
               ? "Your rules don't settle this one"
               : `${suggestion.label} — ${formatCurrency(suggestion.amount ?? 0, currency)}`}
@@ -150,7 +150,7 @@ export function DeliveryCard({
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{suggestion.reasoning}</p>
         {advice.stale ? (
-          <p className="mt-1 text-xs font-bold text-amber-600">
+          <p className="mt-1 text-xs font-medium text-amber-600">
             The order changed after this was worked out — ask again.
           </p>
         ) : !suggestion.uncertain ? (
@@ -161,7 +161,7 @@ export function DeliveryCard({
       </div>
     ) : null}
     <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
+      <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
         Delivery
         <select
           className="h-9 min-w-56 rounded-md border border-input bg-background px-2 text-sm text-foreground"
@@ -227,11 +227,11 @@ export function DeliveryCard({
       </label>
       {shippingLabel.trim() ? (
         <>
-          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             Shown to customer as
             <Input className="w-48" value={shippingLabel} onChange={(e) => setShippingLabel(e.target.value)} />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             Cost
             <Input
               type="number"

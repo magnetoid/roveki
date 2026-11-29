@@ -98,11 +98,11 @@ export function MessageItem({
     // On inbound the sender IS the customer → link the name to their contact.
     const senderNode =
       contactHref && !outbound ? (
-        <Link href={contactHref} className="truncate font-bold text-foreground hover:underline">
+        <Link href={contactHref} className="truncate font-medium text-foreground hover:underline">
           {senderName}
         </Link>
       ) : (
-        <span className="truncate font-bold text-foreground">{senderName}</span>
+        <span className="truncate font-medium text-foreground">{senderName}</span>
       );
     return (
       <article className={cn("px-4 py-3 sm:px-5", outbound && "bg-primary/[0.03]")}>
@@ -114,7 +114,7 @@ export function MessageItem({
           {m.mailboxId != null ? (
             <span
               title={m.mailboxLabel ? `Personal mailbox · ${m.mailboxLabel}` : "Personal mailbox (only you can see it)"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-10 font-bold text-violet-700 dark:text-violet-400"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-10 font-medium text-violet-700 dark:text-violet-400"
             >
               <RiLockLine className="size-3" /> Personal
               {m.mailboxLabel ? <span className="hidden max-w-[10rem] truncate sm:inline">· {m.mailboxLabel}</span> : null}
@@ -122,7 +122,7 @@ export function MessageItem({
           ) : (
             <span
               title={ourAddr ? `Shared team mailbox · ${ourAddr}` : "Shared team mailbox"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-10 font-bold text-muted-foreground"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-10 font-medium text-muted-foreground"
             >
               <RiGroupLine className="size-3" /> Shared
               {ourAddr ? <span className="hidden max-w-[12rem] truncate sm:inline">· {ourAddr}</span> : null}
@@ -152,7 +152,7 @@ export function MessageItem({
         {/* The thread header already carries the chain's subject, so repeating
             it on every email is noise. A message that CHANGED it is news. */}
         {m.subject && m.subject !== threadSubject ? (
-          <div className="mb-1.5 pl-[1.375rem] text-sm font-black text-foreground">{m.subject}</div>
+          <div className="mb-1.5 pl-[1.375rem] text-sm font-semibold text-foreground">{m.subject}</div>
         ) : null}
         <EmailBody m={m} />
       </article>
@@ -205,7 +205,7 @@ export function MessageItem({
             outbound ? "justify-end" : "justify-start",
           )}
         >
-          <span className="truncate font-bold text-foreground/70">{sender}</span>
+          <span className="truncate font-medium text-foreground/70">{sender}</span>
           <span>· {meta.label} ·</span>
           <span className="shrink-0">{formatRelative(m.createdAt)}</span>
           {outbound ? <DeliveryStatus status={m.status} /> : null}

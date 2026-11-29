@@ -54,11 +54,11 @@ export function BrandLockup({ name, logo = null, logoDark = null, className }: B
     <div className={cn("flex items-center gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="flex size-[34px] items-center justify-center rounded-lg bg-foreground text-sm font-black text-background"
+        className="flex size-[34px] items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
       >
         {initial}
       </span>
-      <span className="text-base font-black tracking-[-0.01em] text-foreground">{name}</span>
+      <span className="text-base font-semibold tracking-[-0.01em] text-foreground">{name}</span>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <div className="w-full max-w-[380px] rounded-xl border bg-card px-7 py-[30px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         {brand ? <BrandLockup {...brand} /> : null}
-        <h1 className={cn("text-lg font-black tracking-[-0.01em] text-foreground", brand && "mt-5")}>{title}</h1>
+        <h1 className={cn("text-lg font-semibold tracking-[-0.01em] text-foreground", brand && "mt-5")}>{title}</h1>
         {description ? (
           <p className="mt-[5px] text-12p5 leading-[1.55] text-muted-foreground">{description}</p>
         ) : null}
@@ -102,7 +102,7 @@ export function AuthCard({
 export const AUTH_CONTROL = "h-10 w-full rounded-[7px]";
 
 /** The dark primary action ("Continue", "Verify", "Set new password"). */
-export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-13 font-bold text-background hover:bg-foreground/85`;
+export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-13 font-medium text-background hover:bg-foreground/85`;
 
 /** Field control height, matching the CTA above it. The md: repeat is not
  *  decorative — `Input` carries `md:text-sm`, which would otherwise win back
@@ -110,7 +110,7 @@ export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-13 font-bold text-ba
 export const AUTH_FIELD = "h-10 rounded-[7px] px-3 text-13 md:text-13";
 
 /** Field label: 11.5px/700 in the Briefing label colour, 4px above its input. */
-export const AUTH_LABEL = "mb-1 text-11p5 font-bold text-label";
+export const AUTH_LABEL = "mb-1 text-11p5 font-medium text-label";
 
 /** The small centred link that ends a card ("Forgot password?", "Back to sign in"). */
 export const AUTH_LINK =

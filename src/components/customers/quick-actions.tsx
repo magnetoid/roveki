@@ -104,14 +104,14 @@ export function QuickActions({
   }
 
   const item =
-    "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-12p5 font-bold transition-colors hover:bg-accent disabled:opacity-50";
+    "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-12p5 font-medium transition-colors hover:bg-accent disabled:opacity-50";
 
   return (
     <details className="relative print:hidden">
         <summary
           aria-label="More actions"
           title="More actions"
-          className="inline-flex h-8 cursor-pointer list-none items-center rounded-[7px] border px-2.5 text-12p5 font-bold transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
+          className="inline-flex h-8 cursor-pointer list-none items-center rounded-[7px] border px-2.5 text-12p5 font-medium transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
         >
           <RiMoreLine className="size-4" />
         </summary>

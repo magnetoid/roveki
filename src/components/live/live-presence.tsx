@@ -51,7 +51,7 @@ function heartbeatState(ageMs: number, ttlSeconds: number): HealthRow["state"] {
 
 function actionClass(primary: boolean): string {
   return cn(
-    "inline-flex items-center rounded-[7px] px-3 py-1.5 text-12p5 font-bold transition-colors",
+    "inline-flex items-center rounded-[7px] px-3 py-1.5 text-12p5 font-medium transition-colors",
     primary ? "bg-foreground text-background hover:bg-foreground/85" : "border text-foreground hover:bg-accent",
   );
 }
@@ -186,7 +186,7 @@ export function LivePresence({ initial }: { initial: LiveSnapshot }) {
             {snap.health.snippetActive ? null : (
               <>
                 {" "}
-                <Link href="/settings/tracking" className="font-bold text-foreground underline underline-offset-2">
+                <Link href="/settings/tracking" className="font-medium text-foreground underline underline-offset-2">
                   Install the tracking snippet
                 </Link>
                 .

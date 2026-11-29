@@ -187,11 +187,11 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
         return (
           <div key={f.id} className={cn("rounded-xl border bg-card p-4", f.status === "done" && "opacity-70")}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", meta.cls)}>
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", meta.cls)}>
                 <meta.Icon className="size-3" /> {meta.label}
               </span>
               {prio ? (
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", prio.cls)}>
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", prio.cls)}>
                   <RiAlertLine className="size-3" /> {prio.label}
                 </span>
               ) : null}
@@ -239,7 +239,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
               </div>
             ) : null}
             <div className="mt-3 border-t pt-3">
-              <label className="text-xs font-bold text-muted-foreground">Admin note</label>
+              <label className="text-xs font-medium text-muted-foreground">Admin note</label>
               <textarea
                 value={notes[f.id] ?? f.adminNote ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [f.id]: e.target.value }))}

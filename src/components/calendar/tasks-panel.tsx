@@ -60,7 +60,7 @@ export function TasksPanel({ tasks: initial }: { tasks: DashTask[] }) {
         if (!group.length) return null;
         return (
           <section key={key} className="rounded-xl border bg-card">
-            <h3 className={cn("flex items-center gap-2 border-b px-3 py-2 text-11 font-black uppercase tracking-[0.07em]", labelCls)}>
+            <h3 className={cn("flex items-center gap-2 border-b px-3 py-2 text-11 font-semibold uppercase tracking-[0.07em]", labelCls)}>
               {label}
               <span className="font-normal normal-case text-muted-foreground">{group.length}</span>
             </h3>
@@ -76,7 +76,7 @@ export function TasksPanel({ tasks: initial }: { tasks: DashTask[] }) {
                     className="mt-0.5 size-4 shrink-0 rounded-full border-2 border-muted-foreground/40 transition-colors hover:border-emerald-500 hover:bg-emerald-500/20 disabled:opacity-40"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold">{t.title}</div>
+                    <div className="truncate text-sm font-medium">{t.title}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                       {t.dueAt ? (
                         <span className="inline-flex items-center gap-1">

@@ -12,9 +12,9 @@ export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationConte
     <div className="mb-4 rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">Linked customer</div>
+          <div className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">Linked customer</div>
           <div className="flex flex-wrap items-center gap-x-2">
-            <Link href={`/contacts/${key}`} className="font-bold hover:underline">
+            <Link href={`/contacts/${key}`} className="font-medium hover:underline">
               {ctx.name}
             </Link>
             {ctx.company ? (
@@ -57,7 +57,7 @@ function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border p-2">
       <div className="text-11 text-muted-foreground">{label}</div>
-      <div className="truncate text-sm font-bold">{value}</div>
+      <div className="truncate text-sm font-medium">{value}</div>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export interface UserPreferences {
   // per-device permission still lives in staff_push_subscriptions (PushOptIn).
   webPushEnabled?: boolean;
   // Appearance — applied as [data-font] / [data-text-size] on <html>, SSR-set (no flash).
-  fontChoice?: string; // lato (default) | montserrat | inter | system …
+  fontChoice?: string; // inter (default) | lato | montserrat | system …
   textSize?: string; // sm | md | lg
   // Calling — the operator's own phone for click-to-call (your phone rings first).
   // Kept per-user server-side so it follows you across devices, not just localStorage.
@@ -110,7 +110,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   receiveDigest: true,
   defaultChannel: "email",
   density: "comfortable",
-  fontChoice: "lato",
+  fontChoice: "inter",
   textSize: "md",
   chatAvailability: "online",
   chatAutoAssign: false,

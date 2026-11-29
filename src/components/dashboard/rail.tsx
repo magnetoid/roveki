@@ -41,7 +41,7 @@ export function TodaySchedule({ events }: { events: CalendarEvent[] }) {
     <RailCard
       eyebrow="Today's schedule"
       meta={
-        <Link href="/calendar" className="text-11p5 font-bold text-foreground hover:underline">
+        <Link href="/calendar" className="text-11p5 font-medium text-foreground hover:underline">
           Calendar →
         </Link>
       }
@@ -55,7 +55,7 @@ export function TodaySchedule({ events }: { events: CalendarEvent[] }) {
               <span className="w-[42px] shrink-0 pt-px text-12 tabular-nums text-muted-foreground">{when(e)}</span>
               <span className={cn("w-[2px] shrink-0 self-stretch rounded-full", CALENDAR_KIND_META[e.kind]?.dot ?? "bg-muted-foreground/40")} aria-hidden />
               <span className="min-w-0">
-                <Link href={e.href} className="block truncate text-12p5 font-bold text-foreground hover:underline">
+                <Link href={e.href} className="block truncate text-12p5 font-medium text-foreground hover:underline">
                   {e.title}
                 </Link>
                 {sub(e) ? <span className="block truncate text-12 text-muted-foreground">{sub(e)}</span> : null}
@@ -103,7 +103,7 @@ export function WeekScore({ score, money }: { score: WeekScore; money: (pence: n
               {r.label}
               {r.note ? <span className="block text-11 text-muted-foreground">{r.note}</span> : null}
             </dt>
-            <dd className="shrink-0 text-13p5 font-black tabular-nums text-foreground">{r.value}</dd>
+            <dd className="shrink-0 text-13p5 font-semibold tabular-nums text-foreground">{r.value}</dd>
           </div>
         ))}
       </dl>

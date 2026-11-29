@@ -42,7 +42,7 @@ export function AnswerLine({
         className,
       )}
     >
-      <span className="font-bold text-foreground">{lead}</span>
+      <span className="font-medium text-foreground">{lead}</span>
       {children ? <> {children}</> : null}
     </p>
   );
@@ -103,7 +103,7 @@ export function Notice({
     <div className={cn("rounded-[7px] border px-3.5 py-3", TONE_TINT[tone], className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="min-w-0 flex-1 text-12p5 leading-[1.55] text-foreground">
-          <span className={cn("font-black", TONE_TEXT[tone])}>{lead}</span>{" "}
+          <span className={cn("font-semibold", TONE_TEXT[tone])}>{lead}</span>{" "}
           {children}
         </p>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -151,12 +151,12 @@ export function ActionBrief({
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             {cells.map((c) => (
               <div key={c.key} className="min-w-0">
-                <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                <div className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                   {c.label}
                 </div>
                 <div
                   className={cn(
-                    "mt-[3px] text-base font-black tabular-nums",
+                    "mt-[3px] text-base font-semibold tabular-nums",
                     c.tone ? TONE_TEXT[c.tone] : "text-foreground",
                   )}
                 >

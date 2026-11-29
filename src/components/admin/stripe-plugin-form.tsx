@@ -69,7 +69,7 @@ export function StripePluginForm({
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Secret key (sk_test_… / sk_live_…)</label>
+        <label className="text-xs font-medium text-muted-foreground">Secret key (sk_test_… / sk_live_…)</label>
         <input
           type="password"
           autoComplete="off"
@@ -80,7 +80,7 @@ export function StripePluginForm({
         />
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Webhook signing secret (whsec_…)</label>
+        <label className="text-xs font-medium text-muted-foreground">Webhook signing secret (whsec_…)</label>
         <input
           type="password"
           autoComplete="off"

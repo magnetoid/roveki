@@ -79,7 +79,7 @@ export function CustomerFilters({
             {() => (
               <span className="inline-flex items-center gap-1">
                 {label}
-                {active ? <span className="font-bold">{currentLabel ?? current}</span> : null}
+                {active ? <span className="font-medium">{currentLabel ?? current}</span> : null}
               </span>
             )}
           </SelectValue>

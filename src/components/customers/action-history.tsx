@@ -93,7 +93,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
               }}
               className={cn(
                 "rounded-md border px-2 py-0.5 text-xs transition-colors",
-                cat === c.key ? "border-primary bg-primary/5 font-bold" : "border-border text-muted-foreground hover:bg-muted/50",
+                cat === c.key ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
               {c.label}
@@ -151,7 +151,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
                   <Icon className={`size-3.5 ${s.fg}`} />
                 </span>
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-sm font-bold">{e.title}</span>
+                  <span className="text-sm font-medium">{e.title}</span>
                   <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatRelative(new Date(e.ts))}</span>
                   {e.actor ? <span className="text-xs text-muted-foreground">· {e.actor}</span> : null}
                 </div>
@@ -169,7 +169,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
             : `${filtered.length} of ${events.length} events`}
         </span>
         {shown.length < filtered.length ? (
-          <button onClick={() => setLimit((n) => n + PAGE)} className="font-bold text-primary hover:underline">
+          <button onClick={() => setLimit((n) => n + PAGE)} className="font-medium text-primary hover:underline">
             Show more
           </button>
         ) : null}

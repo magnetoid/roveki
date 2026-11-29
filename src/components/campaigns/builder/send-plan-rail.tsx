@@ -141,7 +141,7 @@ function ScheduleControl({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 text-right text-12p5 font-bold text-foreground hover:underline"
+        className="inline-flex items-center gap-1 text-right text-12p5 font-medium text-foreground hover:underline"
       >
         {label}
         <RiArrowDownSLine className={cn("size-3.5 text-muted-foreground transition-transform", open ? "rotate-180" : "")} />
@@ -150,11 +150,11 @@ function ScheduleControl({
         <div className="flex w-full flex-col gap-1.5 rounded-[7px] border bg-background p-2 text-xs font-normal">
           <label className="flex items-center gap-2">
             <input type="radio" name="sendmode" checked={sendMode === "now"} onChange={() => setSendMode("now")} />
-            <span className="font-bold">Send now</span>
+            <span className="font-medium">Send now</span>
           </label>
           <label className="flex items-center gap-2">
             <input type="radio" name="sendmode" checked={sendMode === "later"} onChange={() => setSendMode("later")} />
-            <span className="font-bold">Schedule for</span>
+            <span className="font-medium">Schedule for</span>
           </label>
           <input
             type="datetime-local"

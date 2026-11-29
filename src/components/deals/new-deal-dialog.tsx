@@ -95,7 +95,7 @@ export function NewDealDialog({
             >
             <ModalBody className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Title *</label>
+                <label className="text-xs font-medium text-muted-foreground">Title *</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -107,7 +107,7 @@ export function NewDealDialog({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Value (ex-VAT)</label>
+                  <label className="text-xs font-medium text-muted-foreground">Value (ex-VAT)</label>
                   <input
                     type="number"
                     min={0}
@@ -119,7 +119,7 @@ export function NewDealDialog({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Stage</label>
+                  <label className="text-xs font-medium text-muted-foreground">Stage</label>
                   <select value={stage} onChange={(e) => setStage(e.target.value)} className={inputCls + " mt-1"}>
                     {DEAL_STAGES.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -131,7 +131,7 @@ export function NewDealDialog({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
+                <label className="text-xs font-medium text-muted-foreground">Customer email / key</label>
                 <input
                   value={customerKey}
                   onChange={(e) => setCustomerKey(e.target.value)}
@@ -144,7 +144,7 @@ export function NewDealDialog({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Products of interest</label>
+                <label className="text-xs font-medium text-muted-foreground">Products of interest</label>
                 <input
                   value={productsInterest}
                   onChange={(e) => setProductsInterest(e.target.value)}
@@ -155,7 +155,7 @@ export function NewDealDialog({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Expected close</label>
+                  <label className="text-xs font-medium text-muted-foreground">Expected close</label>
                   <input
                     type="date"
                     value={expectedCloseAt}
@@ -164,7 +164,7 @@ export function NewDealDialog({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Owner</label>
+                  <label className="text-xs font-medium text-muted-foreground">Owner</label>
                   <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputCls + " mt-1"}>
                     {users.map((u) => (
                       <option key={u.id} value={String(u.id)}>

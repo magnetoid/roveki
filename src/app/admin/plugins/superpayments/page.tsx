@@ -44,11 +44,11 @@ export default async function SuperPaymentsPluginPage() {
       <div className="rounded-xl border bg-card p-4 text-sm">
         <span className="text-muted-foreground">Payments · </span>
         {status.superConfigured ? (
-          <span className="font-bold text-emerald-600">
+          <span className="font-medium text-emerald-600">
             Configured{status.superMode ? ` · ${status.superMode} mode` : ""}
           </span>
         ) : (
-          <span className="font-bold text-amber-600">
+          <span className="font-medium text-amber-600">
             Not configured yet — add a secret key and Brand ID to raise payment links.
           </span>
         )}
@@ -63,7 +63,7 @@ export default async function SuperPaymentsPluginPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4">
-        <h2 className="mb-3 text-sm font-bold">API keys</h2>
+        <h2 className="mb-3 text-sm font-medium">API keys</h2>
         <SuperPaymentsPluginForm
           secretKeyMask={status.superSecretKey}
           brandId={status.superBrandId}
@@ -72,7 +72,7 @@ export default async function SuperPaymentsPluginPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4 text-sm">
-        <h2 className="mb-2 text-sm font-bold">Webhook endpoint</h2>
+        <h2 className="mb-2 text-sm font-medium">Webhook endpoint</h2>
         <p className="text-muted-foreground">
           In your Super Payments portal, add a webhook pointing at this URL, then paste its Confirmation ID (PWH_…)
           above so payment status reconciles automatically.

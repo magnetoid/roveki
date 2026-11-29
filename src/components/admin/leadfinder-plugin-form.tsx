@@ -94,7 +94,7 @@ export function LeadFinderPluginForm({
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Google Maps API key</label>
+        <label className="text-xs font-medium text-muted-foreground">Google Maps API key</label>
         <input
           type="password"
           autoComplete="off"
@@ -109,7 +109,7 @@ export function LeadFinderPluginForm({
         </p>
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Hunter.io API key</label>
+        <label className="text-xs font-medium text-muted-foreground">Hunter.io API key</label>
         <input
           type="password"
           autoComplete="off"
@@ -123,7 +123,7 @@ export function LeadFinderPluginForm({
         </p>
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Companies House API key</label>
+        <label className="text-xs font-medium text-muted-foreground">Companies House API key</label>
         <input
           type="password"
           autoComplete="off"

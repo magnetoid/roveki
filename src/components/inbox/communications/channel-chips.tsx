@@ -58,7 +58,7 @@ export function ChannelChips({
                 "inline-flex items-center gap-1.5 rounded-lg border transition-all",
                 size === "xs" ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-sm",
                 active
-                  ? "border-primary bg-primary/5 font-black ring-1 ring-primary/25"
+                  ? "border-primary bg-primary/5 font-semibold ring-1 ring-primary/25"
                   : "border-border hover:bg-muted",
                 !ok && "cursor-not-allowed opacity-40 hover:bg-transparent",
               )}

@@ -97,7 +97,7 @@ export function SuperPaymentsPluginForm({
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</label>
+        <label className="text-xs font-medium text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</label>
         <input
           type="password"
           autoComplete="off"
@@ -108,7 +108,7 @@ export function SuperPaymentsPluginForm({
         />
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Brand ID (UUID)</label>
+        <label className="text-xs font-medium text-muted-foreground">Brand ID (UUID)</label>
         <input
           type="text"
           autoComplete="off"
@@ -119,7 +119,7 @@ export function SuperPaymentsPluginForm({
         />
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Webhook Confirmation ID (PWH_…)</label>
+        <label className="text-xs font-medium text-muted-foreground">Webhook Confirmation ID (PWH_…)</label>
         <input
           type="password"
           autoComplete="off"

@@ -562,7 +562,7 @@ export function CampaignDesigner({
         <div className="h-4 w-px shrink-0 bg-border" />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold">{name}</span>
+            <span className="truncate text-sm font-medium">{name}</span>
             <Badge variant="secondary" className="shrink-0">
               {subLabel ?? "Email design"}
             </Badge>
@@ -659,7 +659,7 @@ export function CampaignDesigner({
             className="space-y-3"
           >
             <div className="space-y-1.5">
-              <label htmlFor="tpl-name" className="text-sm font-bold">
+              <label htmlFor="tpl-name" className="text-sm font-medium">
                 Template name
               </label>
               <Input

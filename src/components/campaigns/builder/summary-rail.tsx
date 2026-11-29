@@ -48,7 +48,7 @@ export function SummaryRail({
       ok: green.audience,
       value: (
         <div className="space-y-2">
-          <div className="truncate font-bold">{audienceLabel}</div>
+          <div className="truncate font-medium">{audienceLabel}</div>
           {estimate ? (
             <CategoryBar
               values={[estimate.reachable, Math.max(0, estimate.total - estimate.reachable)]}
@@ -58,7 +58,7 @@ export function SummaryRail({
         </div>
       ),
     },
-    { key: "channel", label: "Channel", ok: green.from, value: <span className="font-bold">{channelMeta(channel).label}</span> },
+    { key: "channel", label: "Channel", ok: green.from, value: <span className="font-medium">{channelMeta(channel).label}</span> },
     ...(email
       ? [
           {
@@ -66,15 +66,15 @@ export function SummaryRail({
             label: "Subject",
             ok: green.subject,
             value: (
-              <span className="line-clamp-2 font-bold">
+              <span className="line-clamp-2 font-medium">
                 {subject || <span className="font-normal text-muted-foreground">Not written yet</span>}
-                {abEnabled ? <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-10 font-bold text-primary">A/B</span> : null}
+                {abEnabled ? <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-10 font-medium text-primary">A/B</span> : null}
               </span>
             ),
           },
         ]
       : []),
-    { key: "review", label: "Timing", ok: true, value: <span className="font-bold">{scheduleLabel}</span> },
+    { key: "review", label: "Timing", ok: true, value: <span className="font-medium">{scheduleLabel}</span> },
   ];
 
   return (

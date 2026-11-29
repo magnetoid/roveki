@@ -102,13 +102,13 @@ export function SendMessagePanel({
     <div className="rounded-xl border bg-card">
       <div className="flex items-center gap-2 border-b px-4 py-3">
         <RiChat1Line className="size-4 text-primary" />
-        <h3 className="text-base font-bold">Send message</h3>
+        <h3 className="text-base font-medium">Send message</h3>
       </div>
       <div className="space-y-3 p-4">
         {!anyConfigured ? (
           <p className="text-sm text-muted-foreground">
             No channels configured. Add Twilio (SMS/WhatsApp) in{" "}
-            <span className="font-bold text-foreground">Settings → Connectors</span>, or set Resend env for email.
+            <span className="font-medium text-foreground">Settings → Connectors</span>, or set Resend env for email.
           </p>
         ) : (
           <>
@@ -121,7 +121,7 @@ export function SendMessagePanel({
                   className={cn(
                     "rounded-md border px-3 py-1.5 text-sm transition-colors",
                     channel === ch
-                      ? "border-primary bg-primary/5 font-bold"
+                      ? "border-primary bg-primary/5 font-medium"
                       : "border-border text-muted-foreground hover:bg-muted/50",
                   )}
                 >

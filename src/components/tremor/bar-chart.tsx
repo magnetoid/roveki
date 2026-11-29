@@ -33,7 +33,7 @@ function BarTooltip({
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-      <div className="mb-0.5 font-bold">{label}</div>
+      <div className="mb-0.5 font-medium">{label}</div>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />

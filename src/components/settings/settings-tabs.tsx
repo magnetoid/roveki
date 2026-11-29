@@ -95,14 +95,14 @@ export function SettingsTabs({ role, enabledPlugins = [] }: { role?: string; ena
   const isActive = (href: string) => pathname === href || pathname.startsWith(href);
   return (
     <div className="mb-6 print:hidden">
-      <div className="mb-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{heading}</div>
+      <div className="mb-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{heading}</div>
       <nav className="flex flex-wrap gap-1 border-b">
         {tabs.map((t) => (
           <Link
             key={t.href}
             href={t.href}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm font-bold transition-colors",
+              "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               isActive(t.href) ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

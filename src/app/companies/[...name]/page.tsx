@@ -180,7 +180,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             ← All companies
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="font-heading text-23 font-black leading-none tracking-[-0.02em] text-foreground">
+            <h1 className="font-heading text-23 font-semibold leading-none tracking-[-0.02em] text-foreground">
               {company.name}
             </h1>
             {/* city/country are MAX() across members, so a multi-site account
@@ -188,7 +188,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             {location ? (
               <span
                 title="Taken from the billing address on this account's orders."
-                className="inline-flex items-center rounded-full border px-2.5 py-[2px] text-11p5 font-bold text-label"
+                className="inline-flex items-center rounded-full border px-2.5 py-[2px] text-11p5 font-medium text-label"
               >
                 {location}
               </span>

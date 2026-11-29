@@ -47,11 +47,11 @@ export default async function StripePluginPage() {
       <div className="rounded-xl border bg-card p-4 text-sm">
         <span className="text-muted-foreground">Payments · </span>
         {status.stripeConfigured ? (
-          <span className="font-bold text-emerald-600">
+          <span className="font-medium text-emerald-600">
             Key saved{status.stripeMode ? ` · ${status.stripeMode} mode` : ""}
           </span>
         ) : (
-          <span className="font-bold text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
+          <span className="font-medium text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
         )}
         {!enabled ? (
           <span className="text-muted-foreground"> · plugin is off (Invoices hidden from the sidebar)</span>
@@ -59,12 +59,12 @@ export default async function StripePluginPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4">
-        <h2 className="mb-3 text-sm font-bold">API keys</h2>
+        <h2 className="mb-3 text-sm font-medium">API keys</h2>
         <StripePluginForm secretKeyMask={status.stripeSecretKey} webhookMask={status.stripeWebhookSecret} />
       </div>
 
       <div className="rounded-xl border bg-card p-4 text-sm">
-        <h2 className="mb-2 text-sm font-bold">Webhook endpoint</h2>
+        <h2 className="mb-2 text-sm font-medium">Webhook endpoint</h2>
         <p className="text-muted-foreground">
           In Stripe → Developers → Webhooks, add an endpoint pointing at this URL (events: <code>invoice.*</code>), then
           paste its signing secret above so payment status reconciles automatically.

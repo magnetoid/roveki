@@ -134,11 +134,11 @@ export function MentionTextarea({
                 i === hi ? "bg-accent" : "hover:bg-accent",
               )}
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-10 font-bold text-muted-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-10 font-medium text-muted-foreground">
                 {initials(u.name ?? u.email)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{u.name || u.email}</span>
+                <span className="block truncate font-medium">{u.name || u.email}</span>
                 {u.name ? <span className="block truncate text-xs text-muted-foreground">{u.email}</span> : null}
               </span>
             </button>

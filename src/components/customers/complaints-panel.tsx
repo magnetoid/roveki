@@ -69,7 +69,7 @@ export function ComplaintsPanel({
       {/* Logged complaints (typed table) — manual create + list */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             Logged complaints{complaints.length ? ` (${complaints.length})` : ""}
           </span>
           <Button size="sm" variant="outline" onClick={() => setOpen((o) => !o)}>
@@ -128,7 +128,7 @@ export function ComplaintsPanel({
               <li key={c.id} className="rounded-xl border bg-card/60 p-2.5 text-sm">
                 <div className="flex items-center gap-2">
                   <RiAlertLine className="size-4 shrink-0 text-rose-500" />
-                  <span className="font-bold">{complaintCategoryLabel(c.category)}</span>
+                  <span className="font-medium">{complaintCategoryLabel(c.category)}</span>
                   <Badge className={SEVERITY_TONE[c.severity] ?? SEVERITY_TONE.low}>
                     {complaintSeverityLabel(c.severity)}
                   </Badge>
@@ -150,7 +150,7 @@ export function ComplaintsPanel({
       {/* Order-derived issues (refunded / cancelled / failed) */}
       {issues.length ? (
         <div className="space-y-2">
-          <span className="text-xs font-bold text-muted-foreground">Order issues ({issues.length})</span>
+          <span className="text-xs font-medium text-muted-foreground">Order issues ({issues.length})</span>
           <ul className="space-y-2">
             {issues.map((o) => {
               const refunded = Number(o.refundedTotal) > 0;

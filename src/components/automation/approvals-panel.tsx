@@ -166,9 +166,9 @@ export function ApprovalsPanel({
     if (emptyVariant === "panel") return <p className="py-10 text-center text-sm text-muted-foreground">{APPROVALS_EMPTY_TITLE}</p>;
     return (
       <div className="flex flex-col items-center gap-2 rounded-[10px] border bg-card px-6 py-10 text-center">
-        <p className="text-sm font-bold text-foreground">{APPROVALS_EMPTY_TITLE}</p>
+        <p className="text-sm font-medium text-foreground">{APPROVALS_EMPTY_TITLE}</p>
         <p className="max-w-md text-12p5 leading-[1.6] text-muted-foreground">{APPROVALS_EMPTY_BODY}</p>
-        <Link href="/automation" className="mt-1 text-12p5 font-bold text-foreground hover:underline">
+        <Link href="/automation" className="mt-1 text-12p5 font-medium text-foreground hover:underline">
           Open Automations &rarr;
         </Link>
       </div>
@@ -182,7 +182,7 @@ export function ApprovalsPanel({
       <div className="flex flex-col gap-2.5">
         {shown.map((a) => (
           <div key={a.id} className="rounded-[7px] border p-2.5">
-            <div className="truncate text-xs font-bold text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
+            <div className="truncate text-xs font-medium text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
             <div className="mt-[2px] text-11p5 leading-[1.5] text-muted-foreground">
               {a.payload.subject ? <span className="text-foreground">{a.payload.subject} — </span> : null}
               {approvalPreview(a.payload.body)}
@@ -235,7 +235,7 @@ export function ApprovalsPanel({
           </div>
         ))}
         {hidden > 0 && onSeeAll ? (
-          <button type="button" onClick={onSeeAll} className="self-start text-xs font-bold text-foreground hover:underline">
+          <button type="button" onClick={onSeeAll} className="self-start text-xs font-medium text-foreground hover:underline">
             See all {actions.length} &rarr;
           </button>
         ) : null}
@@ -276,7 +276,7 @@ export function ApprovalsPanel({
                   {a.paidOrders > 0 ? (
                     <>
                       {" · "}
-                      <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="font-bold text-foreground hover:underline">
+                      <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="font-medium text-foreground hover:underline">
                         See history
                       </Link>
                     </>
@@ -314,7 +314,7 @@ export function ApprovalsPanel({
           >
             {a.channel === "email" && a.payload.subject ? (
               <div className="text-xs text-muted-foreground">
-                Subject: <span className="font-bold text-foreground">{a.payload.subject}</span>
+                Subject: <span className="font-medium text-foreground">{a.payload.subject}</span>
               </div>
             ) : null}
             {/* The body is a merge-field template the operator wrote, expanded by

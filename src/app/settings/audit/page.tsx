@@ -70,7 +70,7 @@ export default async function AuditPage({
 
       <div className="overflow-x-auto rounded-md border">
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-3 py-2">When</th>
               <th className="px-3 py-2">User</th>

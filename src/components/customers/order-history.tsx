@@ -132,7 +132,7 @@ export function OrderHistory({
 
       <div className="max-h-[30rem] overflow-auto rounded-md border">
         <table className="w-full text-13">
-          <thead className="sticky top-0 bg-card text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="sticky top-0 bg-card text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr className="border-b">
               <th className="w-6 px-2 py-2"></th>
               <th className="px-2 py-2">Date</th>
@@ -165,7 +165,7 @@ export function OrderHistory({
                         {o.couponCodes && o.couponCodes.length ? <span className="ml-1 text-xs text-amber-600">%</span> : null}
                       </td>
                       <td className="px-2 py-2">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold capitalize ${orderStatusBadgeClass(o.status)}`}>
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${orderStatusBadgeClass(o.status)}`}>
                           {o.status ?? "—"}
                         </span>
                       </td>

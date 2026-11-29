@@ -33,7 +33,7 @@ export function CalendarWidget({ weekStartsOn = 1, workingDays }: { weekStartsOn
     <div className="h-full">
       <CardHeader className="border-b border-border/60 pb-3 pt-4">
         <div className="flex items-center justify-between gap-3">
-          <CardTitle className="text-sm font-bold leading-snug">{month ? format(month, "MMMM") : " "}</CardTitle>
+          <CardTitle className="text-sm font-medium leading-snug">{month ? format(month, "MMMM") : " "}</CardTitle>
           <Link href="/calendar" className="flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
             Open calendar <RiArrowRightSLine className="size-4" />
           </Link>

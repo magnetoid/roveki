@@ -172,7 +172,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
                   aria-pressed={!off}
                   title={off ? "Show in totals" : "Hide from totals"}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold capitalize transition-colors",
+                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium capitalize transition-colors",
                     off
                       ? "border-dashed text-muted-foreground/60 line-through"
                       : orderStatusBadgeClass(s) || "border-border",
@@ -190,11 +190,11 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Orders</div>
-            <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatNumber(totals.count)}</div>
+            <div className="text-21 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatNumber(totals.count)}</div>
           </div>
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Revenue</div>
-            <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
+            <div className="text-21 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
           </div>
         </div>
 
@@ -211,7 +211,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
               <li key={o.id} className="flex items-center gap-3 py-2 text-sm">
                 <Link
                   href={`/orders/${o.id}`}
-                  className="w-16 shrink-0 font-bold tabular-nums text-primary hover:underline"
+                  className="w-16 shrink-0 font-medium tabular-nums text-primary hover:underline"
                 >
                   #{o.number ?? o.id}
                 </Link>
@@ -227,7 +227,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
                 <span className="hidden w-24 shrink-0 text-right text-xs text-muted-foreground md:inline-block">
                   {formatDate(o.dateCreated)}
                 </span>
-                <span className="w-20 shrink-0 text-right font-bold tabular-nums">
+                <span className="w-20 shrink-0 text-right font-medium tabular-nums">
                   {formatCurrency(Number(o.total) || 0, currency)}
                 </span>
               </li>

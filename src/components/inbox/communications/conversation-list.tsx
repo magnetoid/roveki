@@ -10,7 +10,7 @@ import type { TriagedConversation } from "@/lib/messaging/inbox-state";
 
 /** Every chip on the row is a badge inside a 12px line, so they all run one
  * notch tighter than the Briefing default. */
-const ROW_CHIP = "px-1.5 py-0 text-10p5 font-bold";
+const ROW_CHIP = "px-1.5 py-0 text-10p5 font-medium";
 
 export function ConversationListRow({
   c,
@@ -37,12 +37,12 @@ export function ConversationListRow({
           done && "opacity-60",
         )}
       >
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-11 font-black text-muted-foreground">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-11 font-semibold text-muted-foreground">
           {initials(c.name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-black" : "font-bold")}>
+            <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-semibold" : "font-medium")}>
               <span className="truncate text-13">{c.name}</span>
               {/* Owner-scoped mail is the one thing nothing else on this row can
                   tell you — it is the only visible trace of visibleMailboxSql. */}

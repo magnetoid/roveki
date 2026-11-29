@@ -52,7 +52,7 @@ export function CustomerCard({
     </div>
 
     <div className="border-t pt-3">
-      <div className="text-xs font-bold">Name &amp; delivery address (optional)</div>
+      <div className="text-xs font-medium">Name &amp; delivery address (optional)</div>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Carried onto the order, so it&apos;s complete in your store and tax is worked out against the customer
         rather than your shop&apos;s own address.

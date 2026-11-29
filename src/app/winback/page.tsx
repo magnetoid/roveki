@@ -56,7 +56,7 @@ export default async function WinbackPage() {
               {rows.map((r) => (
                 <TableRow key={r.customerKey}>
                   <TableCell>
-                    <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="font-bold hover:underline">
+                    <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="font-medium hover:underline">
                       {r.name}
                     </Link>
                   </TableCell>
@@ -74,7 +74,7 @@ export default async function WinbackPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <span
-                      className={`tabular-nums font-bold ${
+                      className={`tabular-nums font-medium ${
                         r.reactivationScore >= 60
                           ? "text-emerald-600 dark:text-emerald-400"
                           : r.reactivationScore >= 35

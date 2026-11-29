@@ -38,7 +38,7 @@ function ContactCard({
       <div className="flex items-center gap-1.5">
         <Link
           href={`/contacts/${encodeURIComponent(contact.key)}`}
-          className="truncate font-bold hover:underline"
+          className="truncate font-medium hover:underline"
         >
           {displayName(contact)}
         </Link>

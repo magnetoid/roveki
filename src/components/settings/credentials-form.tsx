@@ -99,7 +99,7 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <div className="text-sm font-bold">WooCommerce</div>
+          <div className="text-sm font-medium">WooCommerce</div>
           <Field
             id="woo-url"
             label="Store URL"
@@ -132,7 +132,7 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
         </div>
 
         <div className="space-y-3">
-          <div className="text-sm font-bold">Omnisend</div>
+          <div className="text-sm font-medium">Omnisend</div>
           <Field
             id="om-key"
             label="API key"

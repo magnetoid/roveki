@@ -118,7 +118,7 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
                     className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted disabled:opacity-50"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-bold">{c.name || c.email || c.customerKey}</span>
+                      <span className="block truncate font-medium">{c.name || c.email || c.customerKey}</span>
                       {c.email ? <span className="block truncate text-xs text-muted-foreground">{c.email}</span> : null}
                     </span>
                     {already ? <span className="text-xs text-muted-foreground">added</span> : <RiAddLine className="size-4 shrink-0 text-muted-foreground" />}
@@ -132,7 +132,7 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
 
           {staged.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="text-xs font-bold text-muted-foreground">To add ({staged.length})</div>
+              <div className="text-xs font-medium text-muted-foreground">To add ({staged.length})</div>
               <div className="flex flex-wrap gap-1.5">
                 {staged.map((c) => (
                   <span key={c.customerKey} className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1 text-xs">

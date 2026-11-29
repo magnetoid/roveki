@@ -27,7 +27,7 @@ export function CrossSellBoard({
       </p>
     );
   }
-  const head = "py-[7px] text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground";
+  const head = "py-[7px] text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground";
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-13">
@@ -45,7 +45,7 @@ export function CrossSellBoard({
             <tr key={`${r.anchorId}-${r.recommendId}`} className="border-b last:border-0">
               <td className="py-[9px] pr-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <Link href={`/products/${r.anchorId}`} className="truncate font-bold text-foreground hover:underline">
+                  <Link href={`/products/${r.anchorId}`} className="truncate font-medium text-foreground hover:underline">
                     {r.anchorName ?? `#${r.anchorId}`}
                   </Link>
                   <RiArrowRightLine className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -60,13 +60,13 @@ export function CrossSellBoard({
               >
                 {formatNumber(r.reach)}
               </td>
-              <td className="py-[9px] text-right font-bold tabular-nums text-foreground" title="How many times more likely the pair is than chance">
+              <td className="py-[9px] text-right font-medium tabular-nums text-foreground" title="How many times more likely the pair is than chance">
                 {r.lift.toFixed(1)}×
               </td>
               <td className="py-[9px] text-right tabular-nums text-label" title="How often anchor-buyers also take the partner">
                 {r.confidence != null ? `${Math.round(r.confidence * 100)}%` : "—"}
               </td>
-              <td className="py-[9px] text-right font-bold tabular-nums text-foreground" title="Accounts × the partner's list price — an estimate">
+              <td className="py-[9px] text-right font-medium tabular-nums text-foreground" title="Accounts × the partner's list price — an estimate">
                 {r.latentRevenue != null ? formatCurrency(r.latentRevenue, currency, 0) : "—"}
               </td>
             </tr>

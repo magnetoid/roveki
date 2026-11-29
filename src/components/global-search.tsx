@@ -232,7 +232,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
     items.length ? (
       <div key={label} className="px-2 py-1">
         <div className="flex items-center justify-between px-2 pb-0.5 pt-1.5">
-          <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{label}</span>
+          <span className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{label}</span>
           <span className="text-11 tabular-nums text-muted-foreground/50">{items.length}</span>
         </div>
         {items.map((r, i) => {
@@ -255,7 +255,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
                 <Icon className={cn("size-4", meta.fg)} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold">{highlight(r.label, ql)}</span>
+                <span className="block truncate text-sm font-medium">{highlight(r.label, ql)}</span>
                 {r.sub ? <span className="block truncate text-xs text-muted-foreground">{highlight(r.sub, ql)}</span> : null}
               </span>
               <kbd
@@ -320,7 +320,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
                 <RiSearchLine className="size-5 text-muted-foreground" />
               </span>
               <p className="text-sm text-muted-foreground">
-                No matches for <span className="font-bold text-foreground">“{q.trim()}”</span>.
+                No matches for <span className="font-medium text-foreground">“{q.trim()}”</span>.
               </p>
             </div>
           ) : (

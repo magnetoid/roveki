@@ -121,7 +121,7 @@ export function ProductPicker({
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{p.name}</span>
+                    <span className="block truncate font-medium">{p.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {p.sku ? `${p.sku} · ` : ""}
                       {p.price ?? "—"}

@@ -118,7 +118,7 @@ function Figures({ items }: { items: { key: string; label: string; value: string
       {items.map((f) => (
         <div key={f.key} className="min-w-0">
           <div className="text-xs text-muted-foreground">{f.label}</div>
-          <div className="text-base font-black tabular-nums text-foreground">{f.value}</div>
+          <div className="text-base font-semibold tabular-nums text-foreground">{f.value}</div>
           <div className="text-11p5 text-muted-foreground">{f.note}</div>
         </div>
       ))}
@@ -637,7 +637,7 @@ export default async function AnalyticsDashboardPage({
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-12p5">
                       <thead>
-                        <tr className="border-b text-left text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                        <tr className="border-b text-left text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                           <th className="pb-[7px] pr-4">Segment</th>
                           <th className="pb-[7px] pr-4">Action</th>
                           <th className="pb-[7px] pr-4 text-right">Tagged</th>
@@ -648,7 +648,7 @@ export default async function AnalyticsDashboardPage({
                       <tbody>
                         {pushLog.map((row, i) => (
                           <tr key={i} className="border-b last:border-0">
-                            <td className="py-[9px] pr-4 font-bold text-foreground">{row.segment}</td>
+                            <td className="py-[9px] pr-4 font-medium text-foreground">{row.segment}</td>
                             <td className="py-[9px] pr-4 text-label">{row.action}</td>
                             <td className="py-[9px] pr-4 text-right tabular-nums text-label">
                               {formatNumber(row.tagged)}

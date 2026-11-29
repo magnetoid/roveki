@@ -35,7 +35,7 @@ export function SparkKpi({
     <>
       <div className="text-sm text-muted-foreground">{label}</div>
       <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+        <div className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
         <div className="h-8 w-20">
           {/* initialDimension matches the fixed h-8 w-20 wrapper so the SSR pass
               doesn't warn about a -1×-1 container. */}

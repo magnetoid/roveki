@@ -108,13 +108,13 @@ export function AutomationBuilder({
     <div className="space-y-5">
       {/* Name + description */}
       <div className="space-y-2 rounded-xl border bg-card p-4">
-        <input className={`${inputCls} w-full text-base font-bold`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Automation name" />
+        <input className={`${inputCls} w-full text-base font-medium`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Automation name" />
         <input className={`${inputCls} w-full`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
       </div>
 
       {/* Trigger */}
       <div className="rounded-xl border bg-card p-4">
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Trigger</h3>
+        <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">Trigger</h3>
         <TriggerPicker value={trigger} onChange={setTrigger} segments={segments} />
         {trigger.type === "segment" ? (
           <Button variant="outline" size="sm" className="mt-3 gap-1" onClick={enrollFromTrigger} disabled={enrolling || !trigger.segmentId}>
@@ -125,10 +125,10 @@ export function AutomationBuilder({
 
       {/* Steps */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Sequence</h3>
+        <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Sequence</h3>
         {canvasOwned ? (
           <p className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-            This flow is edited on the <span className="font-bold text-foreground">Canvas</span> tab — the sequence
+            This flow is edited on the <span className="font-medium text-foreground">Canvas</span> tab — the sequence
             below is read-only. (Name, description and trigger still save from here.)
           </p>
         ) : null}
@@ -138,7 +138,7 @@ export function AutomationBuilder({
           <ol className="space-y-1.5">
             {steps.map((s, i) => (
               <li key={i} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-bold">{i + 1}</span>
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-medium">{i + 1}</span>
                 <span className="truncate">{stepSummary(s)}</span>
               </li>
             ))}
@@ -168,7 +168,7 @@ export function AutomationBuilder({
               <div className="absolute z-20 mt-1 w-64 rounded-xl border bg-popover p-1 shadow-lg">
                 {STEP_PICKER.map((s) => (
                   <button key={s.kind} onClick={() => addStep(s.kind)} className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-accent">
-                    <span className="text-sm font-bold">{s.label}</span>
+                    <span className="text-sm font-medium">{s.label}</span>
                     <span className="text-xs text-muted-foreground">{s.hint}</span>
                   </button>
                 ))}

@@ -23,7 +23,7 @@ function ReviewCard({
   return (
     <div className="group rounded-xl border p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{label}</div>
+        <div className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{label}</div>
         {stepKey ? (
           <button
             type="button"
@@ -80,20 +80,20 @@ export function ReviewStep({
     <Section title="Review & send" hint="One last look — check the audience, message and timing, then send.">
       <div className="grid gap-3 sm:grid-cols-2">
         <ReviewCard label="Audience" stepKey={isResend ? null : "audience"} onJump={onJump}>
-          <span className="font-bold">{audienceLabel}</span>
+          <span className="font-medium">{audienceLabel}</span>
           {estimate ? <span className="text-muted-foreground"> · {estimate.reachable} reachable</span> : null}
         </ReviewCard>
         <ReviewCard label="Channel" stepKey="channel" onJump={onJump}>
-          <span className="font-bold">{channelMeta(channel).label}</span>
+          <span className="font-medium">{channelMeta(channel).label}</span>
         </ReviewCard>
         {emailChannel ? (
           <ReviewCard label="Subject" stepKey="subject" onJump={onJump}>
-            <span className="font-bold">{subject || "—"}</span>
+            <span className="font-medium">{subject || "—"}</span>
             {abSummary ? <div className="mt-1 text-xs text-muted-foreground">{abSummary}</div> : null}
           </ReviewCard>
         ) : null}
         <ReviewCard label="When it goes out" stepKey={null} onJump={onJump}>
-          <span className="font-bold">{scheduleLabel}</span>
+          <span className="font-medium">{scheduleLabel}</span>
           <div className="mt-1 text-xs text-muted-foreground">Change it in the Send plan.</div>
         </ReviewCard>
       </div>
@@ -110,7 +110,7 @@ export function ReviewStep({
       {body.trim() ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-bold">Final preview</div>
+            <div className="text-sm font-medium">Final preview</div>
             {emailChannel ? (
               <Button size="sm" variant="outline" onClick={sendTest} disabled={testing}>
                 {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send test to me

@@ -40,7 +40,7 @@ function GroupCard({ group, currency }: { group: CompanyDupGroup; currency: stri
 
   return (
     <div className="rounded-xl border bg-card p-4">
-      <div className="mb-2 flex items-center gap-2 text-sm font-bold">
+      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
         <RiBuilding2Line className="size-4 text-muted-foreground" />
         {group.variants.length} spellings of the same company
       </div>
@@ -53,7 +53,7 @@ function GroupCard({ group, currency }: { group: CompanyDupGroup; currency: stri
               checked={canonical === v.name}
               onChange={() => setCanonical(v.name)}
             />
-            <span className="min-w-0 flex-1 truncate font-bold">{v.name}</span>
+            <span className="min-w-0 flex-1 truncate font-medium">{v.name}</span>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {formatNumber(v.contacts)} contact{v.contacts === 1 ? "" : "s"} · {formatCurrency(v.totalSpent, currency, 0)}
             </span>

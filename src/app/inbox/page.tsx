@@ -63,13 +63,13 @@ async function UnknownSenderThread({
           {msgs.map((m) => (
             <div key={m.id} className="px-4 py-3">
               <div className="mb-1 flex items-baseline gap-2 text-xs text-muted-foreground">
-                <span className="font-bold text-foreground">
+                <span className="font-medium text-foreground">
                   {m.direction === "in" ? (m.fromAddr ?? "").trim() || displayName : "You"}
                 </span>
                 <span>{formatRelative(m.createdAt)}</span>
                 {m.status === "failed" ? <span className="text-destructive">failed</span> : null}
               </div>
-              {m.subject ? <div className="text-sm font-bold">{m.subject}</div> : null}
+              {m.subject ? <div className="text-sm font-medium">{m.subject}</div> : null}
               <p className="whitespace-pre-wrap text-sm">{htmlToText(m.body)}</p>
             </div>
           ))}

@@ -14,7 +14,7 @@ export function DealsViewToggle() {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold transition-colors",
+        "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
         first ? "" : "border-l",
         active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/60",
       )}

@@ -32,7 +32,7 @@ export function DealsList({
     return (
       <p className="text-12p5 leading-[1.5] text-muted-foreground">
         {empty}{" "}
-        <Link href="/deals" className="font-bold text-foreground hover:underline">
+        <Link href="/deals" className="font-medium text-foreground hover:underline">
           Open the pipeline
         </Link>
         .
@@ -54,13 +54,13 @@ export function DealsList({
               <Link
                 href={`/deals/${d.id}`}
                 className={cn(
-                  "min-w-0 truncate text-12p5 font-bold hover:underline",
+                  "min-w-0 truncate text-12p5 font-medium hover:underline",
                   lost ? "text-muted-foreground line-through" : "text-foreground",
                 )}
               >
                 {d.title}
               </Link>
-              <span className="inline-flex shrink-0 items-center gap-[6px] text-11p5 font-bold text-label">
+              <span className="inline-flex shrink-0 items-center gap-[6px] text-11p5 font-medium text-label">
                 <span className={cn("size-1.5 rounded-full", dealStageDotClass(d.stage))} aria-hidden />
                 {dealStageLabel(d.stage)}
                 {d.value ? ` · ${formatCurrency(d.value, currency, 0)}` : ""}

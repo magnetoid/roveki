@@ -106,7 +106,7 @@ export default async function JanusPage() {
         description="Roveki's brain. It reads the business, leaves the team notes and tasks, and asks here before it deletes anything, changes many records at once, or sends anything to a customer."
       >
         {me.role === "admin" ? (
-          <Link href="/admin/janus" className="text-sm font-bold text-primary hover:underline">
+          <Link href="/admin/janus" className="text-sm font-medium text-primary hover:underline">
             Set up
           </Link>
         ) : null}
@@ -124,7 +124,7 @@ export default async function JanusPage() {
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold">
+        <h2 className="text-base font-medium">
           Waiting for your decision {pending.length > 0 ? <Badge variant="secondary">{pending.length === 50 ? "50+" : pending.length}</Badge> : null}
         </h2>
         {pending.length === 0 ? (
@@ -143,12 +143,12 @@ export default async function JanusPage() {
                   <ProposalPreview tool={p.tool} payload={p.payload} record={records.get(p.id) ?? null} />
                   {p.reason ? (
                     <div className="text-sm">
-                      <span className="text-xs font-bold text-muted-foreground">Janus&apos;s reason</span>
+                      <span className="text-xs font-medium text-muted-foreground">Janus&apos;s reason</span>
                       <p className="mt-0.5 whitespace-pre-wrap break-words">{p.reason}</p>
                     </div>
                   ) : null}
                   {p.customerKey ? (
-                    <Link href={`/contacts/${encodeURIComponent(p.customerKey)}`} className="inline-block text-xs font-bold text-primary hover:underline">
+                    <Link href={`/contacts/${encodeURIComponent(p.customerKey)}`} className="inline-block text-xs font-medium text-primary hover:underline">
                       Open this customer
                     </Link>
                   ) : null}
@@ -161,7 +161,7 @@ export default async function JanusPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold">Routines</h2>
+        <h2 className="text-base font-medium">Routines</h2>
         <div className="grid gap-3 lg:grid-cols-2">
           {ROUTINES.map((r) => {
             const last = lastRun(r.id);
@@ -194,7 +194,7 @@ export default async function JanusPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold">What Janus has been doing lately</h2>
+        <h2 className="text-base font-medium">What Janus has been doing lately</h2>
         {activity.length === 0 ? (
           <EmptyState icon={RiSparkling2Line} title="Nothing yet." description="Each time Janus looks at or changes something it is recorded. The most recent are listed here." />
         ) : (
@@ -217,7 +217,7 @@ export default async function JanusPage() {
                     <TableCell className="max-w-[36rem]">
                       <span className="break-words">{a.summary}</span>
                       {a.customerKey ? (
-                        <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="ml-2 text-xs font-bold text-primary hover:underline">
+                        <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="ml-2 text-xs font-medium text-primary hover:underline">
                           open
                         </Link>
                       ) : null}
@@ -238,7 +238,7 @@ export default async function JanusPage() {
 
       {decided.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-base font-bold">Decided recently</h2>
+          <h2 className="text-base font-medium">Decided recently</h2>
           <div className="rounded-md border">
             <Table>
               <TableHeader>

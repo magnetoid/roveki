@@ -225,7 +225,7 @@ export function EventDetailModal({
         {!editing ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold", meta.chip)}>{meta.label}</span>
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium", meta.chip)}>{meta.label}</span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {event.isPrivate ? <RiLockLine className="size-3.5" /> : <RiTeamLine className="size-3.5" />}
                 {event.isPrivate ? "Private" : "Company"}
@@ -266,20 +266,20 @@ export function EventDetailModal({
         ) : isTask ? (
           <>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Title *</label>
+              <label className="text-xs font-medium text-muted-foreground">Title *</label>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Due date *</label>
+                <label className="text-xs font-medium text-muted-foreground">Due date *</label>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Time</label>
+                <label className="text-xs font-medium text-muted-foreground">Time</label>
                 <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Priority</label>
+                <label className="text-xs font-medium text-muted-foreground">Priority</label>
                 <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls + " mt-1"}>
                   {TASK_PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -293,12 +293,12 @@ export function EventDetailModal({
         ) : (
           <>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Title *</label>
+              <label className="text-xs font-medium text-muted-foreground">Title *</label>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Type</label>
+                <label className="text-xs font-medium text-muted-foreground">Type</label>
                 <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputCls + " mt-1"}>
                   {EVENT_KINDS.map((k) => (
                     <option key={k.value} value={k.value}>
@@ -308,34 +308,34 @@ export function EventDetailModal({
                 </select>
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Date *</label>
+                <label className="text-xs font-medium text-muted-foreground">Date *</label>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Start *</label>
+                  <label className="text-xs font-medium text-muted-foreground">Start *</label>
                   <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">End</label>
+                  <label className="text-xs font-medium text-muted-foreground">End</label>
                   <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls + " mt-1"} />
                 </div>
               </div>
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
+              <label className="text-xs font-medium text-muted-foreground">Customer email / key</label>
               <input value={customerKey} onChange={(e) => setCustomerKey(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Location</label>
+              <label className="text-xs font-medium text-muted-foreground">Location</label>
               <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Notes</label>
+              <label className="text-xs font-medium text-muted-foreground">Notes</label>
               <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Optional" className={inputCls + " mt-1 resize-y"} />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Calendar</label>
+              <label className="text-xs font-medium text-muted-foreground">Calendar</label>
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {([
                   { v: "shared", Icon: RiTeamLine, label: "Company" },

@@ -57,9 +57,9 @@ export function DirectoryCard({
         <Icon className="size-3.5" />
       </span>
       <span className="min-w-0">
-        <span className="block text-12p5 font-black leading-[1.3] text-foreground">
+        <span className="block text-12p5 font-semibold leading-[1.3] text-foreground">
           {title}
-          {status ? <span className={cn("font-black", TONE_TEXT[tone])}> · {status}</span> : null}
+          {status ? <span className={cn("font-semibold", TONE_TEXT[tone])}> · {status}</span> : null}
         </span>
         <span className="mt-[2px] block text-11 leading-[1.4] text-muted-foreground">{desc}</span>
       </span>

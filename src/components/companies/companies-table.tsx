@@ -98,7 +98,7 @@ export function CompaniesSettingsButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
         Page settings
@@ -108,7 +108,7 @@ export function CompaniesSettingsButton() {
       </button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
+          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <RiRefreshLine className="size-3.5" /> Reset
           </button>
@@ -130,7 +130,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <table className="w-full text-13">
-        <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+        <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
           <tr>
             <th className="px-4 py-2">Company</th>
             {on("contacts") ? <th className="px-4 py-2 text-right">Contacts</th> : null}
@@ -148,7 +148,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
                     <RiBuilding2Line className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-bold">{c.name}</span>
+                    <span className="block truncate font-medium">{c.name}</span>
                     {c.city || c.country ? (
                       <span className="block truncate text-xs text-muted-foreground">
                         {[c.city, c.country].filter(Boolean).join(", ")}
@@ -162,7 +162,7 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
                 <td className="hidden px-4 py-2.5 text-right tabular-nums sm:table-cell">{c.orders}</td>
               ) : null}
               {on("spent") ? (
-                <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+                <td className="px-4 py-2.5 text-right font-medium tabular-nums">
                   {formatCurrency(c.totalSpent, currency)}
                 </td>
               ) : null}

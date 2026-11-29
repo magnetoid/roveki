@@ -128,7 +128,7 @@ export function PipelineStageCell({ customerKey, initial }: { customerKey: strin
         disabled={saving}
         aria-expanded={open}
         aria-label="Change pipeline stage"
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 disabled:opacity-50 ${
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 disabled:opacity-50 ${
           stage ? dealStageBadgeClass(stage) : "border border-dashed text-muted-foreground"
         }`}
       >
@@ -178,7 +178,7 @@ export function OpenDealBadge({ customerKey, deal }: { customerKey: string; deal
     <Link
       href={`/contacts/${encodeURIComponent(customerKey)}#deals`}
       title={`Open deal: ${deal.title} — click to view`}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
     >
       <RiFlowChart className="size-3" />
       {dealStageLabel(deal.stage)}
@@ -277,7 +277,7 @@ export function ReorderDueCell({ r }: { r: CustomerListRow }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <StatusDot tone={tone} />
-      <span className={cn(tone !== "neutral" && "font-bold", TONE_TEXT[tone])}>{phrase}</span>
+      <span className={cn(tone !== "neutral" && "font-medium", TONE_TEXT[tone])}>{phrase}</span>
     </span>
   );
 }

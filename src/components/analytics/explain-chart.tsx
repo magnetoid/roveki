@@ -53,7 +53,7 @@ export function ExplainChart({ kind, title, data }: { kind: string; title: strin
 
   return (
     <div className="mt-3 space-y-1.5 border-t pt-2">
-      <div className="flex items-center gap-1.5 text-11 font-bold text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-11 font-medium text-muted-foreground">
         <RiSparkling2Line className="size-3.5" /> AI reading
         {state.status === "done" ? (
           <Button variant="ghost" size="icon-xs" className="ml-auto" onClick={run} title="Regenerate">

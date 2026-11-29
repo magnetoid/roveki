@@ -47,7 +47,7 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span
                 className={cn(
-                  "text-13 font-black leading-snug text-foreground",
+                  "text-13 font-semibold leading-snug text-foreground",
                   r.done && "line-through",
                 )}
               >
@@ -64,7 +64,7 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
                 <>
                   <Link
                     href={`/contacts/${encodeURIComponent(r.customerKey)}`}
-                    className="font-bold text-foreground hover:underline"
+                    className="font-medium text-foreground hover:underline"
                   >
                     {r.customerName}
                   </Link>{" "}
@@ -79,14 +79,14 @@ export function WorklistRows({ rows, currency }: { rows: WorklistRow[]; currency
               there is no defensible number behind it. */}
           <div className="shrink-0 pt-[1px] text-right">
             {r.valuePence != null ? (
-              <div className={cn("text-13 font-black tabular-nums", TONE_TEXT.ok)}>
+              <div className={cn("text-13 font-semibold tabular-nums", TONE_TEXT.ok)}>
                 {money(r.valuePence)}
               </div>
             ) : null}
             {!r.done ? (
               <Link
                 href={r.href}
-                className="mt-1 inline-block rounded-[7px] bg-foreground px-2.5 py-1 text-11p5 font-bold text-background transition-colors hover:bg-foreground/85"
+                className="mt-1 inline-block rounded-[7px] bg-foreground px-2.5 py-1 text-11p5 font-medium text-background transition-colors hover:bg-foreground/85"
               >
                 {r.actionLabel}
               </Link>

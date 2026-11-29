@@ -58,7 +58,7 @@ export function MfaPolicyControl({ policy }: { policy: Policy }) {
           <RiShieldCheckLine className="size-5" />
         </span>
         <div>
-          <div className="font-bold">Two-factor authentication</div>
+          <div className="font-medium">Two-factor authentication</div>
           <p className="text-sm text-muted-foreground">Workspace policy for authenticator-app sign-in codes.</p>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function MfaPolicyControl({ policy }: { policy: Policy }) {
               value === o.value ? "border-primary bg-primary/5" : "hover:bg-muted/50",
             )}
           >
-            <div className="text-sm font-bold">{o.label}</div>
+            <div className="text-sm font-medium">{o.label}</div>
             <p className="mt-0.5 text-xs text-muted-foreground">{o.hint}</p>
           </button>
         ))}

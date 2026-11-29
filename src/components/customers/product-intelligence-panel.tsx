@@ -19,7 +19,7 @@ function MiniList({
   if (!items.length) return null;
   return (
     <div>
-      <div className={`mb-1 flex items-center gap-1 text-xs font-bold ${fg}`}>
+      <div className={`mb-1 flex items-center gap-1 text-xs font-medium ${fg}`}>
         <Icon className="size-3.5" /> {title}
       </div>
       <ul className="space-y-0.5 text-sm">
@@ -101,7 +101,7 @@ export function ProductIntelligencePanel({
 
       {/* cross-sell */}
       <div>
-        <div className="mb-1 flex items-center gap-1 text-xs font-bold text-violet-600">
+        <div className="mb-1 flex items-center gap-1 text-xs font-medium text-violet-600">
           <RiSparkling2Line className="size-3.5" /> Cross-sell opportunities
         </div>
         {crossSell.length === 0 ? (
@@ -111,7 +111,7 @@ export function ProductIntelligencePanel({
             {crossSell.map((c) => (
               <li key={c.productId} className="rounded-md border bg-muted/30 px-2.5 py-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <Link href={`/products/${c.productId}`} className="truncate text-sm font-bold hover:underline">
+                  <Link href={`/products/${c.productId}`} className="truncate text-sm font-medium hover:underline">
                     {c.name ?? `#${c.productId}`}
                   </Link>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -119,7 +119,7 @@ export function ProductIntelligencePanel({
                     {c.confidence != null ? (
                       <span
                         title={c.lift != null ? `${Number(c.lift).toFixed(1)}× more likely than chance` : "Bought together"}
-                        className="rounded bg-violet-100 px-1.5 py-0.5 text-11 font-bold text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+                        className="rounded bg-violet-100 px-1.5 py-0.5 text-11 font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
                       >
                         {(Number(c.confidence) * 100).toFixed(0)}% attach
                       </span>
@@ -129,7 +129,7 @@ export function ProductIntelligencePanel({
                 {c.anchorName ? (
                   <div className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                     <RiArrowRightLine className="size-3 shrink-0" /> with{" "}
-                    <Link href={`/products/${c.anchorId}`} className="truncate font-bold hover:underline">
+                    <Link href={`/products/${c.anchorId}`} className="truncate font-medium hover:underline">
                       {c.anchorName}
                     </Link>
                   </div>

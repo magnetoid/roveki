@@ -138,7 +138,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
           enrollments / goal live one click away on the builder's "Overview". */}
       <Link href={`/automation/${a.id}/build`} className="min-w-0 flex-1 hover:underline">
         <div className="flex items-center gap-2">
-          <span className="truncate font-bold">{a.name}</span>
+          <span className="truncate font-medium">{a.name}</span>
           {steps.length > 0 ? <Badge variant="outline">{steps.length} step{steps.length === 1 ? "" : "s"}</Badge> : null}
         </div>
         <div className="mt-0.5 text-sm text-muted-foreground">{triggerSummary(a.trigger as AutomationTrigger)}</div>
@@ -154,7 +154,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
         ) : null}
         {a.goal ? (
           <div className="text-center" title={`${a.exitedCount} of ${a.enrolledCount} enrolled met the goal`}>
-            <div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
               {a.enrolledCount > 0 ? `${Math.round((a.exitedCount / a.enrolledCount) * 100)}%` : "—"}
             </div>
             <div className="text-11 text-muted-foreground">Converted</div>
@@ -192,7 +192,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
 function Stat({ label, value, valueClass }: { label: string; value: number; valueClass?: string }) {
   return (
     <div className="text-center">
-      <div className={cn("font-bold tabular-nums", valueClass)}>{value}</div>
+      <div className={cn("font-medium tabular-nums", valueClass)}>{value}</div>
       <div className="text-11 text-muted-foreground">{label}</div>
     </div>
   );

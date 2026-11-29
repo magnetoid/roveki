@@ -32,7 +32,7 @@ export function RecentOrders({
       caption="Totals are inc-VAT, as the store charged them."
       action={
         orders.length > 0 ? (
-          <Link href="?tab=orders" className="text-12p5 font-bold hover:underline">
+          <Link href="?tab=orders" className="text-12p5 font-medium hover:underline">
             All {formatNumber(orders.length)} →
           </Link>
         ) : null
@@ -51,7 +51,7 @@ export function RecentOrders({
               className={`flex flex-wrap items-center justify-between gap-3 py-[9px] ${i > 0 ? "border-t" : ""}`}
             >
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <Link href={`/orders/${o.id}`} className="text-13 font-bold hover:underline">
+                <Link href={`/orders/${o.id}`} className="text-13 font-medium hover:underline">
                   #{o.number ?? o.id}
                 </Link>
                 <span className="text-12p5 text-muted-foreground">
@@ -60,13 +60,13 @@ export function RecentOrders({
                 </span>
                 {o.status ? (
                   <span
-                    className={`inline-flex items-center rounded-full px-2 py-[1px] text-11 font-bold ${orderStatusBadgeClass(o.status)}`}
+                    className={`inline-flex items-center rounded-full px-2 py-[1px] text-11 font-medium ${orderStatusBadgeClass(o.status)}`}
                   >
                     {ORDER_STATUS_LABELS[o.status] ?? o.status}
                   </span>
                 ) : null}
               </div>
-              <span className="text-13 font-black tabular-nums">{formatCurrency(o.totalIncVat, currency)}</span>
+              <span className="text-13 font-semibold tabular-nums">{formatCurrency(o.totalIncVat, currency)}</span>
             </div>
           ))}
         </div>

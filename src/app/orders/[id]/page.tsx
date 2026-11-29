@@ -80,7 +80,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <Link href="/orders" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
             <RiArrowLeftLine className="size-4" /> All orders
           </Link>
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-black tracking-[-0.02em]">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-semibold tracking-[-0.02em]">
             Order #{order.number ?? order.id}
             <Badge className={cn("capitalize", orderStatusBadgeClass(order.status))}>
               {order.status ?? "—"}
@@ -88,7 +88,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {order.customerKey ? (
-              <Link href={`/contacts/${encodeURIComponent(order.customerKey)}`} className="font-bold text-foreground hover:underline">
+              <Link href={`/contacts/${encodeURIComponent(order.customerKey)}`} className="font-medium text-foreground hover:underline">
                 {order.customerName}
               </Link>
             ) : (
@@ -129,7 +129,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-13">
-              <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2">Product</th>
                   <th className="hidden px-4 py-2 sm:table-cell">SKU</th>
@@ -173,7 +173,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Row label="Shipping" value={formatCurrency(order.shippingTotal, cur)} />
             <Row label="Tax" value={formatCurrency(order.totalTax, cur)} />
             <FeeRows fees={live?.fees ?? []} currency={cur} />
-            <div className="flex justify-between border-t pt-1.5 text-base font-bold">
+            <div className="flex justify-between border-t pt-1.5 text-base font-medium">
               <span>Total</span>
               <span className="tabular-nums">{formatCurrency(order.total, cur)}</span>
             </div>

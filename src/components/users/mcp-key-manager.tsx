@@ -148,7 +148,7 @@ export function McpKeyManager({
 
       <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 font-bold">
+          <div className="flex items-center gap-1.5 font-medium">
             <RiKey2Line className="size-3.5 text-muted-foreground" /> Read-only mode
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -168,7 +168,7 @@ export function McpKeyManager({
 
       {freshKey ? (
         <div className="space-y-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 p-3">
-          <div className="text-xs font-bold text-amber-700 dark:text-amber-400">
+          <div className="text-xs font-medium text-amber-700 dark:text-amber-400">
             Copy this key now — it won’t be shown again.
           </div>
           <div className="flex items-center gap-1.5">
@@ -189,18 +189,18 @@ export function McpKeyManager({
           the token is embedded exactly once (never re-fetched or persisted client-side). */}
       {conn ? (
         <div className="space-y-2.5 rounded-xl border bg-card p-3">
-          <div className="text-xs font-bold">Connect your AI client — pick one</div>
+          <div className="text-xs font-medium">Connect your AI client — pick one</div>
 
           <div className="flex flex-wrap gap-2">
             <a
               href={conn.cursor}
-              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
             >
               <RiExternalLinkLine className="size-3.5" /> Add to Cursor
             </a>
             <a
               href={conn.vscode}
-              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
             >
               <RiExternalLinkLine className="size-3.5" /> Add to VS Code
             </a>
@@ -208,7 +208,7 @@ export function McpKeyManager({
 
           <div>
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <RiCodeSSlashLine className="size-3.5" /> Claude Code (terminal)
               </span>
               <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => copy(conn.claudeCode, "Command")} aria-label="Copy command">
@@ -220,7 +220,7 @@ export function McpKeyManager({
 
           <div>
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-muted-foreground">Claude Desktop / any client (config file)</span>
+              <span className="text-xs font-medium text-muted-foreground">Claude Desktop / any client (config file)</span>
               <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => copy(conn.claudeDesktop, "Config")} aria-label="Copy config">
                 <RiFileCopyLine className="size-3.5" />
               </button>

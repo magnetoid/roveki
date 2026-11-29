@@ -36,7 +36,7 @@ export function Breadcrumbs() {
               <RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground/50" />
             ) : null}
             {last ? (
-              <span className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
+              <span className="truncate text-base font-medium tracking-tight text-foreground sm:text-lg">
                 {c.label}
               </span>
             ) : c.href ? (

@@ -28,7 +28,7 @@ function SecurityRow({
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
-        <div className="text-sm font-bold">{title}</div>
+        <div className="text-sm font-medium">{title}</div>
         <div className="text-xs text-muted-foreground">{hint}</div>
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
@@ -135,16 +135,16 @@ export function UserEditModal({
         <section className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-xs font-bold text-muted-foreground">Name</span>
+              <span className="text-xs font-medium text-muted-foreground">Name</span>
               <input className={fieldCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
             </label>
             <label className="space-y-1">
-              <span className="text-xs font-bold text-muted-foreground">Email (used to sign in)</span>
+              <span className="text-xs font-medium text-muted-foreground">Email (used to sign in)</span>
               <input className={fieldCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
           </div>
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-muted-foreground">Role</span>
+            <span className="text-xs font-medium text-muted-foreground">Role</span>
             <select className={fieldCls} value={role} disabled={isSelf} onChange={(e) => setRole(e.target.value)}>
               {ROLES.map((r) => (
                 <option key={r} value={r}>{ROLE_META[r].label}</option>

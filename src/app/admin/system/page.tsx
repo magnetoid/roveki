@@ -62,7 +62,7 @@ export default async function SystemPage() {
       </PageHeader>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-bold text-muted-foreground">Security</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">Security</h2>
         <MfaPolicyControl policy={mfaPolicy} />
       </section>
 
@@ -122,7 +122,7 @@ export default async function SystemPage() {
       </Card>
 
       <section>
-        <h2 className="mb-3 text-sm font-bold text-muted-foreground">Recent sync / recompute runs</h2>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Recent sync / recompute runs</h2>
         <div className="rounded-md border">
           <Table>
             <TableHeader>
@@ -144,7 +144,7 @@ export default async function SystemPage() {
               ) : (
                 runs.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-bold">{r.type}</TableCell>
+                    <TableCell className="font-medium">{r.type}</TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">{r.trigger ?? "—"}</TableCell>
                     <TableCell>{statusBadge(r.status)}</TableCell>
                     <TableCell className="text-muted-foreground">{formatRelative(r.startedAt)}</TableCell>
@@ -160,7 +160,7 @@ export default async function SystemPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-bold text-muted-foreground">Recent Omnisend pushes</h2>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Recent Omnisend pushes</h2>
         <div className="rounded-md border">
           <Table>
             <TableHeader>
@@ -184,7 +184,7 @@ export default async function SystemPage() {
               ) : (
                 pushes.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-bold">{p.segmentSlug ?? `#${p.segmentId}`}</TableCell>
+                    <TableCell className="font-medium">{p.segmentSlug ?? `#${p.segmentId}`}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {p.action}
                       {p.dryRun ? " (dry)" : ""}
@@ -209,7 +209,7 @@ function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-muted-foreground">{k}</span>
-      <span className="text-right font-bold">{v}</span>
+      <span className="text-right font-medium">{v}</span>
     </div>
   );
 }

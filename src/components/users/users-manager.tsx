@@ -120,7 +120,7 @@ export function UsersManager({
 
       <div className="overflow-x-auto rounded-md border">
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-3 py-2">User</th>
               <th className="px-3 py-2">Role</th>
@@ -134,7 +134,7 @@ export function UsersManager({
             {users.map((u) => (
               <tr key={u.id} className="border-b last:border-0">
                 <td className="px-3 py-2">
-                  <div className="font-bold">
+                  <div className="font-medium">
                     {u.name || "—"}
                     {u.id === currentUserId ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">(you)</span> : null}
                   </div>

@@ -382,7 +382,7 @@ export default async function CustomerProfilePage({
         eyebrow={brief.eyebrow}
         sentence={
           <>
-            <span className="font-bold">{brief.lead}</span>
+            <span className="font-medium">{brief.lead}</span>
             {brief.rest ? <> {brief.rest}</> : null}
           </>
         }
@@ -394,7 +394,7 @@ export default async function CustomerProfilePage({
               <>
                 {openTasks.length}
                 {overdueTaskCount > 0 ? (
-                  <span className={`ml-1.5 text-xs font-bold ${TONE_TEXT.risk}`}>
+                  <span className={`ml-1.5 text-xs font-medium ${TONE_TEXT.risk}`}>
                     · {overdueTaskCount} overdue
                   </span>
                 ) : null}
@@ -451,7 +451,7 @@ export default async function CustomerProfilePage({
               {shipAddressLine || addressLine ? (
                 <p className="text-12p5 text-muted-foreground">
                   Ships to{" "}
-                  <span className="font-bold text-foreground">
+                  <span className="font-medium text-foreground">
                     {shipContact?.company ? `${shipContact.company}, ` : ""}
                     {shipAddressLine || addressLine}
                   </span>

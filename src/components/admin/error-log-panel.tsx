@@ -191,7 +191,7 @@ export function ErrorLogPanel({
       {trend.length > 1 ? (
         <div className="rounded-xl border bg-card p-4">
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-xs font-bold">Errors active per day</span>
+            <span className="text-xs font-medium">Errors active per day</span>
             <span className="text-xs text-muted-foreground">last 30 days</span>
           </div>
           <AreaChart data={trend} height={120} color="var(--destructive)" />
@@ -271,17 +271,17 @@ export function ErrorLogPanel({
                 className={cn("rounded-xl border bg-card p-3.5", e.status === "resolved" && "opacity-70")}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", src.cls)}>
+                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", src.cls)}>
                     <src.Icon className="size-3" /> {src.label}
                   </span>
                   {e.level === "fatal" ? (
-                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-400">
+                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-700 dark:text-red-400">
                       Fatal
                     </span>
                   ) : null}
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", st.cls)}>{st.label}</span>
                   {e.count > 1 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">
                       ×{e.count}
                     </span>
                   ) : null}
@@ -365,7 +365,7 @@ export function ErrorLogPanel({
 
                     {e.breadcrumbs && e.breadcrumbs.length > 0 ? (
                       <div className="rounded-md border bg-muted/40 p-2">
-                        <div className="mb-1.5 text-11 font-bold text-muted-foreground">
+                        <div className="mb-1.5 text-11 font-medium text-muted-foreground">
                           What led up to it — last {e.breadcrumbs.length} events
                         </div>
                         <ol className="space-y-1">
@@ -374,7 +374,7 @@ export function ErrorLogPanel({
                               <span className="shrink-0 tabular-nums text-muted-foreground">{crumbTime(c.t)}</span>
                               <span
                                 className={cn(
-                                  "shrink-0 rounded px-1 py-px text-10 font-bold",
+                                  "shrink-0 rounded px-1 py-px text-10 font-medium",
                                   CRUMB_META[c.type] ?? "bg-muted text-muted-foreground",
                                 )}
                               >

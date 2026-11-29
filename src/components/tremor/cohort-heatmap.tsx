@@ -52,9 +52,9 @@ export function CohortHeatmap({
       <table className="w-full border-separate border-spacing-[3px] text-11">
         <thead>
           <tr>
-            <th className="w-[62px] text-left font-bold text-muted-foreground"> </th>
+            <th className="w-[62px] text-left font-medium text-muted-foreground"> </th>
             {colLabels.map((c) => (
-              <th key={c} className="px-1 text-center font-bold text-muted-foreground">
+              <th key={c} className="px-1 text-center font-medium text-muted-foreground">
                 {c}
               </th>
             ))}
@@ -85,7 +85,7 @@ export function CohortHeatmap({
                 return (
                   <td
                     key={i}
-                    className="h-[26px] rounded-[3px] text-center font-bold tabular-nums"
+                    className="h-[26px] rounded-[3px] text-center font-medium tabular-nums"
                     style={fill}
                   >
                     {cell == null ? <span className="font-normal text-muted-foreground">{emptyCell}</span> : valueFormatter(cell)}

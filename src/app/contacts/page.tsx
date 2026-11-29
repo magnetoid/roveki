@@ -274,7 +274,7 @@ export default async function CustomersPage({
               eyebrow={answer.eyebrow}
               lead={
                 <>
-                  <span className="font-black">{answer.leadStrong}</span> {answer.leadRest}
+                  <span className="font-semibold">{answer.leadStrong}</span> {answer.leadRest}
                 </>
               }
               support={answer.support}
@@ -294,7 +294,7 @@ export default async function CustomersPage({
                 <CustomerFilters tags={tags} />
                 <span className="text-12p5 text-muted-foreground">
                   Sorted by{" "}
-                  <span className="font-bold text-foreground">
+                  <span className="font-medium text-foreground">
                     {SORT_LABEL[sortLabel] ?? sortLabel}, {sortDir}
                   </span>
                 </span>

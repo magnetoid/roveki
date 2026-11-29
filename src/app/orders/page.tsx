@@ -56,7 +56,7 @@ const DRAFT_STATUS_STYLE: Record<string, string> = {
 const prettySlug = (s: string) => s.replace(/[-_]+/g, " ");
 
 /** Column gutters that line up with the card's own 18px padding. */
-const TH = "px-4 py-2.5 font-black first:pl-[18px] last:pr-[18px]";
+const TH = "px-4 py-2.5 font-semibold first:pl-[18px] last:pr-[18px]";
 const TD = "px-4 py-2.5 align-top first:pl-[18px] last:pr-[18px]";
 
 export default async function OrdersPage({
@@ -211,7 +211,7 @@ export default async function OrdersPage({
       aria-current={showDrafts ? "page" : undefined}
       title="Orders assembled in the CRM. They exist only here until you create them in the store."
       className={cn(
-        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-bold transition-colors",
+        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-medium transition-colors",
         showDrafts ? "border-foreground bg-foreground text-background" : "text-foreground hover:bg-accent",
       )}
     >
@@ -259,7 +259,7 @@ export default async function OrdersPage({
           {answer.clearable ? (
             <>
               {" "}
-              <Link href="/orders" className="font-bold text-primary hover:underline">
+              <Link href="/orders" className="font-medium text-primary hover:underline">
                 Clear filters
               </Link>
             </>
@@ -283,7 +283,7 @@ export default async function OrdersPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-13">
-                <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                <thead className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                   <tr>
                     <th className={cn(TH, "min-w-[120px]")}>Draft</th>
                     <th className={TH}>Customer</th>
@@ -297,7 +297,7 @@ export default async function OrdersPage({
                   {drafts.map((d) => (
                     <tr key={d.id} className="transition-colors hover:bg-muted/40">
                       <td className={TD}>
-                        <Link href={`/orders/drafts/${d.id}`} className="font-bold text-primary hover:underline">
+                        <Link href={`/orders/drafts/${d.id}`} className="font-medium text-primary hover:underline">
                           Draft #{d.id}
                         </Link>
                         {d.wooOrderId ? (
@@ -313,7 +313,7 @@ export default async function OrdersPage({
                         {d.customerName ?? d.customerKey ?? <span className="text-muted-foreground">—</span>}
                       </td>
                       <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(d.itemCount)}</td>
-                      <td className={cn(TD, "text-right font-bold tabular-nums")}>
+                      <td className={cn(TD, "text-right font-medium tabular-nums")}>
                         {formatCurrency(d.total, d.currency || currency)}
                       </td>
                       <td className={TD}>
@@ -340,7 +340,7 @@ export default async function OrdersPage({
             {filtered ? (
               <>
                 Nothing here. Widen the filters above, or{" "}
-                <Link href="/orders" className="font-bold text-primary hover:underline">
+                <Link href="/orders" className="font-medium text-primary hover:underline">
                   clear them
                 </Link>
                 .
@@ -358,7 +358,7 @@ export default async function OrdersPage({
           // scrolling, matching the contacts-table decision.
           <div className="overflow-x-auto">
             <table className="w-full text-13">
-              <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <thead className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                 <tr>
                   <th className={cn(TH, "min-w-[104px]")}>Order</th>
                   <th className={cn(TH, "min-w-[112px]")}>Date</th>
@@ -388,7 +388,7 @@ export default async function OrdersPage({
                       <td className={TD}>
                         <Link
                           href={`/orders/${o.id}`}
-                          className="block font-bold tabular-nums text-primary hover:underline"
+                          className="block font-medium tabular-nums text-primary hover:underline"
                         >
                           #{o.number ?? o.id}
                         </Link>
@@ -411,12 +411,12 @@ export default async function OrdersPage({
                         {o.customerKey ? (
                           <Link
                             href={`/contacts/${encodeURIComponent(o.customerKey)}`}
-                            className="block truncate font-bold hover:underline"
+                            className="block truncate font-medium hover:underline"
                           >
                             {o.customerName ?? o.customerKey}
                           </Link>
                         ) : (
-                          <span className="block truncate font-bold">{o.customerName ?? "Guest"}</span>
+                          <span className="block truncate font-medium">{o.customerName ?? "Guest"}</span>
                         )}
                         {o.customerKey && o.customerName !== o.customerKey ? (
                           <span className="block truncate text-11p5 text-muted-foreground">{o.customerKey}</span>
@@ -439,7 +439,7 @@ export default async function OrdersPage({
                       </td>
                       <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</td>
                       <td className={cn(TD, "text-right")}>
-                        <span className="block font-black tabular-nums">{formatCurrency(o.total, currency)}</span>
+                        <span className="block font-semibold tabular-nums">{formatCurrency(o.total, currency)}</span>
                         {refunded ? (
                           <span
                             title="Refunded back to the customer, recorded in the store"

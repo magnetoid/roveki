@@ -71,7 +71,7 @@ export const COLUMNS: Column[] = [
     cell: (r) => (
       <div className="flex items-center gap-2">
         <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="block min-w-0 flex-1 hover:underline">
-          <div className="font-bold">
+          <div className="font-medium">
             {identity(r).title}
             {r.source === "manual" || r.source === "subscriber" ? (
               <Badge
@@ -190,7 +190,7 @@ export const COLUMNS: Column[] = [
     sortKey: "churnRisk",
     cell: (r) =>
       r.churnRisk != null ? (
-        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums ${churnClass(r.churnRisk)}`}>
+        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums ${churnClass(r.churnRisk)}`}>
           {r.churnRisk}%
         </span>
       ) : (
@@ -249,7 +249,7 @@ export const COLUMNS: Column[] = [
         r.lastContactedAt != null && formatDate(r.lastContactedAt) === formatDate(r.lastCall.at);
       return (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${callOutcomeClass(r.lastCall.outcome)}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${callOutcomeClass(r.lastCall.outcome)}`}>
             {callOutcomeLabel(r.lastCall.outcome)}
           </span>
           {!sameDay && <span className="text-xs text-muted-foreground">{formatDate(r.lastCall.at)}</span>}

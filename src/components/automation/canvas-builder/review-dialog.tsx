@@ -51,27 +51,27 @@ export function ReviewDialog({
         <ul className="space-y-1.5">
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Trigger</span>
-            <span className="text-right font-bold">{triggerHeadline(trigger, segmentName)}</span>
+            <span className="text-right font-medium">{triggerHeadline(trigger, segmentName)}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Steps</span>
-            <span className="font-bold">{stepCount}</span>
+            <span className="font-medium">{stepCount}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Conversion goal</span>
-            <span className="font-bold">{goal ? "Set" : "None"}</span>
+            <span className="font-medium">{goal ? "Set" : "None"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Exit rule</span>
-            <span className="font-bold">{exitRule ? "Set" : "None"}</span>
+            <span className="font-medium">{exitRule ? "Set" : "None"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Frequency cap</span>
-            <span className="font-bold">{capExempt ? "Ignored" : "Standard"}</span>
+            <span className="font-medium">{capExempt ? "Ignored" : "Standard"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Sending</span>
-            <span className="font-bold">{autoSend ? "Automatic" : "Approval-first"}</span>
+            <span className="font-medium">{autoSend ? "Automatic" : "Approval-first"}</span>
           </li>
         </ul>
         {unreachableCount > 0 ? (

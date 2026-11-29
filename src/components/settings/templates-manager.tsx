@@ -186,7 +186,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
               key={t.value}
               onClick={() => setTab(t.value)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-bold transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
                 tab === t.value ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -218,13 +218,13 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
             <div key={r.id} className={cn("flex flex-col rounded-xl border bg-card p-4 shadow-sm", !r.enabled && "opacity-60")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="truncate font-bold">{r.name}</div>
+                  <div className="truncate font-medium">{r.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className={cn("rounded px-1.5 py-0.5 text-11 font-bold", channelMeta(r.channel).badge)}>
+                    <span className={cn("rounded px-1.5 py-0.5 text-11 font-medium", channelMeta(r.channel).badge)}>
                       {channelLabel(r.channel)}
                     </span>
                     {r.format === "html" ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 py-0.5 text-11 font-bold text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                      <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 py-0.5 text-11 font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
                         <RiLayoutLeftLine className="size-3" /> HTML
                       </span>
                     ) : null}
@@ -278,7 +278,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
 
           <ModalBody className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Name</label>
+                <label className="text-xs font-medium text-muted-foreground">Name</label>
                 <input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -290,7 +290,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
               <div className="flex flex-wrap items-end gap-3">
                 {form.format !== "html" ? (
                   <div>
-                    <label className="text-xs font-bold text-muted-foreground">Channel</label>
+                    <label className="text-xs font-medium text-muted-foreground">Channel</label>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {TEMPLATE_CHANNELS.map((ch) => (
                         <button
@@ -298,7 +298,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                           onClick={() => setForm({ ...form, channel: ch.value })}
                           className={cn(
                             "rounded-md border px-2.5 py-1 text-xs",
-                            form.channel === ch.value ? "border-primary bg-primary/5 font-bold" : "border-border text-muted-foreground hover:bg-muted/50",
+                            form.channel === ch.value ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
                           )}
                         >
                           {ch.label}
@@ -308,7 +308,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                   </div>
                 ) : null}
                 <div className="flex-1">
-                  <label className="text-xs font-bold text-muted-foreground">Category (optional)</label>
+                  <label className="text-xs font-medium text-muted-foreground">Category (optional)</label>
                   <input
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -320,7 +320,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
 
               {form.channel === "email" || form.channel === "any" ? (
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Subject (email)</label>
+                  <label className="text-xs font-medium text-muted-foreground">Subject (email)</label>
                   <input
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
@@ -341,7 +341,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                 </div>
               ) : (
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Message</label>
+                <label className="text-xs font-medium text-muted-foreground">Message</label>
                 {richBody ? (
                   <RichTextEditor
                     value={form.body}
@@ -375,7 +375,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                 </div>
                 {form.body.trim() ? (
                   <div className="mt-2 rounded-md bg-muted/40 p-2 text-xs text-muted-foreground">
-                    <span className="font-bold">Preview:</span>{" "}
+                    <span className="font-medium">Preview:</span>{" "}
                     {richBody ? (
                       <RichText html={renderTemplate(form.body, SAMPLE)} className="mt-1" />
                     ) : (

@@ -14,7 +14,7 @@ function Fact({ label, value }: { label: string; value: string | number | null }
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 truncate text-sm font-bold tabular-nums" title={value == null ? undefined : String(value)}>
+      <div className="mt-0.5 truncate text-sm font-medium tabular-nums" title={value == null ? undefined : String(value)}>
         {value ?? "—"}
       </div>
     </div>
@@ -73,17 +73,17 @@ export default async function ServerPage() {
         <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <div className="text-xs text-muted-foreground">Derived data behind</div>
-            <div className="text-sm font-bold">{health.behindMs ? `${behindMin} min` : "Up to date"}</div>
+            <div className="text-sm font-medium">{health.behindMs ? `${behindMin} min` : "Up to date"}</div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Last recompute</div>
-            <div className="text-sm font-bold">
+            <div className="text-sm font-medium">
               {health.lastRecomputeAt ? formatRelative(health.lastRecomputeAt) : "—"}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Last sync</div>
-            <div className="text-sm font-bold">
+            <div className="text-sm font-medium">
               {health.lastSyncAt ? formatRelative(health.lastSyncAt) : "—"}
               {health.lastSyncStatus && health.lastSyncStatus !== "success" ? (
                 <span className="ml-1 text-amber-700 dark:text-amber-400">({health.lastSyncStatus})</span>
@@ -92,7 +92,7 @@ export default async function ServerPage() {
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Order pushes queued</div>
-            <div className="text-sm font-bold">
+            <div className="text-sm font-medium">
               {formatNumber(health.backlog)}
               {health.backlogDeadLettered > 0 ? (
                 <span className="ml-1 text-amber-700 dark:text-amber-400">
@@ -103,7 +103,7 @@ export default async function ServerPage() {
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Locks held</div>
-            <div className="text-sm font-bold">
+            <div className="text-sm font-medium">
               {health.locks.length ? health.locks.map((l) => l.key).join(", ") : "None"}
             </div>
           </div>
@@ -197,7 +197,7 @@ export default async function ServerPage() {
           <CardDescription>
             Every third-party service the app depends on, what it does, and what it costs.
             {costs.twilioLive ? (
-              <> Twilio spend this month (live from its billing API): <span className="font-bold tabular-nums">{costs.twilioLive.amount.toFixed(2)} {costs.twilioLive.currency}</span>.</>
+              <> Twilio spend this month (live from its billing API): <span className="font-medium tabular-nums">{costs.twilioLive.amount.toFixed(2)} {costs.twilioLive.currency}</span>.</>
             ) : null}{" "}
             Other providers expose no billing API — enter monthly estimates below to track the app&apos;s total running cost.
           </CardDescription>
@@ -215,7 +215,7 @@ export default async function ServerPage() {
             <TableBody>
               {services.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell className="font-bold">{s.name}</TableCell>
+                  <TableCell className="font-medium">{s.name}</TableCell>
                   <TableCell className="max-w-md text-sm text-muted-foreground">{s.purpose}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{s.pricing}</TableCell>
                   <TableCell className="text-right"><OnBadge on={s.configured} /></TableCell>
@@ -224,7 +224,7 @@ export default async function ServerPage() {
             </TableBody>
           </Table>
           <div>
-            <h3 className="mb-2 text-sm font-bold">Monthly cost estimates</h3>
+            <h3 className="mb-2 text-sm font-medium">Monthly cost estimates</h3>
             <ServiceCostsEditor services={services.map((s) => ({ id: s.id, name: s.name }))} initial={costs.estimates} />
           </div>
         </CardContent>

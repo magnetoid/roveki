@@ -28,7 +28,7 @@ export function ReorderCadence({
               <div key={p.productId} className="rounded-xl border p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-bold">{p.productName ?? `#${p.productId}`}</div>
+                    <div className="truncate text-sm font-medium">{p.productName ?? `#${p.productId}`}</div>
                     {p.brand ? <div className="text-xs text-muted-foreground">{p.brand}</div> : null}
                   </div>
                   {p.dueStatus && p.dueStatus !== "unknown" ? (
@@ -38,15 +38,15 @@ export function ReorderCadence({
                   ) : null}
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground">
-                  Every <span className="font-bold text-foreground">{formatDays(p.medianIntervalDays)}</span>{" "}
-                  · bought <span className="font-bold text-foreground">{formatNumber(p.timesPurchased)}×</span>
+                  Every <span className="font-medium text-foreground">{formatDays(p.medianIntervalDays)}</span>{" "}
+                  · bought <span className="font-medium text-foreground">{formatNumber(p.timesPurchased)}×</span>
                   {p.timesPurchased && p.totalQty ? (
                     <>
-                      {" "}· ~<span className="font-bold text-foreground">{Math.round((p.totalQty ?? 0) / (p.timesPurchased ?? 1))}</span>/order
+                      {" "}· ~<span className="font-medium text-foreground">{Math.round((p.totalQty ?? 0) / (p.timesPurchased ?? 1))}</span>/order
                     </>
                   ) : null}
                   {p.lastQty != null ? (
-                    <> · last qty <span className="font-bold text-foreground">{formatNumber(p.lastQty)}</span></>
+                    <> · last qty <span className="font-medium text-foreground">{formatNumber(p.lastQty)}</span></>
                   ) : null}
                   {p.lastPurchasedAt ? <> · last {formatRelative(p.lastPurchasedAt)}</> : null}
                 </div>

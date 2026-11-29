@@ -22,7 +22,7 @@ export default async function NewOrderDraftPage({
         <Link href="/orders?status=drafts" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
           <RiArrowLeftLine className="size-4" /> All drafts
         </Link>
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">New order draft</h1>
+        <h1 className="font-heading text-19 font-semibold tracking-[-0.02em]">New order draft</h1>
       </div>
       <DraftEditor initial={customer ? { customerKey: customer } : undefined} storeQuotes={storeQuotes} />
     </div>

@@ -28,7 +28,7 @@ export function EmptyState({
         </span>
       ) : null}
       <div>
-        <div className="text-14p5 font-black">{title}</div>
+        <div className="text-14p5 font-semibold">{title}</div>
         {description ? (
           <p className="mx-auto mt-1 max-w-md text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}

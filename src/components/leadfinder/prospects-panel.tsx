@@ -149,7 +149,7 @@ export function ProspectsPanel({
               <div key={p.id} className="flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{p.name}</span>
+                    <span className="font-medium">{p.name}</span>
                     {p.category ? <span className="text-xs text-muted-foreground">{p.category}</span> : null}
                     {ratingText(p.rating, p.ratingCount) ? (
                       <span className="text-xs text-muted-foreground">{ratingText(p.rating, p.ratingCount)}</span>
@@ -193,7 +193,7 @@ export function ProspectsPanel({
                     {p.status === "imported" && p.customerKey ? (
                       <Link
                         href={`/contacts/${encodeURIComponent(p.customerKey)}`}
-                        className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                       >
                         View contact <RiArrowRightLine className="size-3 shrink-0" />
                       </Link>
@@ -214,7 +214,7 @@ export function ProspectsPanel({
                           title="Click to copy"
                           className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors hover:bg-muted"
                         >
-                          <span className="font-bold">{e.value}</span>
+                          <span className="font-medium">{e.value}</span>
                           <span className="text-muted-foreground">
                             {e.source === "hunter" ? "hunter" : "site"}
                             {typeof e.confidence === "number" ? ` · ${e.confidence}%` : ""}

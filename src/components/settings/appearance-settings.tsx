@@ -15,7 +15,7 @@ const selectCls = "h-9 w-52 rounded-lg border bg-background px-2 text-sm";
 export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
   const { theme, setTheme } = useTheme();
   const [density, setDensity] = useState(initial.density ?? "comfortable");
-  const [fontChoice, setFontChoice] = useState(initial.fontChoice ?? "lato");
+  const [fontChoice, setFontChoice] = useState(initial.fontChoice ?? "inter");
   const [textSize, setTextSize] = useState(initial.textSize ?? "md");
 
   // next-themes only resolves the theme after mount — avoid a hydration mismatch
@@ -74,7 +74,7 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
             }}
             className={selectCls}
             // Preview each option in its own typeface where the browser allows it.
-            style={{ fontFamily: `var(--font-${fontChoice === "system" ? "sans" : fontChoice})` }}
+            style={{ fontFamily: `var(--font-${fontChoice === "system" || fontChoice === "inter" ? "sans" : fontChoice})` }}
           >
             {FONT_OPTIONS.map((f) => (
               <option key={f.value} value={f.value}>

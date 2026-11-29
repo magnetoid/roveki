@@ -164,10 +164,10 @@ export function LandingBuilder({
                 setEditingName(false);
               }
             }}
-            className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-1 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
+            className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-1 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
           />
         ) : (
-          <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-bold" title="Rename page">
+          <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-medium" title="Rename page">
             <span className="truncate">{name}</span>
             <RiPencilLine className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </button>
@@ -179,10 +179,10 @@ export function LandingBuilder({
               {savedLabel}
             </span>
           ) : null}
-          <Link href={`/landing-pages/${id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-bold transition-colors hover:bg-accent hover:text-foreground" title="Submissions, settings, stats">
+          <Link href={`/landing-pages/${id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium transition-colors hover:bg-accent hover:text-foreground" title="Submissions, settings, stats">
             <RiDashboardLine className="size-3.5" /> <span className="hidden sm:inline">Overview</span>
           </Link>
-          <span className="rounded-full bg-muted px-2 py-0.5 font-bold capitalize">{page.status}</span>
+          <span className="rounded-full bg-muted px-2 py-0.5 font-medium capitalize">{page.status}</span>
         </span>
       </header>
 
@@ -201,13 +201,13 @@ export function LandingBuilder({
                 >
                   <span
                     className={cn(
-                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-11 font-bold",
+                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-11 font-medium",
                       s.done ? "border-emerald-500 bg-emerald-500 text-white" : "border-muted-foreground/30 text-muted-foreground",
                     )}
                   >
                     {s.done ? <RiCheckLine className="size-3.5" /> : i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-bold">{s.label}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{s.label}</span>
                   {s.optional && !s.done ? <span className="hidden text-10 text-muted-foreground md:inline">optional</span> : null}
                 </button>
               </li>
@@ -240,7 +240,7 @@ export function LandingBuilder({
             {active === "form" ? (
               <Section title="Lead capture" hint="When on, the page shows a form (name, email, phone, company, message + a consent tick). Submissions become contacts.">
                 <label className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm">
-                  <span className="font-bold">Show a lead form</span>
+                  <span className="font-medium">Show a lead form</span>
                   <Switch checked={form.enabled} onCheckedChange={(v) => { const f = { ...form, enabled: v }; setForm(f); void save({ form: f }); }} />
                 </label>
                 {form.enabled ? (
@@ -349,7 +349,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-heading text-14p5 font-black">{title}</h2>
+        <h2 className="font-heading text-14p5 font-semibold">{title}</h2>
         {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
       </div>
       {children}
@@ -360,7 +360,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="block text-sm font-bold">{label}</label>
+      <label className="block text-sm font-medium">{label}</label>
       {children}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>

@@ -227,7 +227,7 @@ export function ModalHeader({
   return (
     <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
       <div className="min-w-0">
-        <div id={titleId} className="text-14p5 font-black">{title}</div>
+        <div id={titleId} className="text-14p5 font-semibold">{title}</div>
         {description ? (
           <p className="mt-1 text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}

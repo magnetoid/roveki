@@ -96,7 +96,7 @@ export function ColumnsButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
       >
         <RiListCheck2 className="size-4 text-muted-foreground" />
         Columns
@@ -106,7 +106,7 @@ export function ColumnsButton() {
       </button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Columns">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
+          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
           <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <RiRefreshLine className="size-3.5" /> Reset
           </button>

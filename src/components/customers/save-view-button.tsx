@@ -72,7 +72,7 @@ export function SaveViewButton({ views }: { views: ContactView[] }) {
   }
 
   const chipClass =
-    "inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-bold text-muted-foreground transition-colors hover:border-solid hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-dashed disabled:hover:text-muted-foreground";
+    "inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-medium text-muted-foreground transition-colors hover:border-solid hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-dashed disabled:hover:text-muted-foreground";
 
   if (existing) {
     return (

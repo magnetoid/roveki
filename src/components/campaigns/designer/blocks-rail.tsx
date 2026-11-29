@@ -46,7 +46,7 @@ export function BlocksRail({
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
-          className="flex w-full items-center justify-between gap-2 text-11p5 font-black uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-full items-center justify-between gap-2 text-11p5 font-semibold uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
         >
           More blocks
           <RiArrowDownSLine className={cn("size-4 transition-transform", moreOpen && "rotate-180")} />
@@ -64,7 +64,7 @@ export function BlocksRail({
               disabled={disabled}
               onClick={() => onInsertField(`{${f.token}}`)}
               title={`${f.label} — e.g. “${f.sample}”`}
-              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11 font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
             >
               {`{${f.token}}`}
             </button>

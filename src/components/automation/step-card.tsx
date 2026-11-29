@@ -110,7 +110,7 @@ export function StepFields({
           {step.channel === "email" && designHref ? (
             <a
               href={designHref}
-              className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2.5 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+              className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
             >
               <RiPaletteLine className="size-3.5" /> {step.designed ? "Edit in email designer" : "Design email"}
             </a>
@@ -137,7 +137,7 @@ export function StepFields({
               <button
                 type="button"
                 onClick={onTestSend}
-                className="shrink-0 rounded-md border px-2 py-1 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="shrink-0 rounded-md border px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 Send test to me
               </button>
@@ -317,7 +317,7 @@ export function StepCard({
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-bold">
+        <div className="flex items-center gap-2 text-sm font-medium">
           <span className="flex size-6 items-center justify-center rounded-full bg-muted text-xs tabular-nums">{index + 1}</span>
           <Icon className="size-4 text-muted-foreground" />
           {STEP_LABELS[step.kind]}

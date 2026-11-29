@@ -63,7 +63,7 @@ export function ProductsDue({
       }
       action={
         rows.length > shown.length ? (
-          <Link href="?tab=products" className="text-12p5 font-bold hover:underline">
+          <Link href="?tab=products" className="text-12p5 font-medium hover:underline">
             All {rows.length} →
           </Link>
         ) : null

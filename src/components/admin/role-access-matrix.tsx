@@ -68,11 +68,11 @@ export function RoleAccessMatrix({ initial }: { initial: RoleAccessOverrides }) 
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5">User type</th>
               {NAV_SECTIONS.map((s) => (
-                <th key={s.id} className="px-4 py-2.5 text-center font-bold" title={s.description}>
+                <th key={s.id} className="px-4 py-2.5 text-center font-medium" title={s.description}>
                   {s.label}
                 </th>
               ))}
@@ -82,7 +82,7 @@ export function RoleAccessMatrix({ initial }: { initial: RoleAccessOverrides }) 
             {ROLES.map((r) => (
               <tr key={r} className="hover:bg-muted/20">
                 <td className="px-4 py-3">
-                  <div className="font-bold">{ROLE_META[r].label}</div>
+                  <div className="font-medium">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-xs text-xs text-muted-foreground">{ROLE_META[r].description}</div>
                 </td>
                 {NAV_SECTIONS.map((s) => (

@@ -638,7 +638,7 @@ function CanvasBuilderInner({
               <RiArrowLeftLine className="size-3.5" /> Exit
             </Link>
             <span className="h-4 w-px shrink-0 bg-border" />
-            <span className="truncate text-sm font-black text-foreground">{flowName}</span>
+            <span className="truncate text-sm font-semibold text-foreground">{flowName}</span>
             <Chip tone={status.tone} dot why={status.title} className="shrink-0">
               {status.label}
             </Chip>
@@ -753,7 +753,7 @@ function CanvasBuilderInner({
         <div className="flex items-start gap-2 border-b bg-amber-500/10 px-4 py-2 text-12p5 text-amber-700 dark:text-amber-400">
           <RiLockLine className="mt-[3px] size-3.5 shrink-0" />
           <span>
-            <span className="font-black">Editing is partly locked: {lock.lead}</span>{" "}
+            <span className="font-semibold">Editing is partly locked: {lock.lead}</span>{" "}
             <span className="text-amber-700/85 dark:text-amber-400/85">{lock.rest}</span>
           </span>
         </div>
@@ -846,7 +846,7 @@ function CanvasBuilderInner({
                 <div className="space-y-3">
                   {selectedNode.type === "trigger" ? (
                     <>
-                      <p className="text-12p5 font-bold text-foreground">{triggerHeadline(trigger, segmentName)}</p>
+                      <p className="text-12p5 font-medium text-foreground">{triggerHeadline(trigger, segmentName)}</p>
                       <p className="text-11p5 leading-[1.5] text-muted-foreground">
                         {triggerSubline(trigger, totals?.enrolled ?? 0)}. On the canvas the trigger is read-only — it is
                         edited in the step list.

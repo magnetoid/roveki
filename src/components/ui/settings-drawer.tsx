@@ -56,7 +56,7 @@ export function SettingsDrawer({
         )}
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b px-4">
-          <span className="text-14p5 font-black">{title}</span>
+          <span className="text-14p5 font-semibold">{title}</span>
           <button
             type="button"
             onClick={onClose}

@@ -157,7 +157,7 @@ export function CodeInput({
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={(e) => handlePaste(i, e)}
           className={cn(
-            "h-[46px] w-10 rounded-lg border border-input bg-transparent text-center text-lg font-black tabular-nums text-foreground outline-none transition-colors",
+            "h-[46px] w-10 rounded-lg border border-input bg-transparent text-center text-lg font-semibold tabular-nums text-foreground outline-none transition-colors",
             "focus:border-[var(--chart-1)] focus:ring-3 focus:ring-ring/50",
             "disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30",
           )}

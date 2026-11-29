@@ -114,7 +114,7 @@ export function DraftWithAi({
 
   return (
     <div className="space-y-2 rounded-xl border border-dashed p-3">
-      <div className="flex items-center gap-1.5 text-sm font-bold">
+      <div className="flex items-center gap-1.5 text-sm font-medium">
         <RiSparkling2Line className="size-4 text-primary" /> Draft with AI
       </div>
       <textarea

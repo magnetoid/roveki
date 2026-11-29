@@ -59,7 +59,7 @@ export function BarRows({ rows }: { rows: BarRow[] }) {
       {rows.map((r) => (
         <div key={r.label} className="flex flex-col gap-[5px]">
           <div className="flex justify-between gap-3 text-12p5">
-            <span className="font-bold text-foreground">{r.label}</span>
+            <span className="font-medium text-foreground">{r.label}</span>
             <span className="tabular-nums text-muted-foreground">{r.value}</span>
           </div>
           <MicroBar pct={r.pct} colorVar={r.colorVar} />
@@ -110,7 +110,7 @@ export function SplitBar({
             {w >= 14 ? (
               <span
                 className={cn(
-                  "truncate text-11p5 font-black tabular-nums",
+                  "truncate text-11p5 font-semibold tabular-nums",
                   s.onDark ? "text-white" : "text-foreground",
                 )}
               >
@@ -206,13 +206,13 @@ export function FlowBars({
         className="flex h-full items-center justify-end rounded-[4px] px-1.5"
         style={{ width: `${Math.max(2, (v / max) * 100)}%`, background: color }}
       >
-        <span className="text-10p5 font-black tabular-nums text-white">{fmt(v)}</span>
+        <span className="text-10p5 font-semibold tabular-nums text-white">{fmt(v)}</span>
       </div>
     </div>
   );
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+      <div className="flex items-center gap-3 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
         <span className="w-[84px] shrink-0" />
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2 rounded-[3px]" style={{ background: aColorVar }} aria-hidden />
@@ -225,7 +225,7 @@ export function FlowBars({
       </div>
       {rows.map((r) => (
         <div key={r.label} className="flex items-center gap-3">
-          <span className="w-[84px] shrink-0 truncate text-xs font-bold text-foreground">{r.label}</span>
+          <span className="w-[84px] shrink-0 truncate text-xs font-medium text-foreground">{r.label}</span>
           <div className="flex flex-1 flex-col gap-[3px]">
             {bar(r.a, aColorVar)}
             {bar(r.b, bColorVar)}

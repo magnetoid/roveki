@@ -67,11 +67,11 @@ export function AdminSidebar() {
     <Sidebar className="print:hidden">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary font-bold text-primary-foreground">
+          <div className="flex size-8 items-center justify-center rounded-md bg-primary font-medium text-primary-foreground">
             <RiShieldCheckLine className="size-4" />
           </div>
           <div className="leading-tight">
-            <div className="text-sm font-black">Super Admin</div>
+            <div className="text-sm font-semibold">Super Admin</div>
             <div className="text-xs text-muted-foreground">Roveki CRM</div>
           </div>
         </div>

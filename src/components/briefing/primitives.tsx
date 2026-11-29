@@ -36,7 +36,7 @@ import { TONE_TEXT, TONE_TINT, type Tone } from "./tone";
 /** Small-caps section marker: "Where the store stands · 8 May – 6 Aug". */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("text-11p5 font-black uppercase tracking-[0.08em] text-muted-foreground", className)}>
+    <div className={cn("text-11p5 font-semibold uppercase tracking-[0.08em] text-muted-foreground", className)}>
       {children}
     </div>
   );
@@ -48,7 +48,7 @@ export function Delta({ pct, className }: { pct: number | null; className?: stri
   if (pct == null) return <span className={cn("text-muted-foreground", className)}>—</span>;
   const up = pct >= 0;
   return (
-    <span className={cn("font-black", up ? "text-delta-up" : "text-delta-down", className)}>
+    <span className={cn("font-semibold", up ? "text-delta-up" : "text-delta-down", className)}>
       {up ? "+" : "−"}
       {Math.abs(pct)}%
     </span>
@@ -72,7 +72,7 @@ export function Answer({
   return (
     <div className="min-w-0 flex-1">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <p className="mt-[9px] text-23 font-bold leading-[1.35] tracking-[-0.01em] text-foreground">{lead}</p>
+      <p className="mt-[9px] text-23 font-medium leading-[1.35] tracking-[-0.01em] text-foreground">{lead}</p>
       {support ? (
         <p className="mt-[10px] text-13p5 leading-[1.6] text-muted-foreground">{support}</p>
       ) : null}
@@ -158,18 +158,18 @@ export function QueueCard({
   return (
     <div className="flex flex-col gap-3 rounded-[10px] border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-[7px] text-13 font-bold text-foreground">
+        <span className="inline-flex items-center gap-[7px] text-13 font-medium text-foreground">
           <StatusDot tone={QUEUE_TONE[tone]} className="size-[7px]" />
           {title}
         </span>
-        <span className="text-12p5 font-bold tabular-nums text-label">{stake}</span>
+        <span className="text-12p5 font-medium tabular-nums text-label">{stake}</span>
       </div>
       <div>
-        <div className="text-30 font-black leading-none tracking-[-0.02em] tabular-nums text-foreground">
+        <div className="text-30 font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">
           {count}
-          {countSuffix ? <span className="ml-1.5 text-base font-bold text-delta-down">{countSuffix}</span> : null}
+          {countSuffix ? <span className="ml-1.5 text-base font-medium text-delta-down">{countSuffix}</span> : null}
         </div>
-        <div className="mt-1.5 text-13p5 font-bold text-foreground">{headline}</div>
+        <div className="mt-1.5 text-13p5 font-medium text-foreground">{headline}</div>
         <div className="mt-[3px] text-12p5 leading-[1.5] text-muted-foreground">{detail}</div>
       </div>
       <div className="mt-auto flex flex-wrap gap-[7px] pt-1">
@@ -178,7 +178,7 @@ export function QueueCard({
             key={a.label}
             href={a.href}
             className={cn(
-              "rounded-[7px] px-3 py-1.5 text-12p5 font-bold transition-colors",
+              "rounded-[7px] px-3 py-1.5 text-12p5 font-medium transition-colors",
               a.primary
                 ? "bg-foreground text-background hover:bg-foreground/85"
                 : "border text-foreground hover:bg-accent",
@@ -243,12 +243,12 @@ export function DraftCard({
     <article className="overflow-hidden rounded-[10px] border bg-card">
       <div className={cn("flex items-center justify-between gap-2.5 border-b px-4 py-2.5 text-xs", TONE_TINT.neutral)}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-          {source ? <span className="font-black text-foreground">{source}</span> : null}
+          {source ? <span className="font-semibold text-foreground">{source}</span> : null}
           <span className="text-muted-foreground">
             {source ? "\u2192 " : ""}
             {channelPhrase} to
           </span>
-          <Link href={recipientHref} className="truncate font-bold text-foreground hover:underline">
+          <Link href={recipientHref} className="truncate font-medium text-foreground hover:underline">
             {recipientLabel}
           </Link>
         </div>
@@ -256,7 +256,7 @@ export function DraftCard({
           <span
             className={cn(
               "shrink-0 whitespace-nowrap",
-              statusTone && statusTone !== "neutral" ? cn("font-bold", TONE_TEXT[statusTone]) : TONE_TEXT.neutral,
+              statusTone && statusTone !== "neutral" ? cn("font-medium", TONE_TEXT[statusTone]) : TONE_TEXT.neutral,
             )}
           >
             {status}
@@ -330,11 +330,11 @@ export function StatStrip({ stats, cols = 4 }: { stats: Stat[]; cols?: 3 | 4 | 6
           <>
             <div className="flex items-center gap-1.5">
               {s.dot ? <StatusDot tone={s.dot} /> : null}
-              <div className="text-12p5 font-bold text-label">{s.label}</div>
+              <div className="text-12p5 font-medium text-label">{s.label}</div>
             </div>
             <div className="mt-1.5 flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-26 font-black leading-none tracking-[-0.02em] tabular-nums text-foreground">
+                <div className="text-26 font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">
                   {s.value}
                 </div>
                 {hasComparison ? (
@@ -395,11 +395,11 @@ export function CountStrip({
           <>
             <div className="flex items-center gap-1.5">
               {c.tone ? <StatusDot tone={c.tone} /> : null}
-              <span className="truncate text-11p5 font-bold text-label">{c.label}</span>
+              <span className="truncate text-11p5 font-medium text-label">{c.label}</span>
             </div>
             <div
               className={cn(
-                "mt-1 text-21 font-black leading-none tracking-[-0.02em] tabular-nums",
+                "mt-1 text-21 font-semibold leading-none tracking-[-0.02em] tabular-nums",
                 c.tone ? TONE_TEXT[c.tone] : "text-foreground",
               )}
             >
@@ -441,17 +441,17 @@ export function MetricRow({
 }) {
   return (
     <div className={cn("flex flex-col gap-3 rounded-[10px] border bg-card p-4 sm:flex-row sm:items-center", className)}>
-      <div className="w-full shrink-0 text-11p5 font-black uppercase tracking-[0.07em] text-muted-foreground sm:w-[104px]">
+      <div className="w-full shrink-0 text-11p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground sm:w-[104px]">
         {label}
       </div>
       <div className="flex flex-1 flex-wrap gap-x-7 gap-y-3">
         {cells.map((c) => {
           const body = (
             <>
-              <div className="text-11p5 font-bold text-label">{c.label}</div>
+              <div className="text-11p5 font-medium text-label">{c.label}</div>
               <div
                 className={cn(
-                  "mt-[3px] text-19 font-black leading-none tabular-nums",
+                  "mt-[3px] text-19 font-semibold leading-none tabular-nums",
                   c.tone ? TONE_TEXT[c.tone] : "text-foreground",
                 )}
               >
@@ -491,7 +491,7 @@ export function StatInline({
       {items.map((i) => {
         const body = (
           <>
-            <span className="text-12p5 font-black tabular-nums text-foreground">{i.value}</span>{" "}
+            <span className="text-12p5 font-semibold tabular-nums text-foreground">{i.value}</span>{" "}
             <span className="text-xs text-muted-foreground">{i.label}</span>
           </>
         );
@@ -532,7 +532,7 @@ export function Panel({
     <section className={cn("rounded-[10px] border bg-card p-4", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-14p5 font-black text-foreground">{title}</h3>
+          <h3 className="text-14p5 font-semibold text-foreground">{title}</h3>
           {caption ? <p className="mt-1 text-12p5 leading-[1.5] text-muted-foreground">{caption}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}

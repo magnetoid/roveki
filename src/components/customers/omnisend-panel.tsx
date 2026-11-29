@@ -23,9 +23,9 @@ export function OmnisendPanel({ omnisend, band }: { omnisend: OmnisendStatus | n
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${st.cls}`}>{st.label}</span>
+        <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
         {band ? (
-          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${engagementBadgeClass(band)}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${engagementBadgeClass(band)}`}>
             {ENGAGEMENT_LABELS[band]}
           </span>
         ) : null}

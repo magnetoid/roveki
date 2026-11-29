@@ -64,7 +64,7 @@ export function DomainForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          <label className="block text-xs font-bold text-muted-foreground">Your domain</label>
+          <label className="block text-xs font-medium text-muted-foreground">Your domain</label>
           <div className="flex flex-wrap gap-2">
             <input
               value={domain}

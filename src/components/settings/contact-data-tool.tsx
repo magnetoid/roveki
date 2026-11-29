@@ -74,7 +74,7 @@ export function ContactDataTool() {
 
   return (
     <div className="rounded-xl border bg-card p-4">
-      <div className="mb-1 text-sm font-bold">Contact data (GDPR)</div>
+      <div className="mb-1 text-sm font-medium">Contact data (GDPR)</div>
       <p className="mb-3 text-xs text-muted-foreground">
         Export or permanently delete all CRM data (contact, notes, tasks, deals, tags, messages…) for one contact — for a
         data-subject access or erasure request. WooCommerce order history is never modified.
@@ -89,7 +89,7 @@ export function ContactDataTool() {
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold">{selected.name}</div>
+              <div className="truncate text-sm font-medium">{selected.name}</div>
               <div className="truncate text-xs text-muted-foreground">{selected.email ?? selected.customerKey}</div>
             </div>
             <Button variant="ghost" size="xs" onClick={clear} aria-label="Choose a different contact">
@@ -164,7 +164,7 @@ export function ContactDataTool() {
                     }}
                     className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-muted/50"
                   >
-                    <span className="text-sm font-bold">{r.name}</span>
+                    <span className="text-sm font-medium">{r.name}</span>
                     <span className="text-xs text-muted-foreground">{r.email ?? r.customerKey}</span>
                   </button>
                 </li>

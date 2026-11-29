@@ -54,7 +54,7 @@ export function WizardHeader({
         ← Exit
       </Link>
       <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
-      <span className="min-w-0 truncate text-sm font-black">{name.trim() || "Untitled campaign"}</span>
+      <span className="min-w-0 truncate text-sm font-semibold">{name.trim() || "Untitled campaign"}</span>
       {/* Always "Draft" here — the page redirects any other status away — but
           read from the label map rather than typed, so it stays true if that
           ever changes. */}

@@ -91,7 +91,7 @@ export function AddCustomerDialog() {
         >
           <ModalBody className="space-y-3">
             <div>
-              <label htmlFor="add-cust-email" className="text-xs font-bold text-muted-foreground">Email *</label>
+              <label htmlFor="add-cust-email" className="text-xs font-medium text-muted-foreground">Email *</label>
               <input
                 id="add-cust-email"
                 value={email}
@@ -104,24 +104,24 @@ export function AddCustomerDialog() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="add-cust-first" className="text-xs font-bold text-muted-foreground">First name</label>
+                <label htmlFor="add-cust-first" className="text-xs font-medium text-muted-foreground">First name</label>
                 <input id="add-cust-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputCls + " mt-1"} />
               </div>
               <div>
-                <label htmlFor="add-cust-last" className="text-xs font-bold text-muted-foreground">Last name</label>
+                <label htmlFor="add-cust-last" className="text-xs font-medium text-muted-foreground">Last name</label>
                 <input id="add-cust-last" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputCls + " mt-1"} />
               </div>
             </div>
             <div>
-              <label htmlFor="add-cust-phone" className="text-xs font-bold text-muted-foreground">Phone</label>
+              <label htmlFor="add-cust-phone" className="text-xs font-medium text-muted-foreground">Phone</label>
               <input id="add-cust-phone" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls + " mt-1"} />
             </div>
             <div>
-              <label htmlFor="add-cust-company" className="text-xs font-bold text-muted-foreground">Company / clinic</label>
+              <label htmlFor="add-cust-company" className="text-xs font-medium text-muted-foreground">Company / clinic</label>
               <input id="add-cust-company" value={company} onChange={(e) => setCompany(e.target.value)} className={inputCls + " mt-1"} />
             </div>
             <div>
-              <label htmlFor="add-cust-type" className="text-xs font-bold text-muted-foreground">Customer type</label>
+              <label htmlFor="add-cust-type" className="text-xs font-medium text-muted-foreground">Customer type</label>
               <select
                 id="add-cust-type"
                 value={customerType}

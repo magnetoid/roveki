@@ -94,7 +94,7 @@ export function GoogleAppSettings({
       ) : null}
 
       <section className="rounded-xl border bg-card p-5">
-        <h2 className="mb-1 font-bold">OAuth app credentials</h2>
+        <h2 className="mb-1 font-medium">OAuth app credentials</h2>
         <p className="mb-3 text-sm text-muted-foreground">
           In the Google Cloud Console, create an OAuth 2.0 Client (type &ldquo;Web application&rdquo;) with the{" "}
           <strong>Google Calendar API</strong> and <strong>Google Tasks API</strong> enabled, then paste its credentials here.
@@ -121,7 +121,7 @@ export function GoogleAppSettings({
         </div>
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">
+            <label className="text-xs font-medium text-muted-foreground">
               Client ID {clientIdSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
             </label>
             <input
@@ -132,7 +132,7 @@ export function GoogleAppSettings({
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground">
+            <label className="text-xs font-medium text-muted-foreground">
               Client secret {clientSecretSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
             </label>
             <input

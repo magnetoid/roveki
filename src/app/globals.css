@@ -406,20 +406,23 @@ html[data-density="compact"] table tr {
 }
 
 /* Per-user typeface — [data-font] on <html> swaps the app font var (headings use
- * it too, since --font-heading maps to --font-sans). Lato is the default (base
+ * it too, since --font-heading maps to --font-sans). Inter is the default (base
  * --font-sans); each option maps to a self-hosted next/font var (see layout.tsx). */
 html[data-font="montserrat"] { --font-sans: var(--font-montserrat); }
-html[data-font="inter"] { --font-sans: var(--font-inter); }
 html[data-font="poppins"] { --font-sans: var(--font-poppins); }
 html[data-font="roboto"] { --font-sans: var(--font-roboto); }
 html[data-font="open-sans"] { --font-sans: var(--font-open-sans); }
-/* Lato IS the base --font-sans (next/font sets it on <html>), so picking it needs
-   NO rule here. There used to be one — `--font-sans: var(--font-sans)` — and a
-   custom property that references itself is a cycle, which CSS resolves to
-   "invalid at computed-value time". Every `font-family: var(--font-sans)` below
-   it then fell back to the browser default, and the whole app rendered in a
-   serif for anyone on the default font choice, which is everyone. Guarded by
-   no-self-referencing-css-var.test.ts. */
+/* Inter IS the base --font-sans (next/font sets it on <html>), so picking it needs
+   NO rule here. A rule like `--font-sans: var(--font-sans)` would be a cycle,
+   which CSS resolves to "invalid at computed-value time": every
+   `font-family: var(--font-sans)` then falls back to the browser default and the
+   app renders in a serif. Guarded by no-self-referencing-css-var.test.ts.
+   Lato ships 400/700 only: its medium and semibold are 700, today's weights. */
+html[data-font="lato"] {
+  --font-sans: var(--font-lato);
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+}
 html[data-font="nunito"] { --font-sans: var(--font-nunito); }
 html[data-font="work-sans"] { --font-sans: var(--font-work-sans); }
 html[data-font="manrope"] { --font-sans: var(--font-manrope); }

@@ -141,12 +141,12 @@ function CallRowView({
         {name && c.customerKey ? (
           <Link
             href={`/contacts/${encodeURIComponent(c.customerKey)}`}
-            className="text-sm font-bold hover:underline"
+            className="text-sm font-medium hover:underline"
           >
             {name}
           </Link>
         ) : (
-          <span className="text-sm font-bold">{name ?? c.clientNumber}</span>
+          <span className="text-sm font-medium">{name ?? c.clientNumber}</span>
         )}
         {name ? <span className="text-xs text-muted-foreground">{c.clientNumber}</span> : null}
         <CallStatusBadge status={c.status} />
@@ -179,7 +179,7 @@ function CallRowView({
             </p>
           )}
           {needsToggle || expanded ? (
-            <button onClick={onToggle} className="mt-1 text-xs font-bold text-primary hover:underline">
+            <button onClick={onToggle} className="mt-1 text-xs font-medium text-primary hover:underline">
               {expanded ? "Hide transcript" : "Show transcript"}
             </button>
           ) : null}

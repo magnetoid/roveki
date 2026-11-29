@@ -18,7 +18,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
   }
   return (
     <div className="space-y-2 rounded-xl border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-500/10">
-      <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Save your recovery codes</p>
+      <p className="text-sm font-medium text-amber-800 dark:text-amber-300">Save your recovery codes</p>
       <p className="text-xs text-amber-700 dark:text-amber-400/90">
         Each works once if you lose your authenticator. They won&apos;t be shown again.
       </p>
@@ -123,7 +123,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
   if (enabled) {
     return (
       <div className="space-y-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+        <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
           <RiShieldCheckLine className="size-4" /> Two-factor authentication is on
           {policy === "required" ? <span className="rounded-full bg-muted px-2 py-0.5 text-11 text-muted-foreground">required by workspace</span> : null}.
         </p>

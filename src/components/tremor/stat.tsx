@@ -45,14 +45,14 @@ export function StatCard({
   );
   const inner = (
     <>
-      <div className="flex items-center gap-1.5 text-12p5 font-bold text-label">
+      <div className="flex items-center gap-1.5 text-12p5 font-medium text-label">
         {dotClass ? <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dotClass)} /> : null}
         {label}
         {href ? (
           <RiArrowRightSLine className="ml-auto size-4 opacity-0 transition-opacity group-hover/stat:opacity-60" />
         ) : null}
       </div>
-      <div className="mt-1.5 text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-1.5 text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
       {sub ? <div className="mt-1.5 text-xs leading-[1.45] text-muted-foreground">{sub}</div> : null}
 
     </>

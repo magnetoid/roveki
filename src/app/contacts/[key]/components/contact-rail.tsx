@@ -121,7 +121,7 @@ export function ContactRail({
           })}
           empty="No open tasks for this contact."
           footer={
-            <Link href="?tab=notes#tasks" className="font-bold hover:underline">
+            <Link href="?tab=notes#tasks" className="font-medium hover:underline">
               {open.length > shownTasks.length ? `All ${open.length} tasks →` : "Add a task →"}
             </Link>
           }
@@ -131,7 +131,7 @@ export function ContactRail({
       <RailCard eyebrow="Health" meta={health.status}>
         <div className="flex items-center gap-3.5">
           <ProgressCircle value={health.score} radius={28} strokeWidth={6} colorClass={HEALTH_RING[health.status] ?? "text-chart-1"}>
-            <span className="text-13 font-black tabular-nums">{health.score}</span>
+            <span className="text-13 font-semibold tabular-nums">{health.score}</span>
           </ProgressCircle>
           <p className="min-w-0 flex-1 text-11p5 leading-[1.5] text-muted-foreground">
             Out of 100, from RFM scores and reorder timing, adjusted for margin, refunds, product variety and email

@@ -23,7 +23,7 @@ export function SyncAlertsPanel({
   return (
     <Card className="animate-rise">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-bold">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <RiTargetLine className="size-4 text-muted-foreground" /> Daily Focus
         </CardTitle>
         <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
@@ -35,8 +35,8 @@ export function SyncAlertsPanel({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-bold text-foreground">Priority task progress</span>
-              <span className="font-bold tabular-nums text-foreground">{progress}%</span>
+              <span className="font-medium text-foreground">Priority task progress</span>
+              <span className="font-medium tabular-nums text-foreground">{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
             <div className="flex justify-between text-xs text-muted-foreground">
@@ -65,12 +65,12 @@ export function SyncAlertsPanel({
 
           <div className="flex flex-col justify-center space-y-3">
             {overdueCount > 0 ? (
-              <p className="flex items-center gap-2 text-sm font-bold text-rose-700 dark:text-rose-400">
+              <p className="flex items-center gap-2 text-sm font-medium text-rose-700 dark:text-rose-400">
                 <RiErrorWarningLine className="size-4 shrink-0" />
                 <span>You have {overdueCount} overdue {overdueCount === 1 ? "task" : "tasks"} to resolve first.</span>
               </p>
             ) : (
-              <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+              <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
                 <RiCheckboxCircleLine className="size-4 shrink-0" />
                 <span>Schedule is clear. Great job!</span>
               </p>

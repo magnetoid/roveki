@@ -68,7 +68,7 @@ export function SignatureEditor({
         )}
         <p className="text-xs text-muted-foreground">
           The visual editor keeps standard formatting and links. For images, tables or custom
-          styling, use <span className="font-bold">Edit HTML</span>.
+          styling, use <span className="font-medium">Edit HTML</span>.
         </p>
       </div>
 

@@ -21,7 +21,7 @@ export default async function CalendarSettingsPage() {
 
       <div className="max-w-2xl space-y-4">
         <div>
-          <h2 className="text-14p5 font-black">Personal calendar</h2>
+          <h2 className="text-14p5 font-semibold">Personal calendar</h2>
           <p className="text-sm text-muted-foreground">
             Connect your own Google account for two-way <strong>Calendar</strong> sync — your Google events come in as private to
             you, and events you create here sync back out. This is separate from the shared company calendar.

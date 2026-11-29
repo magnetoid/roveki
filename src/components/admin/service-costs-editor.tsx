@@ -76,7 +76,7 @@ export function ServiceCostsEditor({
       </div>
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Estimated total: <span className="font-bold tabular-nums text-foreground">£{total.toFixed(2)}/month</span>
+          Estimated total: <span className="font-medium tabular-nums text-foreground">£{total.toFixed(2)}/month</span>
         </div>
         <Button onClick={save} disabled={saving} size="sm">
           {saving ? "Saving…" : "Save estimates"}

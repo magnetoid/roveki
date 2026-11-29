@@ -66,7 +66,7 @@ export function ProfileAttributes({
     <div className="flex flex-wrap items-center gap-3 text-sm">
       {/* Account status (§3): manual override badge, else computed lifecycle */}
       <span
-        className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold"
+        className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium"
         title={accountStatusOverride ? "Manual status override" : "Computed status"}
       >
         {accountStatusOverride || computedStatus || "Unknown"}
@@ -112,7 +112,7 @@ export function ProfileAttributes({
           <option value={ADD_TYPE}>+ Add another…</option>
         </select>
       ) : customerType ? (
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold capitalize">
+        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium capitalize">
           {customerType}
         </span>
       ) : null}
@@ -124,7 +124,7 @@ export function ProfileAttributes({
             href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
             target="_blank"
             rel="noreferrer"
-            className="text-foreground hover:underline font-bold"
+            className="text-foreground hover:underline font-medium"
           >
             {whatsapp}
           </a>
@@ -147,7 +147,7 @@ export function ProfileAttributes({
         <span className="flex items-center gap-2 text-muted-foreground" title="Agreed pricing — keeps discounting consistent">
           <RiPriceTag3Line className="size-4" />
           {agreedPricing ? (
-            <span className="font-bold text-foreground">{agreedPricing}</span>
+            <span className="font-medium text-foreground">{agreedPricing}</span>
           ) : (
             <span>No agreed pricing</span>
           )}

@@ -169,7 +169,7 @@ export default async function DealsPage({
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
           <table className="w-full text-13">
-            <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+            <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-2">Deal</th>
                 <th className="px-4 py-2">Stage</th>
@@ -184,19 +184,19 @@ export default async function DealsPage({
                 <tr key={d.id} className="transition-colors hover:bg-muted/40">
                   <td className="max-w-[22rem] px-4 py-2.5">
                     <Link href={`/deals/${d.id}`} className="block min-w-0 hover:underline">
-                      <span className="block truncate font-bold">{d.title}</span>
+                      <span className="block truncate font-medium">{d.title}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {d.customerKey ? (d.customerName ?? d.customerKey) : "Standalone deal"}
                       </span>
                     </Link>
                   </td>
                   <td className="px-4 py-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
                       <span className={cn("size-1.5 rounded-full", STAGE_DOT[d.stage] ?? "bg-muted-foreground")} />
                       {dealStageLabel(d.stage)}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+                  <td className="px-4 py-2.5 text-right font-medium tabular-nums">
                     {d.value ? formatCurrency(d.value, currency) : "—"}
                   </td>
                   <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">

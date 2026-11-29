@@ -103,7 +103,7 @@ function statusCell(job: JobHealth) {
         {s.label}
       </Chip>
       {job.consecutiveFailures > 0 ? (
-        <span className={cn("text-11 font-bold tabular-nums", TONE_TEXT.risk)}>
+        <span className={cn("text-11 font-medium tabular-nums", TONE_TEXT.risk)}>
           {job.consecutiveFailures} failure{job.consecutiveFailures === 1 ? "" : "s"} in a row
         </span>
       ) : null}
@@ -173,7 +173,7 @@ export default async function HealthPage() {
         description={
           <>
             Whether the scheduled work this app depends on is actually{" "}
-            <strong className="font-bold text-foreground">finishing</strong>. Every badge comes from a recorded success
+            <strong className="font-medium text-foreground">finishing</strong>. Every badge comes from a recorded success
             compared against that job&apos;s own schedule — not from whether something started.
           </>
         }
@@ -184,7 +184,7 @@ export default async function HealthPage() {
       <Notice tone={verdict.tone} lead={verdict.pill}>
         {verdict.body.map((part, i) =>
           part.strong ? (
-            <strong key={i} className="font-bold text-foreground">
+            <strong key={i} className="font-medium text-foreground">
               {part.text}
             </strong>
           ) : (
@@ -225,7 +225,7 @@ export default async function HealthPage() {
                   {formatNumber(data.backlog)}{" "}
                   <span
                     className={cn(
-                      "text-11p5 font-bold",
+                      "text-11p5 font-medium",
                       data.backlogDeadLettered > 0 ? TONE_TEXT.risk : "text-muted-foreground",
                     )}
                   >
@@ -258,7 +258,7 @@ export default async function HealthPage() {
         title="Scheduled jobs"
         caption={
           <>
-            Last <strong className="font-bold text-foreground">success</strong>, not last start. A job is overdue once
+            Last <strong className="font-medium text-foreground">success</strong>, not last start. A job is overdue once
             it has gone half again its own interval without completing.
           </>
         }
@@ -306,11 +306,11 @@ export default async function HealthPage() {
           </span>
           <span className="min-w-0">
             Hosting &amp; costs →{" "}
-            <Link href="/admin/server" className="font-bold text-foreground hover:underline">
+            <Link href="/admin/server" className="font-medium text-foreground hover:underline">
               Server &amp; app
             </Link>{" "}
             · exceptions →{" "}
-            <Link href="/admin/errors" className="font-bold text-foreground hover:underline">
+            <Link href="/admin/errors" className="font-medium text-foreground hover:underline">
               Errors
             </Link>
           </span>

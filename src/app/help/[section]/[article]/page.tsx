@@ -46,8 +46,8 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ se
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-10">
         <article className="min-w-0 max-w-3xl">
           <header className="space-y-3 border-b pb-5">
-            <span className="text-11 font-black uppercase tracking-[0.07em] text-primary">{section.title}</span>
-            <h1 className="font-heading text-19 font-black tracking-[-0.02em] sm:text-23">{article.title}</h1>
+            <span className="text-11 font-semibold uppercase tracking-[0.07em] text-primary">{section.title}</span>
+            <h1 className="font-heading text-19 font-semibold tracking-[-0.02em] sm:text-23">{article.title}</h1>
             <p className="text-muted-foreground">{article.summary}</p>
             <GateBadges gates={article.gates} enabledPlugins={enabledPlugins} />
           </header>
@@ -72,7 +72,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ se
 
           {related.length ? (
             <section className="mt-10 border-t pt-5">
-              <h2 className="font-heading text-sm font-bold text-muted-foreground">Related</h2>
+              <h2 className="font-heading text-sm font-medium text-muted-foreground">Related</h2>
               <ul className="mt-2 space-y-1.5">
                 {related.map((r) => (
                   <li key={r.href}>
@@ -109,7 +109,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ se
         {toc.length >= TOC_MIN ? (
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              <p className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">On this page</p>
+              <p className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">On this page</p>
               <ul className="mt-2 space-y-1.5 border-l">
                 {toc.map((entry) => (
                   <li key={entry.id}>

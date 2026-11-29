@@ -35,7 +35,7 @@ export function FooterBreadcrumbs({
           </>
         ) : null}
         <li aria-hidden>/</li>
-        <li className="font-bold text-foreground">{contactDisplayName(s, s.customerKey)}</li>
+        <li className="font-medium text-foreground">{contactDisplayName(s, s.customerKey)}</li>
       </ol>
     </nav>
   );

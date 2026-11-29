@@ -20,7 +20,7 @@ export function AccountBanner({ account, accountMiss }: Pick<AccountLookup, "acc
   <div className="rounded-lg border bg-muted/40 px-4 py-3">
     {account ? (
       <>
-        <div className="font-heading text-19 font-black tracking-[-0.02em] leading-tight tracking-tight">
+        <div className="font-heading text-19 font-semibold tracking-[-0.02em] leading-tight tracking-tight">
           {account.name ?? "Existing customer"}
         </div>
         <div className="mt-1 text-sm text-muted-foreground">

@@ -175,14 +175,14 @@ export function AppSidebar({
         ) : (
           <div className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:px-0">
             <div
-              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-bold text-primary-foreground"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-medium text-primary-foreground"
               title={displayName}
             >
               {(displayName[0] ?? "D").toUpperCase()}
             </div>
             {/* The mark survives the rail; the name and strapline beside it do not. */}
             <div className="leading-tight group-data-[collapsible=icon]:hidden">
-              <div className="text-sm font-black">{displayName}</div>
+              <div className="text-sm font-semibold">{displayName}</div>
               <div className="text-xs text-muted-foreground">Customer 360 CRM</div>
             </div>
           </div>

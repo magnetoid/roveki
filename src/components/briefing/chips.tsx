@@ -52,7 +52,7 @@ export function Chip({
     <span
       title={why}
       className={cn(
-        "inline-flex items-center gap-[6px] rounded-[6px] border px-2 py-[3px] text-11p5 font-bold",
+        "inline-flex items-center gap-[6px] rounded-[6px] border px-2 py-[3px] text-11p5 font-medium",
         TONE_TINT[tone],
         TONE_TEXT[tone],
         className,
@@ -79,7 +79,7 @@ export function Chip({
  */
 export function chipClass(active: boolean, tone: Tone = "neutral"): string {
   return cn(
-    "inline-flex items-center gap-[7px] rounded-[7px] border px-3 py-[5px] text-12p5 font-bold transition-colors",
+    "inline-flex items-center gap-[7px] rounded-[7px] border px-3 py-[5px] text-12p5 font-medium transition-colors",
     active
       ? "border-foreground bg-foreground text-background"
       : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
@@ -137,7 +137,7 @@ export function ChipRow({
       {shown.map((g, gi) => (
         <div key={g.label ?? gi} className="flex flex-wrap items-center gap-[6px]">
           {g.label ? (
-            <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{g.label}</span>
+            <span className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">{g.label}</span>
           ) : null}
           {g.chips.length === 0 ? (
             <span className="text-12p5 text-muted-foreground">{g.emptyLabel}</span>
@@ -193,7 +193,7 @@ export function TabBar({
             role="tab"
             aria-selected={on}
             className={cn(
-              "-mb-px border-b-2 pb-2 pt-1 text-13 font-bold transition-colors",
+              "-mb-px border-b-2 pb-2 pt-1 text-13 font-medium transition-colors",
               on
                 ? "border-foreground text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",

@@ -108,7 +108,7 @@ export function CopilotPane({
         <span className="flex size-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-500">
           <RiSparkling2Line className="size-4" />
         </span>
-        <div className="text-sm font-black">AI copilot</div>
+        <div className="text-sm font-semibold">AI copilot</div>
         {onCollapse ? (
           <button
             type="button"
@@ -146,13 +146,13 @@ export function CopilotPane({
                 ) : null}
                 {insight.nextAction ? (
                   <p className="text-xs leading-[1.6] text-muted-foreground">
-                    <span className="font-bold text-foreground">Next best action.</span> {insight.nextAction}
+                    <span className="font-medium text-foreground">Next best action.</span> {insight.nextAction}
                   </p>
                 ) : null}
               </>
             ) : !aiConfigured ? (
               <p className="rounded-[7px] border border-dashed p-2.5 text-11p5 leading-[1.55] text-muted-foreground">
-                Turn on AI in <span className="font-bold text-foreground">Settings → AI APIs</span> to get a summary and
+                Turn on AI in <span className="font-medium text-foreground">Settings → AI APIs</span> to get a summary and
                 a drafted reply. The account facts below are computed from your order history either way.
               </p>
             ) : null}

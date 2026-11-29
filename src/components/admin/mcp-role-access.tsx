@@ -49,7 +49,7 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-heading text-14p5 font-black">MCP server access</h2>
+        <h2 className="font-heading text-14p5 font-semibold">MCP server access</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Which user levels may connect their own AI client (Claude, etc.) to this workspace with a personal MCP key.
           The workspace-wide MCP key (Settings → API) always has full access and is unaffected. Read-only mode is set in
@@ -58,7 +58,7 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5">User type</th>
               <th className="px-4 py-2.5 text-right">May use MCP</th>
@@ -68,7 +68,7 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
             {ROLES.map((r) => (
               <tr key={r} className="hover:bg-muted/20">
                 <td className="px-4 py-3">
-                  <div className="font-bold">{ROLE_META[r].label}</div>
+                  <div className="font-medium">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{ROLE_META[r].description}</div>
                 </td>
                 <td className="px-4 py-3 text-right">

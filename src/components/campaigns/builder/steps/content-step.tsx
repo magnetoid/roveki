@@ -55,7 +55,7 @@ function MergeTokenChips({
           type="button"
           onClick={() => onInsert(t)}
           title={`Insert ${t}`}
-          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11p5 font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11p5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           {t}
         </button>

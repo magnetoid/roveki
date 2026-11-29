@@ -66,7 +66,7 @@ export function CalendarMonth({
 
   return (
     <div className="overflow-hidden rounded-lg border">
-      <div className="grid grid-cols-7 border-b bg-muted/40 text-center text-xs font-bold text-muted-foreground">
+      <div className="grid grid-cols-7 border-b bg-muted/40 text-center text-xs font-medium text-muted-foreground">
         {weekdays.map((d) => (
           <div key={d} className="py-1.5">
             {compact ? d[0] : d}
@@ -94,7 +94,7 @@ export function CalendarMonth({
                 <span
                   className={cn(
                     "inline-flex size-5 items-center justify-center rounded-full text-xs tabular-nums",
-                    isToday && "bg-primary font-bold text-primary-foreground",
+                    isToday && "bg-primary font-medium text-primary-foreground",
                   )}
                 >
                   {format(day, "d")}

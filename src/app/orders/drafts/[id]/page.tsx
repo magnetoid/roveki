@@ -67,7 +67,7 @@ export default async function OrderDraftPage({ params }: { params: Promise<{ id:
         <Link href="/orders?status=drafts" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
           <RiArrowLeftLine className="size-4" /> All drafts
         </Link>
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">Draft #{draft.id}</h1>
+        <h1 className="font-heading text-19 font-semibold tracking-[-0.02em]">Draft #{draft.id}</h1>
       </div>
       <DraftWorkspace
         storeQuotes={storeQuotes}

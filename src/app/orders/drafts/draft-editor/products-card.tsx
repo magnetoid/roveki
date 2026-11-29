@@ -201,7 +201,7 @@ export function ProductsCard({
                 <span className="tabular-nums">{formatCurrency(price.tax, price.currency || currency)}</span>
               </div>
             ) : null}
-            <div className="flex justify-between border-t pt-2 text-base font-bold">
+            <div className="flex justify-between border-t pt-2 text-base font-medium">
               <span>Total</span>
               <span className="tabular-nums">{formatCurrency(price.total, price.currency || currency)}</span>
             </div>
@@ -229,7 +229,7 @@ export function ProductsCard({
           </>
         ) : (
           <>
-            <div className="flex justify-between border-t pt-2 text-base font-bold">
+            <div className="flex justify-between border-t pt-2 text-base font-medium">
               <span>Estimated total</span>
               <span className="tabular-nums">{formatCurrency(total, currency)}</span>
             </div>

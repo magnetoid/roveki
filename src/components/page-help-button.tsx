@@ -97,7 +97,7 @@ export function PageHelpButton({ path }: { path: string }) {
                 type="button"
                 onClick={() => setTab("howto")}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-bold",
+                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
                   tab === "howto" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -108,7 +108,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   type="button"
                   onClick={() => setTab("guide")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-bold",
+                    "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
                     tab === "guide" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -119,7 +119,7 @@ export function PageHelpButton({ path }: { path: string }) {
                 type="button"
                 onClick={openAbout}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-bold",
+                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
                   tab === "about" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -148,8 +148,8 @@ export function PageHelpButton({ path }: { path: string }) {
               ) : tab === "guide" && guide ? (
                 <div className="space-y-4">
                   <div>
-                    <div className="text-11 font-black uppercase tracking-[0.07em] text-primary">{guide.section}</div>
-                    <h3 className="mt-1 font-heading text-14p5 font-black">{guide.title}</h3>
+                    <div className="text-11 font-semibold uppercase tracking-[0.07em] text-primary">{guide.section}</div>
+                    <h3 className="mt-1 font-heading text-14p5 font-semibold">{guide.title}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{guide.summary}</p>
                   </div>
                   {/* Modal is portalled and a Link inside it won't close it on its own. */}
@@ -159,7 +159,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   </Button>
                   <p className="text-sm text-muted-foreground">
                     Or browse everything in{" "}
-                    <Link href="/help" onClick={() => setOpen(false)} className="font-bold text-primary hover:underline">
+                    <Link href="/help" onClick={() => setOpen(false)} className="font-medium text-primary hover:underline">
                       Help &amp; guides
                     </Link>
                     .
@@ -172,7 +172,7 @@ export function PageHelpButton({ path }: { path: string }) {
                       {aiNumbers.map((n) => (
                         <span key={n.label} className="inline-flex items-baseline gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1.5 text-xs">
                           <span className="text-muted-foreground">{n.label}</span>
-                          <span className="font-bold tabular-nums text-foreground">{n.value}</span>
+                          <span className="font-medium tabular-nums text-foreground">{n.value}</span>
                         </span>
                       ))}
                     </div>
@@ -201,7 +201,7 @@ export function PageHelpButton({ path }: { path: string }) {
                     </div>
                   ) : aiText ? (
                     <>
-                      <div className="flex items-center gap-1.5 text-11 font-black uppercase tracking-[0.07em] text-primary">
+                      <div className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-primary">
                         <RiSparkling2Line className="size-3.5" /> AI reading of this page
                       </div>
                       <Markdown text={aiText} />

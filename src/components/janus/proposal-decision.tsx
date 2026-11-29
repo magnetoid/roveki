@@ -41,7 +41,7 @@ export function ProposalDecision({ id }: { id: number }) {
   if (declining) {
     return (
       <div className="space-y-2">
-        <label className="block text-xs font-bold text-muted-foreground" htmlFor={`decline-note-${id}`}>
+        <label className="block text-xs font-medium text-muted-foreground" htmlFor={`decline-note-${id}`}>
           Why not? Janus reads this, so it can avoid asking again. Optional.
         </label>
         <textarea

@@ -64,7 +64,7 @@ export function SubjectStep({
       {aiSlot}
       <div className="rounded-xl border p-3">
         <label className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium">
             <RiFlaskLine className="size-4 text-primary" /> A/B test the subject
           </span>
           <Switch

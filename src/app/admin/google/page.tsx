@@ -100,7 +100,7 @@ export default async function AdminGooglePage() {
       />
 
       <section className="max-w-2xl rounded-xl border bg-card p-5">
-        <h2 className="mb-1 font-bold">Google services</h2>
+        <h2 className="mb-1 font-medium">Google services</h2>
         <p className="mb-3 text-sm text-muted-foreground">
           Every Google-powered feature and where it&rsquo;s set up. Analytics, Drive and Lead Finder are configured in Settings &rarr; Connectors.
         </p>
@@ -109,14 +109,14 @@ export default async function AdminGooglePage() {
             <div key={s.name} className="flex items-center gap-3 py-2.5">
               <span className={`size-2.5 shrink-0 rounded-full ${DOT[s.light]}`} title={s.status} />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-bold">{s.name}</div>
+                <div className="text-sm font-medium">{s.name}</div>
                 <div className="truncate text-xs text-muted-foreground">{s.desc}</div>
               </div>
               <span className="shrink-0 text-xs text-muted-foreground">{s.status}</span>
               {s.href ? (
                 <Link
                   href={s.href}
-                  className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-primary hover:underline"
+                  className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary hover:underline"
                 >
                   {s.hrefLabel}
                   <RiArrowRightSLine className="size-3.5" />

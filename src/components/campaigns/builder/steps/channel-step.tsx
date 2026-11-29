@@ -55,7 +55,7 @@ export function ChannelStep({
       <IssueList issues={issues} />
       {forChannel.length > 0 ? (
         <div className="mt-2">
-          <label className="block text-sm font-bold">Start from a template</label>
+          <label className="block text-sm font-medium">Start from a template</label>
           {/* An ACTION, not a stored choice: it copies the template's content in
               and is then done. Pinned to "" so it always resets — left
               uncontrolled it kept displaying a template you'd since declined to

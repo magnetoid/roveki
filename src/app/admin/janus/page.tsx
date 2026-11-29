@@ -42,7 +42,7 @@ export default async function AdminJanusPage() {
           title="Janus"
           description="Roveki's brain. Janus runs beside Roveki, does its work inside it through its own door, and asks a manager before anything risky. This page is its key, its connection and its brakes."
         >
-          <Link href="/janus" className="text-sm font-bold text-primary hover:underline">
+          <Link href="/janus" className="text-sm font-medium text-primary hover:underline">
             Approvals and activity
           </Link>
         </PageHeader>
@@ -67,7 +67,7 @@ export default async function AdminJanusPage() {
             </div>
             <JanusKeyControl configured={key.configured} />
             <div className="space-y-1 border-t pt-3">
-              <div className="text-xs font-bold text-muted-foreground">Janus&apos;s door (its MCP address)</div>
+              <div className="text-xs font-medium text-muted-foreground">Janus&apos;s door (its MCP address)</div>
               <div className="flex flex-wrap items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1.5 font-mono text-xs">{door}</code>
                 <CopyButton text={door} />
@@ -127,7 +127,7 @@ export default async function AdminJanusPage() {
               <ul className="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2">
                 {tools.filter((t) => t.risk === risk).map((t) => (
                   <li key={t.name} className="flex gap-2">
-                    <span className="font-bold">{t.title}</span>
+                    <span className="font-medium">{t.title}</span>
                     <code className="text-xs text-muted-foreground">{t.name}</code>
                   </li>
                 ))}

@@ -121,7 +121,7 @@ export function InputDialog({
         }}
       >
         <div className="space-y-2 p-4">
-          {label ? <label className="text-12p5 font-bold">{label}</label> : null}
+          {label ? <label className="text-12p5 font-medium">{label}</label> : null}
           <Input name="value" defaultValue={initialValue} placeholder={placeholder} autoFocus />
         </div>
         <ModalFooter>

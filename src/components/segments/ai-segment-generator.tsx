@@ -109,7 +109,7 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
         <ModalBody className="space-y-4">
           {!aiOn ? (
             <div className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground">
-              AI isn&apos;t configured. Add a model in <span className="font-bold text-foreground">Settings → AI</span> to use this.
+              AI isn&apos;t configured. Add a model in <span className="font-medium text-foreground">Settings → AI</span> to use this.
             </div>
           ) : null}
 
@@ -139,16 +139,16 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
           ) : (
             <div className="space-y-3">
               <div className="grid gap-1.5">
-                <label className="text-sm font-bold">Name</label>
+                <label className="text-sm font-medium">Name</label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="rounded-xl border bg-muted/20 p-3">
                 <div className="mb-1 flex items-center justify-between">
                   <Badge variant="outline" className="capitalize">{result.category}</Badge>
-                  <span className="text-sm font-bold tabular-nums">{formatNumber(result.count)} customers match</span>
+                  <span className="text-sm font-medium tabular-nums">{formatNumber(result.count)} customers match</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  <span className="font-bold text-foreground/80">Defined as:</span> {result.description}
+                  <span className="font-medium text-foreground/80">Defined as:</span> {result.description}
                 </p>
               </div>
               <button onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

@@ -101,7 +101,7 @@ export function DealsPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold">Opportunities</h3>
+        <h3 className="text-base font-medium">Opportunities</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
           <RiAddLine className="size-4" /> Add deal
         </Button>
@@ -158,7 +158,7 @@ export function DealsPanel({
             <li key={d.id} className="rounded-xl border p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link href={`/deals/${d.id}`} className="text-sm font-bold hover:underline">
+                  <Link href={`/deals/${d.id}`} className="text-sm font-medium hover:underline">
                     {d.title}
                   </Link>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

@@ -60,18 +60,18 @@ export default async function AdminMcpPage() {
           <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               Mode:{" "}
-              <span className={`inline-flex items-center gap-1 font-bold ${readOnly ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+              <span className={`inline-flex items-center gap-1 font-medium ${readOnly ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
                 {readOnly ? "Read-only" : "Read + write"}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               Workspace key:{" "}
               {keyStatus.configured ? (
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                   <RiCheckLine className="size-3.5" /> Configured{keyStatus.source === "env" ? " (env)" : ""}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 font-bold text-muted-foreground">
+                <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
                   <RiCloseLine className="size-3.5" /> Not set
                 </span>
               )}

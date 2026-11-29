@@ -138,12 +138,12 @@ function QuickNoteModal({
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
             <RiStickyNoteLine className="size-4 shrink-0 text-muted-foreground" />
             <span className="text-muted-foreground">Attaching to</span>
-            <span className="truncate font-bold text-foreground">{entity.label}</span>
+            <span className="truncate font-medium text-foreground">{entity.label}</span>
           </div>
         ) : null}
 
         <div>
-          <label className="text-xs font-bold text-muted-foreground">Note *</label>
+          <label className="text-xs font-medium text-muted-foreground">Note *</label>
           <MentionTextarea
             value={body}
             onChange={setBody}
@@ -156,7 +156,7 @@ function QuickNoteModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Type</label>
+            <label className="text-xs font-medium text-muted-foreground">Type</label>
             <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls + " mt-1"}>
               {NOTE_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -166,7 +166,7 @@ function QuickNoteModal({
             </select>
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Visibility</label>
+            <label className="text-xs font-medium text-muted-foreground">Visibility</label>
             <select
               value={isPrivate ? "personal" : "shared"}
               onChange={(e) => setIsPrivate(e.target.value === "personal")}
@@ -180,7 +180,7 @@ function QuickNoteModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Follow-up date (optional)</label>
+            <label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</label>
             <input
               type="date"
               value={followUp}

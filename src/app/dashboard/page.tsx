@@ -46,7 +46,7 @@ function Widget({ title, subtitle, children }: { title: ReactNode; subtitle?: st
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-border/60 px-4 pb-3 pt-4">
-        <h3 className="font-heading text-sm font-bold leading-snug text-foreground">{title}</h3>
+        <h3 className="font-heading text-sm font-medium leading-snug text-foreground">{title}</h3>
         {subtitle ? <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{subtitle}</p> : null}
       </div>
       <div className="flex-1 px-2 pb-3 pt-2">{children}</div>
@@ -65,16 +65,16 @@ function RowGroup({ label, children }: { label: ReactNode; children: ReactNode }
 }
 
 const ROW = "group flex items-center justify-between gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-muted/40";
-const TITLE_LINK = "truncate text-sm font-bold text-foreground transition-colors hover:text-primary hover:underline";
+const TITLE_LINK = "truncate text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline";
 const META = "mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground";
-const AMOUNT = "shrink-0 text-sm font-bold tabular-nums text-foreground";
+const AMOUNT = "shrink-0 text-sm font-medium tabular-nums text-foreground";
 
 function TaskRow({ t, status }: { t: DashTask; status: "overdue" | "today" | "upcoming" }) {
   const isOverdue = status === "overdue";
   const statusColor = isOverdue
-    ? "text-rose-700 dark:text-rose-400 font-bold"
+    ? "text-rose-700 dark:text-rose-400 font-medium"
     : status === "today"
-      ? "font-bold text-foreground"
+      ? "font-medium text-foreground"
       : "text-muted-foreground";
   const StatusIcon = isOverdue ? RiAlertLine : RiTimeLine;
 
@@ -82,9 +82,9 @@ function TaskRow({ t, status }: { t: DashTask; status: "overdue" | "today" | "up
     <div className="group flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-muted/40">
       <span className={`mt-1 size-2 shrink-0 rounded-full ${PRIORITY_DOT[t.priority] ?? "bg-slate-500"}`} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-bold text-foreground">{t.title}</div>
+        <div className="truncate text-sm font-medium text-foreground">{t.title}</div>
         <div className={META}>
-          <Badge variant="secondary" className="text-11 font-bold">{taskTypeLabel(t.type)}</Badge>
+          <Badge variant="secondary" className="text-11 font-medium">{taskTypeLabel(t.type)}</Badge>
           {t.customerKey ? (
             <Link href={custHref(t.customerKey)} className="truncate transition-colors hover:text-primary hover:underline">
               {t.customerName}
@@ -115,7 +115,7 @@ function CustomerRow({ c, currency }: { c: DashCustomer; currency: string }) {
           {c.reorderStatus && c.reorderStatus !== "unknown" ? (
             <Badge className={reorderBadgeClass(c.reorderStatus)}>{REORDER_LABELS[c.reorderStatus] ?? c.reorderStatus}</Badge>
           ) : null}
-          {c.predictedNextOrderAt ? <span className="font-bold text-foreground">next ~{formatDate(c.predictedNextOrderAt)}</span> : null}
+          {c.predictedNextOrderAt ? <span className="font-medium text-foreground">next ~{formatDate(c.predictedNextOrderAt)}</span> : null}
         </div>
       </div>
       <span className={AMOUNT}>{formatCurrency(c.totalSpent, currency)}</span>
@@ -132,7 +132,7 @@ function OrderRow({ o, currency }: { o: DashOrder; currency: string }) {
         </Link>
         <div className={META}>
           <Badge variant="secondary" className="text-11">{o.status ?? "—"}</Badge>
-          <span className="font-bold">#{o.number ?? o.id}</span>
+          <span className="font-medium">#{o.number ?? o.id}</span>
           {o.date ? <span>· {formatRelative(o.date)}</span> : null}
         </div>
       </div>
@@ -152,7 +152,7 @@ function AbandonedRow({ a }: { a: DashAbandoned }) {
           <Badge variant="secondary" className="text-11">
             {a.lastEventType === "add_to_cart" ? "Added to cart" : "Viewed product"}
           </Badge>
-          {a.lastEventName ? <span className="truncate font-bold text-foreground">{a.lastEventName}</span> : null}
+          {a.lastEventName ? <span className="truncate font-medium text-foreground">{a.lastEventName}</span> : null}
         </div>
       </div>
       {a.lastEventAt ? <span className="shrink-0 text-xs text-muted-foreground">{formatRelative(a.lastEventAt)}</span> : null}
@@ -163,7 +163,7 @@ function AbandonedRow({ a }: { a: DashAbandoned }) {
 function EmptyState({ tone = "muted", children }: { tone?: "muted" | "good"; children: ReactNode }) {
   if (tone === "good") {
     return (
-      <p className="flex items-center gap-2 px-3 py-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+      <p className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
         <RiCheckboxCircleLine className="size-5 shrink-0" /> {children}
       </p>
     );
@@ -176,7 +176,7 @@ function MoreLink({ shown, total }: { shown: number; total: number }) {
   return (
     <Link
       href="/contacts"
-      className="mt-2 flex items-center gap-1 px-3 text-13 font-bold text-primary transition-colors hover:underline"
+      className="mt-2 flex items-center gap-1 px-3 text-13 font-medium text-primary transition-colors hover:underline"
     >
       Showing {shown} of {total} — view all <RiArrowRightLine className="size-3.5" />
     </Link>
@@ -249,7 +249,7 @@ export default async function DashboardPage({
           <div className="text-12p5 text-muted-foreground">
             {today} · {hello}
           </div>
-          <h1 className="mt-1 font-heading text-19 font-black tracking-[-0.02em] text-foreground">
+          <h1 className="mt-1 font-heading text-19 font-semibold tracking-[-0.02em] text-foreground">
             {worklistHeadline(work.rows, gbp)}
           </h1>
           <p className="mt-1 max-w-[70ch] text-13p5 leading-[1.55] text-pretty text-label">{worklistSupport(work.rows, gbp)}</p>
@@ -258,7 +258,7 @@ export default async function DashboardPage({
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
             href="#day-plan"
-            className="inline-flex items-center gap-1.5 rounded-[7px] bg-foreground px-3 py-1.5 text-12p5 font-bold text-background transition-colors hover:bg-foreground/85"
+            className="inline-flex items-center gap-1.5 rounded-[7px] bg-foreground px-3 py-1.5 text-12p5 font-medium text-background transition-colors hover:bg-foreground/85"
           >
             <RiSparkling2Line className="size-3.5" /> Plan my day
           </Link>
@@ -267,7 +267,7 @@ export default async function DashboardPage({
               promises a form it cannot show is worse than one that says where it goes. */}
           <Link
             href="/calendar"
-            className="inline-flex items-center rounded-[7px] border px-3 py-1.5 text-12p5 font-bold text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center rounded-[7px] border px-3 py-1.5 text-12p5 font-medium text-foreground transition-colors hover:bg-accent"
           >
             Calendar
           </Link>
@@ -323,7 +323,7 @@ export default async function DashboardPage({
                 </span>
                 <Link
                   href={showAll ? kindHref(kind) : `${kindHref(kind)}${kind ? "&" : "?"}all=1`}
-                  className="font-bold text-foreground hover:underline"
+                  className="font-medium text-foreground hover:underline"
                 >
                   {showAll ? "Show the top eight" : "Show all →"}
                 </Link>
@@ -362,7 +362,7 @@ export default async function DashboardPage({
               {overdueTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="flex items-center gap-1.5 text-11 font-black uppercase tracking-[0.07em] text-rose-700 dark:text-rose-400">
+                    <span className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-rose-700 dark:text-rose-400">
                       <RiAlertLine className="size-3.5" /> Overdue ({counts.overdueTasks})
                     </span>
                   }
@@ -375,7 +375,7 @@ export default async function DashboardPage({
               {todayTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="flex items-center gap-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                    <span className="flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                       <RiTimeLine className="size-3.5" /> Due today ({counts.todayTasks})
                     </span>
                   }
@@ -388,7 +388,7 @@ export default async function DashboardPage({
               {upcomingTasks.length > 0 ? (
                 <RowGroup
                   label={
-                    <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                    <span className="text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                       Upcoming ({upcomingTotal}){upcomingTasks.length < upcomingTotal ? ` · showing ${upcomingTasks.length}` : ""}
                     </span>
                   }
@@ -522,12 +522,12 @@ export default async function DashboardPage({
                   <div key={n.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                       <Badge variant="secondary" className="text-11">{noteTypeLabel(n.type)}</Badge>
-                      <span className="font-bold text-foreground">{n.authorName ?? "—"}</span>
+                      <span className="font-medium text-foreground">{n.authorName ?? "—"}</span>
                       on
-                      <Link href={custHref(n.customerKey)} className="font-bold text-foreground transition-colors hover:text-primary hover:underline">
+                      <Link href={custHref(n.customerKey)} className="font-medium text-foreground transition-colors hover:text-primary hover:underline">
                         {n.customerName}
                       </Link>
-                      <span className="ml-auto font-bold">{formatRelative(n.createdAt)}</span>
+                      <span className="ml-auto font-medium">{formatRelative(n.createdAt)}</span>
                     </div>
                     {/* Notes are stored as rich HTML (rendered with <RichText> elsewhere);
                         this compact preview flattens the markup to clean text so the raw

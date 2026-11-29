@@ -46,13 +46,13 @@ export function LeaderboardTable({
       <table className="w-full border-collapse text-13">
         <thead>
           <tr className="bg-muted/40">
-            {rank ? <th className="w-8 py-[7px] pl-3 pr-2 text-left text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">#</th> : null}
+            {rank ? <th className="w-8 py-[7px] pl-3 pr-2 text-left text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">#</th> : null}
             {columns.map((c, i) => (
               <th
                 key={c.key}
                 style={c.width ? { width: c.width } : undefined}
                 className={cn(
-                  "py-[7px] text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground",
+                  "py-[7px] text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground",
                   i === 0 && !rank ? "pl-3 pr-2" : "px-2",
                   i === columns.length - 1 && "pr-3",
                   c.align === "right" ? "text-right" : "text-left",
@@ -79,7 +79,7 @@ export function LeaderboardTable({
                   ci === 0 && !rank ? "pl-3 pr-2" : "px-2",
                   ci === columns.length - 1 && "pr-3",
                   c.align === "right" ? "text-right tabular-nums" : "",
-                  ci === 0 ? "font-bold text-foreground" : "text-label",
+                  ci === 0 ? "font-medium text-foreground" : "text-label",
                 );
                 return (
                   <td key={c.key} className={cls}>

@@ -73,7 +73,7 @@ export function DocumentsPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold">Documents</h3>
+        <h3 className="text-base font-medium">Documents</h3>
         {canEdit && configured ? (
           <div className="flex items-center gap-2">
             <select

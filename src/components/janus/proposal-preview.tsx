@@ -42,9 +42,9 @@ export function ProposalPreview({ tool, payload, record }: { tool: string; paylo
       <div className="rounded-lg border bg-muted/40 p-3 text-sm">
         <div className="text-xs text-muted-foreground">
           {str(p.channel) === "email" ? "Email" : str(p.channel) === "sms" ? "SMS" : "WhatsApp"} to{" "}
-          <span className="font-bold text-foreground">{str(p.customerKey)}</span>
+          <span className="font-medium text-foreground">{str(p.customerKey)}</span>
         </div>
-        {str(p.subject) ? <div className="mt-1.5 font-bold">{str(p.subject)}</div> : null}
+        {str(p.subject) ? <div className="mt-1.5 font-medium">{str(p.subject)}</div> : null}
         <p className="mt-1.5 whitespace-pre-wrap break-words">{str(p.body)}</p>
       </div>
     );
@@ -55,14 +55,14 @@ export function ProposalPreview({ tool, payload, record }: { tool: string; paylo
     return (
       <div className="rounded-lg border bg-muted/40 p-3 text-sm">
         <div>
-          Tag <span className="font-bold">“{str(p.tag)}”</span> on {keys.length} customers
+          Tag <span className="font-medium">“{str(p.tag)}”</span> on {keys.length} customers
         </div>
         {keys.length <= 12 ? (
           <p className="mt-1.5 break-words text-xs text-muted-foreground">{keys.join(", ")}</p>
         ) : (
           // Every address, not a sample: the approver is agreeing to all of them.
           <details className="mt-1.5 text-xs text-muted-foreground">
-            <summary className="cursor-pointer font-bold text-foreground">Show all {keys.length} customers</summary>
+            <summary className="cursor-pointer font-medium text-foreground">Show all {keys.length} customers</summary>
             <p className="mt-1.5 max-h-60 overflow-y-auto break-words">{keys.join(", ")}</p>
           </details>
         )}

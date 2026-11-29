@@ -86,7 +86,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         <div className="lg:col-span-2">
           <div className="overflow-hidden rounded-xl border bg-card">
             <table className="w-full text-13">
-              <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2">Description</th>
                   <th className="px-4 py-2 text-right">Qty</th>
@@ -100,7 +100,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                     <td className="px-4 py-2.5">{l.description}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{l.quantity}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{fmt(l.unitAmount)}</td>
-                    <td className="px-4 py-2.5 text-right font-bold tabular-nums">{fmt(l.quantity * l.unitAmount)}</td>
+                    <td className="px-4 py-2.5 text-right font-medium tabular-nums">{fmt(l.quantity * l.unitAmount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -115,7 +115,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                     <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.tax)}</td>
                   </tr>
                 ) : null}
-                <tr className="font-bold">
+                <tr className="font-medium">
                   <td colSpan={3} className="px-4 py-2 text-right">Total</td>
                   <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.total)}</td>
                 </tr>
@@ -128,8 +128,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         {/* Meta */}
         <div className="space-y-4">
           <div className="rounded-xl border bg-card p-4 text-sm">
-            <div className="mb-2 text-xs font-bold text-muted-foreground">Billed to</div>
-            <div className="font-bold">{inv.name || inv.email}</div>
+            <div className="mb-2 text-xs font-medium text-muted-foreground">Billed to</div>
+            <div className="font-medium">{inv.name || inv.email}</div>
             <div className="text-muted-foreground">{inv.email}</div>
             {inv.customerKey ? (
               <Link href={`/contacts/${encodeURIComponent(inv.customerKey)}`} className="mt-1 inline-block text-xs text-primary hover:underline">

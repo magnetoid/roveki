@@ -84,7 +84,7 @@ export function SyncStatus() {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm dark:border-sky-900/60 dark:bg-sky-950/30">
       <RiLoader4Line className="size-4 animate-spin text-sky-600" />
-      <span className="font-bold text-sky-900 dark:text-sky-200">Syncing ({run.type})…</span>
+      <span className="font-medium text-sky-900 dark:text-sky-200">Syncing ({run.type})…</span>
       <span className="tabular-nums text-sky-900/80 dark:text-sky-200/80">
         {formatNumber(counts.orders)} orders · {formatNumber(counts.items)} items ·{" "}
         {formatNumber(counts.customers)} customers · {counts.products} products

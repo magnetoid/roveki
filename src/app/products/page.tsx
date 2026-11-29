@@ -32,7 +32,7 @@ function cycle(median: string | null, p25: string | null, p75: string | null, n:
   const low = n < 5 || m < 1;
   return (
     <div className="flex items-center gap-2">
-      <span className="tabular-nums font-bold">{m < 1 ? "<1d" : `${Math.round(m)}d`}</span>
+      <span className="tabular-nums font-medium">{m < 1 ? "<1d" : `${Math.round(m)}d`}</span>
       {p25 && p75 ? (
         <span className="text-xs text-muted-foreground">
           IQR {Math.round(Number(p25))}–{Math.round(Number(p75))}
@@ -61,13 +61,13 @@ function CategoryCard({ c, currency }: { c: CategoryRow; currency: string }) {
       className="group flex flex-col rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
     >
       <div className="mb-3 flex items-start justify-between gap-2">
-        <h3 className="font-bold leading-tight group-hover:underline">{c.name ?? `#${c.categoryId}`}</h3>
+        <h3 className="font-medium leading-tight group-hover:underline">{c.name ?? `#${c.categoryId}`}</h3>
         <Badge variant={low ? "outline" : "secondary"} className={low ? "shrink-0 border-amber-500 text-amber-600" : "shrink-0"}>
           n={n}
         </Badge>
       </div>
       <div className="mb-4">
-        <div className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">
+        <div className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">
           {m == null ? "—" : m < 1 ? "<1d" : `${Math.round(m)}d`}
         </div>
         <div className="text-xs text-muted-foreground">
@@ -79,15 +79,15 @@ function CategoryCard({ c, currency }: { c: CategoryRow; currency: string }) {
       </div>
       <div className="mt-auto grid grid-cols-3 gap-2 border-t pt-3 text-center">
         <div>
-          <div className="text-sm font-bold tabular-nums">{formatNumber(c.buyersCount)}</div>
+          <div className="text-sm font-medium tabular-nums">{formatNumber(c.buyersCount)}</div>
           <div className="text-11 text-muted-foreground">Buyers</div>
         </div>
         <div>
-          <div className="text-sm font-bold tabular-nums">{formatPercent(repeat)}</div>
+          <div className="text-sm font-medium tabular-nums">{formatPercent(repeat)}</div>
           <div className="text-11 text-muted-foreground">Repeat</div>
         </div>
         <div>
-          <div className="text-sm font-bold tabular-nums">{formatCurrency(c.revenue, currency)}</div>
+          <div className="text-sm font-medium tabular-nums">{formatCurrency(c.revenue, currency)}</div>
           <div className="text-11 text-muted-foreground">Revenue</div>
         </div>
       </div>
@@ -122,7 +122,7 @@ export default async function ProductsPage({
 
       <section>
         <div className="mb-3 flex items-center gap-1.5">
-          <h2 className="text-sm font-bold text-muted-foreground">Category cadence</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">Category cadence</h2>
           <MetricHint label="" help={METRIC_HELP.medianCycle} />
         </div>
         {categories.length === 0 ? (
@@ -140,7 +140,7 @@ export default async function ProductsPage({
 
       <section>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-bold text-muted-foreground">Product cadence</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">Product cadence</h2>
           <div className="flex flex-wrap gap-1">
             <Button size="xs" variant={!categoryId ? "secondary" : "ghost"} render={<Link href="/products" />}>
               All
@@ -180,7 +180,7 @@ export default async function ProductsPage({
                 products.map((p) => (
                   <TableRow key={p.productId}>
                     <TableCell>
-                      <Link href={`/products/${p.productId}`} className="font-bold hover:underline">
+                      <Link href={`/products/${p.productId}`} className="font-medium hover:underline">
                         {p.name ?? `Discontinued product #${p.productId}`}
                       </Link>
                       <div className="text-xs text-muted-foreground">{p.sku ?? (p.name ? null : "no longer in the catalogue")}</div>

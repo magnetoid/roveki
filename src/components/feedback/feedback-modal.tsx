@@ -103,7 +103,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
       <ModalBody className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">What kind of feedback?</label>
+            <label className="text-xs font-medium text-muted-foreground">What kind of feedback?</label>
             <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls + " mt-1"}>
               {TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -113,7 +113,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
             </select>
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Priority</label>
+            <label className="text-xs font-medium text-muted-foreground">Priority</label>
             <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls + " mt-1"}>
               {PRIORITIES.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -125,7 +125,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
         </div>
 
         <div>
-          <label className="text-xs font-bold text-muted-foreground">What happened? *</label>
+          <label className="text-xs font-medium text-muted-foreground">What happened? *</label>
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -137,7 +137,7 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
         </div>
 
         <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <RiInformationLine className="size-3.5" /> Attached automatically to help us reproduce it
           </div>
 

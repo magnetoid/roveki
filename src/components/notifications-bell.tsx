@@ -220,12 +220,12 @@ export function NotificationsBell() {
             type="button"
             onClick={() => setShowNotifs((s) => !s)}
             aria-expanded={showNotifs}
-            className="flex items-center gap-1 text-base font-bold outline-none"
+            className="flex items-center gap-1 text-base font-medium outline-none"
           >
             <RiArrowDownSLine className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
             Notifications
             {unread > 0 ? (
-              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-bold text-primary-foreground">
+              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-medium text-primary-foreground">
                 {unread}
               </span>
             ) : null}
@@ -281,7 +281,7 @@ export function NotificationsBell() {
                           <span className={cn("size-1.5 rounded-full", n.readAt ? "bg-transparent" : "bg-primary")} />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={cn("block text-sm", !n.readAt && "font-bold", !isOpen && "truncate")}>
+                          <span className={cn("block text-sm", !n.readAt && "font-medium", !isOpen && "truncate")}>
                             {n.title}
                           </span>
                           {n.body ? (
@@ -311,7 +311,7 @@ export function NotificationsBell() {
                         <Link
                           href={n.href}
                           onClick={() => openLink(n)}
-                          className="text-xs font-bold text-primary hover:underline"
+                          className="text-xs font-medium text-primary hover:underline"
                         >
                           View →
                         </Link>
@@ -329,7 +329,7 @@ export function NotificationsBell() {
               type="button"
               onClick={() => setShowActivity((s) => !s)}
               aria-expanded={showActivity}
-              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground outline-none hover:text-foreground"
+              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground outline-none hover:text-foreground"
             >
               <RiArrowDownSLine className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
               Recent activity
@@ -375,7 +375,7 @@ export function NotificationsBell() {
       >
         <RiNotification3Line className="size-4 text-muted-foreground" />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-bold leading-none text-primary-foreground">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-medium leading-none text-primary-foreground">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}

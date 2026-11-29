@@ -50,14 +50,14 @@ export function TablePagination({
         <span>{summary}</span>
         {pageSize && pageSizeHref ? (
           <span className="flex items-center gap-1">
-            <span className="text-11p5 font-bold">Rows</span>
+            <span className="text-11p5 font-medium">Rows</span>
             {PAGE_SIZES.map((n) => (
               <Link
                 key={n}
                 href={pageSizeHref(n)}
                 className={
                   n === pageSize
-                    ? "rounded-md border border-primary bg-primary/5 px-1.5 py-0.5 text-11p5 font-bold text-foreground"
+                    ? "rounded-md border border-primary bg-primary/5 px-1.5 py-0.5 text-11p5 font-medium text-foreground"
                     : "rounded-md border border-transparent px-1.5 py-0.5 text-11p5 hover:bg-muted/50"
                 }
               >

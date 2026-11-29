@@ -41,7 +41,7 @@ const triggerMeta = (v: string) => TRIGGERS.find((t) => t.value === v) ?? TRIGGE
 function Card({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-bold">{title}</h2>
+      <h2 className="font-medium">{title}</h2>
       {desc ? <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
@@ -159,7 +159,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="text-sm text-muted-foreground">{s.label}</div>
-            <div className="mt-1 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{formatNumber(s.value)}</div>
+            <div className="mt-1 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{formatNumber(s.value)}</div>
           </div>
         ))}
       </div>
@@ -210,13 +210,13 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                 <div key={p.id} className={cn("rounded-xl border bg-card p-4 shadow-sm", !p.enabled && "opacity-70")}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate font-bold">{p.name}</div>
+                      <div className="truncate font-medium">{p.name}</div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-11">
-                        <span className="rounded bg-sky-100 px-1.5 py-0.5 font-bold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                        <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
                           {meta.label}
                           {p.triggerValue != null && meta.unit ? ` · ${p.triggerValue}${meta.unit === "%" ? "%" : ` ${meta.unit}`}` : ""}
                         </span>
-                        <span className={cn("rounded px-1.5 py-0.5 font-bold", p.enabled ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-muted text-muted-foreground")}>
+                        <span className={cn("rounded px-1.5 py-0.5 font-medium", p.enabled ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-muted text-muted-foreground")}>
                           {p.enabled ? "Live" : "Off"}
                         </span>
                       </div>
@@ -229,7 +229,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                       <span className={cn("block size-4 rounded-full bg-background transition-transform", p.enabled && "translate-x-4")} />
                     </button>
                   </div>
-                  <div className="mt-2 text-sm font-bold">{p.title}</div>
+                  <div className="mt-2 text-sm font-medium">{p.title}</div>
                   {p.body ? <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.body}</p> : null}
                   {p.ctaText ? (
                     <div className="mt-1.5 inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">
@@ -257,7 +257,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
           <ModalHeader title={form.id ? "Edit popup" : "New popup"} onClose={() => setForm(null)} />
           <ModalBody className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Internal name</label>
+                <label className="text-xs font-medium text-muted-foreground">Internal name</label>
                 <input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -267,7 +267,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Trigger</label>
+                  <label className="text-xs font-medium text-muted-foreground">Trigger</label>
                   <select
                     value={form.trigger}
                     onChange={(e) => {
@@ -285,7 +285,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                 </div>
                 {tm.unit ? (
                   <div>
-                    <label className="text-xs font-bold text-muted-foreground">{tm.unit}</label>
+                    <label className="text-xs font-medium text-muted-foreground">{tm.unit}</label>
                     <input
                       type="number"
                       value={form.triggerValue}
@@ -297,7 +297,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
               </div>
               <p className="text-11 text-muted-foreground">{tm.hint}</p>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Headline</label>
+                <label className="text-xs font-medium text-muted-foreground">Headline</label>
                 <input
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -306,7 +306,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Body (optional)</label>
+                <label className="text-xs font-medium text-muted-foreground">Body (optional)</label>
                 <textarea
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
@@ -316,7 +316,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Button text (optional)</label>
+                  <label className="text-xs font-medium text-muted-foreground">Button text (optional)</label>
                   <input
                     value={form.ctaText}
                     onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
@@ -325,7 +325,7 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Button URL</label>
+                  <label className="text-xs font-medium text-muted-foreground">Button URL</label>
                   <input
                     value={form.ctaUrl}
                     onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}

@@ -49,7 +49,7 @@ export function CampaignsPanel({
             <div className="overflow-x-auto">
               <table className="w-full text-13">
                 <thead>
-                  <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                  <tr className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                     <th className="py-2 pr-3">Campaign</th>
                     <th className="py-2 pr-3">Sent</th>
                     <th className="py-2 pr-3">Sent #</th>
@@ -62,7 +62,7 @@ export function CampaignsPanel({
                   {campaigns.map((c) => (
                     <tr key={c.id} className="border-b last:border-0">
                       <td className="py-2 pr-3">
-                        <span className="font-bold">{c.name ?? c.id}</span>
+                        <span className="font-medium">{c.name ?? c.id}</span>
                         {c.status ? (
                           <span className="ml-2 text-xs text-muted-foreground">{c.status}</span>
                         ) : null}
@@ -88,7 +88,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-0.5 text-19 leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</div>
     </div>
   );
 }

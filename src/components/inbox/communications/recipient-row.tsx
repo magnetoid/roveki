@@ -56,7 +56,7 @@ export function RecipientRow({
     <>
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-full text-xs font-bold",
+          "flex shrink-0 items-center justify-center rounded-full text-xs font-medium",
           staged ? "size-[38px] text-13" : "size-[34px]",
           variant === "create" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
         )}
@@ -64,7 +64,7 @@ export function RecipientRow({
         {variant === "create" ? <RiUserAddLine className="size-4" /> : initials(company || name)}
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block truncate", staged ? "text-13p5 font-black" : "font-bold")} title={title}>
+        <span className={cn("block truncate", staged ? "text-13p5 font-semibold" : "font-medium")} title={title}>
           {title}
         </span>
         {subLine ? <span className="block truncate text-xs text-muted-foreground">{subLine}</span> : null}

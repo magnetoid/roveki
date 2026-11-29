@@ -39,11 +39,11 @@ export function BarList({
               />
               <div className="absolute inset-0 flex items-center gap-2 px-2">
                 {item.href ? (
-                  <a href={item.href} className="truncate text-sm font-bold hover:underline">
+                  <a href={item.href} className="truncate text-sm font-medium hover:underline">
                     {item.name}
                   </a>
                 ) : (
-                  <span className="truncate text-sm font-bold">{item.name}</span>
+                  <span className="truncate text-sm font-medium">{item.name}</span>
                 )}
                 {item.sub ? (
                   <span className="shrink-0 text-xs text-muted-foreground">{item.sub}</span>

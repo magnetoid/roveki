@@ -50,7 +50,7 @@ export function InvoicesCard({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-bold">Invoices</h2>
+        <h2 className="text-sm font-medium">Invoices</h2>
         <NewDealInvoiceDialog dealId={deal.id} stripeConfigured={stripeConfigured} recipient={recipient} />
       </div>
 
@@ -67,7 +67,7 @@ export function InvoicesCard({
         </p>
       ) : (
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Invoice</th>
               <th className="px-4 py-2">Status</th>
@@ -117,7 +117,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
   return (
     <tr className="transition-colors hover:bg-muted/40">
       <td className="px-4 py-2.5">
-        <Link href={`/invoices/${inv.id}`} className="font-bold text-primary hover:underline">
+        <Link href={`/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
           {inv.number ?? `#${inv.id}`}
         </Link>
       </td>
@@ -126,7 +126,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
           {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
         </Badge>
       </td>
-      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+      <td className="px-4 py-2.5 text-right font-medium tabular-nums">
         {formatCurrency(Number(inv.total) || 0, ccy)}
       </td>
       <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</td>
@@ -207,7 +207,7 @@ export function PaymentLinksCard({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-bold">Payment links</h2>
+        <h2 className="text-sm font-medium">Payment links</h2>
         {superEnabled ? (
           <NewPaymentLinkDialog
             dealId={deal.id}
@@ -236,7 +236,7 @@ export function PaymentLinksCard({
         </p>
       ) : (
         <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
             <tr>
               <th className="px-4 py-2 text-right">Amount</th>
               <th className="px-4 py-2">Status</th>
@@ -270,7 +270,7 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
 
   return (
     <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+      <td className="px-4 py-2.5 text-right font-medium tabular-nums">
         {formatCurrency((link.amountMinor ?? 0) / 100, ccy)}
       </td>
       <td className="px-4 py-2.5">

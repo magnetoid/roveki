@@ -56,7 +56,7 @@ export function JanusKeyControl({ configured }: { configured: boolean }) {
     <div className="space-y-3">
       {key ? (
         <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-          <p className="text-sm font-bold">Copy this key now. It will not be shown again.</p>
+          <p className="text-sm font-medium">Copy this key now. It will not be shown again.</p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1.5 font-mono text-xs">{key}</code>
             <CopyButton text={key} />
@@ -134,7 +134,7 @@ export function JanusSwitch({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <div className="text-sm font-bold">{label}</div>
+        <div className="text-sm font-medium">{label}</div>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       <Switch

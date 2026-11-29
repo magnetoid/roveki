@@ -18,9 +18,9 @@ function AdviceCard({ item }: { item: PlaybookItem }) {
   return (
     <div className="rounded-xl border bg-card p-3 transition-colors hover:border-foreground/15">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-bold">{item.title}</h3>
+        <h3 className="text-sm font-medium">{item.title}</h3>
         {item.priority ? (
-          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-10 font-bold capitalize ${PRIORITY_CLS[item.priority] ?? ""}`}>
+          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-10 font-medium capitalize ${PRIORITY_CLS[item.priority] ?? ""}`}>
             {item.priority}
           </span>
         ) : null}
@@ -104,7 +104,7 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
           <span className="flex size-6 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
             <RiSparkling2Line className="size-3.5" />
           </span>
-          <span className="text-sm font-bold">What the AI suggests</span>
+          <span className="text-sm font-medium">What the AI suggests</span>
           <span className="hidden text-11 text-muted-foreground sm:inline">grounded in your current numbers</span>
           <Button
             variant="outline"
@@ -124,7 +124,7 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
             {data.chips.map((c) => (
               <span key={c.label} className="inline-flex items-baseline gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs">
                 <span className="text-muted-foreground">{c.label}</span>
-                <span className="font-bold tabular-nums">{c.value}</span>
+                <span className="font-medium tabular-nums">{c.value}</span>
               </span>
             ))}
           </div>
@@ -155,14 +155,14 @@ export function AiAdvice({ path = "/insights" }: { path?: string }) {
           <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             <RiBookOpenLine className="mb-1 size-4" />
             AI advice is off. Add a provider in{" "}
-            <Link href="/settings/ai" className="font-bold text-foreground hover:underline">
+            <Link href="/settings/ai" className="font-medium text-foreground hover:underline">
               Settings → AI APIs
             </Link>{" "}
             to turn it on. The numbers above are always available.
           </div>
         ) : data && data.items.length ? (
           <>
-            {data.headline ? <p className="text-sm font-bold">{data.headline}</p> : null}
+            {data.headline ? <p className="text-sm font-medium">{data.headline}</p> : null}
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {data.items.map((item, i) => (
                 <AdviceCard key={i} item={item} />

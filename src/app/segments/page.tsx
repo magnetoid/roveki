@@ -36,9 +36,9 @@ function SegmentCard({ s, canExport }: { s: Segment; canExport: boolean }) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className={cn("size-2.5 shrink-0 rounded-full", c.dot)} />
-            <span className="font-bold leading-tight group-hover:underline">{s.name}</span>
+            <span className="font-medium leading-tight group-hover:underline">{s.name}</span>
           </div>
-          <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums", c.chip)}>
+          <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums", c.chip)}>
             {formatNumber(s.memberCount)}
           </span>
         </div>
@@ -49,12 +49,12 @@ function SegmentCard({ s, canExport }: { s: Segment; canExport: boolean }) {
 
         {isList ? (
           <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-            <span className="font-bold text-foreground/70">Hand-picked list</span> — members only change when you add
+            <span className="font-medium text-foreground/70">Hand-picked list</span> — members only change when you add
             or remove them.
           </p>
         ) : (
           <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-            <span className="font-bold text-foreground/70">Defined as:</span> {describeCriteria(s.criteria)}
+            <span className="font-medium text-foreground/70">Defined as:</span> {describeCriteria(s.criteria)}
           </p>
         )}
 
@@ -81,7 +81,7 @@ function SegmentCard({ s, canExport }: { s: Segment; canExport: boolean }) {
           {!isList && s.lastEvaluatedAt ? (
             <span className="text-11 text-muted-foreground/70">checked {formatRelative(s.lastEvaluatedAt)}</span>
           ) : null}
-          <Link href={`/segments/${s.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+          <Link href={`/segments/${s.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
             Open <RiArrowRightLine className="size-3.5" />
           </Link>
         </span>
@@ -134,7 +134,7 @@ export default async function SegmentsPage() {
         <div className="space-y-8">
           {/* Hand-picked lists */}
           <section>
-            <h2 className="mb-3 flex items-center gap-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+            <h2 className="mb-3 flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
               <RiListCheck2 className="size-3.5" /> Lists
               <span className="font-normal normal-case text-muted-foreground/70">{lists.length}</span>
               <span className="ml-2 font-normal normal-case tracking-normal text-muted-foreground/70">
@@ -143,7 +143,7 @@ export default async function SegmentsPage() {
             </h2>
             {lists.length === 0 ? (
               <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-                No lists yet. Use <span className="font-bold text-foreground">New list</span> above to hand-pick
+                No lists yet. Use <span className="font-medium text-foreground">New list</span> above to hand-pick
                 contacts — perfect for VIPs, event invites or a do-not-target set. Lists never change on their own.
               </div>
             ) : (
@@ -157,7 +157,7 @@ export default async function SegmentsPage() {
 
           {/* Smart (rule-based) segments, grouped by category */}
           <section>
-            <h2 className="mb-3 flex items-center gap-1.5 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+            <h2 className="mb-3 flex items-center gap-1.5 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
               <RiSparkling2Line className="size-3.5" /> Smart segments
               <span className="font-normal normal-case text-muted-foreground/70">{smart.length}</span>
               <span className="ml-2 font-normal normal-case tracking-normal text-muted-foreground/70">
@@ -167,7 +167,7 @@ export default async function SegmentsPage() {
             <div className="space-y-8">
               {orderedKeys.map((cat) => (
                 <section key={cat}>
-                  <h3 className="mb-3 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground/80">
+                  <h3 className="mb-3 text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground/80">
                     {CATEGORY_LABELS[cat] ?? cat}
                     <span className="ml-2 font-normal normal-case text-muted-foreground/70">{groups.get(cat)!.length}</span>
                   </h3>

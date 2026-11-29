@@ -34,7 +34,7 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
     <div className="space-y-4">
       {groups.map((g) => (
         <div key={g.day}>
-          <div className={cn("mb-1.5 text-sm font-bold", today && isSameDay(g.date, today) && "text-primary")}>
+          <div className={cn("mb-1.5 text-sm font-medium", today && isSameDay(g.date, today) && "text-primary")}>
             {g.day}
             {today && isSameDay(g.date, today) ? " · Today" : ""}
           </div>

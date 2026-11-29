@@ -127,7 +127,7 @@ export function RecipientsTable({
   return (
     <section className="border-t pt-5">
       <div className="flex flex-col gap-3">
-        <h3 className="text-14p5 font-black text-foreground">Recipients</h3>
+        <h3 className="text-14p5 font-semibold text-foreground">Recipients</h3>
         <ChipRow groups={groups} />
       </div>
 
@@ -141,7 +141,7 @@ export function RecipientsTable({
         <div className="mt-3 overflow-x-auto">
           <table className="w-full border-collapse text-12p5">
             <thead>
-              <tr className="text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
+              <tr className="text-10p5 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
                 <th className="border-b pb-[7px] pr-3 text-left">Contact</th>
                 <th className="hidden border-b pb-[7px] pr-3 text-left sm:table-cell" style={{ width: 190 }}>
                   To
@@ -174,12 +174,12 @@ export function RecipientsTable({
                     <td className="max-w-[220px] py-[9px] pr-3 align-top">
                       <Link
                         href={`/contacts/${encodeURIComponent(s.customerKey)}`}
-                        className="font-bold text-foreground hover:underline"
+                        className="font-medium text-foreground hover:underline"
                       >
                         {s.customerName ?? s.customerKey}
                       </Link>
                       {s.variant ? (
-                        <span className="ml-1.5 rounded-[4px] border px-1 text-10 font-bold uppercase text-muted-foreground">
+                        <span className="ml-1.5 rounded-[4px] border px-1 text-10 font-medium uppercase text-muted-foreground">
                           {s.variant}
                         </span>
                       ) : null}
@@ -211,12 +211,12 @@ export function RecipientsTable({
               </span>
               <span className="flex gap-3">
                 {offset > 0 ? (
-                  <Link className="font-bold hover:text-foreground" href={href({ offset: Math.max(offset - pageSize, 0) })}>
+                  <Link className="font-medium hover:text-foreground" href={href({ offset: Math.max(offset - pageSize, 0) })}>
                     ← Newer
                   </Link>
                 ) : null}
                 {offset + pageSize < total ? (
-                  <Link className="font-bold hover:text-foreground" href={href({ offset: offset + pageSize })}>
+                  <Link className="font-medium hover:text-foreground" href={href({ offset: offset + pageSize })}>
                     Older →
                   </Link>
                 ) : null}
@@ -254,11 +254,11 @@ function Outcome({
   }
   if (!showEngagement) return <span className="text-muted-foreground">—</span>;
   if (row.unsubscribedAt) {
-    return <span className={cn("font-bold", TONE_TEXT.warn)}>unsubscribed</span>;
+    return <span className={cn("font-medium", TONE_TEXT.warn)}>unsubscribed</span>;
   }
   if (row.clickedAt) {
     return (
-      <span className={cn("font-bold", TONE_TEXT.ok)}>
+      <span className={cn("font-medium", TONE_TEXT.ok)}>
         clicked {formatRelative(row.clickedAt)}
         {/* "ordered" is the last-touch attribution verdict, not a second event:
             this customer's order is one of the orders in the Money row. */}

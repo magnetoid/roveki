@@ -120,7 +120,7 @@ export function BulkActionBar({
   }
 
   const actionClass =
-    "rounded-[6px] px-2 py-1 text-12p5 font-bold text-label transition-colors hover:bg-background/70 hover:text-foreground disabled:opacity-50";
+    "rounded-[6px] px-2 py-1 text-12p5 font-medium text-label transition-colors hover:bg-background/70 hover:text-foreground disabled:opacity-50";
 
   const segmentPicker = (thenPush: boolean) => (
     <label className="flex items-center gap-2 text-12p5">
@@ -153,7 +153,7 @@ export function BulkActionBar({
         TONE_TINT.info,
       )}
     >
-      <span className="text-12p5 font-black text-foreground">
+      <span className="text-12p5 font-semibold text-foreground">
         {sel.count} selected on this page
       </span>
       <span className="h-3.5 w-px bg-border" aria-hidden />

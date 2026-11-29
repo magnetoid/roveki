@@ -252,7 +252,7 @@ export default async function CampaignDetailPage({
               <span className="min-w-0">
                 <Link
                   href={`/contacts/${encodeURIComponent(o.customerKey)}`}
-                  className="text-12p5 font-bold text-foreground hover:underline"
+                  className="text-12p5 font-medium text-foreground hover:underline"
                 >
                   {o.customerName ?? o.customerKey}
                 </Link>{" "}
@@ -269,7 +269,7 @@ export default async function CampaignDetailPage({
                   · clicked → ordered {clickToOrderGap(o.clickedAt, o.dateCreated)}
                 </span>
               </span>
-              <span className="shrink-0 text-12p5 font-black tabular-nums text-foreground">
+              <span className="shrink-0 text-12p5 font-semibold tabular-nums text-foreground">
                 {formatCurrency(o.revenue, currency)}
               </span>
             </div>
@@ -293,7 +293,7 @@ export default async function CampaignDetailPage({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 text-19 font-black tracking-[-0.02em] text-foreground">
+          <h1 className="flex flex-wrap items-center gap-2 text-19 font-semibold tracking-[-0.02em] text-foreground">
             {campaign.name}
             <Chip tone={STATUS_TONE[campaign.status]} dot why={STATUS_WHY[campaign.status]}>
               {CAMPAIGN_STATUS_LABEL[campaign.status]}
@@ -312,11 +312,11 @@ export default async function CampaignDetailPage({
                 {/* A non-openers audience has no segment behind it — its name
                     already says what it is, so it must not pretend to link. */}
                 {campaign.segmentId && campaign.audienceKind === "segment" ? (
-                  <Link href={`/segments/${campaign.segmentId}`} className="font-bold text-foreground hover:underline">
+                  <Link href={`/segments/${campaign.segmentId}`} className="font-medium text-foreground hover:underline">
                     {campaign.segmentName}
                   </Link>
                 ) : (
-                  <span className="font-bold text-foreground">{campaign.segmentName}</span>
+                  <span className="font-medium text-foreground">{campaign.segmentName}</span>
                 )}
               </>
             ) : null}
@@ -351,7 +351,7 @@ export default async function CampaignDetailPage({
       {resend?.existingResendId ? (
         <p className="text-xs text-muted-foreground">
           A resend of this campaign exists —{" "}
-          <Link href={`/campaigns/${resend.existingResendId}`} className="font-bold text-foreground hover:underline">
+          <Link href={`/campaigns/${resend.existingResendId}`} className="font-medium text-foreground hover:underline">
             view it
           </Link>
           .
@@ -541,7 +541,7 @@ export default async function CampaignDetailPage({
           only entry point to the designer from this page — so it is collapsed,
           not dropped. */}
       <details className="rounded-[10px] border bg-card">
-        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-13 font-bold text-foreground">
+        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-13 font-medium text-foreground">
           What we sent
           {campaign.subject ? (
             <span className="min-w-0 truncate font-normal text-muted-foreground">{campaign.subject}</span>

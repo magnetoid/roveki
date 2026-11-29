@@ -77,7 +77,7 @@ export function LeadsTable({
   if (rows.length === 0) {
     return (
       <div className="rounded-[10px] border bg-card px-6 py-10 text-center">
-        <p className="text-sm font-bold text-foreground">{empty.title}</p>
+        <p className="text-sm font-medium text-foreground">{empty.title}</p>
         <p className="mx-auto mt-1.5 max-w-md text-12p5 leading-[1.6] text-muted-foreground">{empty.body}</p>
       </div>
     );
@@ -88,11 +88,11 @@ export function LeadsTable({
       <div className="overflow-x-auto">
         <table className="w-full text-12p5">
           <thead>
-            <tr className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-              <th className="px-[18px] py-2 font-black">Contact</th>
-              <th className="hidden w-[170px] px-[18px] py-2 font-black sm:table-cell">Company</th>
-              <th className="hidden w-[110px] px-[18px] py-2 font-black md:table-cell">Consent</th>
-              <th className="w-[110px] px-[18px] py-2 text-right font-black">When</th>
+            <tr className="border-b bg-muted/30 text-left text-11 font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+              <th className="px-[18px] py-2 font-semibold">Contact</th>
+              <th className="hidden w-[170px] px-[18px] py-2 font-semibold sm:table-cell">Company</th>
+              <th className="hidden w-[110px] px-[18px] py-2 font-semibold md:table-cell">Consent</th>
+              <th className="w-[110px] px-[18px] py-2 text-right font-semibold">When</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
@@ -107,12 +107,12 @@ export function LeadsTable({
                       {r.customerKey ? (
                         <Link
                           href={`/contacts/${encodeURIComponent(r.customerKey)}`}
-                          className="font-bold text-foreground hover:underline"
+                          className="font-medium text-foreground hover:underline"
                         >
                           {name}
                         </Link>
                       ) : (
-                        <span className="font-bold text-foreground">{name}</span>
+                        <span className="font-medium text-foreground">{name}</span>
                       )}
                       <LeadChip r={r} />
                     </div>
@@ -126,7 +126,7 @@ export function LeadsTable({
                       // The exact wording they agreed to, snapshotted per row at
                       // submit time — one hover away rather than stored and never shown.
                       title={r.consentText ?? undefined}
-                      className={cn(r.consentGiven ? "font-bold text-delta-up" : "text-muted-foreground")}
+                      className={cn(r.consentGiven ? "font-medium text-delta-up" : "text-muted-foreground")}
                     >
                       {r.consentGiven ? "Given" : "Not given"}
                     </span>
@@ -144,7 +144,7 @@ export function LeadsTable({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-[18px] py-3">
           <span className="text-xs text-muted-foreground">{footer}</span>
           {exportHref ? (
-            <a href={exportHref} className="text-xs font-bold text-foreground hover:underline">
+            <a href={exportHref} className="text-xs font-medium text-foreground hover:underline">
               Export CSV →
             </a>
           ) : null}

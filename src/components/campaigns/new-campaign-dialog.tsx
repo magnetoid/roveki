@@ -84,7 +84,7 @@ export function NewCampaignDialog({ open, onClose, starters = CAMPAIGN_STARTERS 
                 <div key={t.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
                     <RiMailLine className="size-4 text-muted-foreground" />
-                    <span className="font-bold">{t.name}</span>
+                    <span className="font-medium">{t.name}</span>
                   </div>
                   <p className="mt-1 flex-1 text-xs text-muted-foreground">{t.description}</p>
                   <Button

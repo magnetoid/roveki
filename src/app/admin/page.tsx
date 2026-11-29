@@ -116,14 +116,14 @@ export default async function AdminPage() {
           <span className="inline-flex flex-wrap items-center gap-2.5">
             Super Admin
             {/* The role gate made visible — a non-admin never reaches this render. */}
-            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-11p5 font-black text-background">
+            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-11p5 font-semibold text-background">
               Admin only
             </span>
           </span>
         }
         description={
           <>
-            <span className="font-bold text-foreground">{copy.lead}</span>
+            <span className="font-medium text-foreground">{copy.lead}</span>
             {copy.support ? ` ${copy.support}` : null}
           </>
         }
@@ -266,7 +266,7 @@ export default async function AdminPage() {
 
       <section className="space-y-2.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 className="text-15 font-black tracking-[-0.01em] text-foreground">Admin areas</h2>
+          <h2 className="text-15 font-semibold tracking-[-0.01em] text-foreground">Admin areas</h2>
           <span className="text-12p5 text-muted-foreground">
             all {ADMIN_AREAS.length} destinations in this panel, same list the sidebar uses
           </span>

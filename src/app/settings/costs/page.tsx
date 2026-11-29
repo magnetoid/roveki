@@ -62,7 +62,7 @@ export default async function CostsPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm">
-              <span className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{cov.withCost}</span>{" "}
+              <span className="text-26 leading-none font-semibold tracking-[-0.02em] tabular-nums">{cov.withCost}</span>{" "}
               <span className="text-muted-foreground">of {cov.products} products have a cost ({pct}%).</span>
             </p>
           </CardContent>

@@ -45,11 +45,11 @@ export default async function LeadFinderPluginPage() {
       <div className="rounded-xl border bg-card p-4 text-sm">
         <span className="text-muted-foreground">Sales · </span>
         {status.leadFinderConfigured ? (
-          <span className="font-bold text-emerald-600">
+          <span className="font-medium text-emerald-600">
             Configured{addOns ? ` · ${addOns} enrichment` : ""}
           </span>
         ) : (
-          <span className="font-bold text-amber-600">
+          <span className="font-medium text-amber-600">
             Not configured yet — add a Google Maps API key to search for leads.
           </span>
         )}
@@ -64,7 +64,7 @@ export default async function LeadFinderPluginPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4">
-        <h2 className="mb-3 text-sm font-bold">API keys</h2>
+        <h2 className="mb-3 text-sm font-medium">API keys</h2>
         <LeadFinderPluginForm
           googleMask={status.googleMapsApiKey}
           hunterMask={status.hunterApiKey}

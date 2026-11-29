@@ -82,9 +82,9 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-black tracking-[-0.02em]">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-semibold tracking-[-0.02em]">
             {deal.title}
-            <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
               <span className={cn("size-1.5 rounded-full", STAGE_DOT[deal.stage] ?? "bg-muted-foreground")} />
               {dealStageLabel(deal.stage)}
             </span>

@@ -69,7 +69,7 @@ export function BuilderInspector({
         className={waiting > 0 ? "border-amber-500/40 p-3.5" : "p-3.5"}
         action={
           waiting > 0 ? (
-            <span className="text-11p5 font-bold tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="text-11p5 font-medium tabular-nums text-amber-600 dark:text-amber-400">
               {waiting.toLocaleString(appLocale())} waiting
             </span>
           ) : null
@@ -96,7 +96,7 @@ export function BuilderInspector({
         <button
           type="button"
           onClick={onOpenEnrollments}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-foreground hover:underline"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
         >
           Enrollments &amp; goal <RiArrowRightLine className="size-3.5" />
         </button>

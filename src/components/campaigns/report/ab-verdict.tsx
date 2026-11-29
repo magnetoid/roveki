@@ -54,7 +54,7 @@ export function AbTestPanel({
           // is coloured, because colouring the loser's would read as approval of
           // the subject that lost.
           const decided = (metric: "opens" | "clicks") =>
-            cn(metric === winnerMetric && "font-black", metric === winnerMetric && b.winner && TONE_TEXT.ok);
+            cn(metric === winnerMetric && "font-semibold", metric === winnerMetric && b.winner && TONE_TEXT.ok);
           return (
             <div
               key={b.variant}
@@ -73,7 +73,7 @@ export function AbTestPanel({
               </div>
               <p
                 className={cn(
-                  "mt-1.5 text-13 font-bold leading-[1.45]",
+                  "mt-1.5 text-13 font-medium leading-[1.45]",
                   b.winner ? "text-foreground" : "text-muted-foreground",
                 )}
               >

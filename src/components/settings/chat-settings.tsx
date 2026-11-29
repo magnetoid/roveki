@@ -198,7 +198,7 @@ export function ChatSettings({
               className="mt-0.5"
             />
             <span>
-              <span className="text-sm font-bold">Require an email before chatting</span>
+              <span className="text-sm font-medium">Require an email before chatting</span>
               <span className="block text-xs text-muted-foreground">
                 Visitors must enter an email in the pre-chat form — better for linking chats to contacts.
               </span>
@@ -213,7 +213,7 @@ export function ChatSettings({
               className="mt-0.5"
             />
             <span>
-              <span className="text-sm font-bold">Show on mobile screens</span>
+              <span className="text-sm font-medium">Show on mobile screens</span>
               <span className="block text-xs text-muted-foreground">
                 Uncheck to hide the widget on small screens (under 640px wide).
               </span>

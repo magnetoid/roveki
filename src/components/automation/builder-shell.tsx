@@ -77,7 +77,7 @@ function BuilderMenu({
         <RiMoreLine className="size-4" />
         More
         {approvals > 0 ? (
-          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-10 font-bold tabular-nums text-white">
+          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-10 font-medium tabular-nums text-white">
             {approvals}
           </span>
         ) : null}
@@ -98,7 +98,7 @@ function BuilderMenu({
             >
               <span>{it.label}</span>
               {it.count && it.count > 0 ? (
-                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-10 font-bold tabular-nums">
+                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-10 font-medium tabular-nums">
                   {it.count}
                 </span>
               ) : null}

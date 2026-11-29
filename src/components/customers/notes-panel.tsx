@@ -83,7 +83,7 @@ export function NotesPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold">Notes</h3>
+        <h3 className="text-base font-medium">Notes</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
           <RiAddLine className="size-4" /> Add note
         </Button>
@@ -142,7 +142,7 @@ export function NotesPanel({
                 </div>
                 <RichText html={n.body} className="text-sm" />
                 {n.followUpAt ? (
-                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-bold text-violet-700 dark:bg-violet-950/30 dark:text-violet-300">
+                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/30 dark:text-violet-300">
                     <RiCalendarCheckLine className="size-3.5" /> Follow up {formatDate(n.followUpAt)}
                   </div>
                 ) : null}

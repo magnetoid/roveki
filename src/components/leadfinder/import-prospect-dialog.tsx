@@ -76,7 +76,7 @@ export function ImportProspectDialog({
 
         <ModalBody className="space-y-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Email *</label>
+            <label className="text-xs font-medium text-muted-foreground">Email *</label>
             {prospect.emails.length > 0 ? (
               <div className="mt-1 space-y-1.5">
                 {prospect.emails.map((e) => (
@@ -134,17 +134,17 @@ export function ImportProspectDialog({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-xs font-bold text-muted-foreground">First name</label>
+              <label className="text-xs font-medium text-muted-foreground">First name</label>
               <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputCls + " mt-1"} />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground">Last name</label>
+              <label className="text-xs font-medium text-muted-foreground">Last name</label>
               <input value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputCls + " mt-1"} />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Customer type</label>
+            <label className="text-xs font-medium text-muted-foreground">Customer type</label>
             <select
               value={customerType}
               onChange={(e) => setCustomerType(e.target.value)}
