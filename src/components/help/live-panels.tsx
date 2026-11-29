@@ -19,6 +19,7 @@ import { ROLES, ROLE_META, type Role } from "@/lib/roles";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, PlugIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 export async function LivePluginsPanel() {
   const views = await listPluginViews();
@@ -30,16 +31,16 @@ export async function LivePluginsPanel() {
         What&rsquo;s switched on in this workspace right now — {on} of {views.length}. An admin changes these in
         Super&nbsp;Admin&nbsp;&rarr;&nbsp;Plugins.
       </p>
-      <div className="overflow-hidden rounded-lg border">
-        <table className="w-full text-sm">
-          <tbody>
+      <div className="rounded-lg border">
+        <Table>
+          <TableBody>
             {views.map((v) => (
-              <tr key={v.id} className="border-b last:border-0">
-                <td className="p-3 align-top">
+              <TableRow key={v.id}>
+                <TableCell className="align-top">
                   <span className="font-medium">{v.name}</span>
                   {v.detail ? <span className="mt-0.5 block text-xs text-muted-foreground">{v.detail}</span> : null}
-                </td>
-                <td className="w-32 p-3 align-top">
+                </TableCell>
+                <TableCell className="w-32 align-top">
                   <Badge
                     variant="outline"
                     className={cn(
@@ -50,18 +51,18 @@ export async function LivePluginsPanel() {
                     {v.enabled ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}
                     {v.enabled ? "On" : "Off"}
                   </Badge>
-                </td>
-                <td className="w-28 p-3 align-top text-right">
+                </TableCell>
+                <TableCell className="w-28 align-top text-right">
                   {v.configHref ? (
                     <Link href={v.configHref} className="text-xs text-primary hover:underline">
                       Settings
                     </Link>
                   ) : null}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <PlugIcon className="mt-0.5 size-4 shrink-0" />

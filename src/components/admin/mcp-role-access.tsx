@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ROLES, ROLE_META, DEFAULT_MCP_ACCESS, type Role, type McpRoleAccess } from "@/lib/roles";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** Super Admin control: which user levels may connect a personal MCP key.
  * Admin is fixed on. The workspace-wide MCP API key (Settings → API) is
@@ -56,33 +57,33 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
           Settings → Account.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2.5">User type</th>
-              <th className="px-4 py-2.5 text-right">May use MCP</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="px-4 py-2.5">User type</TableHead>
+              <TableHead className="px-4 py-2.5 text-right">May use MCP</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {ROLES.map((r) => (
-              <tr key={r} className="hover:bg-muted/20">
-                <td className="px-4 py-3">
+              <TableRow key={r} className="hover:bg-muted/20">
+                <TableCell className="px-4 py-3">
                   <div className="font-medium">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{ROLE_META[r].description}</div>
-                </td>
-                <td className="px-4 py-3 text-right">
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right">
                   <Switch
                     aria-label={`${ROLE_META[r].label} — may use MCP`}
                     checked={r === "admin" ? true : map[r]}
                     disabled={r === "admin"}
                     onCheckedChange={() => toggle(r)}
                   />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button onClick={() => setConfirming(true)} disabled={saving}>

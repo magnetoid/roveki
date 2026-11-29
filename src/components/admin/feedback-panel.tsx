@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import type { FeedbackContext } from "@/lib/feedback/types";
 import { cn } from "@/lib/utils";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export interface FeedbackItem {
   id: number;
@@ -147,7 +151,6 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
     if (needle && !`${f.body} ${f.reporter ?? ""} ${f.reporterEmail ?? ""} ${f.page ?? ""}`.toLowerCase().includes(needle)) return false;
     return true;
   });
-  const selectCls = "rounded-lg border bg-background px-2 py-1 text-xs";
 
   return (
     <div className="space-y-3">
@@ -155,27 +158,27 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
         <span className="text-xs text-muted-foreground">
           <strong className="text-foreground">{counts.open}</strong> open · {counts.in_progress} in progress · {counts.done} done · {counts.dismissed} dismissed
         </span>
-        <input
+        <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search text, reporter, page…"
-          className="ml-auto w-48 rounded-lg border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-auto h-8 w-48"
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectCls} aria-label="Filter by status">
-          <option value="active">Open + in progress</option>
-          <option value="">All statuses</option>
+        <NativeSelect size="sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
+          <NativeSelectOption value="active">Open + in progress</NativeSelectOption>
+          <NativeSelectOption value="">All statuses</NativeSelectOption>
           {STATUSES.map((s) => (
-            <option key={s.value} value={s.value}>
+            <NativeSelectOption key={s.value} value={s.value}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={selectCls} aria-label="Filter by type">
-          <option value="">All types</option>
-          <option value="bug">Bug</option>
-          <option value="issue">Issue</option>
-          <option value="recommendation">Recommendation</option>
-        </select>
+        </NativeSelect>
+        <NativeSelect size="sm" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter by type">
+          <NativeSelectOption value="">All types</NativeSelectOption>
+          <NativeSelectOption value="bug">Bug</NativeSelectOption>
+          <NativeSelectOption value="issue">Issue</NativeSelectOption>
+          <NativeSelectOption value="recommendation">Recommendation</NativeSelectOption>
+        </NativeSelect>
       </div>
       {visible.length === 0 ? (
         <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No feedback matches these filters.</p>
@@ -200,25 +203,26 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
               </span>
               {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{f.page}</span> : null}
               <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatDateTime(f.createdAt)}</span>
-              <select
+              <NativeSelect
+                size="sm"
                 value={f.status}
                 disabled={busy === f.id}
                 onChange={(e) => setStatus(f.id, e.target.value)}
-                className="ml-auto rounded-lg border bg-background px-2 py-1 text-xs"
+                className="ml-auto"
               >
                 {STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>
+                  <NativeSelectOption key={s.value} value={s.value}>
                     {s.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-sm">{f.body}</p>
             {(f.logs || f.screenshot || f.userAgent || f.context) && (
               <button
                 type="button"
                 onClick={() => setExpanded(isOpen ? null : f.id)}
-                className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="mt-2 rounded-sm text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {isOpen
                   ? "Hide details"
@@ -239,13 +243,14 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
               </div>
             ) : null}
             <div className="mt-3 border-t pt-3">
-              <label className="text-xs font-medium text-muted-foreground">Admin note</label>
-              <textarea
+              <Label htmlFor={`admin-note-${f.id}`} className="text-xs text-muted-foreground">Admin note</Label>
+              <Textarea
+                id={`admin-note-${f.id}`}
                 value={notes[f.id] ?? f.adminNote ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [f.id]: e.target.value }))}
                 rows={2}
                 placeholder="What did you do or decide? Sent to the reporter when you mark it Done or Dismissed."
-                className="mt-1 w-full resize-y rounded-lg border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 min-h-16 resize-y"
               />
               <div className="mt-1.5">
                 <Button size="xs" variant="outline" onClick={() => saveNote(f.id)} disabled={savingNote === f.id}>

@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FONT_OPTIONS, type UserPreferences } from "@/lib/crm/preferences-constants";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
-const selectCls = "h-9 w-52 rounded-lg border bg-background px-2 text-sm";
 
 /** Personal appearance controls (theme, font, text size, table density). Each
  * applies live to <html> and autosaves — no Save button — matching how these
@@ -48,22 +48,22 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
       <CardContent className="space-y-5">
         <div className="grid gap-1.5">
           <Label htmlFor="appr-theme">Theme</Label>
-          <select
+          <NativeSelect
             id="appr-theme"
             value={mounted ? (theme ?? "system") : "system"}
             onChange={(e) => setTheme(e.target.value)}
-            className={selectCls}
+            className="w-52"
           >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+            <NativeSelectOption value="system">System</NativeSelectOption>
+            <NativeSelectOption value="light">Light</NativeSelectOption>
+            <NativeSelectOption value="dark">Dark</NativeSelectOption>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground">Saved on this device.</p>
         </div>
 
         <div className="grid gap-1.5">
           <Label htmlFor="appr-font">Font</Label>
-          <select
+          <NativeSelect
             id="appr-font"
             value={fontChoice}
             onChange={(e) => {
@@ -72,22 +72,22 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
               document.documentElement.dataset.font = v;
               void patch({ fontChoice: v });
             }}
-            className={selectCls}
+            className="w-52"
             // Preview each option in its own typeface where the browser allows it.
             style={{ fontFamily: `var(--font-${fontChoice === "system" || fontChoice === "inter" ? "sans" : fontChoice})` }}
           >
             {FONT_OPTIONS.map((f) => (
-              <option key={f.value} value={f.value}>
+              <NativeSelectOption key={f.value} value={f.value}>
                 {f.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground">The typeface used across the app.</p>
         </div>
 
         <div className="grid gap-1.5">
           <Label htmlFor="appr-textsize">Text size</Label>
-          <select
+          <NativeSelect
             id="appr-textsize"
             value={textSize}
             onChange={(e) => {
@@ -96,17 +96,17 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
               document.documentElement.dataset.textSize = v;
               void patch({ textSize: v });
             }}
-            className={selectCls}
+            className="w-52"
           >
-            <option value="sm">Small</option>
-            <option value="md">Default</option>
-            <option value="lg">Large</option>
-          </select>
+            <NativeSelectOption value="sm">Small</NativeSelectOption>
+            <NativeSelectOption value="md">Default</NativeSelectOption>
+            <NativeSelectOption value="lg">Large</NativeSelectOption>
+          </NativeSelect>
         </div>
 
         <div className="grid gap-1.5">
           <Label htmlFor="appr-density">Table density</Label>
-          <select
+          <NativeSelect
             id="appr-density"
             value={density}
             onChange={(e) => {
@@ -115,11 +115,11 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
               document.documentElement.dataset.density = v;
               void patch({ density: v });
             }}
-            className={selectCls}
+            className="w-52"
           >
-            <option value="comfortable">Comfortable</option>
-            <option value="compact">Compact</option>
-          </select>
+            <NativeSelectOption value="comfortable">Comfortable</NativeSelectOption>
+            <NativeSelectOption value="compact">Compact</NativeSelectOption>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground">Compact fits more rows on data-heavy pages.</p>
         </div>
       </CardContent>

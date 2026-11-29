@@ -14,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { CopyButton } from "@/components/ui/copy-button";
 import { PluginToggle } from "@/components/admin/plugin-toggle";
 import type { ChatWidgetConfig } from "@/lib/settings";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 function genKey(): string {
   const bytes = new Uint8Array(12);
@@ -70,8 +72,6 @@ export function ChatSettings({
     }
   }
 
-  const inputCls =
-    "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-6">
@@ -114,11 +114,10 @@ export function ChatSettings({
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex gap-2">
-            <input
+            <Input
               value={siteKey}
               onChange={(e) => setSiteKey(e.target.value)}
               placeholder="e.g. 9f3c1a…"
-              className={inputCls}
               spellCheck={false}
             />
             <Button type="button" variant="outline" size="sm" onClick={() => setSiteKey(genKey())}>
@@ -137,25 +136,23 @@ export function ChatSettings({
         <CardContent className="space-y-5">
           <div className="grid gap-1.5">
             <Label htmlFor="chat-greeting">Header greeting</Label>
-            <input
+            <Input
               id="chat-greeting"
               value={greeting}
               onChange={(e) => setGreeting(e.target.value)}
               placeholder="Chat with us"
               maxLength={60}
-              className={inputCls}
             />
           </div>
 
           <div className="grid gap-1.5">
             <Label htmlFor="chat-launcher">Launcher label (optional)</Label>
-            <input
+            <Input
               id="chat-launcher"
               value={launcher}
               onChange={(e) => setLauncher(e.target.value)}
               placeholder="e.g. Questions? — leave blank for just the bubble"
               maxLength={40}
-              className={inputCls}
             />
           </div>
 
@@ -183,11 +180,10 @@ export function ChatSettings({
             </div>
           </div>
 
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
+          <Label className="items-start gap-3 font-normal leading-normal">
+            <Checkbox
               checked={requireEmail}
-              onChange={(e) => setRequireEmail(e.target.checked)}
+              onCheckedChange={(c) => setRequireEmail(c)}
               className="mt-0.5"
             />
             <span>
@@ -196,13 +192,12 @@ export function ChatSettings({
                 Visitors must enter an email in the pre-chat form — better for linking chats to contacts.
               </span>
             </span>
-          </label>
+          </Label>
 
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
+          <Label className="items-start gap-3 font-normal leading-normal">
+            <Checkbox
               checked={showOnMobile}
-              onChange={(e) => setShowOnMobile(e.target.checked)}
+              onCheckedChange={(c) => setShowOnMobile(c)}
               className="mt-0.5"
             />
             <span>
@@ -211,7 +206,7 @@ export function ChatSettings({
                 Uncheck to hide the widget on small screens (under 640px wide).
               </span>
             </span>
-          </label>
+          </Label>
 
           <Button onClick={save} disabled={saving}>
             {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save chat settings

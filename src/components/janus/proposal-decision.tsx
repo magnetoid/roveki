@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Approve or decline one of Janus's proposals.
@@ -41,16 +43,16 @@ export function ProposalDecision({ id }: { id: number }) {
   if (declining) {
     return (
       <div className="space-y-2">
-        <label className="block text-xs font-medium text-muted-foreground" htmlFor={`decline-note-${id}`}>
+        <Label className="text-xs text-muted-foreground" htmlFor={`decline-note-${id}`}>
           Why not? Janus reads this, so it can avoid asking again. Optional.
-        </label>
-        <textarea
+        </Label>
+        <Textarea
           id={`decline-note-${id}`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
           rows={2}
-          className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full"
           placeholder="e.g. We spoke to them yesterday."
         />
         <div className="flex gap-2">

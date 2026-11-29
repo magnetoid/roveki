@@ -9,6 +9,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
 
 interface Recent {
   id: number;
@@ -77,7 +82,6 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
   const [results, setResults] = useState<Recipient[]>([]);
   const [selected, setSelected] = useState<Recipient | null>(null);
   const [sending, setSending] = useState(false);
-  const [tplOpen, setTplOpen] = useState(false);
   const [tpls, setTpls] = useState<{ id?: number; name: string; subject?: string | null; body: string }[]>([]);
   const [confirmSend, setConfirmSend] = useState(false);
   const [confirmRegen, setConfirmRegen] = useState(false);
@@ -233,9 +237,10 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
             {(["all"] as const).map((t) => (
               <button
                 key={t}
+                type="button"
                 onClick={() => setTarget(t)}
                 className={cn(
-                  "rounded-md border px-2.5 py-1 text-xs font-medium",
+                  "rounded-md border px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   target === t ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
                 )}
               >
@@ -251,30 +256,31 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
                   <span className="truncate">
                     {selected.name} <span className="text-muted-foreground">· {selected.email}</span>
                   </span>
-                  <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => setSelected(null)} className="text-muted-foreground">
                     <XIcon className="size-3.5" />
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
                   <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-                  <input
+                  <Input
                     value={query}
                     onChange={(e) => searchCustomers(e.target.value)}
                     placeholder="Search customers…"
-                    className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="pl-8"
                   />
                   {results.length ? (
                     <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border bg-popover shadow-lg">
                       {results.map((r) => (
                         <button
                           key={r.customerKey}
+                          type="button"
                           onClick={() => {
                             setSelected(r);
                             setResults([]);
                             setQuery("");
                           }}
-                          className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
+                          className="block w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           <div className="font-medium">{r.name}</div>
                           <div className="text-xs text-muted-foreground">{r.email}</div>
@@ -288,64 +294,51 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
           ) : null}
 
           <div>
-            <input
+            <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
               placeholder="Title — e.g. Back in stock: Roveki"
-              className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div>
-            <textarea
+            <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={3}
               maxLength={180}
               placeholder="Message body (optional)"
-              className="w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-20"
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 gap-1 px-2 text-xs"
-                  onClick={() => {
-                    const next = !tplOpen;
-                    setTplOpen(next);
-                    if (next) loadTemplates();
-                  }}
-                >
+              <DropdownMenu onOpenChange={(o) => { if (o) loadTemplates(); }}>
+                <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" />}>
                   <FileTextIcon className="size-3.5" /> Templates
-                </Button>
-                {tplOpen ? (
-                  <div className="absolute z-20 mt-1 max-h-56 w-60 overflow-y-auto rounded-md border bg-popover shadow-lg">
-                    {tpls.length === 0 ? (
-                      <div className="px-3 py-2 text-xs text-muted-foreground">No push templates yet.</div>
-                    ) : (
-                      tpls.map((t) => (
-                        <button
-                          key={t.id ?? t.name}
-                          onClick={() => {
-                            setBody(t.body);
-                            if (t.subject) setTitle(t.subject);
-                            setTplOpen(false);
-                          }}
-                          className="block w-full px-3 py-1.5 text-left text-xs hover:bg-muted/50"
-                        >
-                          {t.name}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                ) : null}
-              </div>
-              <input
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="max-h-56 w-60">
+                  {tpls.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">No push templates yet.</div>
+                  ) : (
+                    tpls.map((t) => (
+                      <DropdownMenuItem
+                        key={t.id ?? t.name}
+                        onClick={() => {
+                          setBody(t.body);
+                          if (t.subject) setTitle(t.subject);
+                        }}
+                        className="text-xs"
+                      >
+                        {t.name}
+                      </DropdownMenuItem>
+                    ))
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="Link URL (optional) — https://yourstore.com/…"
-                className="min-w-[220px] flex-1 rounded-lg border bg-background px-3 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-[220px] flex-1"
               />
             </div>
           </div>
@@ -394,21 +387,21 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       <Card title="VAPID & contact" desc="The public key is embedded in your snippet; the private key is kept secret. The subject is a contact URL push services may use to reach you.">
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Public key</label>
+            <Label className="text-xs text-muted-foreground">Public key</Label>
             <div className="mt-1 flex items-center gap-2">
               <code className="flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 text-xs">{publicKey}</code>
               {publicKey ? <CopyButton text={publicKey} /> : null}
             </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Contact subject (mailto: or https:)</label>
+            <Label className="text-xs text-muted-foreground">Contact subject (mailto: or https:)</Label>
             <div className="mt-1 flex items-center gap-2">
-              <input
+              <Input
                 value={subj}
                 onChange={(e) => setSubj(e.target.value)}
                 disabled={!isAdmin}
                 placeholder="mailto:you@company.com"
-                className="flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="flex-1"
               />
               {isAdmin ? (
                 <Button variant="outline" size="sm" onClick={saveSubject} disabled={busy}>
@@ -418,13 +411,16 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
             </div>
           </div>
           {isAdmin ? (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => setConfirmRegen(true)}
               disabled={busy}
-              className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline disabled:opacity-50"
+              className="text-rose-600 hover:text-rose-600"
             >
               <RefreshCwIcon className="size-3.5" /> Regenerate keys (invalidates all subscriptions)
-            </button>
+            </Button>
           ) : null}
         </div>
       </Card>
@@ -432,34 +428,32 @@ export function PushManager({ configured, publicKey, subject, base, isAdmin, sta
       {/* recent sends */}
       {recent.length ? (
         <Card title="Recent sends">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                  <th className="py-2 pr-3">Title</th>
-                  <th className="py-2 pr-3">Target</th>
-                  <th className="py-2 pr-3 text-right">Sent</th>
-                  <th className="py-2 pr-3 text-right">Failed</th>
-                  <th className="py-2">When</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Target</TableHead>
+                  <TableHead className="text-right">Sent</TableHead>
+                  <TableHead className="text-right">Failed</TableHead>
+                  <TableHead>When</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {recent.map((r) => (
-                  <tr key={r.id} className="border-b last:border-0">
-                    <td className="py-2 pr-3 font-medium">{r.title}</td>
-                    <td className="py-2 pr-3 text-muted-foreground">
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium">{r.title}</TableCell>
+                    <TableCell className="text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <UsersIcon className="size-3" /> {r.target}
                       </span>
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.sent}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{r.failed}</td>
-                    <td suppressHydrationWarning className="py-2 text-muted-foreground">{r.createdAt ? formatRelative(r.createdAt) : "—"}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{r.sent}</TableCell>
+                    <TableCell className="text-right tabular-nums text-muted-foreground">{r.failed}</TableCell>
+                    <TableCell suppressHydrationWarning className="text-muted-foreground">{r.createdAt ? formatRelative(r.createdAt) : "—"}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         </Card>
       ) : null}
 

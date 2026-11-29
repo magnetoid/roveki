@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatRelative } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -68,41 +69,41 @@ export default async function AuditPage({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2">When</th>
-              <th className="px-3 py-2">User</th>
-              <th className="hidden px-3 py-2 sm:table-cell">Action</th>
-              <th className="px-3 py-2">Target</th>
-              <th className="px-3 py-2">Details</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>User</TableHead>
+              <TableHead className="hidden sm:table-cell">Action</TableHead>
+              <TableHead>Target</TableHead>
+              <TableHead>Details</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="h-20 text-center text-muted-foreground">
+              <TableRow>
+                <TableCell colSpan={5} className="h-20 text-center text-muted-foreground">
                   No audit entries.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               rows.map((r) => (
-                <tr key={r.id} className="border-b last:border-0">
-                  <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                <TableRow key={r.id}>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
                     {formatRelative(r.createdAt)}
-                  </td>
-                  <td className="px-3 py-2">{r.userName || r.userEmail || (r.userId ? `#${r.userId}` : "system")}</td>
-                  <td className="hidden px-3 py-2 font-mono text-xs sm:table-cell">{r.action}</td>
-                  <td className="px-3 py-2">{target(r.entity, r.entityId)}</td>
-                  <td className="max-w-[20rem] truncate px-3 py-2 font-mono text-xs text-muted-foreground">
+                  </TableCell>
+                  <TableCell>{r.userName || r.userEmail || (r.userId ? `#${r.userId}` : "system")}</TableCell>
+                  <TableCell className="hidden font-mono text-xs sm:table-cell">{r.action}</TableCell>
+                  <TableCell>{target(r.entity, r.entityId)}</TableCell>
+                  <TableCell className="max-w-[20rem] truncate font-mono text-xs text-muted-foreground">
                     {r.detail ? JSON.stringify(r.detail) : ""}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">

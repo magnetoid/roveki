@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { PredictionAccuracy } from "@/lib/analytics/predictions/accuracy";
 import type { BacktestResult } from "@/lib/analytics/predictions/backtest";
 import { appLocale } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface Payload {
   accuracy: PredictionAccuracy;
@@ -131,27 +132,27 @@ export function PredictionAccuracyPanel() {
           {b.byConfidence.length > 0 ? (
             <section className="space-y-2">
               <h4 className="text-sm font-medium">What each confidence label is actually worth</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                      <th className="py-1.5 pr-3">Confidence</th>
-                      <th className="py-1.5 pr-3">Predicted date was right</th>
-                      <th className="py-1.5 pr-3">Typical miss</th>
-                      <th className="py-1.5">Share of predictions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Confidence</TableHead>
+                      <TableHead>Predicted date was right</TableHead>
+                      <TableHead>Typical miss</TableHead>
+                      <TableHead>Share of predictions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {b.byConfidence.map((row) => (
-                      <tr key={row.confidence} className="border-b last:border-0">
-                        <td className="py-1.5 pr-3 capitalize">{row.confidence}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{pct(row.arm.onTimeRate)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{days(row.arm.medianAbsErrorDays)}</td>
-                        <td className="py-1.5 tabular-nums">{row.share.toFixed(1)}%</td>
-                      </tr>
+                      <TableRow key={row.confidence}>
+                        <TableCell className="capitalize">{row.confidence}</TableCell>
+                        <TableCell className="tabular-nums">{pct(row.arm.onTimeRate)}</TableCell>
+                        <TableCell className="tabular-nums">{days(row.arm.medianAbsErrorDays)}</TableCell>
+                        <TableCell className="tabular-nums">{row.share.toFixed(1)}%</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <p className="text-xs text-muted-foreground">
                 These rates are measured here, not written into the code — the same function that labels a customer
@@ -238,27 +239,27 @@ export function PredictionAccuracyPanel() {
           {a.churn.buckets.length > 0 ? (
             <section className="space-y-2">
               <h4 className="text-sm font-medium">Is the churn risk believable?</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                      <th className="py-1.5 pr-3">Risk the app gave</th>
-                      <th className="py-1.5 pr-3">Customers</th>
-                      <th className="py-1.5 pr-3">Average score</th>
-                      <th className="py-1.5">Actually lapsed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Risk the app gave</TableHead>
+                      <TableHead>Customers</TableHead>
+                      <TableHead>Average score</TableHead>
+                      <TableHead>Actually lapsed</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {a.churn.buckets.map((row) => (
-                      <tr key={row.label} className="border-b last:border-0">
-                        <td className="py-1.5 pr-3 tabular-nums">{row.label}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{int(row.n)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{row.meanPredicted.toFixed(0)}</td>
-                        <td className="py-1.5 tabular-nums">{row.observedLapseRate.toFixed(0)}%</td>
-                      </tr>
+                      <TableRow key={row.label}>
+                        <TableCell className="tabular-nums">{row.label}</TableCell>
+                        <TableCell className="tabular-nums">{int(row.n)}</TableCell>
+                        <TableCell className="tabular-nums">{row.meanPredicted.toFixed(0)}</TableCell>
+                        <TableCell className="tabular-nums">{row.observedLapseRate.toFixed(0)}%</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <p className="text-xs text-muted-foreground">
                 The last two columns should match. Where the score is higher than the lapse rate the app is crying

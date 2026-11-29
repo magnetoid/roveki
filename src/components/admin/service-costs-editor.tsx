@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Editable monthly-cost estimates per service. Estimates, not bills — most
  * providers expose no billing API the app can read (Twilio is the exception,
@@ -55,7 +56,7 @@ export function ServiceCostsEditor({
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s) => (
-          <label key={s.id} className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
+          <Label key={s.id} className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
             <span className="min-w-0 truncate">{s.name}</span>
             <span className="flex items-center gap-1 text-muted-foreground">
               £
@@ -71,7 +72,7 @@ export function ServiceCostsEditor({
               />
               /mo
             </span>
-          </label>
+          </Label>
         ))}
       </div>
       <div className="flex items-center justify-between">

@@ -9,9 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BrandProfile } from "@/lib/brand";
-
-const textareaCls =
-  "w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+import { Textarea } from "@/components/ui/textarea";
 
 export function BrandForm({ initial }: { initial: BrandProfile }) {
   const router = useRouter();
@@ -96,13 +94,13 @@ export function BrandForm({ initial }: { initial: BrandProfile }) {
 
         <div className="grid gap-1.5">
           <Label htmlFor="brand-description">About the brand</Label>
-          <textarea
+          <Textarea
             id="brand-description"
             rows={8}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="About the brand — who you are, what you sell, to whom."
-            className={textareaCls}
+            className="min-h-48"
           />
           <p className="text-xs text-muted-foreground">
             The long write-up — who you are, what you sell, to whom. The more specific, the better the drafts.
@@ -112,46 +110,46 @@ export function BrandForm({ initial }: { initial: BrandProfile }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="brand-tone">Tone of voice</Label>
-            <textarea
+            <Textarea
               id="brand-tone"
               rows={3}
               value={toneOfVoice}
               onChange={(e) => setToneOfVoice(e.target.value)}
               placeholder="How you sound: warm, clinical, playful…"
-              className={textareaCls}
+              className="min-h-20"
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="brand-audience">Audience</Label>
-            <textarea
+            <Textarea
               id="brand-audience"
               rows={3}
               value={audience}
               onChange={(e) => setAudience(e.target.value)}
               placeholder="Who you sell to."
-              className={textareaCls}
+              className="min-h-20"
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="brand-usps">Selling points</Label>
-            <textarea
+            <Textarea
               id="brand-usps"
               rows={3}
               value={sellingPoints}
               onChange={(e) => setSellingPoints(e.target.value)}
               placeholder="What makes you different — USPs, guarantees, certifications."
-              className={textareaCls}
+              className="min-h-20"
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="brand-guardrails">Guardrails</Label>
-            <textarea
+            <Textarea
               id="brand-guardrails"
               rows={3}
               value={guardrails}
               onChange={(e) => setGuardrails(e.target.value)}
               placeholder="Things AI copy must never say — claims, discounts, competitors…"
-              className={textareaCls}
+              className="min-h-20"
             />
           </div>
         </div>

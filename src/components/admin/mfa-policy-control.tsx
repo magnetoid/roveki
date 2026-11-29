@@ -71,7 +71,7 @@ export function MfaPolicyControl({ policy }: { policy: Policy }) {
             onClick={() => { if (o.value !== value) setConfirmPolicy(o.value); }}
             aria-pressed={value === o.value}
             className={cn(
-              "rounded-xl border p-3 text-left transition-colors disabled:opacity-60",
+              "rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
               value === o.value ? "border-primary bg-primary/5" : "hover:bg-muted/50",
             )}
           >

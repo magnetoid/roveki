@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import type { VoiceSettings } from "@/lib/settings";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export interface TwilioStatus {
   hasAccountSid: boolean;
@@ -35,7 +36,6 @@ interface TwilioNumberView {
 
 export const OPERATOR_PHONE_KEY = "roveki-operator-phone";
 const inputMono = "font-mono text-sm";
-const boolSelect = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 /** Master on/off for the whole Twilio connector. Saves immediately. When off,
  * isTwilioConfigured() is false everywhere (SMS/WhatsApp hide, connector goes
@@ -221,16 +221,15 @@ export function VoiceOptionsCard({ initial }: { initial: VoiceSettings }) {
           <BoolSelect value={v.inboundConsentKeywords} onChange={(x) => set("inboundConsentKeywords", x)} />
         </Field>
         <Field label="Call mode" hint="Bridge rings your phone, then connects the client. Browser softphone is coming soon." className="sm:col-span-2">
-          <select
-            className={boolSelect}
+          <NativeSelect
             value={v.callMode}
             onChange={(e) => set("callMode", e.target.value === "softphone" ? "softphone" : "bridge")}
           >
-            <option value="bridge">Bridge — ring my phone</option>
-            <option value="softphone" disabled>
+            <NativeSelectOption value="bridge">Bridge — ring my phone</NativeSelectOption>
+            <NativeSelectOption value="softphone" disabled>
               Browser softphone (coming soon)
-            </option>
-          </select>
+            </NativeSelectOption>
+          </NativeSelect>
         </Field>
         <Field label="Ring timeout (seconds)" hint="How long to ring your phone before giving up">
           <Input
@@ -298,10 +297,10 @@ function Field({
 
 function BoolSelect({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <select className={boolSelect} value={value ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
-      <option value="1">On</option>
-      <option value="0">Off</option>
-    </select>
+    <NativeSelect value={value ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
+      <NativeSelectOption value="1">On</NativeSelectOption>
+      <NativeSelectOption value="0">Off</NativeSelectOption>
+    </NativeSelect>
   );
 }
 

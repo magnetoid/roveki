@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { formatNumber, formatPercent, formatCurrency, formatRelative, formatDate } from "@/lib/format";
 import type { CampaignView, CampaignAggregates } from "@/lib/omnisend/campaign-stats";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function CampaignsPanel({
   campaigns,
@@ -46,37 +47,35 @@ export function CampaignsPanel({
               <Stat label="Click rate" value={formatPercent(totals.clickRate, 1)} />
               <Stat label="Revenue" value={formatCurrency(totals.revenue, currency)} />
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                    <th className="py-2 pr-3">Campaign</th>
-                    <th className="py-2 pr-3">Sent</th>
-                    <th className="py-2 pr-3">Sent #</th>
-                    <th className="py-2 pr-3">Open</th>
-                    <th className="py-2 pr-3">Click</th>
-                    <th className="py-2">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Campaign</TableHead>
+                    <TableHead>Sent</TableHead>
+                    <TableHead>Sent #</TableHead>
+                    <TableHead>Open</TableHead>
+                    <TableHead>Click</TableHead>
+                    <TableHead>Revenue</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {campaigns.map((c) => (
-                    <tr key={c.id} className="border-b last:border-0">
-                      <td className="py-2 pr-3">
+                    <TableRow key={c.id}>
+                      <TableCell>
                         <span className="font-medium">{c.name ?? c.id}</span>
                         {c.status ? (
                           <span className="ml-2 text-xs text-muted-foreground">{c.status}</span>
                         ) : null}
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">{formatDate(c.sendDate)}</td>
-                      <td className="py-2 pr-3">{formatNumber(c.sent)}</td>
-                      <td className="py-2 pr-3">{formatPercent(c.openRate, 1)}</td>
-                      <td className="py-2 pr-3">{formatPercent(c.clickRate, 1)}</td>
-                      <td className="py-2">{formatCurrency(c.revenue, currency)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{formatDate(c.sendDate)}</TableCell>
+                      <TableCell>{formatNumber(c.sent)}</TableCell>
+                      <TableCell>{formatPercent(c.openRate, 1)}</TableCell>
+                      <TableCell>{formatPercent(c.clickRate, 1)}</TableCell>
+                      <TableCell>{formatCurrency(c.revenue, currency)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           </>
         )}
       </CardContent>

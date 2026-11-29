@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { CalendarDaysIcon, CircleAlertIcon, CircleCheckIcon, ListChecksIcon, LoaderCircleIcon, PlugIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignInWithGoogle } from "@/components/sign-in-with-google";
-import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface Connected {
   email: string | null;
@@ -233,33 +234,19 @@ export function CalendarSettings({
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="flex items-center justify-between gap-3">
+                <Label className="justify-between gap-3 font-normal">
                   <span className="text-sm">
                     Sync my tasks with Google Tasks
                     <span className="block text-xs text-muted-foreground">
                       Two-way sync of the tasks assigned to you, in a &ldquo;Roveki CRM&rdquo; list.
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={!!tasks?.sync}
+                  <Switch
+                    checked={!!tasks?.sync}
                     disabled={tasksBusy}
-                    onClick={() => toggleTasks(!tasks?.sync)}
-                    className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-                      tasks?.sync ? "bg-primary" : "bg-input",
-                      tasksBusy && "opacity-50",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "inline-block size-4 rounded-full bg-background shadow transition-transform",
-                        tasks?.sync ? "translate-x-4" : "translate-x-0.5",
-                      )}
-                    />
-                  </button>
-                </label>
+                    onCheckedChange={() => toggleTasks(!tasks?.sync)}
+                  />
+                </Label>
                 {tasks?.sync ? (
                   <>
                     {tasks.error ? (

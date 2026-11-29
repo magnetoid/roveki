@@ -6,6 +6,7 @@ import { CloudDownloadIcon, DownloadIcon, LoaderCircleIcon } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatBytes, formatDateTime } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface CodeBackupRunView {
   id: string;
@@ -66,31 +67,27 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
         ) : runs.length === 0 ? (
           <p className="text-sm text-muted-foreground">No code backups yet — use “Back up code now”.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                  <th className="p-2.5">When</th>
-                  <th className="p-2.5">File</th>
-                  <th className="p-2.5 text-right">Files</th>
-                  <th className="p-2.5 text-right">Size</th>
-                  <th className="p-2.5">Status</th>
-                  <th className="p-2.5" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>When</TableHead>
+                  <TableHead>File</TableHead>
+                  <TableHead className="text-right">Files</TableHead>
+                  <TableHead className="text-right">Size</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {runs.map((r) => (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap p-2.5">{formatDateTime(r.createdAt)}</td>
-                    <td
-                      className="max-w-52 truncate p-2.5 font-mono text-xs text-muted-foreground"
-                      title={r.checksum ? `sha256 ${r.checksum}` : undefined}
-                    >
+                  <TableRow key={r.id}>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(r.createdAt)}</TableCell>
+                    <TableCell className="max-w-52 truncate font-mono text-xs text-muted-foreground" title={r.checksum ? `sha256 ${r.checksum}` : undefined}>
                       {r.filename}
-                    </td>
-                    <td className="p-2.5 text-right tabular-nums">{r.fileCount}</td>
-                    <td className="whitespace-nowrap p-2.5 text-right tabular-nums">{formatBytes(r.sizeBytes)}</td>
-                    <td className="p-2.5">
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{r.fileCount}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right tabular-nums">{formatBytes(r.sizeBytes)}</TableCell>
+                    <TableCell>
                       <span
                         className={
                           r.status === "done"
@@ -100,8 +97,8 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
                       >
                         {r.status}
                       </span>
-                    </td>
-                    <td className="whitespace-nowrap p-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
                       {r.status === "done" ? (
                         <Button
                           size="sm"
@@ -112,12 +109,11 @@ export function CodeBackupsPanel({ configured, available, initialRuns }: { confi
                           <DownloadIcon className="size-4" /> Download
                         </Button>
                       ) : null}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         )}
       </CardContent>
     </Card>

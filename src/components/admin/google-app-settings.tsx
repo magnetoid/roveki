@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { CircleAlertIcon, CircleCheckIcon, CopyIcon, LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatRelative } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /**
  * Platform-wide Google OAuth app credentials (one per deployment). Saved here by a
@@ -121,26 +123,26 @@ export function GoogleAppSettings({
         </div>
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Client ID {clientIdSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
-            </label>
-            <input
+            </Label>
+            <Input
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
               placeholder="…apps.googleusercontent.com"
-              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Client secret {clientSecretSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
-            </label>
-            <input
+            </Label>
+            <Input
               type="password"
               value={clientSecret}
               onChange={(e) => setClientSecret(e.target.value)}
               placeholder={clientSecretSet ? "•••••••• (leave blank to keep)" : "GOCSPX-…"}
-              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">

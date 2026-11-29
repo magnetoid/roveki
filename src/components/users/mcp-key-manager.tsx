@@ -140,9 +140,9 @@ export function McpKeyManager({
         <span className="text-muted-foreground">Connect URL</span>
         <span className="flex min-w-0 items-center gap-1.5">
           <code className="truncate rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{connectUrl}</code>
-          <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => copy(connectUrl, "URL")} aria-label="Copy URL">
+          <Button type="button" variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={() => copy(connectUrl, "URL")} aria-label="Copy URL">
             <CopyIcon className="size-3.5" />
-          </button>
+          </Button>
         </span>
       </div>
 
@@ -211,9 +211,9 @@ export function McpKeyManager({
               <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <CodeIcon className="size-3.5" /> Claude Code (terminal)
               </span>
-              <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => copy(conn.claudeCode, "Command")} aria-label="Copy command">
+              <Button type="button" variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={() => copy(conn.claudeCode, "Command")} aria-label="Copy command">
                 <CopyIcon className="size-3.5" />
-              </button>
+              </Button>
             </div>
             <code className="block overflow-x-auto whitespace-pre rounded bg-muted px-2 py-1.5 font-mono text-xs">{conn.claudeCode}</code>
           </div>
@@ -221,9 +221,9 @@ export function McpKeyManager({
           <div>
             <div className="mb-1 flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-muted-foreground">Claude Desktop / any client (config file)</span>
-              <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => copy(conn.claudeDesktop, "Config")} aria-label="Copy config">
+              <Button type="button" variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={() => copy(conn.claudeDesktop, "Config")} aria-label="Copy config">
                 <CopyIcon className="size-3.5" />
-              </button>
+              </Button>
             </div>
             <pre className="max-h-40 overflow-auto rounded bg-muted px-2 py-1.5 font-mono text-xs leading-snug">{conn.claudeDesktop}</pre>
           </div>

@@ -11,6 +11,8 @@ import { AreaChart } from "@/components/tremor/area-chart";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { chipClass } from "@/components/briefing/chips";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export interface ErrorBreadcrumb {
   t: number;
@@ -192,16 +194,16 @@ export function ErrorLogPanel({
       <form onSubmit={submitSearch} className="flex items-center gap-2">
         <div className="relative flex-1">
           <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <Input
             name="q"
             defaultValue={activeQ ?? ""}
             placeholder="Search error messages…"
-            className="h-9 w-full rounded-lg border bg-background pl-8 pr-3 text-sm outline-none transition-colors focus:border-ring"
+            className="pl-8"
           />
         </div>
-        <button type="submit" className="h-9 rounded-md border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted">
+        <Button type="submit" variant="outline" className="text-muted-foreground">
           Search
-        </button>
+        </Button>
       </form>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -224,22 +226,24 @@ export function ErrorLogPanel({
           Fatal <span className="tabular-nums text-muted-foreground">{fatalCount}</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="xs"
             onClick={() => bulk("seen_all")}
             disabled={bulkBusy || statusN("new") === 0}
-            className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
           >
             Mark all seen
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="xs"
             onClick={() => setConfirmPurge(true)}
             disabled={bulkBusy || statusN("resolved") === 0}
-            className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
           >
             Clear resolved
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -286,42 +290,48 @@ export function ErrorLogPanel({
                   </span>
                   <div className="ml-auto flex items-center gap-1">
                     {e.status !== "resolved" ? (
-                      <button
+                      <Button
                         type="button"
                         title="Mark resolved"
                         disabled={busy === e.id}
                         onClick={() => setStatus(e.id, "resolved")}
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-emerald-600 disabled:opacity-40"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground hover:text-emerald-600"
                       >
                         <CheckIcon className="size-4" />
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button
                         type="button"
                         title="Reopen"
                         disabled={busy === e.id}
                         onClick={() => setStatus(e.id, "new")}
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground"
                       >
                         <XIcon className="size-4" />
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button
                       type="button"
                       title="Delete"
                       disabled={busy === e.id}
                       onClick={() => setConfirmDelete(e.id)}
-                      className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 disabled:opacity-40"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="text-muted-foreground hover:text-rose-600"
                     >
                       <Trash2Icon className="size-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : e.id)}
-                  className="mt-2 block w-full text-left"
+                  className="mt-2 block w-full rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <p className={cn("break-words font-mono text-sm leading-relaxed", !isOpen && "line-clamp-2")}>
                     {e.message}

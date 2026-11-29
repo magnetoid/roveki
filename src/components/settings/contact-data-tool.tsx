@@ -6,6 +6,7 @@ import { DownloadIcon, LoaderCircleIcon, SearchIcon, ShieldCheckIcon, Trash2Icon
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiFetch } from "@/lib/net/api-fetch";
+import { Input } from "@/components/ui/input";
 
 interface Contact {
   customerKey: string;
@@ -63,7 +64,6 @@ export function ContactDataTool() {
     }
   }
 
-  const inputCls = "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="rounded-xl border bg-card p-4">
@@ -132,9 +132,9 @@ export function ContactDataTool() {
         </div>
       ) : (
         <div>
-          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
-            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-            <input
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
               value={query}
               onChange={(e) => {
                 const v = e.target.value;
@@ -142,7 +142,7 @@ export function ContactDataTool() {
                 if (v.trim().length < 2) setResults([]);
               }}
               placeholder="Search a contact by name or email…"
-              className={inputCls + " border-0 px-0 py-0 focus-visible:ring-0"}
+              className="pl-9"
             />
           </div>
           {results.length > 0 ? (
@@ -155,7 +155,7 @@ export function ContactDataTool() {
                       setSelected(r);
                       setResults([]);
                     }}
-                    className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-muted/50"
+                    className="flex w-full flex-col items-start px-3 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <span className="text-sm font-medium">{r.name}</span>
                     <span className="text-xs text-muted-foreground">{r.email ?? r.customerKey}</span>

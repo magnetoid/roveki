@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UserPreferences } from "@/lib/crm/preferences-constants";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function PreferencesForm({ initial }: { initial: UserPreferences }) {
   const router = useRouter();
@@ -43,11 +45,10 @@ export function PreferencesForm({ initial }: { initial: UserPreferences }) {
         <CardDescription>These apply only to your account. Appearance lives in Settings → Account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
+        <Label className="items-start gap-3 font-normal leading-normal">
+          <Checkbox
             checked={receiveDigest}
-            onChange={(e) => setReceiveDigest(e.target.checked)}
+            onCheckedChange={(c) => setReceiveDigest(c)}
             className="mt-0.5"
           />
           <span>
@@ -56,21 +57,21 @@ export function PreferencesForm({ initial }: { initial: UserPreferences }) {
               Email me my open tasks and due reorders each morning.
             </span>
           </span>
-        </label>
+        </Label>
 
         <div className="grid gap-1.5">
           <Label htmlFor="pref-channel">Default reply channel</Label>
-          <select
+          <NativeSelect
             id="pref-channel"
             value={defaultChannel}
             onChange={(e) => setDefaultChannel(e.target.value)}
-            className="h-9 w-48 rounded-lg border bg-background px-2 text-sm"
+            className="w-48"
           >
-            <option value="email">Email</option>
-            <option value="sms">SMS</option>
-            <option value="whatsapp">WhatsApp</option>
-            <option value="telegram">Telegram</option>
-          </select>
+            <NativeSelectOption value="email">Email</NativeSelectOption>
+            <NativeSelectOption value="sms">SMS</NativeSelectOption>
+            <NativeSelectOption value="whatsapp">WhatsApp</NativeSelectOption>
+            <NativeSelectOption value="telegram">Telegram</NativeSelectOption>
+          </NativeSelect>
         </div>
 
         <Button onClick={save} disabled={saving}>

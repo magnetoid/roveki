@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import type { ProjectPreferences } from "@/lib/crm/project-preferences";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
-const selectCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 const TIMEZONES = ["Europe/London", "Europe/Dublin", "UTC", "Europe/Paris", "Europe/Madrid", "America/New_York", "America/Los_Angeles"];
 const DATE_FORMATS = [
@@ -104,12 +105,11 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
             <Input value={p.companyNumber} onChange={(e) => set("companyNumber", e.target.value)} placeholder="12345678" />
           </Field>
           <Field label="Registered address" className="sm:col-span-2">
-            <textarea
+            <Textarea
               rows={2}
               value={p.address}
               onChange={(e) => set("address", e.target.value)}
               placeholder="Unit 1, Example Park, London"
-              className="resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </Field>
         </CardContent>
@@ -125,41 +125,40 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Display currency">
-            <select className={selectCls} value={p.currency} onChange={(e) => set("currency", e.target.value)}>
+            <NativeSelect value={p.currency} onChange={(e) => set("currency", e.target.value)}>
               {CURRENCIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
           <Field label="Money decimals">
-            <select
-              className={selectCls}
+            <NativeSelect
               value={p.moneyDecimals ? "1" : "0"}
               onChange={(e) => set("moneyDecimals", e.target.value === "1")}
             >
-              <option value="1">Show pennies — £1,234.56</option>
-              <option value="0">Whole numbers — £1,235</option>
-            </select>
+              <NativeSelectOption value="1">Show pennies — £1,234.56</NativeSelectOption>
+              <NativeSelectOption value="0">Whole numbers — £1,235</NativeSelectOption>
+            </NativeSelect>
           </Field>
           <Field label="Timezone">
-            <select className={selectCls} value={p.timezone} onChange={(e) => set("timezone", e.target.value)}>
+            <NativeSelect value={p.timezone} onChange={(e) => set("timezone", e.target.value)}>
               {TIMEZONES.map((t) => (
-                <option key={t} value={t}>{t}</option>
+                <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
           <Field label="Date format">
-            <select className={selectCls} value={p.dateFormat} onChange={(e) => set("dateFormat", e.target.value)}>
+            <NativeSelect value={p.dateFormat} onChange={(e) => set("dateFormat", e.target.value)}>
               {DATE_FORMATS.map((d) => (
-                <option key={d.value} value={d.value}>{d.label}</option>
+                <NativeSelectOption key={d.value} value={d.value}>{d.label}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
           <Field label="Week starts on">
-            <select className={selectCls} value={String(p.weekStartsOn)} onChange={(e) => set("weekStartsOn", e.target.value === "0" ? 0 : 1)}>
-              <option value="1">Monday</option>
-              <option value="0">Sunday</option>
-            </select>
+            <NativeSelect value={String(p.weekStartsOn)} onChange={(e) => set("weekStartsOn", e.target.value === "0" ? 0 : 1)}>
+              <NativeSelectOption value="1">Monday</NativeSelectOption>
+              <NativeSelectOption value="0">Sunday</NativeSelectOption>
+            </NativeSelect>
           </Field>
           <Field label="Default VAT rate (%)">
             <Input type="number" min="0" max="100" step="0.5" value={p.vatRate} onChange={(e) => set("vatRate", Number(e.target.value))} className="w-32" />
@@ -177,15 +176,14 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         </CardHeader>
         <CardContent>
           <Field label="Fiscal year starts">
-            <select
-              className={selectCls}
+            <NativeSelect
               value={String(p.fiscalYearStartMonth)}
               onChange={(e) => set("fiscalYearStartMonth", Number(e.target.value))}
             >
               {MONTHS.map((m, i) => (
-                <option key={m} value={String(i + 1)}>{m}</option>
+                <NativeSelectOption key={m} value={String(i + 1)}>{m}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
         </CardContent>
       </Card>
@@ -208,7 +206,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
                     key={d}
                     type="button"
                     onClick={() => toggleDay(d)}
-                    className={`rounded-md border px-2.5 py-1 text-sm transition-colors ${on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}
+                    className={`rounded-md border px-2.5 py-1 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 ${on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}
                   >
                     {label}
                   </button>
@@ -229,13 +227,13 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
           </div>
 
           <div className="space-y-3 rounded-xl border p-3">
-            <label className="flex items-center justify-between gap-2">
+            <Label className="justify-between gap-2">
               <span className="text-sm font-medium">Automation quiet hours</span>
               <Switch
                 checked={p.quietHours.enabled}
                 onCheckedChange={(v) => set("quietHours", { ...p.quietHours, enabled: v })}
               />
-            </label>
+            </Label>
             <p className="text-xs text-muted-foreground">
               Automated messages never send inside this window (project timezone) — a due send waits for the window to
               open. Approval drafts still queue, and one-off campaigns aren&rsquo;t affected.
@@ -263,13 +261,13 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
           </div>
 
           <div className="space-y-3 rounded-xl border p-3">
-            <label className="flex items-center justify-between gap-2">
+            <Label className="justify-between gap-2">
               <span className="text-sm font-medium">Automation frequency cap</span>
               <Switch
                 checked={p.frequencyCap.enabled}
                 onCheckedChange={(v) => set("frequencyCap", { ...p.frequencyCap, enabled: v })}
               />
-            </label>
+            </Label>
             <p className="text-xs text-muted-foreground">
               At most this many automated messages per contact in the rolling window, across all automations. A capped
               send is skipped and the flow moves on — nothing is delayed. Individual automations can opt out

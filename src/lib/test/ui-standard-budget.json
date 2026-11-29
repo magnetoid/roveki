@@ -1,5 +1,21 @@
 {
   "rawButtons": {
+    "src/components/admin/error-log-panel.tsx": {
+      "count": 1,
+      "why": "message toggle is a full-width disclosure row"
+    },
+    "src/components/admin/feedback-panel.tsx": {
+      "count": 1,
+      "why": "Details/Hide details is an inline disclosure toggle"
+    },
+    "src/components/admin/mfa-policy-control.tsx": {
+      "count": 1,
+      "why": "policy choice cards are click targets with their own shape"
+    },
+    "src/components/connectors/connectors-grid.tsx": {
+      "count": 1,
+      "why": "connector card is a click target with its own shape"
+    },
     "src/components/customers/action-history.tsx": {
       "count": 1,
       "why": "category filter chips are toggle pills with their own shape"
@@ -35,6 +51,30 @@
     "src/components/customers/tasks-panel.tsx": {
       "count": 1,
       "why": "watcher toggle chips"
+    },
+    "src/components/settings/ai-keys-form.tsx": {
+      "count": 1,
+      "why": "provider choice card is a click target with its own shape"
+    },
+    "src/components/settings/contact-data-tool.tsx": {
+      "count": 1,
+      "why": "search result list item"
+    },
+    "src/components/settings/notifications-settings.tsx": {
+      "count": 1,
+      "why": "segment of a segmented control (online/away)"
+    },
+    "src/components/settings/project-preferences-form.tsx": {
+      "count": 1,
+      "why": "working-day chip toggles"
+    },
+    "src/components/settings/push-manager.tsx": {
+      "count": 2,
+      "why": "audience chip toggle and customer search result items"
+    },
+    "src/components/settings/templates-manager.tsx": {
+      "count": 3,
+      "why": "tab chips, channel chips and variable-insert chips"
     }
   },
   "pending": {
@@ -46,9 +86,6 @@
     },
     "src/app/global-error.tsx": {
       "button": 2
-    },
-    "src/app/help/page.tsx": {
-      "input": 1
     },
     "src/app/invoices/[id]/page.tsx": {
       "table": 1
@@ -93,69 +130,6 @@
     },
     "src/app/orders/page.tsx": {
       "table": 2
-    },
-    "src/app/settings/audit/page.tsx": {
-      "table": 1
-    },
-    "src/components/admin/backups-panel.tsx": {
-      "table": 1
-    },
-    "src/components/admin/blob-backups-panel.tsx": {
-      "table": 1
-    },
-    "src/components/admin/code-backups-panel.tsx": {
-      "table": 1
-    },
-    "src/components/admin/error-log-panel.tsx": {
-      "button": 7,
-      "input": 1
-    },
-    "src/components/admin/feedback-panel.tsx": {
-      "button": 1,
-      "input": 1,
-      "select": 3,
-      "textarea": 1,
-      "label": 1,
-      "fieldClass": 1
-    },
-    "src/components/admin/google-app-settings.tsx": {
-      "input": 2,
-      "label": 2
-    },
-    "src/components/admin/leadfinder-plugin-form.tsx": {
-      "input": 3,
-      "label": 3,
-      "fieldClass": 1
-    },
-    "src/components/admin/mcp-role-access.tsx": {
-      "table": 1
-    },
-    "src/components/admin/mfa-policy-control.tsx": {
-      "button": 1
-    },
-    "src/components/admin/prediction-accuracy-panel.tsx": {
-      "table": 2
-    },
-    "src/components/admin/role-access-matrix.tsx": {
-      "input": 1,
-      "table": 1
-    },
-    "src/components/admin/service-costs-editor.tsx": {
-      "label": 1
-    },
-    "src/components/admin/stripe-plugin-form.tsx": {
-      "input": 2,
-      "label": 2,
-      "fieldClass": 1
-    },
-    "src/components/admin/superpayments-plugin-form.tsx": {
-      "input": 3,
-      "label": 3,
-      "fieldClass": 1
-    },
-    "src/components/admin/white-label-form.tsx": {
-      "input": 1,
-      "label": 9
     },
     "src/components/analytics/cross-sell-board.tsx": {
       "table": 1
@@ -349,18 +323,6 @@
     "src/components/chat/chat-playground.tsx": {
       "input": 2
     },
-    "src/components/connections/campaigns-panel.tsx": {
-      "table": 1
-    },
-    "src/components/connectors/connector-modal.tsx": {
-      "button": 1,
-      "input": 1,
-      "label": 1,
-      "fieldClass": 1
-    },
-    "src/components/connectors/connectors-grid.tsx": {
-      "button": 1
-    },
     "src/components/costs/cost-importer.tsx": {
       "textarea": 1
     },
@@ -412,20 +374,9 @@
     "src/components/email/signature-editor.tsx": {
       "textarea": 2
     },
-    "src/components/feedback/feedback-modal.tsx": {
-      "button": 1,
-      "input": 1,
-      "select": 2,
-      "textarea": 1,
-      "label": 4,
-      "fieldClass": 1
-    },
     "src/components/global-search.tsx": {
       "button": 2,
       "input": 1
-    },
-    "src/components/help/live-panels.tsx": {
-      "table": 1
     },
     "src/components/inbox/communications/ai-edit-menu.tsx": {
       "button": 1
@@ -459,10 +410,6 @@
     },
     "src/components/inbox/communications/thread-pane.tsx": {
       "button": 2
-    },
-    "src/components/janus/proposal-decision.tsx": {
-      "textarea": 1,
-      "label": 1
     },
     "src/components/landing/landing-builder.tsx": {
       "button": 2,
@@ -554,117 +501,11 @@
     "src/components/segments/segment-toolbar.tsx": {
       "button": 1
     },
-    "src/components/settings/ai-customization-form.tsx": {
-      "select": 1,
-      "textarea": 1
-    },
-    "src/components/settings/ai-keys-form.tsx": {
-      "button": 1
-    },
-    "src/components/settings/appearance-settings.tsx": {
-      "select": 4,
-      "fieldClass": 1
-    },
-    "src/components/settings/attribution-window-form.tsx": {
-      "label": 1
-    },
-    "src/components/settings/brand-form.tsx": {
-      "textarea": 5,
-      "fieldClass": 1
-    },
-    "src/components/settings/calendar-settings.tsx": {
-      "button": 1,
-      "label": 1
-    },
-    "src/components/settings/chat-settings.tsx": {
-      "input": 5,
-      "label": 2,
-      "fieldClass": 1
-    },
-    "src/components/settings/contact-data-tool.tsx": {
-      "button": 1,
-      "input": 1,
-      "fieldClass": 1
-    },
-    "src/components/settings/dashboard-logos-form.tsx": {
-      "label": 1
-    },
-    "src/components/settings/domain-form.tsx": {
-      "input": 1,
-      "label": 1
-    },
-    "src/components/settings/history-window-form.tsx": {
-      "label": 1
-    },
-    "src/components/settings/notifications-settings.tsx": {
-      "button": 1
-    },
-    "src/components/settings/preferences-form.tsx": {
-      "input": 1,
-      "select": 1,
-      "label": 1
-    },
-    "src/components/settings/project-preferences-form.tsx": {
-      "button": 1,
-      "select": 6,
-      "textarea": 1,
-      "label": 2,
-      "fieldClass": 1
-    },
-    "src/components/settings/push-manager.tsx": {
-      "button": 5,
-      "input": 4,
-      "textarea": 1,
-      "table": 1,
-      "label": 2
-    },
-    "src/components/settings/segment-export.tsx": {
-      "select": 1
-    },
-    "src/components/settings/shipping-policy-form.tsx": {
-      "textarea": 1
-    },
-    "src/components/settings/templates-manager.tsx": {
-      "button": 4,
-      "input": 4,
-      "textarea": 1,
-      "label": 6
-    },
-    "src/components/settings/tracking-manager.tsx": {
-      "button": 1,
-      "input": 6,
-      "select": 1,
-      "textarea": 1,
-      "label": 8
-    },
-    "src/components/settings/twilio/parts.tsx": {
-      "select": 2
-    },
     "src/components/staff-push-nudge.tsx": {
       "button": 1
     },
     "src/components/unsubscribe-confirm.tsx": {
       "button": 1
-    },
-    "src/components/users/mcp-key-manager.tsx": {
-      "button": 3
-    },
-    "src/components/users/two-factor.tsx": {
-      "label": 3
-    },
-    "src/components/users/user-edit-modal.tsx": {
-      "input": 2,
-      "select": 1,
-      "label": 3,
-      "nativeDialog": 1,
-      "fieldClass": 1
-    },
-    "src/components/users/users-manager.tsx": {
-      "input": 4,
-      "select": 1,
-      "table": 1,
-      "label": 1,
-      "fieldClass": 1
     }
   }
 }

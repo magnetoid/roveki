@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 const MODEL_PRESETS = [
   { value: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash — fast & low-cost (default, free-tier friendly)" },
@@ -75,20 +77,19 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
       <CardContent className="space-y-5">
         <div className="grid gap-1.5">
           <Label htmlFor="ai-model-picker">Model</Label>
-          <select
+          <NativeSelect
             id="ai-model-picker"
             value={modelChoice}
             onChange={(e) => setModelChoice(e.target.value)}
-            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
-            <option value="">Default (Gemini 2.5 Flash)</option>
+            <NativeSelectOption value="">Default (Gemini 2.5 Flash)</NativeSelectOption>
             {MODEL_PRESETS.map((p) => (
-              <option key={p.value} value={p.value}>
+              <NativeSelectOption key={p.value} value={p.value}>
                 {p.label}
-              </option>
+              </NativeSelectOption>
             ))}
-            <option value="custom">Custom…</option>
-          </select>
+            <NativeSelectOption value="custom">Custom…</NativeSelectOption>
+          </NativeSelect>
           {modelChoice === "custom" ? (
             <Input
               value={customModel}
@@ -107,13 +108,13 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
 
         <div className="grid gap-1.5">
           <Label htmlFor="ai-instructions">Trainer — custom instructions</Label>
-          <textarea
+          <Textarea
             id="ai-instructions"
             rows={5}
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder="e.g. We're a UK B2B skincare & aesthetics distributor. Use concise British English. Prioritise VIP and at-risk accounts. Never invent customers or numbers."
-            className="resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-28"
           />
           <p className="text-xs text-muted-foreground">
             Injected into every AI summary and prompt to steer tone, priorities and house style.

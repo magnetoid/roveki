@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ActivityIcon, CopyIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Small copy-to-clipboard affordance for the webhook URL. */
 export function CopyWebhookUrl({ url }: { url: string }) {
@@ -91,42 +93,40 @@ export function SuperPaymentsPluginForm({
     }
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={secretKey}
           onChange={(e) => setSecretKey(e.target.value)}
           placeholder={secretKeyMask ? `Saved: ${secretKeyMask} — enter a new key to replace` : "sk_prod_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Brand ID (UUID)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Brand ID (UUID)</Label>
+        <Input
           type="text"
           autoComplete="off"
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
           placeholder="00000000-0000-0000-0000-000000000000"
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Webhook Confirmation ID (PWH_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Webhook Confirmation ID (PWH_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={webhookSecret}
           onChange={(e) => setWebhookSecret(e.target.value)}
           placeholder={webhookMask ? `Saved: ${webhookMask} — enter a new secret to replace` : "PWH_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">

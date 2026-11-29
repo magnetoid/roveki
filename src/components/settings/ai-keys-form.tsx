@@ -37,7 +37,7 @@ function ProviderButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex flex-col items-start gap-0.5 rounded-md border p-3 text-left transition-colors",
+        "flex flex-col items-start gap-0.5 rounded-md border p-3 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
         active ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
       )}
     >

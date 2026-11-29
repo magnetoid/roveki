@@ -13,6 +13,8 @@ import {
   type NavSection,
   type RoleAccessOverrides,
 } from "@/lib/roles";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Matrix = Record<Role, Record<NavSection, boolean>>;
 
@@ -66,41 +68,39 @@ export function RoleAccessMatrix({ initial }: { initial: RoleAccessOverrides }) 
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2.5">User type</th>
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="px-4 py-2.5">User type</TableHead>
               {NAV_SECTIONS.map((s) => (
-                <th key={s.id} className="px-4 py-2.5 text-center font-medium" title={s.description}>
+                <TableHead key={s.id} className="px-4 py-2.5 text-center" title={s.description}>
                   {s.label}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {ROLES.map((r) => (
-              <tr key={r} className="hover:bg-muted/20">
-                <td className="px-4 py-3">
+              <TableRow key={r} className="hover:bg-muted/20">
+                <TableCell className="px-4 py-3">
                   <div className="font-medium">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-xs text-xs text-muted-foreground">{ROLE_META[r].description}</div>
-                </td>
+                </TableCell>
                 {NAV_SECTIONS.map((s) => (
-                  <td key={s.id} className="px-4 py-3 text-center">
-                    <input
-                      type="checkbox"
+                  <TableCell key={s.id} className="px-4 py-3 text-center">
+                    <Checkbox
                       aria-label={`${ROLE_META[r].label} — ${s.label}`}
-                      className="size-4 accent-primary disabled:opacity-40"
                       checked={r === "admin" ? true : matrix[r][s.id]}
                       disabled={r === "admin"}
-                      onChange={() => toggle(r, s.id)}
+                      onCheckedChange={() => toggle(r, s.id)}
                     />
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button onClick={() => setConfirming(true)} disabled={saving}>

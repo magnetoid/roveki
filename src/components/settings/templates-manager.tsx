@@ -19,6 +19,11 @@ import {
   renderTemplate,
 } from "@/lib/messaging/templates";
 import type { MessageTemplateRow } from "@/db/schema";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Row = MessageTemplateRow;
 
@@ -184,9 +189,10 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
           {TABS.map((t) => (
             <button
               key={t.value}
+              type="button"
               onClick={() => setTab(t.value)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                 tab === t.value ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -231,13 +237,12 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                     {r.category ? <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{r.category}</span> : null}
                   </div>
                 </div>
-                <button
-                  onClick={() => toggle(r)}
+                <Switch
+                  checked={r.enabled}
+                  onCheckedChange={() => toggle(r)}
                   title={r.enabled ? "Enabled — click to disable" : "Disabled — click to enable"}
-                  className={cn("mt-0.5 h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors", r.enabled ? "bg-primary" : "bg-muted")}
-                >
-                  <span className={cn("block size-4 rounded-full bg-background transition-transform", r.enabled && "translate-x-4")} />
-                </button>
+                  className="mt-0.5"
+                />
               </div>
 
               {r.subject ? (
@@ -278,26 +283,27 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
 
           <ModalBody className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Name</label>
-                <input
+                <Label className="text-xs text-muted-foreground">Name</Label>
+                <Input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Reorder reminder"
-                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full"
                 />
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
                 {form.format !== "html" ? (
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Channel</label>
+                    <Label className="text-xs text-muted-foreground">Channel</Label>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {TEMPLATE_CHANNELS.map((ch) => (
                         <button
                           key={ch.value}
+                          type="button"
                           onClick={() => setForm({ ...form, channel: ch.value })}
                           className={cn(
-                            "rounded-md border px-2.5 py-1 text-xs",
+                            "rounded-md border px-2.5 py-1 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                             form.channel === ch.value ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
                           )}
                         >
@@ -308,24 +314,24 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                   </div>
                 ) : null}
                 <div className="flex-1">
-                  <label className="text-xs font-medium text-muted-foreground">Category (optional)</label>
-                  <input
+                  <Label className="text-xs text-muted-foreground">Category (optional)</Label>
+                  <Input
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     placeholder="e.g. Retention"
-                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full"
                   />
                 </div>
               </div>
 
               {form.channel === "email" || form.channel === "any" ? (
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Subject (email)</label>
-                  <input
+                  <Label className="text-xs text-muted-foreground">Subject (email)</Label>
+                  <Input
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     placeholder="e.g. A quick idea for {clinic}"
-                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full"
                   />
                 </div>
               ) : null}
@@ -341,7 +347,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                 </div>
               ) : (
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Message</label>
+                <Label className="text-xs text-muted-foreground">Message</Label>
                 {richBody ? (
                   <RichTextEditor
                     value={form.body}
@@ -352,12 +358,12 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                     minHeight="7rem"
                   />
                 ) : (
-                  <textarea
+                  <Textarea
                     value={form.body}
                     onChange={(e) => setForm({ ...form, body: e.target.value })}
                     rows={6}
                     placeholder="Hi {name}, …"
-                    className="mt-1 w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 min-h-36"
                   />
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -367,7 +373,7 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
                       key={v}
                       type="button"
                       onClick={() => insertVar(v)}
-                      className="rounded border bg-muted/40 px-1.5 py-0.5 font-mono text-xs hover:bg-muted"
+                      className="rounded border bg-muted/40 px-1.5 py-0.5 font-mono text-xs outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       {"{"}{v}{"}"}
                     </button>
@@ -386,10 +392,10 @@ export function TemplatesManager({ initial }: { initial: Row[] }) {
               </div>
               )}
 
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="size-4" />
+              <Label className="font-normal">
+                <Checkbox checked={form.enabled} onCheckedChange={(c) => setForm({ ...form, enabled: c })} />
                 Enabled (shown in the composer)
-              </label>
+              </Label>
           </ModalBody>
 
           <ModalFooter>

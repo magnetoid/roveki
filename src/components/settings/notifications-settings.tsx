@@ -122,7 +122,7 @@ export function NotificationsSettings({ initial }: { initial: UserPreferences })
                   persist({ chatAvailability: v });
                 }}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-sm font-medium capitalize transition-colors",
+                  "rounded-md px-3 py-1.5 text-sm font-medium capitalize outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                   availability === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >

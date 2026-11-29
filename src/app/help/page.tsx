@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/session";
 import { enabledPluginIds } from "@/lib/plugins";
@@ -38,13 +39,13 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
 
       <form action="/help" className="relative max-w-xl">
         <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
+        <Input
           type="search"
           name="q"
           defaultValue={q}
           placeholder={`Search ${total} guides…`}
           aria-label="Search the guides"
-          className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 pl-9"
         />
       </form>
 

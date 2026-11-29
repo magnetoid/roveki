@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ActivityIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function StripePluginForm({
   secretKeyMask,
@@ -63,31 +65,29 @@ export function StripePluginForm({
     }
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Secret key (sk_test_… / sk_live_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Secret key (sk_test_… / sk_live_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={secretKey}
           onChange={(e) => setSecretKey(e.target.value)}
           placeholder={secretKeyMask ? `Saved: ${secretKeyMask} — enter a new key to replace` : "sk_live_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-muted-foreground">Webhook signing secret (whsec_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Webhook signing secret (whsec_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={webhookSecret}
           onChange={(e) => setWebhookSecret(e.target.value)}
           placeholder={webhookMask ? `Saved: ${webhookMask} — enter a new secret to replace` : "whsec_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">

@@ -11,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { SharedGoogleMailbox } from "@/components/connectors/shared-google-mailbox";
 // Type-only import — erased at compile time, no server code reaches the client bundle.
 import type { ConnectorView } from "@/lib/connectors/registry";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const LIGHT_LABEL: Record<ConnectorView["light"], string> = {
   green: "Connected",
@@ -31,8 +33,6 @@ interface TestResult {
   message?: string;
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** One copy-paste resource row (webhook URL / embed snippet). */
 function ResourceRow({ label, value, multiline }: { label: string; value: string; multiline?: boolean }) {
@@ -265,29 +265,31 @@ export function ConnectorModal({
                 const saved = connector.masked[field.key];
                 return (
                   <div key={field.key}>
-                    <label className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                    <Label className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>
                         {field.label}
                         {field.required ? " *" : ""}
                       </span>
                       {saved ? (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="xs"
                           onClick={() => clearField(field.key)}
-                          className="text-xs font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                          className="text-muted-foreground hover:text-destructive"
                           title="Remove the saved value"
                         >
                           Clear saved
-                        </button>
+                        </Button>
                       ) : null}
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       type={field.type === "password" ? "password" : "text"}
                       autoComplete="off"
                       value={values[field.key] ?? ""}
                       onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
                       placeholder={saved ? `Saved: ${saved}` : field.placeholder}
-                      className={inputCls + " mt-1"}
+                      className="mt-1"
                     />
                     {field.help ? <p className="mt-1 text-xs text-muted-foreground">{field.help}</p> : null}
                   </div>

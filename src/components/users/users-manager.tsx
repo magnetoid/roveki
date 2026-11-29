@@ -9,8 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { formatRelative } from "@/lib/format";
 import { ROLES, ROLE_META, roleLabel } from "@/lib/roles";
 import { UserEditModal } from "./user-edit-modal";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
-const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export interface ManagedUser {
   id: number;
@@ -82,16 +86,15 @@ export function UsersManager({
 
       {open ? (
         <div className="grid gap-2 rounded-xl border p-3 sm:grid-cols-2">
-          <input className={fieldCls} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input className={fieldCls} placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-          <select className={fieldCls} value={role} onChange={(e) => setRole(e.target.value)}>
+          <Input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <NativeSelect className="w-full" value={role} onChange={(e) => setRole(e.target.value)}>
             {ROLES.map((r) => (
-              <option key={r} value={r}>{ROLE_META[r].label}</option>
+              <NativeSelectOption key={r} value={r}>{ROLE_META[r].label}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           {invite ? null : (
-            <input
-              className={fieldCls}
+            <Input
               type="password"
               placeholder="Password (min 8)"
               value={password}
@@ -100,10 +103,10 @@ export function UsersManager({
           )}
           <div className="sm:col-span-2 flex items-center justify-between gap-3">
             {emailConfigured ? (
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} />
+              <Label className="font-normal text-muted-foreground">
+                <Checkbox checked={invite} onCheckedChange={(c) => setInvite(c)} />
                 Email an invite link — they set their own password
-              </label>
+              </Label>
             ) : (
               <span />
             )}
@@ -118,32 +121,32 @@ export function UsersManager({
         </div>
       ) : null}
 
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2">User</th>
-              <th className="px-3 py-2">Role</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">2FA</th>
-              <th className="px-3 py-2">Last login</th>
-              <th className="px-3 py-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>User</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>2FA</TableHead>
+              <TableHead>Last login</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {users.map((u) => (
-              <tr key={u.id} className="border-b last:border-0">
-                <td className="px-3 py-2">
+              <TableRow key={u.id}>
+                <TableCell>
                   <div className="font-medium">
                     {u.name || "—"}
                     {u.id === currentUserId ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">(you)</span> : null}
                   </div>
                   <div className="text-xs text-muted-foreground">{u.email}</div>
-                </td>
-                <td className="px-3 py-2">
+                </TableCell>
+                <TableCell>
                   <Badge variant="outline">{roleLabel(u.role)}</Badge>
-                </td>
-                <td className="px-3 py-2">
+                </TableCell>
+                <TableCell>
                   {u.active ? (
                     <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
                       Active
@@ -151,22 +154,22 @@ export function UsersManager({
                   ) : (
                     <Badge variant="outline">Disabled</Badge>
                   )}
-                </td>
-                <td className="px-3 py-2 text-muted-foreground">{u.mfaEnabled ? "On" : "—"}</td>
-                <td suppressHydrationWarning className="px-3 py-2 text-muted-foreground">
+                </TableCell>
+                <TableCell className="text-muted-foreground">{u.mfaEnabled ? "On" : "—"}</TableCell>
+                <TableCell suppressHydrationWarning className="text-muted-foreground">
                   {u.lastLoginAt ? formatRelative(u.lastLoginAt) : "never"}
-                </td>
-                <td className="px-3 py-2">
+                </TableCell>
+                <TableCell>
                   <div className="flex justify-end">
                     <Button variant="outline" size="sm" className="gap-1" onClick={() => setEditingId(u.id)}>
                       <PencilLineIcon className="size-3.5" /> Edit
                     </Button>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {editing ? (

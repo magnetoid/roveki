@@ -10,6 +10,12 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/moda
 import { CopyButton } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface PopupView {
   id: number;
@@ -221,13 +227,12 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
                         </span>
                       </div>
                     </div>
-                    <button
-                      onClick={() => toggle(p)}
+                    <Switch
+                      checked={p.enabled}
+                      onCheckedChange={() => toggle(p)}
                       title={p.enabled ? "Live — click to pause" : "Off — click to go live"}
-                      className={cn("mt-0.5 h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors", p.enabled ? "bg-primary" : "bg-muted")}
-                    >
-                      <span className={cn("block size-4 rounded-full bg-background transition-transform", p.enabled && "translate-x-4")} />
-                    </button>
+                      className="mt-0.5"
+                    />
                   </div>
                   <div className="mt-2 text-sm font-medium">{p.title}</div>
                   {p.body ? <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.body}</p> : null}
@@ -257,87 +262,87 @@ export function TrackingManager({ base, widgetKey, stats, initialPopups }: Props
           <ModalHeader title={form.id ? "Edit popup" : "New popup"} onClose={() => setForm(null)} />
           <ModalBody className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Internal name</label>
-                <input
+                <Label className="text-xs text-muted-foreground">Internal name</Label>
+                <Input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Free shipping over £150"
-                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Trigger</label>
-                  <select
+                  <Label className="text-xs text-muted-foreground">Trigger</Label>
+                  <NativeSelect
                     value={form.trigger}
                     onChange={(e) => {
                       const meta = triggerMeta(e.target.value);
                       setForm({ ...form, trigger: e.target.value, triggerValue: meta.def });
                     }}
-                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full"
                   >
                     {TRIGGERS.map((t) => (
-                      <option key={t.value} value={t.value}>
+                      <NativeSelectOption key={t.value} value={t.value}>
                         {t.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
                 {tm.unit ? (
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">{tm.unit}</label>
-                    <input
+                    <Label className="text-xs text-muted-foreground">{tm.unit}</Label>
+                    <Input
                       type="number"
                       value={form.triggerValue}
                       onChange={(e) => setForm({ ...form, triggerValue: e.target.value })}
-                      className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-1 w-full"
                     />
                   </div>
                 ) : null}
               </div>
               <p className="text-xs text-muted-foreground">{tm.hint}</p>
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Headline</label>
-                <input
+                <Label className="text-xs text-muted-foreground">Headline</Label>
+                <Input
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Get 10% off your first order"
-                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 w-full"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Body (optional)</label>
-                <textarea
+                <Label className="text-xs text-muted-foreground">Body (optional)</Label>
+                <Textarea
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
                   rows={3}
-                  className="mt-1 w-full resize-y rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 min-h-20"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Button text (optional)</label>
-                  <input
+                  <Label className="text-xs text-muted-foreground">Button text (optional)</Label>
+                  <Input
                     value={form.ctaText}
                     onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
                     placeholder="Shop now"
-                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Button URL</label>
-                  <input
+                  <Label className="text-xs text-muted-foreground">Button URL</Label>
+                  <Input
                     value={form.ctaUrl}
                     onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
                     placeholder="https://yourstore.com/shop"
-                    className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-1 w-full"
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="size-4" />
+              <Label className="font-normal">
+                <Checkbox checked={form.enabled} onCheckedChange={(c) => setForm({ ...form, enabled: c })} />
                 Live (show on the site immediately)
-              </label>
+              </Label>
           </ModalBody>
           <ModalFooter>
             <Button variant="outline" onClick={() => setForm(null)} disabled={saving}>

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Branding } from "@/lib/settings";
 import { downscaleImage, type ResizeOpts } from "@/lib/image/downscale";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 
 /** Super Admin → White-label: name, logo, favicon and accent colour. Images are
  * read to capped data-URLs client-side and stored in the settings blob. */
@@ -62,25 +64,24 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
     }
   }
 
-  const label = "text-sm font-medium";
   const hint = "mt-0.5 text-xs text-muted-foreground";
 
   return (
     <div className="max-w-2xl space-y-5">
       <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Brand name</label>
+        <Label>Brand name</Label>
         <p className={hint}>Shown in the sidebar, on the login screen and in the browser tab. Leave blank to keep the default.</p>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme CRM" className="mt-2" maxLength={80} />
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Tagline</label>
+        <Label>Tagline</Label>
         <p className={hint}>A short line shown under the logo in the sidebar (in place of &ldquo;Customer 360 CRM&rdquo;). Leave blank to hide it.</p>
         <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="e.g. Aesthetics CRM" className="mt-2" maxLength={60} />
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Logo (light mode)</label>
+        <Label>Logo (light mode)</Label>
         <p className={hint}>Shown in the sidebar header and on the login screen (in place of the letter tile). Used in both themes unless you add a dark-mode logo below. Any size — it&apos;s resized to fit automatically.</p>
         <div className="mt-3 flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted/40">
@@ -91,12 +92,12 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
               <span className="text-xs text-muted-foreground">None</span>
             )}
           </span>
-          <label className="cursor-pointer">
+          <Label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogo)} />
-          </label>
+          </Label>
           {logo ? (
             <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => setLogo(null)}>
               Remove
@@ -106,7 +107,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Logo (dark mode)</label>
+        <Label>Logo (dark mode)</Label>
         <p className={hint}>Optional. Shown when the app is in dark theme — upload a light-coloured logo here so it stays legible. Falls back to the light-mode logo when empty.</p>
         <div className="mt-3 flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border bg-slate-900">
@@ -117,12 +118,12 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
               <span className="text-xs text-slate-400">None</span>
             )}
           </span>
-          <label className="cursor-pointer">
+          <Label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogoDark)} />
-          </label>
+          </Label>
           {logoDark ? (
             <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => setLogoDark(null)}>
               Remove
@@ -132,7 +133,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Favicon</label>
+        <Label>Favicon</Label>
         <p className={hint}>The browser-tab icon. Any square image — it&apos;s resized to a small icon automatically.</p>
         <div className="mt-3 flex items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border bg-muted/40">
@@ -143,12 +144,12 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
               <span className="text-2xs text-muted-foreground">None</span>
             )}
           </span>
-          <label className="cursor-pointer">
+          <Label className="cursor-pointer">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 128, square: true, mime: "image/png" }, setFavicon)} />
-          </label>
+          </Label>
           {favicon ? (
             <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => setFavicon(null)}>
               Remove
@@ -158,10 +159,10 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
       </section>
 
       <section className="rounded-xl border bg-card p-5">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={useColor} onChange={(e) => setUseColor(e.target.checked)} className="size-4 accent-primary" />
+        <Label>
+          <Checkbox checked={useColor} onCheckedChange={(c) => setUseColor(c)} />
           Override the accent colour
-        </label>
+        </Label>
         <p className={hint}>Used across buttons, links and highlights, in both light and dark themes.</p>
         {useColor ? (
           <div className="mt-3 flex items-center gap-2">
