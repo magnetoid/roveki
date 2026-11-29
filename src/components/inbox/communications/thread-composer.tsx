@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { InfoIcon, LoaderCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
 import type { ChannelReach } from "@/lib/messaging/reachability";
 import { textToHtml, htmlToText } from "@/lib/html";
@@ -157,11 +159,11 @@ export function ThreadComposer({
       </div>
 
       {isEmail ? (
-        <input
+        <Input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Subject"
-          className="mb-2 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mb-2"
         />
       ) : null}
 
@@ -174,12 +176,12 @@ export function ThreadComposer({
           onSubmitShortcut={send}
         />
       ) : (
-        <textarea
+        <Textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={`Write a ${chan(channel).label} message…`}
           rows={3}
-          className="w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-20 resize-none"
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter") send();
           }}

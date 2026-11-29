@@ -96,7 +96,7 @@ export function RecipientRow({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors",
+        "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         variant === "create" && "border border-dashed",
         disabled ? "cursor-default opacity-60" : "hover:bg-muted",
       )}

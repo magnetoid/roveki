@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CheckIcon, CopyIcon, ListChecksIcon, LoaderCircleIcon, MailIcon, SendIcon, SparklesIcon, WandSparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { textToHtml, htmlToText } from "@/lib/html";
@@ -158,8 +160,9 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
           <div className="flex flex-wrap items-center gap-2">
             <MailIcon className="size-3.5 shrink-0 text-muted-foreground" />
             <button
+              type="button"
               onClick={() => setDraftExpanded((v) => !v)}
-              className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
+              className="min-w-0 flex-1 truncate rounded-sm text-left text-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               title={draftExpanded ? "Hide draft" : "Show draft"}
             >
               <span className="text-muted-foreground">Follow-up draft:</span> {followUp.subject}
@@ -193,9 +196,6 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
   );
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
-
 /** Review-and-send modal for the drafted follow-up email. Edits are local, so
  * a poll refresh mid-review never clobbers what the user typed. */
 function FollowUpDialog({
@@ -207,6 +207,7 @@ function FollowUpDialog({
   draft: CallFollowUp;
   onClose: () => void;
 }) {
+  const subjectId = useId();
   const [subject, setSubject] = useState(draft.subject);
   // The AI drafts plain text; load it into the rich editor as HTML so the sent
   // follow-up is formatted and line breaks survive.
@@ -238,13 +239,13 @@ function FollowUpDialog({
       <ModalHeader title="Follow-up email" onClose={onClose} />
 
       <ModalBody className="space-y-3">
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Subject</label>
-          <input value={subject} onChange={(e) => setSubject(e.target.value)} className={inputCls + " mt-1"} />
+        <div className="grid gap-1.5">
+          <Label htmlFor={subjectId} className="text-xs text-muted-foreground">Subject</Label>
+          <Input id={subjectId} value={subject} onChange={(e) => setSubject(e.target.value)} />
         </div>
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Body</label>
-          <div className="mt-1">
+        <div className="grid gap-1.5">
+          <Label className="text-xs text-muted-foreground">Body</Label>
+          <div>
             <RichTextEditor value={body} onChange={setBody} minHeight="9rem" placeholder="Follow-up email…" />
           </div>
         </div>

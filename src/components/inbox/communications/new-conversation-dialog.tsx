@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeftIcon, LoaderCircleIcon, SearchIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
 import { Eyebrow } from "@/components/briefing/primitives";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
 import {
@@ -260,14 +262,14 @@ export function NewConversationDialog({
         <>
           <ModalHeader title="New message" description="Reach a contact on their best channel." />
           <div className="p-3">
-            <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring">
-              <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-              <input
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
                 autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search a contact, or type an email / phone…"
-                className="flex-1 bg-transparent text-sm outline-none"
+                className="pl-9"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && (rawIsEmail || rawIsPhone) && hits.length === 0) stageRaw();
                 }}
@@ -342,13 +344,9 @@ export function NewConversationDialog({
             company={staged.company}
             sub={[staged.email, staged.phone].filter(Boolean).join(" · ") || "New recipient"}
             action={
-              <button
-                type="button"
-                onClick={reset}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
+              <Button type="button" variant="ghost" size="xs" onClick={reset} className="shrink-0 text-muted-foreground">
                 <ArrowLeftIcon className="size-3.5" /> Change
-              </button>
+              </Button>
             }
           />
 
@@ -364,11 +362,10 @@ export function NewConversationDialog({
             {channel ? (
               <>
                 {isEmail ? (
-                  <input
+                  <Input
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Subject"
-                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 ) : null}
                 {isEmail ? (
@@ -380,12 +377,12 @@ export function NewConversationDialog({
                     onSubmitShortcut={send}
                   />
                 ) : (
-                  <textarea
+                  <Textarea
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     placeholder={`Write a ${chan(channel).label} message…`}
                     rows={5}
-                    className="w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-28 resize-none"
                     onKeyDown={(e) => {
                       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") send();
                     }}

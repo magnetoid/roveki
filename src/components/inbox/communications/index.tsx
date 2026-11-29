@@ -56,7 +56,7 @@ function ChannelTab({
       onClick={onClick}
       title={why}
       className={cn(
-        "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+        "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -283,7 +283,7 @@ export function Communications({
       onClick={() => setView(v)}
       title={why}
       className={cn(
-        "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+        "rounded-md px-2 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         view === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -366,7 +366,7 @@ export function Communications({
                 type="button"
                 onClick={() => setStatusTab(s)}
                 className={cn(
-                  "rounded px-2 py-0.5 text-xs font-medium capitalize transition-colors",
+                  "rounded px-2 py-0.5 text-xs font-medium capitalize transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   statusTab === s ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -403,17 +403,17 @@ export function Communications({
                         : "No conversations yet."}
               </span>
               {filterChannel ? (
-                <button type="button" onClick={() => pickFilter(null)} className="text-primary hover:underline">
+                <Button type="button" variant="link" size="xs" onClick={() => pickFilter(null)}>
                   Show all channels
-                </button>
+                </Button>
               ) : view !== "all" ? (
-                <button type="button" onClick={() => setView("all")} className="text-primary hover:underline">
+                <Button type="button" variant="link" size="xs" onClick={() => setView("all")}>
                   Show all conversations
-                </button>
+                </Button>
               ) : (
-                <button type="button" onClick={() => setNewOpen(true)} className="text-primary hover:underline">
+                <Button type="button" variant="link" size="xs" onClick={() => setNewOpen(true)}>
                   Start a conversation
-                </button>
+                </Button>
               )}
             </div>
           ) : (
@@ -503,7 +503,7 @@ export function Communications({
               onClick={() => setCopilotCollapsed(false)}
               title="Show the AI copilot"
               aria-label="Show the AI copilot"
-              className="flex items-center justify-center rounded-md p-1 transition-colors hover:bg-muted"
+              className="flex items-center justify-center rounded-md p-1 transition-colors hover:bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="flex size-7 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
                 <SparklesIcon className="size-4" />

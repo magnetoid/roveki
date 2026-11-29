@@ -110,15 +110,17 @@ export function CopilotPane({
         </span>
         <div className="text-sm font-semibold">AI copilot</div>
         {onCollapse ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={onCollapse}
             title="Collapse the AI copilot"
             aria-label="Collapse the AI copilot"
-            className="ml-auto inline-flex items-center gap-0.5 rounded p-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="ml-auto text-muted-foreground"
           >
             collapse <ChevronRightIcon className="size-4" />
-          </button>
+          </Button>
         ) : null}
       </div>
 

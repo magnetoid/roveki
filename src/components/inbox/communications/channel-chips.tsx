@@ -55,7 +55,7 @@ export function ChannelChips({
               title={ok ? m.label : (reach?.reason ?? m.label)}
               aria-disabled={!ok}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg border transition-all",
+                "inline-flex items-center gap-1.5 rounded-lg border transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 size === "xs" ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-sm",
                 active
                   ? "border-primary bg-primary/5 font-semibold ring-1 ring-primary/25"

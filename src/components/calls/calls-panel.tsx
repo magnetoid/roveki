@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LoaderCircleIcon, PhoneIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { CallView } from "@/lib/calls/calls";
 import { CallInsights } from "./call-insights";
 import { NewCallDialog } from "./new-call-dialog";
@@ -73,11 +74,11 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
       <div className="mb-3 flex items-center gap-2">
         <div className="relative flex-1">
           <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <input
+          <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search transcripts, names, numbers…"
-            className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            className="pl-8"
           />
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
@@ -179,7 +180,11 @@ function CallRowView({
             </p>
           )}
           {needsToggle || expanded ? (
-            <button onClick={onToggle} className="mt-1 text-xs font-medium text-primary hover:underline">
+            <button
+              type="button"
+              onClick={onToggle}
+              className="mt-1 rounded-sm text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
               {expanded ? "Hide transcript" : "Show transcript"}
             </button>
           ) : null}

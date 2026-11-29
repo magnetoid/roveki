@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, LockIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/briefing/chips";
 import { listTimestamp, initials } from "@/lib/format";
 import { channelMeta as chan } from "@/lib/channels";
@@ -32,7 +33,7 @@ export function ConversationListRow({
         type="button"
         onClick={onClick}
         className={cn(
-          "flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-muted/50",
+          "flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           active && "bg-muted",
           done && "opacity-60",
         )}
@@ -113,8 +114,10 @@ export function ConversationListRow({
         ) : null}
       </button>
       {/* Hover quick-action: mark done / reopen without opening the thread. */}
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-xs"
         onClick={(e) => {
           e.stopPropagation();
           onDone();
@@ -122,12 +125,12 @@ export function ConversationListRow({
         title={done ? "Reopen" : "Mark done"}
         aria-label={done ? "Reopen conversation" : "Mark conversation done"}
         className={cn(
-          "absolute bottom-2 right-2 hidden size-6 items-center justify-center rounded-xl border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground group-hover/row:flex",
+          "absolute bottom-2 right-2 hidden group-hover/row:inline-flex",
           done && "text-emerald-600 dark:text-emerald-400",
         )}
       >
         <CheckIcon className="size-3.5" />
-      </button>
+      </Button>
     </li>
   );
 }

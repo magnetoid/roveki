@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SignInWithGoogle } from "@/components/sign-in-with-google";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -263,17 +265,17 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
           <div className="grid gap-3">
             <div className="grid gap-2">
               <Label htmlFor="mb-provider">Provider</Label>
-              <select
+              <NativeSelect
                 id="mb-provider"
                 value={provider}
                 onChange={(e) => applyProvider(e.target.value)}
-                className="h-9 rounded-lg border bg-background px-2 text-sm"
+                className="w-full"
               >
-                <option value="gmail">Gmail / Google Workspace</option>
-                <option value="icloud">iCloud Mail</option>
-                <option value="outlook">Outlook / Microsoft 365</option>
-                <option value="custom">Other (manual IMAP/SMTP)</option>
-              </select>
+                <NativeSelectOption value="gmail">Gmail / Google Workspace</NativeSelectOption>
+                <NativeSelectOption value="icloud">iCloud Mail</NativeSelectOption>
+                <NativeSelectOption value="outlook">Outlook / Microsoft 365</NativeSelectOption>
+                <NativeSelectOption value="custom">Other (manual IMAP/SMTP)</NativeSelectOption>
+              </NativeSelect>
             </div>
 
             <div className="grid gap-2">
@@ -391,14 +393,14 @@ export function MyMailboxes({ initial }: { initial: MailboxView[] }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-sm">
-                  <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={form.imapSecure} onChange={(e) => set("imapSecure", e.target.checked)} />
+                  <Label>
+                    <Checkbox checked={form.imapSecure} onCheckedChange={(c) => set("imapSecure", c)} />
                     IMAP SSL
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={form.smtpSecure} onChange={(e) => set("smtpSecure", e.target.checked)} />
+                  </Label>
+                  <Label>
+                    <Checkbox checked={form.smtpSecure} onCheckedChange={(c) => set("smtpSecure", c)} />
                     SMTP SSL (port 465)
-                  </label>
+                  </Label>
                 </div>
               </>
             )}

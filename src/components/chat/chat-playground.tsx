@@ -14,6 +14,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { HeadsetIcon, InboxIcon, LoaderCircleIcon, MessageCircleIcon, RefreshCwIcon, SendIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface Msg {
@@ -216,7 +217,7 @@ export function ChatPlayground({
             <div ref={visitorEnd} />
           </div>
           <div className="flex gap-2 border-t p-2">
-            <input
+            <Input
               value={visitorText}
               onChange={(e) => setVisitorText(e.target.value)}
               onKeyDown={(e) => {
@@ -224,7 +225,7 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Type as the visitor…" : "Start a session first"}
-              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="flex-1"
             />
             <Button size="sm" onClick={sendVisitor} disabled={!active || busyVisitor}>
               <SendIcon className="size-4" />
@@ -273,7 +274,7 @@ export function ChatPlayground({
             <div ref={crmEnd} />
           </div>
           <div className="flex gap-2 border-t p-2">
-            <input
+            <Input
               value={staffText}
               onChange={(e) => setStaffText(e.target.value)}
               onKeyDown={(e) => {
@@ -281,7 +282,7 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Reply as staff…" : "Start a session first"}
-              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="flex-1"
             />
             <Button size="sm" onClick={sendStaff} disabled={!active || busyStaff}>
               <SendIcon className="size-4" />

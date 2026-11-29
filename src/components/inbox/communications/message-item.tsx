@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, CircleAlertIcon, ClockIcon, LockIcon, UsersIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { formatRelative, dayLabel } from "@/lib/format";
 import { callDuration } from "@/lib/messaging/inbox-copy";
@@ -27,7 +28,7 @@ function QuotedToggle({ html }: { html: string }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="rounded border px-1.5 py-0.5 text-xs leading-none text-muted-foreground transition-colors hover:bg-muted"
+        className="rounded border px-1.5 py-0.5 text-xs leading-none text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         aria-expanded={open}
         title={open ? "Hide quoted text" : "Show quoted text"}
       >
@@ -45,15 +46,15 @@ function QuotedToggle({ html }: { html: string }) {
  * the sanitized RichText + collapsible quoted history. */
 function EmailBody({ m }: { m: ThreadMessage }) {
   const [showText, setShowText] = useState(false);
-  const toggleCls = "mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline";
+  const toggleCls = "mt-2 h-auto px-0 text-muted-foreground hover:text-foreground";
 
   if (m.html && !showText) {
     return (
       <div>
         <EmailHtml html={m.html} />
-        <button type="button" onClick={() => setShowText(true)} className={toggleCls}>
+        <Button type="button" variant="link" size="xs" onClick={() => setShowText(true)} className={toggleCls}>
           View plain text
-        </button>
+        </Button>
       </div>
     );
   }
@@ -63,9 +64,9 @@ function EmailBody({ m }: { m: ThreadMessage }) {
       <RichText html={main} className="max-w-none text-sm leading-relaxed" />
       {quoted ? <QuotedToggle html={quoted} /> : null}
       {m.html ? (
-        <button type="button" onClick={() => setShowText(false)} className={toggleCls}>
+        <Button type="button" variant="link" size="xs" onClick={() => setShowText(false)} className={toggleCls}>
           View original email
-        </button>
+        </Button>
       ) : null}
     </div>
   );

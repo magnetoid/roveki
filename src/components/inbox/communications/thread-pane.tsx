@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Chip } from "@/components/briefing/chips";
 import { initials, dayKey, dayLabel } from "@/lib/format";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
@@ -15,7 +16,7 @@ import type { Selection } from "./types";
 import { MessageItem } from "./message-item";
 import { ThreadComposer } from "./thread-composer";
 
-/** Plain custom assign dropdown (base-ui Menu is banned here). Lazily fetches
+/** Assign dropdown. Lazily fetches
  * the active teammate list on first open. */
 function AssignMenu({
   assigneeId,
@@ -28,35 +29,19 @@ function AssignMenu({
   me: { id: number; name: string };
   onAssign: (id: number | null, name: string | null) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [users, setUsers] = useState<{ id: number; name: string | null; email: string }[] | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    if (users === null) {
-      fetch("/api/users/mentionable", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((d: { users?: { id: number; name: string | null; email: string }[] }) => setUsers(d.users ?? []))
-        .catch(() => setUsers([]));
-    }
-    const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, users]);
+  function loadUsers() {
+    if (users !== null) return;
+    fetch("/api/users/mentionable", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { users?: { id: number; name: string | null; email: string }[] }) => setUsers(d.users ?? []))
+      .catch(() => setUsers([]));
+  }
 
   return (
-    <div ref={rootRef} className="relative">
-      <Button variant="outline" size="xs" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+    <DropdownMenu onOpenChange={(open) => open && loadUsers()}>
+      <DropdownMenuTrigger render={<Button variant="outline" size="xs" />}>
         {assigneeName ? (
           <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-2xs font-medium text-primary">
             {initials(assigneeName)}
@@ -64,64 +49,30 @@ function AssignMenu({
         ) : null}
         {assigneeName ? `Assigned: ${assigneeName}` : "Assign"}
         <ChevronDownIcon className="size-3.5" />
-      </Button>
-      {open ? (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-md border bg-popover py-1 shadow-md">
-          {assigneeId !== me.id ? (
-            <MenuItem
-              label="Assign to me"
-              strong
-              onClick={() => {
-                onAssign(me.id, me.name);
-                setOpen(false);
-              }}
-            />
-          ) : null}
-          {assigneeId != null ? (
-            <MenuItem
-              label="Unassign"
-              onClick={() => {
-                onAssign(null, null);
-                setOpen(false);
-              }}
-            />
-          ) : null}
-          <div className="my-1 h-px bg-border" />
-          {users === null ? (
-            <div className="px-3 py-1.5 text-xs text-muted-foreground">Loading…</div>
-          ) : (
-            users
-              .filter((u) => u.id !== assigneeId)
-              .map((u) => (
-                <MenuItem
-                  key={u.id}
-                  label={u.name || u.email}
-                  onClick={() => {
-                    onAssign(u.id, u.name || u.email);
-                    setOpen(false);
-                  }}
-                />
-              ))
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function MenuItem({ label, strong, onClick }: { label: string; strong?: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      className={cn(
-        "block w-full truncate px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted",
-        strong && "font-medium",
-      )}
-    >
-      {label}
-    </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        {assigneeId !== me.id ? (
+          <DropdownMenuItem className="font-medium" onClick={() => onAssign(me.id, me.name)}>
+            Assign to me
+          </DropdownMenuItem>
+        ) : null}
+        {assigneeId != null ? (
+          <DropdownMenuItem onClick={() => onAssign(null, null)}>Unassign</DropdownMenuItem>
+        ) : null}
+        <DropdownMenuSeparator />
+        {users === null ? (
+          <div className="px-3 py-1.5 text-xs text-muted-foreground">Loading…</div>
+        ) : (
+          users
+            .filter((u) => u.id !== assigneeId)
+            .map((u) => (
+              <DropdownMenuItem key={u.id} className="truncate" onClick={() => onAssign(u.id, u.name || u.email)}>
+                {u.name || u.email}
+              </DropdownMenuItem>
+            ))
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -258,9 +209,9 @@ export function ThreadPane({
   return (
     <>
       <div className="flex items-center gap-2.5 border-b bg-card px-4 py-2.5">
-        <button type="button" onClick={onBack} className="rounded-md p-1 hover:bg-muted md:hidden" aria-label="Back">
+        <Button type="button" variant="ghost" size="icon-xs" onClick={onBack} className="md:hidden" aria-label="Back">
           <ArrowLeftIcon className="size-4" />
-        </button>
+        </Button>
         {/* No channel dot on the avatar any more — every message line in the
             timeline now names its own channel, and a single badge here was only
             ever true of the LATEST message. */}

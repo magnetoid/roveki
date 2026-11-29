@@ -9,6 +9,7 @@ import { CodeIcon, EyeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
 
 export function SignatureEditor({
   initialHtml,
@@ -51,12 +52,12 @@ export function SignatureEditor({
           </Button>
         </div>
         {source ? (
-          <textarea
+          <Textarea
             value={html}
             onChange={(e) => setHtml(e.target.value)}
             spellCheck={false}
             placeholder="<p>Jane Doe<br>Roveki CRM</p>"
-            className="min-h-[8rem] w-full rounded-lg border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+            className="min-h-32 font-mono text-xs"
           />
         ) : (
           <RichTextEditor
@@ -74,11 +75,11 @@ export function SignatureEditor({
 
       <div className="space-y-1.5">
         <Label>Plain-text signature</Label>
-        <textarea
+        <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={"Jane Doe\nRoveki CRM\n0800 000 0000"}
-          className="min-h-[5rem] w-full rounded-lg border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="min-h-20"
         />
         <p className="text-xs text-muted-foreground">
           Used when an email is sent as plain text (no formatting).

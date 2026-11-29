@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { readClientPrefs, playNotifyBlip } from "@/lib/user/client-prefs";
 import { BellIcon, ChevronDownIcon, CircleIcon, ListChecksIcon, MessageCircleIcon, ShoppingBagIcon, StickyNoteIcon, XIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface NotificationItem {
@@ -211,7 +212,7 @@ export function NotificationsBell() {
             type="button"
             onClick={() => setShowNotifs((s) => !s)}
             aria-expanded={showNotifs}
-            className="flex items-center gap-1 text-base font-medium outline-none"
+            className="flex items-center gap-1 rounded-sm text-base font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
             Notifications
@@ -223,31 +224,24 @@ export function NotificationsBell() {
           </button>
           <div className="flex items-center gap-3">
             {unread > 0 ? (
-              <button
-                type="button"
-                onClick={() => markRead("all")}
-                className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
-              >
+              <Button type="button" variant="ghost" size="xs" onClick={() => markRead("all")} className="text-muted-foreground">
                 Mark all read
-              </button>
+              </Button>
             ) : null}
             {items.length > 0 ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => remove("all")}
-                className="text-xs text-muted-foreground transition-colors hover:text-destructive hover:underline"
+                className="text-muted-foreground hover:text-destructive"
               >
                 Clear all
-              </button>
+              </Button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close"
-              className="flex size-7 items-center justify-center rounded-md transition-colors hover:bg-accent"
-            >
+            <Button type="button" variant="ghost" size="icon-xs" onClick={() => setOpen(false)} aria-label="Close">
               <XIcon className="size-4" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -266,7 +260,7 @@ export function NotificationsBell() {
                         type="button"
                         onClick={() => toggleItem(n)}
                         aria-expanded={isOpen}
-                        className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-1.5 text-left outline-none focus-visible:bg-accent"
+                        className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-1.5 text-left outline-none focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="mt-1.5 flex size-1.5 shrink-0 rounded-full" aria-hidden>
                           <span className={cn("size-1.5 rounded-full", n.readAt ? "bg-transparent" : "bg-primary")} />
@@ -288,14 +282,16 @@ export function NotificationsBell() {
                           <span suppressHydrationWarning className="block text-xs text-muted-foreground/80">{formatRelative(n.createdAt)}</span>
                         </span>
                       </button>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         onClick={() => remove([n.id])}
                         aria-label="Remove notification"
-                        className="mr-1 mt-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-background hover:text-destructive"
+                        className="mr-1 mt-1 shrink-0 text-muted-foreground/60 hover:text-destructive"
                       >
                         <XIcon className="size-3.5" />
-                      </button>
+                      </Button>
                     </div>
                     {isOpen && n.href ? (
                       <div className="px-2 pb-2 pl-[1.375rem]">
@@ -320,7 +316,7 @@ export function NotificationsBell() {
               type="button"
               onClick={() => setShowActivity((s) => !s)}
               aria-expanded={showActivity}
-              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-xs font-semibold text-muted-foreground outline-none hover:text-foreground"
+              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 hover:text-foreground"
             >
               <ChevronDownIcon className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
               Recent activity
@@ -356,13 +352,15 @@ export function NotificationsBell() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
-        className="relative flex size-8 items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative"
       >
         <BellIcon className="size-4 text-muted-foreground" />
         {unread > 0 ? (
@@ -370,7 +368,7 @@ export function NotificationsBell() {
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
-      </button>
+      </Button>
       {mounted ? createPortal(drawer, document.body) : null}
     </>
   );
