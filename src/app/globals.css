@@ -422,36 +422,6 @@ html[data-text-size="sm"] { font-size: 15px; }
 html[data-text-size="md"] { font-size: 16px; }
 html[data-text-size="lg"] { font-size: 18px; }
 
-/* Native <select> affordance — a clear dropdown chevron + focus ring, app-wide, so
- * selects read as dropdowns rather than plain inputs. The `:not([multiple])` selector
- * has specificity (0,2,1), which beats the utility padding classes so the chevron
- * never overlaps the text. base-ui's Select renders its own trigger (not a real
- * <select>), so it is unaffected; nor is the shared NativeSelect, which draws
- * its own lucide chevron (it carries data-slot). This rule goes once every
- * <select> is a NativeSelect. */
-select:not([multiple]):not([size]):not([data-slot]) {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.55rem center;
-  background-size: 1.05rem;
-  padding-right: 1.9rem;
-}
-.dark select:not([multiple]):not([size]):not([data-slot]) {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-}
-select:not([multiple]):not([size]):not([data-slot]):focus-visible {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 45%, transparent);
-}
-/* Dropdown option list: readable padding + themed background (Firefox/Blink honor these). */
-select:not([multiple]):not([size]):not([data-slot]) option {
-  background: var(--popover);
-  color: var(--popover-foreground);
-}
 
 /* ---------------------------------------------------------------------------
  * PWA safe-area insets. Installed to the home screen the CRM runs with

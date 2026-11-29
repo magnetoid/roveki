@@ -51,14 +51,15 @@ test("text fields and selects share the button's height", () => {
 });
 
 test("the native select draws one chevron, not two", () => {
-  // NativeSelect renders its own lucide chevron; the app-wide rule that gives
-  // a bare <select> a background chevron must not also apply to it.
+  // NativeSelect renders its own lucide chevron. The app-wide rule that once
+  // gave every bare <select> a background chevron went with the last bare
+  // <select>; if it came back it would draw a second one on every NativeSelect.
   const html = renderToStaticMarkup(h(NativeSelect, null, h(NativeSelectOption, { value: "a" }, "A")));
   assert.match(html, /<select[^>]*data-slot="native-select"/);
   assert.match(html, /data-slot="native-select-icon"/);
   const css = fs.readFileSync(path.join(UI, "../../app/globals.css"), "utf8");
-  const rules = css.match(/^[^{}\n]*select:not\(\[multiple\]\)[^{]*\{/gm) ?? [];
-  for (const rule of rules) assert.match(rule, /:not\(\[data-slot\]\)/, `"${rule.trim()}" also hits NativeSelect`);
+  const rules = (css.match(/^[^{}\n]*\bselect\b[^{]*\{/gm) ?? []).map((r) => r.trim());
+  assert.deepEqual(rules, [], "globals.css styles bare <select> elements");
 });
 
 test("a menu or select opened inside a dialog is drawn above it", () => {

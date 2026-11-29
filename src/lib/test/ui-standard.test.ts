@@ -90,6 +90,10 @@ test("every file is within its budget of hand-made controls", () => {
   assert.deepEqual(under, [], "controls were converted — lower the budget: UPDATE_UI_BUDGET=1 node --import tsx --test src/lib/test/ui-standard.test.ts");
 });
 
+test("nothing is pending: every control is the shared component or a budgeted click target", () => {
+  assert.deepEqual(BUDGET.pending, {});
+});
+
 test("every raw-button allowance says why", () => {
   const missing = Object.entries(BUDGET.rawButtons)
     .filter(([, e]) => !(e.why ?? "").trim() || !(e.count > 0))
