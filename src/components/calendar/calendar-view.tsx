@@ -124,7 +124,7 @@ export function CalendarView({
                 aria-pressed={viewFilter === o.value}
                 title={o.title}
                 className={cn(
-                  "rounded px-2 py-1 text-sm transition-colors",
+                  "rounded px-2 py-1 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   viewFilter === o.value ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -135,14 +135,16 @@ export function CalendarView({
           <NewEventDialog onCreated={() => load(month)} />
           <div className="flex items-center gap-1 rounded-md border p-0.5">
             <button
+              type="button"
               onClick={() => setView("month")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "month" ? "bg-muted font-medium" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50", view === "month" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
               <CalendarDaysIcon className="size-4" /> Month
             </button>
             <button
+              type="button"
               onClick={() => setView("agenda")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "agenda" ? "bg-muted font-medium" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50", view === "agenda" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
               <ListIcon className="size-4" /> Agenda
             </button>

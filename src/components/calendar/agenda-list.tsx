@@ -57,7 +57,7 @@ export function AgendaList({ events, onSelect }: { events: CalendarEvent[]; onSe
                   <button
                     type="button"
                     onClick={() => onSelect?.(e)}
-                    className="min-w-0 flex-1 truncate text-left hover:underline"
+                    className="min-w-0 flex-1 truncate text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 hover:underline"
                   >
                     {e.title}
                   </button>

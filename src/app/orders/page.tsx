@@ -23,6 +23,7 @@ import { draftsAnswer, ordersAnswer } from "@/lib/analytics/orders-copy";
 import { formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
 import { orderStatusBadgeClass, orderStatusLabel } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +57,7 @@ const DRAFT_STATUS_STYLE: Record<string, string> = {
 const prettySlug = (s: string) => s.replace(/[-_]+/g, " ");
 
 /** Column gutters that line up with the card's own 18px padding. */
-const TH = "px-4 py-2.5 font-semibold first:pl-[18px] last:pr-[18px]";
-const TD = "px-4 py-2.5 align-top first:pl-[18px] last:pr-[18px]";
+const TD = "align-top whitespace-normal";
 
 export default async function OrdersPage({
   searchParams,
@@ -281,22 +281,21 @@ export default async function OrdersPage({
               Use <strong>Create new order</strong> above to start one.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b bg-muted/30 text-left text-xs font-semibold text-muted-foreground">
-                  <tr>
-                    <th className={cn(TH, "min-w-[120px]")}>Draft</th>
-                    <th className={TH}>Customer</th>
-                    <th className={cn(TH, "min-w-[64px] text-right")}>Items</th>
-                    <th className={cn(TH, "min-w-[110px] text-right")}>Total</th>
-                    <th className={cn(TH, "min-w-[120px]")}>Status</th>
-                    <th className={cn(TH, "min-w-[110px]")}>Updated</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-[120px]">Draft</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead className="min-w-[64px] text-right">Items</TableHead>
+                    <TableHead className="min-w-[110px] text-right">Total</TableHead>
+                    <TableHead className="min-w-[120px]">Status</TableHead>
+                    <TableHead className="min-w-[110px]">Updated</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {drafts.map((d) => (
-                    <tr key={d.id} className="transition-colors hover:bg-muted/40">
-                      <td className={TD}>
+                    <TableRow key={d.id}>
+                      <TableCell className={TD}>
                         <Link href={`/orders/drafts/${d.id}`} className="font-medium text-primary hover:underline">
                           Draft #{d.id}
                         </Link>
@@ -308,15 +307,15 @@ export default async function OrdersPage({
                             Order #{d.wooOrderId}
                           </Link>
                         ) : null}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         {d.customerName ?? d.customerKey ?? <span className="text-muted-foreground">—</span>}
-                      </td>
-                      <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(d.itemCount)}</td>
-                      <td className={cn(TD, "text-right font-medium tabular-nums")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "text-right tabular-nums")}>{formatNumber(d.itemCount)}</TableCell>
+                      <TableCell className={cn(TD, "text-right font-medium tabular-nums")}>
                         {formatCurrency(d.total, d.currency || currency)}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Badge className={cn("capitalize", DRAFT_STATUS_STYLE[d.status] ?? "")}>{d.status}</Badge>
                         {/* What the store says, when it differs — the draft's own
                             status can lag a missed push, and "sent" next to an
@@ -327,13 +326,12 @@ export default async function OrdersPage({
                             store: {orderStatusLabel(d.storeStatus)}
                           </span>
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "whitespace-nowrap text-muted-foreground")}>{formatDate(d.updatedAt)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className={cn(TD, "whitespace-nowrap text-muted-foreground")}>{formatDate(d.updatedAt)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )
         ) : orders.length === 0 ? (
           <div className="px-[18px] py-8 text-sm text-muted-foreground">
@@ -356,36 +354,34 @@ export default async function OrdersPage({
           // overflow-x-auto (not hidden) + no per-breakpoint column hiding: on a
           // narrow screen every column — including Date — stays reachable by
           // scrolling, matching the contacts-table decision.
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/30 text-left text-xs font-semibold text-muted-foreground">
-                <tr>
-                  <th className={cn(TH, "min-w-[104px]")}>Order</th>
-                  <th className={cn(TH, "min-w-[112px]")}>Date</th>
-                  <th className={TH}>Customer</th>
-                  <th className={cn(TH, "min-w-[64px] text-right")}>Items</th>
-                  <th className={cn(TH, "min-w-[112px] text-right")}>Total</th>
-                  <th className={cn(TH, "min-w-[110px]")}>Status</th>
-                  <th className={cn(TH, "min-w-[104px]")}>Payment</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-[104px]">Order</TableHead>
+                  <TableHead className="min-w-[112px]">Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="min-w-[64px] text-right">Items</TableHead>
+                  <TableHead className="min-w-[112px] text-right">Total</TableHead>
+                  <TableHead className="min-w-[110px]">Status</TableHead>
+                  <TableHead className="min-w-[104px]">Payment</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {orders.map((o) => {
                   const refunded = Number(o.refundedTotal) > 0;
                   const fromDraft = draftOrigin.has(o.id);
                   const origin = fromDraft ? "crm draft" : o.createdVia ? prettySlug(o.createdVia) : null;
                   return (
-                    <tr
+                    <TableRow
                       key={o.id}
                       className={cn(
-                        "transition-colors hover:bg-muted/40",
                         // The row itself carries the flag, so an order that needs
                         // somebody is visible while scanning rather than only
                         // after reading its status pill.
                         ATTENTION_SET.has(o.status ?? "") && "bg-destructive/[0.04]",
                       )}
                     >
-                      <td className={TD}>
+                      <TableCell className={TD}>
                         <Link
                           href={`/orders/${o.id}`}
                           className="block font-medium tabular-nums text-primary hover:underline"
@@ -400,14 +396,14 @@ export default async function OrdersPage({
                             {origin}
                           </span>
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "whitespace-nowrap")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "whitespace-nowrap")}>
                         <span className="block">{formatDate(o.dateCreated)}</span>
                         <span className="block text-xs text-muted-foreground">
                           {formatRelative(o.dateCreated)}
                         </span>
-                      </td>
-                      <td className={cn(TD, "max-w-[260px]")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "max-w-[260px]")}>
                         {o.customerKey ? (
                           <Link
                             href={`/contacts/${encodeURIComponent(o.customerKey)}`}
@@ -436,9 +432,9 @@ export default async function OrdersPage({
                             <span className="block truncate text-xs text-muted-foreground">{o.company}</span>
                           )
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</td>
-                      <td className={cn(TD, "text-right")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</TableCell>
+                      <TableCell className={cn(TD, "text-right")}>
                         <span className="block font-semibold tabular-nums">{formatCurrency(o.total, currency)}</span>
                         {refunded ? (
                           <span
@@ -448,19 +444,18 @@ export default async function OrdersPage({
                             −{formatCurrency(o.refundedTotal, currency)} refunded
                           </span>
                         ) : null}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Badge className={orderStatusBadgeClass(o.status)}>{orderStatusLabel(o.status)}</Badge>
-                      </td>
-                      <td className={cn(TD, "max-w-[160px] truncate text-xs capitalize text-muted-foreground")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "max-w-[160px] truncate whitespace-nowrap text-xs capitalize text-muted-foreground")}>
                         {o.paymentMethod ? prettySlug(o.paymentMethod) : "—"}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         )}
 
         {!showDrafts && total > 0 ? (

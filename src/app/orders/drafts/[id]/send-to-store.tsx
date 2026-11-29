@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { CheckIcon, CircleAlertIcon, CopyIcon, ExternalLinkIcon, InfoIcon, LoaderCircleIcon, SendIcon, ShoppingBagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
 import { payLinkBody, payLinkSubject, isPayableStatus, type PayLinkChannel } from "@/lib/orders/pay-link-message";
 
@@ -77,6 +80,7 @@ export function SendToStore({
 }) {
   const [orderId, setOrderId] = useState<number | null>(initialOrderId);
   const [payUrl, setPayUrl] = useState<string | null>(initialPayUrl);
+  const statusId = useId();
   const [status, setStatus] = useState<string>("pending");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -349,8 +353,8 @@ export function SendToStore({
                   <Input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" />
                 ) : null}
 
-                <textarea
-                  className="min-h-[140px] w-full rounded-lg border bg-background p-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+                <Textarea
+                  className="min-h-36"
                   value={message}
                   onChange={(e) => {
                     setMessage(e.target.value);
@@ -382,9 +386,9 @@ export function SendToStore({
                 ) : null}
 
                 <div className="flex items-center justify-between">
-                  <button type="button" onClick={resetWording} className="text-xs text-muted-foreground hover:underline">
+                  <Button type="button" variant="ghost" size="xs" onClick={resetWording} className="text-muted-foreground">
                     Reset wording
-                  </button>
+                  </Button>
                   <div className="flex gap-2">
                     <Button type="button" variant="ghost" size="sm" onClick={() => setComposing(false)} disabled={sending}>
                       Cancel
@@ -470,21 +474,18 @@ export function SendToStore({
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            Create as
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              disabled={busy}
-              className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
-            >
+          <div className="grid gap-1.5">
+            <Label htmlFor={statusId} className="text-xs text-muted-foreground">
+              Create as
+            </Label>
+            <NativeSelect id={statusId} value={status} onChange={(e) => setStatus(e.target.value)} disabled={busy}>
               {STATUS_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
+                <NativeSelectOption key={o.value} value={o.value}>
                   {o.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </div>
           <Button type="button" onClick={createOrder} disabled={busy}>
             {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ShoppingBagIcon className="size-4" />}
             {busy ? "Creating…" : "Create order in store"}

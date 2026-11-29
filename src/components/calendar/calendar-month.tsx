@@ -118,7 +118,7 @@ export function CalendarMonth({
                         onClick={() => onSelect(e)}
                         title={e.title}
                         className={cn(
-                          "block w-full truncate rounded px-1.5 py-0.5 text-left text-xs leading-tight hover:underline",
+                          "block w-full truncate rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50 px-1.5 py-0.5 text-left text-xs leading-tight hover:underline",
                           CALENDAR_KIND_META[e.kind].chip,
                         )}
                       >

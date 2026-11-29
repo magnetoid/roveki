@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ArrowRightIcon, CheckIcon, CircleAlertIcon, LoaderCircleIcon, PlusIcon, SearchIcon, UserPlusIcon, XIcon } from "lucide-react";
 
 interface CustomerHit {
@@ -164,10 +166,10 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
 
         <ModalBody className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-muted-foreground" htmlFor="new-order-customer">
+            <Label className="block text-xs leading-normal text-muted-foreground" htmlFor="new-order-customer">
               Who is this order for?{" "}
               <span className="font-normal">— search your customers, or type a new email. You can also leave it blank.</span>
-            </label>
+            </Label>
 
             {selected ? (
               <div className="mt-2 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3">
@@ -184,12 +186,12 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
               </div>
             ) : (
               <>
-                <div className="mt-2 flex items-center gap-2 rounded-md border px-2 focus-within:ring-1 focus-within:ring-ring">
-                  <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-                  <input
+                <div className="relative mt-2">
+                  <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     id="new-order-customer"
                     autoFocus
-                    className="h-9 flex-1 bg-transparent text-sm outline-none"
+                    className="pl-8 pr-8"
                     placeholder="Name or email…"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -204,7 +206,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                       else if (!typed || typedIsEmail) start();
                     }}
                   />
-                  {busy ? <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
+                  {busy ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
                 </div>
 
                 {hits.length > 0 || offerTyped ? (
@@ -214,7 +216,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                         key={r.customerKey}
                         type="button"
                         onClick={() => setSelected(r)}
-                        className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
+                        className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
                           {initials(r)}
@@ -239,7 +241,7 @@ export function CreateOrderButton({ store }: { store?: StoreStatus }) {
                       <button
                         type="button"
                         onClick={() => setSelected({ customerKey: typed, name: null, email: typed, phone: null, company: null })}
-                        className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
+                        className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                           <UserPlusIcon className="size-4" />

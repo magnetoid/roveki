@@ -14,6 +14,7 @@ import { INVOICE_STATUS_LABEL, type InvoiceStatus } from "@/lib/stripe/types";
 import { InvoiceActions } from "@/components/invoices/invoice-actions";
 import { formatCurrency, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -85,42 +86,42 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         {/* Line items */}
         <div className="lg:col-span-2">
           <div className="overflow-hidden rounded-xl border bg-card">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">Description</th>
-                  <th className="px-4 py-2 text-right">Qty</th>
-                  <th className="px-4 py-2 text-right">Unit</th>
-                  <th className="px-4 py-2 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Description</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Unit</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {(inv.lineItems ?? []).map((l, i) => (
-                  <tr key={i}>
-                    <td className="px-4 py-2.5">{l.description}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{l.quantity}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{fmt(l.unitAmount)}</td>
-                    <td className="px-4 py-2.5 text-right font-medium tabular-nums">{fmt(l.quantity * l.unitAmount)}</td>
-                  </tr>
+                  <TableRow key={i}>
+                    <TableCell className="whitespace-normal">{l.description}</TableCell>
+                    <TableCell className="text-right tabular-nums whitespace-normal">{l.quantity}</TableCell>
+                    <TableCell className="text-right tabular-nums whitespace-normal">{fmt(l.unitAmount)}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums whitespace-normal">{fmt(l.quantity * l.unitAmount)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-              <tfoot className="border-t">
-                <tr>
-                  <td colSpan={3} className="px-4 py-2 text-right text-muted-foreground">Subtotal</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.subtotal)}</td>
-                </tr>
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell colSpan={3} className="text-right text-muted-foreground whitespace-normal">Subtotal</TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-normal">{fmt(inv.subtotal)}</TableCell>
+                </TableRow>
                 {inv.tax ? (
-                  <tr>
-                    <td colSpan={3} className="px-4 py-2 text-right text-muted-foreground">Tax</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.tax)}</td>
-                  </tr>
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-right text-muted-foreground whitespace-normal">Tax</TableCell>
+                    <TableCell className="text-right tabular-nums whitespace-normal">{fmt(inv.tax)}</TableCell>
+                  </TableRow>
                 ) : null}
-                <tr className="font-medium">
-                  <td colSpan={3} className="px-4 py-2 text-right">Total</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{fmt(inv.total)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                <TableRow className="font-medium">
+                  <TableCell colSpan={3} className="text-right whitespace-normal">Total</TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-normal">{fmt(inv.total)}</TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
           </div>
           {inv.memo ? <p className="mt-3 text-sm text-muted-foreground">{inv.memo}</p> : null}
         </div>

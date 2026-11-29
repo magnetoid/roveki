@@ -23,6 +23,7 @@ import {
   RefundBreakdown,
   VariationChips,
 } from "./order-enriched";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -127,39 +128,37 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <CardTitle className="text-base">Items ({formatNumber(order.itemsCount ?? order.items.length)})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">Product</th>
-                  <th className="hidden px-4 py-2 sm:table-cell">SKU</th>
-                  <th className="px-4 py-2 text-right">Qty</th>
-                  <th className="px-4 py-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead className="hidden sm:table-cell">SKU</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {order.items.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground whitespace-normal">
                       No line items recorded for this order.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   order.items.map((it) => (
-                    <tr key={it.id}>
-                      <td className="px-4 py-2.5">
+                    <TableRow key={it.id}>
+                      <TableCell className="whitespace-normal">
                         {it.name ?? "—"}
                         <VariationChips variations={liveItemVariations.get(it.id) ?? []} />
-                      </td>
-                      <td className="hidden px-4 py-2.5 text-xs text-muted-foreground sm:table-cell">{it.sku ?? "—"}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{it.quantity ?? "—"}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{formatCurrency(it.total, cur)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground sm:table-cell whitespace-normal">{it.sku ?? "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-normal">{it.quantity ?? "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-normal">{formatCurrency(it.total, cur)}</TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         </CardContent>
       </Card>
 

@@ -1,5 +1,17 @@
 {
   "rawButtons": {
+    "src/app/global-error.tsx": {
+      "count": 2,
+      "why": "the last-resort boundary renders with no app components or styles, so nothing in it can itself fail"
+    },
+    "src/app/orders/create-order-button.tsx": {
+      "count": 2,
+      "why": "customer search results are list-item click targets with their own shape"
+    },
+    "src/app/orders/drafts/draft-editor/products-card.tsx": {
+      "count": 1,
+      "why": "product picker results are list-item click targets"
+    },
     "src/components/admin/error-log-panel.tsx": {
       "count": 1,
       "why": "message toggle is a full-width disclosure row"
@@ -11,6 +23,30 @@
     "src/components/admin/mfa-policy-control.tsx": {
       "count": 1,
       "why": "policy choice cards are click targets with their own shape"
+    },
+    "src/components/calendar/agenda-list.tsx": {
+      "count": 1,
+      "why": "agenda event title row is a click target with its own shape"
+    },
+    "src/components/calendar/calendar-month.tsx": {
+      "count": 1,
+      "why": "month-grid event chips are click targets with their own shape"
+    },
+    "src/components/calendar/calendar-view.tsx": {
+      "count": 3,
+      "why": "view filter and Month/Agenda switch are segments of segmented controls"
+    },
+    "src/components/calendar/event-detail-modal.tsx": {
+      "count": 1,
+      "why": "Company/Private choice cards are option tiles"
+    },
+    "src/components/calendar/new-event-dialog.tsx": {
+      "count": 1,
+      "why": "Company/Private choice cards are option tiles"
+    },
+    "src/components/calendar/tasks-panel.tsx": {
+      "count": 1,
+      "why": "circular complete-task checkbox target"
     },
     "src/components/calls/call-insights.tsx": {
       "count": 1,
@@ -114,58 +150,8 @@
     }
   },
   "pending": {
-    "src/app/analytics/page.tsx": {
-      "table": 1
-    },
-    "src/app/deals/page.tsx": {
-      "table": 1
-    },
-    "src/app/global-error.tsx": {
-      "button": 2
-    },
-    "src/app/invoices/[id]/page.tsx": {
-      "table": 1
-    },
     "src/app/landing-pages/[id]/components/leads-table.tsx": {
       "table": 1
-    },
-    "src/app/login/login-form.tsx": {
-      "button": 4
-    },
-    "src/app/orders/[id]/page.tsx": {
-      "table": 1
-    },
-    "src/app/orders/create-order-button.tsx": {
-      "button": 2,
-      "input": 1,
-      "label": 1
-    },
-    "src/app/orders/drafts/[id]/send-to-store.tsx": {
-      "button": 1,
-      "select": 1,
-      "textarea": 1,
-      "label": 1
-    },
-    "src/app/orders/drafts/draft-editor/customer-card.tsx": {
-      "label": 3
-    },
-    "src/app/orders/drafts/draft-editor/delivery-card.tsx": {
-      "select": 1,
-      "label": 3
-    },
-    "src/app/orders/drafts/draft-editor/index.tsx": {
-      "nativeDialog": 1
-    },
-    "src/app/orders/drafts/draft-editor/notes-card.tsx": {
-      "textarea": 2,
-      "label": 2
-    },
-    "src/app/orders/drafts/draft-editor/products-card.tsx": {
-      "button": 1,
-      "input": 2
-    },
-    "src/app/orders/page.tsx": {
-      "table": 2
     },
     "src/components/analytics/cross-sell-board.tsx": {
       "table": 1
@@ -239,34 +225,6 @@
     },
     "src/components/briefing/rows.tsx": {
       "table": 1
-    },
-    "src/components/calendar/agenda-list.tsx": {
-      "button": 1
-    },
-    "src/components/calendar/calendar-month.tsx": {
-      "button": 1
-    },
-    "src/components/calendar/calendar-view.tsx": {
-      "button": 3
-    },
-    "src/components/calendar/event-detail-modal.tsx": {
-      "button": 1,
-      "input": 9,
-      "select": 2,
-      "textarea": 1,
-      "label": 13,
-      "fieldClass": 1
-    },
-    "src/components/calendar/new-event-dialog.tsx": {
-      "button": 1,
-      "input": 5,
-      "select": 2,
-      "textarea": 1,
-      "label": 9,
-      "fieldClass": 1
-    },
-    "src/components/calendar/tasks-panel.tsx": {
-      "button": 1
     },
     "src/components/campaigns/builder/ai-assist.tsx": {
       "button": 1,

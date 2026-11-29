@@ -73,7 +73,7 @@ export function TasksPanel({ tasks: initial }: { tasks: DashTask[] }) {
                     disabled={busy === t.id}
                     title="Mark completed"
                     aria-label={`Complete “${t.title}”`}
-                    className="mt-0.5 size-4 shrink-0 rounded-full border-2 border-muted-foreground/40 transition-colors hover:border-emerald-500 hover:bg-emerald-500/20 disabled:opacity-40"
+                    className="mt-0.5 size-4 shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 border-2 border-muted-foreground/40 transition-colors hover:border-emerald-500 hover:bg-emerald-500/20 disabled:opacity-40"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{t.title}</div>

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckIcon, ClockIcon, ExternalLinkIcon, LoaderCircleIcon, LockIcon, MapPinIcon, PencilLineIcon, Trash2Icon, UserIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
@@ -19,9 +23,6 @@ const EVENT_KINDS = [
   { value: "visit", label: "Visit" },
   { value: "other", label: "Other" },
 ];
-
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (iso: string) => {
@@ -62,6 +63,7 @@ export function EventDetailModal({
   onChanged?: () => void;
 }) {
   const router = useRouter();
+  const uid = useId();
   const isEvent = event?.kind === "event";
   const isTask = event?.kind === "task";
   const dbId = event && isEvent ? Number(event.id.replace(/^event-/, "")) : null;
@@ -254,78 +256,78 @@ export function EventDetailModal({
           </>
         ) : isTask ? (
           <>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-title`} className="text-xs text-muted-foreground">Title *</Label>
+              <Input id={`${uid}-title`} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Due date *</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-date`} className="text-xs text-muted-foreground">Due date *</Label>
+                <Input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Time</label>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-time`} className="text-xs text-muted-foreground">Time</Label>
+                <Input id={`${uid}-time`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Priority</label>
-                <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls + " mt-1"}>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-priority`} className="text-xs text-muted-foreground">Priority</Label>
+                <NativeSelect id={`${uid}-priority`} value={priority} onChange={(e) => setPriority(e.target.value)} className="w-full">
                   {TASK_PRIORITIES.map((p) => (
-                    <option key={p.value} value={p.value}>
+                    <NativeSelectOption key={p.value} value={p.value}>
                       {p.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
           </>
         ) : (
           <>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-title`} className="text-xs text-muted-foreground">Title *</Label>
+              <Input id={`${uid}-title`} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Type</label>
-                <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputCls + " mt-1"}>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-kind`} className="text-xs text-muted-foreground">Type</Label>
+                <NativeSelect id={`${uid}-kind`} value={kind} onChange={(e) => setKind(e.target.value)} className="w-full">
                   {EVENT_KINDS.map((k) => (
-                    <option key={k.value} value={k.value}>
+                    <NativeSelectOption key={k.value} value={k.value}>
                       {k.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Date *</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-date`} className="text-xs text-muted-foreground">Date *</Label>
+                <Input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-xs font-medium text-muted-foreground">Start *</label>
-                  <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-start`} className="text-xs text-muted-foreground">Start *</Label>
+                  <Input id={`${uid}-start`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                 </div>
-                <div>
-                  <label className="text-xs font-medium text-muted-foreground">End</label>
-                  <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-end`} className="text-xs text-muted-foreground">End</Label>
+                  <Input id={`${uid}-end`} type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                 </div>
               </div>
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Customer email / key</label>
-              <input value={customerKey} onChange={(e) => setCustomerKey(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-customer`} className="text-xs text-muted-foreground">Customer email / key</Label>
+              <Input id={`${uid}-customer`} value={customerKey} onChange={(e) => setCustomerKey(e.target.value)} placeholder="Optional" />
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Location</label>
-              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-location`} className="text-xs text-muted-foreground">Location</Label>
+              <Input id={`${uid}-location`} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Optional" />
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Notes</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Optional" className={inputCls + " mt-1 resize-y"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-notes`} className="text-xs text-muted-foreground">Notes</Label>
+              <Textarea id={`${uid}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Optional" className="min-h-20" />
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Calendar</label>
-              <div className="mt-1 grid grid-cols-2 gap-2">
+            <div className="grid gap-1.5">
+              <Label className="text-xs text-muted-foreground">Calendar</Label>
+              <div className="grid grid-cols-2 gap-2">
                 {([
                   { v: "shared", Icon: UsersIcon, label: "Company" },
                   { v: "private", Icon: LockIcon, label: "Private" },
@@ -335,7 +337,7 @@ export function EventDetailModal({
                     type="button"
                     onClick={() => setVisibility(v)}
                     className={cn(
-                      "flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                      "flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                       visibility === v ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                     )}
                   >

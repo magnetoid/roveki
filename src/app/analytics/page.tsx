@@ -63,6 +63,7 @@ import {
   rfmGridCaption,
 } from "@/lib/analytics/analytics-copy";
 import { SectionNav } from "./components/section-nav";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -634,38 +635,36 @@ export default async function AnalyticsDashboardPage({
                 {pushLog.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No push activity yet.</p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-sm">
-                      <thead>
-                        <tr className="border-b text-left text-2xs font-semibold text-muted-foreground">
-                          <th className="pb-[7px] pr-4">Segment</th>
-                          <th className="pb-[7px] pr-4">Action</th>
-                          <th className="pb-[7px] pr-4 text-right">Tagged</th>
-                          <th className="pb-[7px] pr-4">Status</th>
-                          <th className="pb-[7px]">When</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                  <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Segment</TableHead>
+                          <TableHead>Action</TableHead>
+                          <TableHead className="text-right">Tagged</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>When</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {pushLog.map((row, i) => (
-                          <tr key={i} className="border-b last:border-0">
-                            <td className="py-[9px] pr-4 font-medium text-foreground">{row.segment}</td>
-                            <td className="py-[9px] pr-4 text-label">{row.action}</td>
-                            <td className="py-[9px] pr-4 text-right tabular-nums text-label">
+                          <TableRow key={i}>
+                            <TableCell className="font-medium text-foreground whitespace-normal">{row.segment}</TableCell>
+                            <TableCell className="text-label whitespace-normal">{row.action}</TableCell>
+                            <TableCell className="text-right tabular-nums text-label whitespace-normal">
                               {formatNumber(row.tagged)}
-                            </td>
-                            <td className="py-[9px] pr-4">
+                            </TableCell>
+                            <TableCell className="whitespace-normal">
                               {/error|fail/i.test(row.status) ? (
                                 <Chip tone="risk">{row.status}</Chip>
                               ) : (
                                 <span className="text-muted-foreground">{row.status}</span>
                               )}
-                            </td>
-                            <td className="py-[9px] text-muted-foreground">{formatRelative(row.when)}</td>
-                          </tr>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground whitespace-normal">{formatRelative(row.when)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      </TableBody>
+                    </Table>
                 )}
               </Panel>
             </div>

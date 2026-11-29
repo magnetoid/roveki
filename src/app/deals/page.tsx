@@ -19,6 +19,7 @@ import { storeCurrency } from "@/lib/analytics/queries";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { DEAL_STAGES, dealStageLabel, isDealTerminal, STAGE_PROBABILITY } from "@/lib/crm/constants";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -168,48 +169,48 @@ export default async function DealsPage({
         />
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2">Deal</th>
-                <th className="px-4 py-2">Stage</th>
-                <th className="px-4 py-2 text-right">Value</th>
-                <th className="hidden px-4 py-2 sm:table-cell">Owner</th>
-                <th className="hidden px-4 py-2 md:table-cell">Expected close</th>
-                <th className="hidden px-4 py-2 lg:table-cell">Created</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Deal</TableHead>
+                <TableHead>Stage</TableHead>
+                <TableHead className="text-right">Value</TableHead>
+                <TableHead className="hidden sm:table-cell">Owner</TableHead>
+                <TableHead className="hidden md:table-cell">Expected close</TableHead>
+                <TableHead className="hidden lg:table-cell">Created</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((d: BoardDeal) => (
-                <tr key={d.id} className="transition-colors hover:bg-muted/40">
-                  <td className="max-w-[22rem] px-4 py-2.5">
+                <TableRow key={d.id}>
+                  <TableCell className="max-w-[22rem] whitespace-normal">
                     <Link href={`/deals/${d.id}`} className="block min-w-0 hover:underline">
                       <span className="block truncate font-medium">{d.title}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {d.customerKey ? (d.customerName ?? d.customerKey) : "Standalone deal"}
                       </span>
                     </Link>
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
                     <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
                       <span className={cn("size-1.5 rounded-full", STAGE_DOT[d.stage] ?? "bg-muted-foreground")} />
                       {dealStageLabel(d.stage)}
                     </span>
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums whitespace-normal">
                     {d.value ? formatCurrency(d.value, currency) : "—"}
-                  </td>
-                  <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell whitespace-normal">
                     {d.ownerName ?? "Unassigned"}
-                  </td>
-                  <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground md:table-cell whitespace-normal">
                     {formatDate(d.expectedCloseAt)}
-                  </td>
-                  <td className="hidden px-4 py-2.5 text-muted-foreground lg:table-cell">{formatDate(d.createdAt)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground lg:table-cell whitespace-normal">{formatDate(d.createdAt)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
