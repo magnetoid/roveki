@@ -236,9 +236,6 @@
       "button": 1,
       "select": 1
     },
-    "src/components/app-shell.tsx": {
-      "button": 3
-    },
     "src/components/auth/code-input.tsx": {
       "input": 1
     },

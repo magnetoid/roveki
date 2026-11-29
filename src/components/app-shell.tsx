@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { ArrowLeftIcon, BookOpenIcon, ChevronDownIcon, FlaskConicalIcon, LogOutIcon, MessageSquareMoreIcon, SettingsIcon, ShieldCheckIcon, SparklesIcon, UserIcon } from "lucide-react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -11,6 +11,14 @@ import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/settings";
 import { AdminSidebar, isAdminRoute } from "@/components/admin-sidebar";
 import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TaskBadge } from "@/components/task-badge";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { StaffPushNudge } from "@/components/staff-push-nudge";
@@ -38,16 +46,16 @@ function userInitials(user: { name: string | null; email: string }): string {
 type SessionUser = { name: string | null; email: string; role: string };
 
 /**
- * Self-contained user menu, anchored to the top-right corner. Built with plain
- * React (state + click-outside + <Link> navigation) on purpose — the base-ui
- * Menu wouldn't reliably open or navigate here.
+ * The signed-in user's menu, anchored to the top-right corner. It was once
+ * hand-rolled because an early Base UI Menu "wouldn't reliably open or
+ * navigate here"; it is the shared DropdownMenu again, with navigation through
+ * link items (real anchors) rather than click handlers.
  */
 function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   // Presence dot from the client-mirrored prefs — null on the server so the dot
   // only appears after mount (no SSR/CSR mismatch), then tracks live changes.
   const availability = useSyncExternalStore(
@@ -55,22 +63,6 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
     () => readClientPrefs().chatAvailability,
     () => null as string | null,
   );
-
-  useEffect(() => {
-    if (!open) return;
-    function onDoc(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   async function signOut() {
     // Keep the menu open with a busy state until the logout round-trip settles;
@@ -94,104 +86,78 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
     }
   }
 
-  const item =
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:bg-accent";
-
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground ring-1 ring-inset ring-black/10 dark:ring-white/15">
-          {userInitials(user)}
-          {availability ? (
-            <span
-              className={cn(
-                "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-background",
-                availability === "away" ? "bg-amber-500" : "bg-emerald-500",
-              )}
-              title={availability === "away" ? "Away" : "Online"}
-            />
-          ) : null}
-        </span>
-        <span className="hidden leading-tight sm:block">
-          <span className="block text-sm font-medium">{user.name || user.email}</span>
-          <span className="block text-xs capitalize text-muted-foreground">{user.role}</span>
-        </span>
-        <ChevronDownIcon className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-
-      {open ? (
-        <div
-          role="menu"
-          className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
-        >
-          <div className="px-2 py-1.5">
+    <div>
+      <DropdownMenu open={open} onOpenChange={(next) => (signingOut ? undefined : setOpen(next))}>
+        <DropdownMenuTrigger className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-accent">
+          <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground ring-1 ring-inset ring-black/10 dark:ring-white/15">
+            {userInitials(user)}
+            {availability ? (
+              <span
+                className={cn(
+                  "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-background",
+                  availability === "away" ? "bg-amber-500" : "bg-emerald-500",
+                )}
+                title={availability === "away" ? "Away" : "Online"}
+              />
+            ) : null}
+          </span>
+          <span className="hidden leading-tight sm:block">
+            <span className="block text-sm font-medium">{user.name || user.email}</span>
+            <span className="block text-xs capitalize text-muted-foreground">{user.role}</span>
+          </span>
+          <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <div className="px-1.5 py-1">
             <div className="truncate text-sm font-medium">{user.name || "Account"}</div>
             <div className="truncate text-xs text-muted-foreground">{user.email}</div>
           </div>
-          <div className="my-1 h-px bg-border" />
+          <DropdownMenuSeparator />
           {/* "My account" is now the single personal-settings home — appearance
               (theme/font/text size/density), calling number and security all live
               on it, so the old floating "Quick settings" popup was removed. */}
-          <Link href="/settings/account" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <UserIcon className="size-4" /> My account
-          </Link>
+          <DropdownMenuLinkItem render={<Link href="/settings/account" />}>
+            <UserIcon /> My account
+          </DropdownMenuLinkItem>
           {atLeastRole(user.role, "manager") ? (
-            <Link href="/settings" role="menuitem" className={item} onClick={() => setOpen(false)}>
-              <SettingsIcon className="size-4" /> Project settings
-            </Link>
+            <DropdownMenuLinkItem render={<Link href="/settings" />}>
+              <SettingsIcon /> Project settings
+            </DropdownMenuLinkItem>
           ) : null}
           {user.role === "admin" ? (
-            <Link href="/admin" role="menuitem" className={item} onClick={() => setOpen(false)}>
-              <ShieldCheckIcon className="size-4" /> Super Admin
-            </Link>
+            <DropdownMenuLinkItem render={<Link href="/admin" />}>
+              <ShieldCheckIcon /> Super Admin
+            </DropdownMenuLinkItem>
           ) : null}
-          <button
-            type="button"
-            role="menuitem"
+          <DropdownMenuItem
             onClick={() => {
-              setOpen(false);
               beginCapture(); // snapshot the screen NOW, before the modal covers it
               setFeedbackOpen(true);
             }}
-            className={item}
           >
-            <MessageSquareMoreIcon className="size-4" /> Send feedback
-          </button>
-          <Link href="/version" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <SparklesIcon className="size-4" /> What&apos;s new
-          </Link>
-          <Link href="/help" role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <BookOpenIcon className="size-4" /> Help &amp; guides
-          </Link>
-          <div className="my-1 h-px bg-border" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={signOut}
-            disabled={signingOut}
-            className={`${item} text-destructive hover:bg-destructive/10 disabled:opacity-60`}
-          >
-            <LogOutIcon className="size-4" /> {signingOut ? "Signing out…" : "Sign out"}
-          </button>
+            <MessageSquareMoreIcon /> Send feedback
+          </DropdownMenuItem>
+          <DropdownMenuLinkItem render={<Link href="/version" />}>
+            <SparklesIcon /> What&apos;s new
+          </DropdownMenuLinkItem>
+          <DropdownMenuLinkItem render={<Link href="/help" />}>
+            <BookOpenIcon /> Help &amp; guides
+          </DropdownMenuLinkItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" closeOnClick={false} disabled={signingOut} onClick={() => void signOut()}>
+            <LogOutIcon /> {signingOut ? "Signing out…" : "Sign out"}
+          </DropdownMenuItem>
           {appVersion ? (
-            <Link
-              href="/version"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="block px-2 pb-1 pt-1.5 text-2xs tabular-nums text-muted-foreground/70 hover:text-foreground hover:underline"
-              title="App version · deployed commit — view what's new"
+            <DropdownMenuLinkItem
+              render={<Link href="/version" title="App version · deployed commit — view what's new" />}
+              className="pt-1.5 pb-1 text-2xs tabular-nums text-muted-foreground/70 hover:underline"
             >
               {appVersion}
-            </Link>
+            </DropdownMenuLinkItem>
           ) : null}
-        </div>
-      ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
       {/* key remounts per open so per-report state (text, removed-shot) resets. */}
       {feedbackOpen ? <FeedbackModal key="fb" open onClose={() => setFeedbackOpen(false)} appVersion={appVersion} /> : null}
     </div>
