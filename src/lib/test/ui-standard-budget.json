@@ -1,0 +1,1515 @@
+{
+  "rawButtons": {},
+  "pending": {
+    "src/app/admin/cache/page.tsx": {
+      "textScale": 3
+    },
+    "src/app/admin/google/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/admin/health/page.tsx": {
+      "textScale": 11
+    },
+    "src/app/admin/janus/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/admin/mcp/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/admin/page.tsx": {
+      "iconImport": 1,
+      "textScale": 6
+    },
+    "src/app/admin/plugins/leadfinder/page.tsx": {
+      "textScale": 2
+    },
+    "src/app/admin/plugins/page.tsx": {
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/app/admin/plugins/stripe/page.tsx": {
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/app/admin/plugins/superpayments/page.tsx": {
+      "textScale": 2
+    },
+    "src/app/admin/roles/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/analytics/components/section-nav.tsx": {
+      "textScale": 2
+    },
+    "src/app/analytics/page.tsx": {
+      "table": 1,
+      "textScale": 8
+    },
+    "src/app/analytics/sales/page.tsx": {
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/app/analytics/website/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/automation/approvals/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/calendar/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/campaigns/[id]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 13
+    },
+    "src/app/chat/[id]/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/chat/playground/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/companies/[...name]/components/deals-list.tsx": {
+      "textScale": 4
+    },
+    "src/app/companies/[...name]/components/members-table.tsx": {
+      "table": 1,
+      "textScale": 6
+    },
+    "src/app/companies/[...name]/components/revenue-strip.tsx": {
+      "textScale": 2
+    },
+    "src/app/companies/[...name]/error.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/companies/[...name]/not-found.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/companies/[...name]/page.tsx": {
+      "textScale": 8
+    },
+    "src/app/contacts/[key]/components/contact-intel.tsx": {
+      "textScale": 2
+    },
+    "src/app/contacts/[key]/components/contact-rail.tsx": {
+      "textScale": 2
+    },
+    "src/app/contacts/[key]/components/identity-header.tsx": {
+      "iconImport": 1,
+      "textScale": 6
+    },
+    "src/app/contacts/[key]/components/merged-identities-banner.tsx": {
+      "iconImport": 1
+    },
+    "src/app/contacts/[key]/components/possible-duplicates-banner.tsx": {
+      "iconImport": 1
+    },
+    "src/app/contacts/[key]/components/pricing-card.tsx": {
+      "table": 1,
+      "textScale": 2
+    },
+    "src/app/contacts/[key]/components/products-due.tsx": {
+      "textScale": 2
+    },
+    "src/app/contacts/[key]/components/recent-orders.tsx": {
+      "textScale": 6
+    },
+    "src/app/contacts/[key]/components/spend-by-quarter.tsx": {
+      "textScale": 1
+    },
+    "src/app/contacts/[key]/components/store-activity-card.tsx": {
+      "textScale": 1
+    },
+    "src/app/contacts/[key]/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/contacts/duplicates/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/contacts/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/dashboard/page.tsx": {
+      "iconImport": 1,
+      "textScale": 14
+    },
+    "src/app/deals/[id]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/deals/page.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/app/error.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/global-error.tsx": {
+      "button": 2
+    },
+    "src/app/help/[section]/[article]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/app/help/[section]/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/help/error.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/help/not-found.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/help/page.tsx": {
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/app/inbox/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/invoices/[id]/page.tsx": {
+      "table": 1,
+      "textScale": 3
+    },
+    "src/app/janus/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/landing-pages/[id]/components/leads-table.tsx": {
+      "table": 1,
+      "textScale": 4
+    },
+    "src/app/landing-pages/[id]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/app/layout.tsx": {
+      "iconImport": 1
+    },
+    "src/app/leads/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/login/login-form.tsx": {
+      "button": 4
+    },
+    "src/app/mfa-setup/mfa-misconfigured.tsx": {
+      "iconImport": 1
+    },
+    "src/app/offline/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/orders/[id]/order-enriched.tsx": {
+      "textScale": 2
+    },
+    "src/app/orders/[id]/page.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/app/orders/create-order-button.tsx": {
+      "button": 2,
+      "input": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/app/orders/drafts/[id]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/orders/drafts/[id]/send-to-store.tsx": {
+      "button": 1,
+      "select": 1,
+      "textarea": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/app/orders/drafts/draft-editor/account-banner.tsx": {
+      "textScale": 1
+    },
+    "src/app/orders/drafts/draft-editor/customer-card.tsx": {
+      "label": 3
+    },
+    "src/app/orders/drafts/draft-editor/delivery-card.tsx": {
+      "select": 1,
+      "label": 3
+    },
+    "src/app/orders/drafts/draft-editor/index.tsx": {
+      "nativeDialog": 1
+    },
+    "src/app/orders/drafts/draft-editor/notes-card.tsx": {
+      "textarea": 2,
+      "label": 2
+    },
+    "src/app/orders/drafts/draft-editor/products-card.tsx": {
+      "button": 1,
+      "input": 2,
+      "iconImport": 1
+    },
+    "src/app/orders/drafts/new/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/orders/page.tsx": {
+      "table": 2,
+      "iconImport": 1,
+      "textScale": 13
+    },
+    "src/app/page.tsx": {
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/app/pipeline/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/products/[id]/page.tsx": {
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/app/products/category/[id]/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/products/page.tsx": {
+      "textScale": 4
+    },
+    "src/app/segments/[id]/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/segments/page.tsx": {
+      "iconImport": 1,
+      "textScale": 8
+    },
+    "src/app/settings/account/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/settings/api/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/settings/audit/page.tsx": {
+      "table": 1,
+      "textScale": 2
+    },
+    "src/app/settings/calendar/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/settings/costs/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/settings/data/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/settings/email/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/settings/export/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/settings/mcp/page.tsx": {
+      "textScale": 2
+    },
+    "src/app/settings/tasks/page.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/app/unsubscribe/[token]/page.tsx": {
+      "textScale": 1
+    },
+    "src/app/version/page.tsx": {
+      "iconImport": 1
+    },
+    "src/app/winback/page.tsx": {
+      "iconImport": 1
+    },
+    "src/components/admin-sidebar.tsx": {
+      "iconImport": 1
+    },
+    "src/components/admin/backups-panel.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/admin/blob-backups-panel.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/admin/cache-controls.tsx": {
+      "iconImport": 1
+    },
+    "src/components/admin/code-backups-panel.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/admin/directory-card.tsx": {
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/admin/error-log-panel.tsx": {
+      "button": 7,
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 8
+    },
+    "src/components/admin/feedback-panel.tsx": {
+      "button": 1,
+      "input": 1,
+      "select": 3,
+      "textarea": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 4,
+      "fieldClass": 1
+    },
+    "src/components/admin/google-app-settings.tsx": {
+      "input": 2,
+      "label": 2,
+      "iconImport": 1
+    },
+    "src/components/admin/integrity-check.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/admin/leadfinder-plugin-form.tsx": {
+      "input": 3,
+      "label": 3,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/admin/mcp-role-access.tsx": {
+      "table": 1,
+      "textScale": 3
+    },
+    "src/components/admin/mfa-policy-control.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/admin/prediction-accuracy-panel.tsx": {
+      "table": 2,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/admin/role-access-matrix.tsx": {
+      "input": 1,
+      "table": 1,
+      "textScale": 2
+    },
+    "src/components/admin/service-costs-editor.tsx": {
+      "label": 1
+    },
+    "src/components/admin/simulation-toggle.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/admin/stripe-plugin-form.tsx": {
+      "input": 2,
+      "label": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/admin/superpayments-plugin-form.tsx": {
+      "input": 3,
+      "label": 3,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/admin/white-label-form.tsx": {
+      "input": 1,
+      "label": 9,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/analytics/activity-feed.tsx": {
+      "iconImport": 1
+    },
+    "src/components/analytics/ai-advice.tsx": {
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/analytics/cross-sell-board.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/analytics/explain-chart.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/analytics/granularity-picker.tsx": {
+      "button": 1
+    },
+    "src/components/analytics/store-insights.tsx": {
+      "iconImport": 1,
+      "textScale": 6
+    },
+    "src/components/analytics/store-orders-widget.tsx": {
+      "button": 1,
+      "select": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/app-shell.tsx": {
+      "button": 3,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/app-sidebar.tsx": {
+      "iconImport": 1
+    },
+    "src/components/auth/auth-card.tsx": {
+      "textScale": 7
+    },
+    "src/components/auth/code-input.tsx": {
+      "input": 1,
+      "textScale": 1
+    },
+    "src/components/automation/approvals-panel.tsx": {
+      "button": 1,
+      "input": 1,
+      "textScale": 9
+    },
+    "src/components/automation/automation-builder.tsx": {
+      "button": 1,
+      "input": 2,
+      "iconImport": 1,
+      "textScale": 1,
+      "fieldClass": 1
+    },
+    "src/components/automation/automations-list.tsx": {
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/automation/builder-inspector.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/automation/builder-shell.tsx": {
+      "button": 1,
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/automation/canvas-builder.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 10
+    },
+    "src/components/automation/canvas-builder/review-dialog.tsx": {
+      "iconImport": 1
+    },
+    "src/components/automation/canvas-chrome.tsx": {
+      "button": 2,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/automation/condition-editor.tsx": {
+      "input": 2,
+      "fieldClass": 1
+    },
+    "src/components/automation/conversion-panel.tsx": {
+      "input": 2,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/automation/delete-automation-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/automation/insert-edge.tsx": {
+      "button": 2,
+      "textScale": 2
+    },
+    "src/components/automation/new-automation-dialog.tsx": {
+      "button": 1,
+      "textarea": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/automation/nodes.tsx": {
+      "iconImport": 1,
+      "textScale": 12
+    },
+    "src/components/automation/step-card.tsx": {
+      "button": 4,
+      "input": 7,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/automation/test-run-dialog.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/automation/trigger-picker.tsx": {
+      "input": 3,
+      "label": 1,
+      "fieldClass": 1
+    },
+    "src/components/breadcrumbs.tsx": {
+      "iconImport": 1
+    },
+    "src/components/briefing/bars.tsx": {
+      "textScale": 5
+    },
+    "src/components/briefing/chips.tsx": {
+      "textScale": 5
+    },
+    "src/components/briefing/notices.tsx": {
+      "textScale": 6
+    },
+    "src/components/briefing/primitives.tsx": {
+      "textScale": 24
+    },
+    "src/components/briefing/rows.tsx": {
+      "table": 1,
+      "textScale": 13
+    },
+    "src/components/calendar/agenda-list.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/calendar/calendar-month.tsx": {
+      "button": 1,
+      "textScale": 3
+    },
+    "src/components/calendar/calendar-view.tsx": {
+      "button": 3,
+      "iconImport": 1
+    },
+    "src/components/calendar/event-detail-modal.tsx": {
+      "button": 1,
+      "input": 9,
+      "select": 2,
+      "textarea": 1,
+      "label": 13,
+      "iconImport": 2,
+      "fieldClass": 1
+    },
+    "src/components/calendar/new-event-dialog.tsx": {
+      "button": 1,
+      "input": 5,
+      "select": 2,
+      "textarea": 1,
+      "label": 9,
+      "iconImport": 1,
+      "textScale": 1,
+      "fieldClass": 1
+    },
+    "src/components/calendar/tasks-panel.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/calls/call-hud.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/calls/call-insights.tsx": {
+      "button": 1,
+      "input": 1,
+      "label": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/calls/calls-panel.tsx": {
+      "button": 1,
+      "input": 1,
+      "iconImport": 1
+    },
+    "src/components/calls/new-call-dialog.tsx": {
+      "button": 2,
+      "input": 3,
+      "label": 3,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/campaigns/builder/ai-assist.tsx": {
+      "button": 1,
+      "textarea": 1,
+      "iconImport": 1
+    },
+    "src/components/campaigns/builder/message-preview.tsx": {
+      "button": 4,
+      "input": 1,
+      "select": 1,
+      "iconImport": 1,
+      "textScale": 7
+    },
+    "src/components/campaigns/builder/section.tsx": {
+      "textScale": 1
+    },
+    "src/components/campaigns/builder/send-plan-rail.tsx": {
+      "button": 1,
+      "input": 3,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/campaigns/builder/stepper.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/campaigns/builder/steps/audience-step.tsx": {
+      "select": 1,
+      "label": 1
+    },
+    "src/components/campaigns/builder/steps/channel-step.tsx": {
+      "button": 1,
+      "select": 1,
+      "label": 1,
+      "textScale": 1
+    },
+    "src/components/campaigns/builder/steps/content-step.tsx": {
+      "button": 1,
+      "textarea": 1,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/campaigns/builder/steps/review-step.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/campaigns/builder/steps/subject-step.tsx": {
+      "input": 2,
+      "select": 1,
+      "label": 4,
+      "iconImport": 1
+    },
+    "src/components/campaigns/builder/summary-rail.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/campaigns/campaign-actions.tsx": {
+      "iconImport": 1
+    },
+    "src/components/campaigns/campaign-builder/builder-dialogs.tsx": {
+      "input": 1,
+      "iconImport": 1
+    },
+    "src/components/campaigns/campaign-builder/builder-menu.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/campaigns/campaign-builder/wizard-footer.tsx": {
+      "iconImport": 1
+    },
+    "src/components/campaigns/campaign-builder/wizard-header.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/campaigns/campaign-designer.tsx": {
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/campaigns/campaigns-list.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/campaigns/delete-campaign-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/campaigns/designer/blocks-rail.tsx": {
+      "button": 2,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/campaigns/designer/product-picker.tsx": {
+      "button": 1,
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/campaigns/designer/settings-rail.tsx": {
+      "button": 2,
+      "textScale": 5
+    },
+    "src/components/campaigns/new-campaign-dialog.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/campaigns/report/ab-verdict.tsx": {
+      "textScale": 3
+    },
+    "src/components/campaigns/report/recipients-table.tsx": {
+      "table": 1,
+      "textScale": 6
+    },
+    "src/components/campaigns/resend-cta.tsx": {
+      "iconImport": 1
+    },
+    "src/components/chat/chat-playground.tsx": {
+      "input": 2,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/companies/companies-table.tsx": {
+      "button": 2,
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/companies/company-filters.tsx": {
+      "iconImport": 1
+    },
+    "src/components/connections/campaigns-panel.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/connectors/connector-modal.tsx": {
+      "button": 1,
+      "input": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 1,
+      "fieldClass": 1
+    },
+    "src/components/connectors/connectors-grid.tsx": {
+      "button": 1,
+      "textScale": 1
+    },
+    "src/components/connectors/shared-google-mailbox.tsx": {
+      "iconImport": 1
+    },
+    "src/components/costs/cost-importer.tsx": {
+      "textarea": 1
+    },
+    "src/components/customers/action-history.tsx": {
+      "button": 2,
+      "select": 2,
+      "iconImport": 1
+    },
+    "src/components/customers/add-customer-dialog.tsx": {
+      "input": 5,
+      "select": 1,
+      "label": 6,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/ai-summary-card.tsx": {
+      "button": 2,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/customers/bulk-action-bar.tsx": {
+      "button": 7,
+      "select": 2,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 8
+    },
+    "src/components/customers/chat-conversation.tsx": {
+      "textarea": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/customers/clinic-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/company-dedup-panel.tsx": {
+      "input": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/customers/complaints-panel.tsx": {
+      "select": 2,
+      "textarea": 1,
+      "iconImport": 1
+    },
+    "src/components/customers/contacts-table/cells.tsx": {
+      "button": 4,
+      "iconImport": 1
+    },
+    "src/components/customers/contacts-table/columns-context.tsx": {
+      "button": 2,
+      "iconImport": 1
+    },
+    "src/components/customers/contacts-table/columns.tsx": {
+      "textScale": 1
+    },
+    "src/components/customers/contacts-table/index.tsx": {
+      "button": 1,
+      "input": 2,
+      "iconImport": 1
+    },
+    "src/components/customers/create-segment-from-tag.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/customer-filters.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/customers/deals-panel.tsx": {
+      "button": 1,
+      "input": 4,
+      "select": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/documents-panel.tsx": {
+      "button": 1,
+      "select": 2,
+      "iconImport": 1
+    },
+    "src/components/customers/import-customers-dialog.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/log-call-button.tsx": {
+      "button": 2,
+      "input": 2,
+      "textarea": 1,
+      "label": 3,
+      "iconImport": 1
+    },
+    "src/components/customers/merge-pair-card.tsx": {
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/customers/merged-customers-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/notes-panel.tsx": {
+      "button": 2,
+      "input": 3,
+      "select": 1,
+      "label": 3,
+      "iconImport": 1,
+      "textScale": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/omnisend-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/order-history.tsx": {
+      "input": 5,
+      "select": 4,
+      "table": 1,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 2,
+      "fieldClass": 1
+    },
+    "src/components/customers/owner-assign.tsx": {
+      "select": 1,
+      "label": 1
+    },
+    "src/components/customers/product-intelligence-panel.tsx": {
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/customers/product-margins-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/profile-attributes.tsx": {
+      "button": 2,
+      "select": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/quick-actions.tsx": {
+      "button": 3,
+      "select": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/customers/quick-edit-contact.tsx": {
+      "button": 1,
+      "input": 6,
+      "select": 3,
+      "textarea": 1,
+      "label": 10,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/regenerate-summary-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/samples-panel.tsx": {
+      "button": 2,
+      "input": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/save-as-contact.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/save-view-button.tsx": {
+      "button": 5,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/customers/send-message-panel.tsx": {
+      "button": 4,
+      "textarea": 1,
+      "iconImport": 1
+    },
+    "src/components/customers/suggested-reorder.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/customers/tags-panel.tsx": {
+      "button": 2,
+      "input": 1,
+      "iconImport": 1
+    },
+    "src/components/customers/tasks-panel.tsx": {
+      "button": 4,
+      "input": 2,
+      "select": 3,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/training-panel.tsx": {
+      "button": 1,
+      "input": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/customers/website-activity-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/customers/winback-draft.tsx": {
+      "iconImport": 1
+    },
+    "src/components/dashboard/calendar-widget.tsx": {
+      "iconImport": 1
+    },
+    "src/components/dashboard/collapsible-section.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/dashboard/daily-plan-card.tsx": {
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/dashboard/draggable-widget-list.tsx": {
+      "iconImport": 1
+    },
+    "src/components/dashboard/rail.tsx": {
+      "textScale": 7
+    },
+    "src/components/dashboard/sync-alerts-panel.tsx": {
+      "iconImport": 1
+    },
+    "src/components/dashboard/worklist.tsx": {
+      "textScale": 6
+    },
+    "src/components/date-range-picker.tsx": {
+      "input": 2,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/deals/deal-customer-snapshot.tsx": {
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/deals/deal-detail-finance.tsx": {
+      "table": 2,
+      "iconImport": 1,
+      "textScale": 6
+    },
+    "src/components/deals/deal-detail.tsx": {
+      "button": 1,
+      "input": 7,
+      "select": 2,
+      "label": 7,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/deals/deals-view-toggle.tsx": {
+      "iconImport": 1
+    },
+    "src/components/deals/delete-deal-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/deals/new-deal-dialog.tsx": {
+      "input": 5,
+      "select": 2,
+      "label": 7,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/deals/new-deal-invoice-dialog.tsx": {
+      "button": 1,
+      "input": 8,
+      "select": 1,
+      "label": 5,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/deals/new-payment-link-dialog.tsx": {
+      "input": 3,
+      "select": 1,
+      "label": 4,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/deals/stage-stepper.tsx": {
+      "button": 1,
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/email/my-mailboxes.tsx": {
+      "input": 2,
+      "select": 1,
+      "label": 2
+    },
+    "src/components/email/signature-editor.tsx": {
+      "textarea": 2,
+      "iconImport": 1
+    },
+    "src/components/feedback/feedback-modal.tsx": {
+      "button": 1,
+      "input": 1,
+      "select": 2,
+      "textarea": 1,
+      "label": 4,
+      "iconImport": 1,
+      "textScale": 2,
+      "fieldClass": 1
+    },
+    "src/components/global-search.tsx": {
+      "button": 2,
+      "input": 1,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/help/article-body.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/help/gate-badge.tsx": {
+      "iconImport": 1
+    },
+    "src/components/help/help-icon.tsx": {
+      "iconImport": 1
+    },
+    "src/components/help/live-panels.tsx": {
+      "table": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/inbox/communications/ai-edit-menu.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/inbox/communications/channel-chips.tsx": {
+      "button": 1,
+      "textScale": 1
+    },
+    "src/components/inbox/communications/context-rail.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/inbox/communications/conversation-list.tsx": {
+      "button": 2,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/inbox/communications/copilot-pane.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/inbox/communications/index.tsx": {
+      "button": 7,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/inbox/communications/message-item.tsx": {
+      "button": 3,
+      "iconImport": 1,
+      "textScale": 7
+    },
+    "src/components/inbox/communications/new-conversation-dialog.tsx": {
+      "button": 1,
+      "input": 2,
+      "textarea": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/inbox/communications/recipient-row.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/inbox/communications/thread-composer.tsx": {
+      "input": 1,
+      "textarea": 1,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/inbox/communications/thread-pane.tsx": {
+      "button": 2,
+      "iconImport": 1,
+      "textScale": 6
+    },
+    "src/components/invoices/invoice-actions.tsx": {
+      "iconImport": 1
+    },
+    "src/components/janus/admin-controls.tsx": {
+      "iconImport": 1
+    },
+    "src/components/janus/proposal-decision.tsx": {
+      "textarea": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/janus/run-routine-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/landing/landing-builder.tsx": {
+      "button": 2,
+      "input": 3,
+      "label": 4,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/landing/landing-designer.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/landing/landing-detail-actions.tsx": {
+      "iconImport": 1
+    },
+    "src/components/landing/landing-pages-list.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/landing/landing-settings.tsx": {
+      "input": 3,
+      "textarea": 1,
+      "label": 12,
+      "iconImport": 1
+    },
+    "src/components/leadfinder/import-prospect-dialog.tsx": {
+      "input": 6,
+      "select": 1,
+      "label": 6,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/leadfinder/lead-finder.tsx": {
+      "button": 1
+    },
+    "src/components/leadfinder/prospects-panel.tsx": {
+      "button": 2,
+      "iconImport": 1
+    },
+    "src/components/leadfinder/searches-panel.tsx": {
+      "button": 1,
+      "input": 2,
+      "select": 1,
+      "label": 1,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/live/live-presence.tsx": {
+      "textScale": 4
+    },
+    "src/components/metric-hint.tsx": {
+      "iconImport": 1
+    },
+    "src/components/notes/mention-textarea.tsx": {
+      "button": 1,
+      "textarea": 1,
+      "textScale": 2
+    },
+    "src/components/notes/notes-board.tsx": {
+      "button": 7,
+      "input": 7,
+      "select": 4,
+      "label": 5,
+      "iconImport": 1,
+      "textScale": 1,
+      "fieldClass": 1
+    },
+    "src/components/notes/quick-note-button.tsx": {
+      "input": 2,
+      "select": 2,
+      "label": 5,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/notifications-bell.tsx": {
+      "button": 8,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/omnisend-pull-status.tsx": {
+      "iconImport": 1
+    },
+    "src/components/omnisend-sync-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/orders/start-order.tsx": {
+      "iconImport": 1
+    },
+    "src/components/page-header.tsx": {
+      "textScale": 2
+    },
+    "src/components/page-help-button.tsx": {
+      "button": 4,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/page-intro.tsx": {
+      "textScale": 2
+    },
+    "src/components/pipeline-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/pipeline/pipeline-board.tsx": {
+      "button": 1,
+      "select": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/print-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/products/client-communication-tab.tsx": {
+      "button": 2,
+      "input": 1,
+      "textarea": 1,
+      "label": 2,
+      "iconImport": 1
+    },
+    "src/components/pwa/install-app-card.tsx": {
+      "iconImport": 1
+    },
+    "src/components/recompute-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/segments/ai-segment-generator.tsx": {
+      "button": 2,
+      "textarea": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/segments/ai-strategy-card.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/segments/color-picker.tsx": {
+      "button": 2,
+      "iconImport": 1
+    },
+    "src/components/segments/delete-segment-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/segments/manual-members.tsx": {
+      "button": 3,
+      "input": 1,
+      "iconImport": 1
+    },
+    "src/components/segments/push-controls.tsx": {
+      "label": 2,
+      "iconImport": 1
+    },
+    "src/components/segments/segment-chip.tsx": {
+      "textScale": 1
+    },
+    "src/components/segments/segment-toolbar.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/ai-customization-form.tsx": {
+      "select": 1,
+      "textarea": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/ai-keys-form.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/appearance-settings.tsx": {
+      "select": 4,
+      "fieldClass": 1
+    },
+    "src/components/settings/attribution-window-form.tsx": {
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/brand-assets.tsx": {
+      "iconImport": 1
+    },
+    "src/components/settings/brand-form.tsx": {
+      "textarea": 5,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/settings/calendar-settings.tsx": {
+      "button": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/chat-settings.tsx": {
+      "input": 5,
+      "label": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/settings/contact-data-tool.tsx": {
+      "button": 1,
+      "input": 1,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/settings/credentials-form.tsx": {
+      "iconImport": 1
+    },
+    "src/components/settings/dashboard-logos-form.tsx": {
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/domain-form.tsx": {
+      "input": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/history-window-form.tsx": {
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/notifications-settings.tsx": {
+      "button": 1,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/settings/preferences-form.tsx": {
+      "input": 1,
+      "select": 1,
+      "label": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/project-preferences-form.tsx": {
+      "button": 1,
+      "select": 6,
+      "textarea": 1,
+      "label": 2,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/settings/push-manager.tsx": {
+      "button": 5,
+      "input": 4,
+      "textarea": 1,
+      "table": 1,
+      "label": 2,
+      "iconImport": 1,
+      "textScale": 5
+    },
+    "src/components/settings/push-opt-in.tsx": {
+      "iconImport": 1
+    },
+    "src/components/settings/segment-export.tsx": {
+      "select": 1,
+      "iconImport": 1
+    },
+    "src/components/settings/settings-tabs.tsx": {
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/settings/shipping-policy-form.tsx": {
+      "textarea": 1
+    },
+    "src/components/settings/templates-manager.tsx": {
+      "button": 4,
+      "input": 4,
+      "textarea": 1,
+      "label": 6,
+      "iconImport": 1,
+      "textScale": 4
+    },
+    "src/components/settings/tracking-manager.tsx": {
+      "button": 1,
+      "input": 6,
+      "select": 1,
+      "textarea": 1,
+      "label": 8,
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/settings/twilio/parts.tsx": {
+      "select": 2,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/staff-push-nudge.tsx": {
+      "button": 1,
+      "iconImport": 1
+    },
+    "src/components/sync-button.tsx": {
+      "iconImport": 1
+    },
+    "src/components/sync-status.tsx": {
+      "iconImport": 1
+    },
+    "src/components/task-badge.tsx": {
+      "iconImport": 1
+    },
+    "src/components/unsubscribe-confirm.tsx": {
+      "button": 1
+    },
+    "src/components/users/calling-number.tsx": {
+      "iconImport": 1
+    },
+    "src/components/users/mcp-key-manager.tsx": {
+      "button": 3,
+      "iconImport": 1,
+      "textScale": 2
+    },
+    "src/components/users/mfa-required-gate.tsx": {
+      "iconImport": 1,
+      "textScale": 3
+    },
+    "src/components/users/two-factor.tsx": {
+      "label": 3,
+      "iconImport": 1,
+      "textScale": 1
+    },
+    "src/components/users/user-edit-modal.tsx": {
+      "input": 2,
+      "select": 1,
+      "label": 3,
+      "nativeDialog": 1,
+      "iconImport": 1,
+      "fieldClass": 1
+    },
+    "src/components/users/users-manager.tsx": {
+      "input": 4,
+      "select": 1,
+      "table": 1,
+      "label": 1,
+      "iconImport": 1,
+      "textScale": 2,
+      "fieldClass": 1
+    },
+    "src/lib/icons/remix-shim.tsx": {
+      "iconImport": 3
+    }
+  }
+}
