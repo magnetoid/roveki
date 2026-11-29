@@ -195,7 +195,7 @@ function QuickNoteModal({
         </div>
       </ModalBody>
 
-      <ModalFooter className="bg-muted/40">
+      <ModalFooter>
         <Button variant="ghost" onClick={() => !saving && onClose()} disabled={saving}>
           Cancel
         </Button>

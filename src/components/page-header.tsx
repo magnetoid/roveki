@@ -43,12 +43,12 @@ export function PageHeader({
       {showText ? (
         <div className="min-w-0">
           {title != null ? (
-            <h1 className={cn("font-heading text-xl font-semibold tracking-tight", titleClassName)}>{title}</h1>
+            <h1 className={cn("font-heading text-2xl font-semibold tracking-tight", titleClassName)}>{title}</h1>
           ) : null}
           {description != null ? (
             <p
               className={cn(
-                "mt-1.5 max-w-[66ch] text-sm leading-[1.55] text-pretty text-label",
+                "mt-1.5 max-w-[66ch] text-sm leading-[1.55] text-pretty text-muted-foreground",
                 descriptionClassName,
               )}
             >

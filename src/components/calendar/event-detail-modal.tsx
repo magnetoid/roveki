@@ -350,7 +350,7 @@ export function EventDetailModal({
       </ModalBody>
 
       {/* Footer actions */}
-      <ModalFooter className="justify-between bg-muted/40">
+      <ModalFooter className="justify-between">
         {editing ? (
           <>
             <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>

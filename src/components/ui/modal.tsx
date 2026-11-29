@@ -225,14 +225,14 @@ export function ModalHeader({
   const contextClose = useContext(CloseContext);
   const close = onClose ?? contextClose;
   return (
-    <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
+    <div className="flex items-start justify-between gap-3 px-6 pt-6 pb-2">
       <div className="min-w-0">
-        <div id={titleId} className="text-base font-semibold">{title}</div>
+        <div id={titleId} className="text-lg font-semibold tracking-tight">{title}</div>
         {description ? (
-          <p className="mt-1 text-sm leading-[1.5] text-muted-foreground">{description}</p>
+          <p className="mt-1.5 text-sm leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="-mt-1 -mr-2 flex shrink-0 items-center gap-2">
         {children}
         <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
           <XIcon className="size-4" />
@@ -244,10 +244,10 @@ export function ModalHeader({
 
 /** Scrollable content region between header and footer. */
 export function ModalBody({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", className)}>{children}</div>;
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-6 py-4", className)}>{children}</div>;
 }
 
 /** Right-aligned action row pinned below the body. */
 export function ModalFooter({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("flex items-center justify-end gap-2 border-t px-4 py-3", className)}>{children}</div>;
+  return <div className={cn("flex items-center justify-end gap-2 px-6 pt-2 pb-6", className)}>{children}</div>;
 }

@@ -9,15 +9,15 @@ import { cn } from "@/lib/utils"
  * canvases' table treatment is expressed HERE rather than re-typed per page.
  * Four things carry it, all taken from the canvases' own measurements:
  *
- *   header  11px / weight 900 / uppercase / 0.07em tracking, muted, on a faint
- *           ground. The canvases never use a heavy foreground header — the
- *           column names are scaffolding, and the data is the thing.
+ *   header  14px / medium / sentence case, muted, 40px tall, on a faint
+ *           ground. Never a heavy foreground header — the column names are
+ *           scaffolding, and the data is the thing.
  *   divider border-border/60 rather than full-strength border. The canvases
  *           separate rows at oklch(0.95) while framing the table at 0.922, so
  *           the outer frame reads stronger than the rows inside it.
  *   rhythm  12px vertical cell padding, which is what lets a two-line primary
  *           cell (name over email) sit in a row without cramping.
- *   scale   13px body, so a table row and a briefing row are the same size.
+ *   scale   14px body (text-sm), the app's one body size.
  *
  * Horizontal padding stays modest (px-3, not the canvases' 22px) because their
  * tables sit flush against a card's edge and ours sit inside one that already
@@ -89,7 +89,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-3 text-left align-middle text-xs font-semibold whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

@@ -36,7 +36,7 @@ import { TONE_TEXT, TONE_TINT, type Tone } from "./tone";
 /** Small-caps section marker: "Where the store stands · 8 May – 6 Aug". */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("text-xs font-semibold text-muted-foreground", className)}>
+    <div className={cn("text-sm font-medium text-muted-foreground", className)}>
       {children}
     </div>
   );
@@ -72,9 +72,9 @@ export function Answer({
   return (
     <div className="min-w-0 flex-1">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <p className="mt-[9px] text-2xl font-medium leading-[1.35] tracking-tight text-foreground">{lead}</p>
+      <p className="mt-2 text-lg font-medium leading-[1.4] tracking-tight text-foreground">{lead}</p>
       {support ? (
-        <p className="mt-[10px] text-sm leading-[1.6] text-muted-foreground">{support}</p>
+        <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{support}</p>
       ) : null}
     </div>
   );
