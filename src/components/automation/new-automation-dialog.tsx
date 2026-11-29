@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LayersIcon, LoaderCircleIcon, PlusIcon, RouteIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 import { AUTOMATION_RECIPES } from "@/lib/automation/recipes";
@@ -97,7 +99,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               type="button"
               onClick={() => setMode(m.key)}
               className={cn(
-                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-sm transition-colors",
+                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 mode === m.key ? "border-primary bg-primary/5" : "hover:bg-muted/50",
               )}
             >
@@ -149,16 +151,16 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
 
         {mode === "ai" ? (
           <div className="space-y-3">
-            <label htmlFor="new-automation-ai" className="text-xs font-medium text-muted-foreground">
+            <Label htmlFor="new-automation-ai" className="text-xs text-muted-foreground">
               What should this automation do?
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="new-automation-ai"
               rows={5}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe who enters it and what should happen. e.g. 'When a VIP goes quiet for 60 days, email them, wait a week, then create a call task if they still haven't ordered'"
-              className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-28 resize-y"
               autoFocus
               disabled={pending}
             />

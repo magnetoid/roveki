@@ -61,7 +61,7 @@ export function BuilderStepper({
               // Below sm the five cells are ~70px wide, where a label truncates
               // to "Revi…" — worse than no label. The numbered circles carry
               // the progression on their own at that size.
-              "flex min-w-0 flex-1 items-start justify-center gap-2 border-r px-2.5 py-[9px] text-left transition-colors last:border-r-0 sm:justify-start sm:px-3",
+              "flex min-w-0 flex-1 items-start justify-center gap-2 border-r px-2.5 py-[9px] text-left outline-none transition-colors last:border-r-0 focus-visible:ring-3 focus-visible:ring-ring/50 sm:justify-start sm:px-3",
               isActive
                 ? "border-b-2 border-b-chart-4 bg-card"
                 : reachable

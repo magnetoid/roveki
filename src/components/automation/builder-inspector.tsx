@@ -14,6 +14,7 @@
  * second set of read-only rows describing settings would be decoration.
  */
 import { ArrowRightIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Eyebrow, Panel } from "@/components/briefing/primitives";
 import { FactRows } from "@/components/briefing/rows";
 import { ApprovalsPanel } from "./approvals-panel";
@@ -93,13 +94,9 @@ export function BuilderInspector({
         )}
         {/* This link is the only door to the enrollment list, the conversion
             goal, the exit rule and the frequency-cap exemption. */}
-        <button
-          type="button"
-          onClick={onOpenEnrollments}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
-        >
+        <Button type="button" variant="link" size="xs" onClick={onOpenEnrollments} className="mt-3 px-0">
           Enrollments &amp; goal <ArrowRightIcon className="size-3.5" />
-        </button>
+        </Button>
       </Panel>
     </div>
   );

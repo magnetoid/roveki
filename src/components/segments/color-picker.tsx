@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -44,16 +45,18 @@ export function SegmentColorPicker({
 
   return (
     <div className="relative">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="xs"
         onClick={() => setOpen((o) => !o)}
         disabled={pending}
-        className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
+        className="gap-1.5 font-normal text-muted-foreground"
         title="Change segment colour"
       >
         <span className={cn("size-3 rounded-full", active.dot)} />
         <PaletteIcon className="size-3.5" /> Colour
-      </button>
+      </Button>
       {open ? (
         <div className="absolute z-30 mt-1 w-44 rounded-lg border bg-popover p-2 shadow-lg">
           <div className="grid grid-cols-6 gap-1.5">
@@ -64,7 +67,7 @@ export function SegmentColorPicker({
                 onClick={() => pick(c.key)}
                 title={c.label}
                 className={cn(
-                  "flex size-6 items-center justify-center rounded-full ring-offset-2 ring-offset-popover transition-transform hover:scale-110",
+                  "flex size-6 items-center justify-center rounded-full outline-none ring-offset-2 ring-offset-popover transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
                   c.dot,
                   current === c.key && "ring-2 ring-foreground",
                 )}

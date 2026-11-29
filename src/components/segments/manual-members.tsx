@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -95,12 +96,12 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
         <ModalBody className="space-y-3">
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
+            <Input
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search contacts…"
-              className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
+              className="pl-8"
             />
             {searching ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
           </div>
@@ -115,7 +116,7 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
                     type="button"
                     disabled={already}
                     onClick={() => stage(c)}
-                    className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted disabled:opacity-50"
+                    className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-muted focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:opacity-50"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{c.name || c.email || c.customerKey}</span>
@@ -137,14 +138,16 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
                 {staged.map((c) => (
                   <span key={c.customerKey} className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1 text-xs">
                     {c.name || c.email || c.customerKey}
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={() => setStaged((s) => s.filter((x) => x.customerKey !== c.customerKey))}
-                      className="inline-flex size-4 items-center justify-center rounded-full hover:bg-muted"
+                      className="size-4 rounded-full"
                       aria-label="Remove"
                     >
                       <XIcon className="size-3" />
-                    </button>
+                    </Button>
                   </span>
                 ))}
               </div>
@@ -184,14 +187,16 @@ export function RemoveMemberButton({ segmentId, customerKey }: { segmentId: numb
     }
   }
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-xs"
       onClick={remove}
       disabled={busy}
       aria-label="Remove from segment"
-      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+      className="text-muted-foreground hover:text-foreground"
     >
       {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <XIcon className="size-4" />}
-    </button>
+    </Button>
   );
 }

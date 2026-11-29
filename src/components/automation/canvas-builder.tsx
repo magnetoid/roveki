@@ -816,15 +816,17 @@ function CanvasBuilderInner({
               }}
               headerAction={
                 selectedNode && selectedNode.type !== "trigger" && !selectedLocked ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => deleteNode(selectedNode.id)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     title="Delete this step"
                     aria-label="Delete this step"
                   >
                     <Trash2Icon className="size-3.5" />
-                  </button>
+                  </Button>
                 ) : null
               }
             >

@@ -1,10 +1,11 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EVENT_OPTIONS, LIFECYCLE_STAGES } from "./defaults";
 import type { AutomationTrigger, AutomationEvent } from "@/lib/automation/types";
-
-const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function TriggerPicker({
   value,
@@ -103,8 +104,8 @@ export function TriggerPicker({
             </Select>
           ) : null}
           {value.event === "tag_added" ? (
-            <input
-              className={`${inputCls} w-full sm:w-[200px]`}
+            <Input
+              className="sm:w-[200px]"
               placeholder="tag name"
               value={value.tag ?? ""}
               onChange={(e) => onChange({ ...value, tag: e.target.value })}
@@ -117,11 +118,11 @@ export function TriggerPicker({
         <div className="space-y-2 pl-0 sm:pl-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <span className="text-sm text-muted-foreground">Enroll</span>
-            <input
+            <Input
               type="number"
               min={0}
               max={30}
-              className={`${inputCls} w-20`}
+              className="w-20"
               value={value.daysBefore ?? 0}
               onChange={(e) => onChange({ ...value, daysBefore: Math.max(0, Math.min(30, Number(e.target.value) || 0)) })}
             />
@@ -141,14 +142,13 @@ export function TriggerPicker({
       ) : null}
 
       {value.type !== "manual" ? (
-        <label className="flex items-center gap-2 pl-4 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
+        <Label className="pl-4 font-normal text-muted-foreground">
+          <Checkbox
             checked={"reEnter" in value ? Boolean(value.reEnter) : false}
-            onChange={(e) => onChange({ ...value, reEnter: e.target.checked } as AutomationTrigger)}
+            onCheckedChange={(c) => onChange({ ...value, reEnter: c } as AutomationTrigger)}
           />
           Allow customers who completed to re-enter
-        </label>
+        </Label>
       ) : null}
     </div>
   );

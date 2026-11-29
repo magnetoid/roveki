@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { FlaskConicalIcon, LoaderCircleIcon, ShieldCheckIcon, TargetIcon } from "lucide-react";
 import { appCurrency, formatCurrency, formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ConditionEditor } from "./condition-editor";
 import { TestRunDialog } from "./test-run-dialog";
@@ -137,18 +139,16 @@ export function ConversionPanel({
           <div className="flex items-center gap-2 text-sm font-medium">
             <TargetIcon className="size-4 text-muted-foreground" /> Conversion goal
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <Label className="cursor-pointer font-normal">
+            <Checkbox
               checked={goalOn}
-              onChange={(e) => {
-                setGoalOn(e.target.checked);
-                if (!e.target.checked) void saveGoal(null);
+              onCheckedChange={(c) => {
+                setGoalOn(c);
+                if (!c) void saveGoal(null);
               }}
-              className="size-4 accent-[var(--primary)]"
             />
             {goalOn ? "On" : "Off"}
-          </label>
+          </Label>
         </div>
         {goalOn ? (
           <div className="mt-3 space-y-2">
@@ -175,18 +175,16 @@ export function ConversionPanel({
           <div className="flex items-center gap-2 text-sm font-medium">
             <ShieldCheckIcon className="size-4 text-muted-foreground" /> Exit rule
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <Label className="cursor-pointer font-normal">
+            <Checkbox
               checked={exitOn}
-              onChange={(e) => {
-                setExitOn(e.target.checked);
-                if (!e.target.checked) void saveExitRule(null);
+              onCheckedChange={(c) => {
+                setExitOn(c);
+                if (!c) void saveExitRule(null);
               }}
-              className="size-4 accent-[var(--primary)]"
             />
             {exitOn ? "On" : "Off"}
-          </label>
+          </Label>
         </div>
         {exitOn ? (
           <div className="mt-3 space-y-2">

@@ -196,8 +196,9 @@ export function LandingDesigner({
                 {LANDING_TEMPLATES.map((t) => (
                   <button
                     key={t.id}
+                    type="button"
                     onClick={() => applyTemplate(t.id)}
-                    className="rounded-xl border bg-background p-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+                    className="rounded-xl border bg-background p-3 text-left outline-none transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <div className="font-medium">{t.name}</div>
                     <div className="mt-1 text-xs text-muted-foreground">{t.description}</div>

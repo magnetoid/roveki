@@ -25,14 +25,16 @@ function ReviewCard({
       <div className="flex items-center justify-between gap-2">
         <div className="text-xs font-semibold text-muted-foreground">{label}</div>
         {stepKey ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onJump(stepKey)}
-            className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+            className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
             aria-label={`Edit ${label}`}
           >
             <PencilLineIcon className="size-3.5" />
-          </button>
+          </Button>
         ) : null}
       </div>
       <div className="mt-1 text-sm">{children}</div>

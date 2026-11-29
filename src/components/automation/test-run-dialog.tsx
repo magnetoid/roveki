@@ -100,8 +100,9 @@ export function TestRunDialog({ automationId, open, onClose }: { automationId: n
               {hits.map((h) => (
                 <button
                   key={h.key}
+                  type="button"
                   onClick={() => run(h)}
-                  className="flex w-full flex-col items-start px-3 py-1.5 text-left text-sm hover:bg-muted"
+                  className="flex w-full flex-col items-start px-3 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="font-medium">{h.label}</span>
                   {h.sub ? <span className="text-xs text-muted-foreground">{h.sub}</span> : null}

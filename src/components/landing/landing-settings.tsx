@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { DEFAULT_FORM_CONFIG, type LandingSeo, type LandingFormConfig } from "@/lib/landing/types";
 
 export function LandingSettings({
@@ -48,7 +51,6 @@ export function LandingSettings({
     }
   }
 
-  const label = "text-sm font-medium";
   const hint = "text-xs text-muted-foreground";
   const field = "mt-1.5";
 
@@ -58,11 +60,11 @@ export function LandingSettings({
         <h3 className="font-medium">Page</h3>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={label}>Name</label>
+            <Label>Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} className={field} maxLength={120} />
           </div>
           <div>
-            <label className={label}>URL slug</label>
+            <Label>URL slug</Label>
             <div className={`${field} flex items-center gap-1 text-sm`}>
               <span className="whitespace-nowrap text-muted-foreground">{publicBase}/p/</span>
               <Input value={slug} onChange={(e) => setSlug(e.target.value)} className="font-mono" maxLength={64} />
@@ -76,21 +78,21 @@ export function LandingSettings({
         <p className={hint}>How the page appears in search results and when shared.</p>
         <div className="mt-3 space-y-3">
           <div>
-            <label className={label}>Title</label>
+            <Label>Title</Label>
             <Input value={seo.title ?? ""} onChange={(e) => setSeo((s) => ({ ...s, title: e.target.value }))} className={field} placeholder={name} maxLength={120} />
           </div>
           <div>
-            <label className={label}>Description</label>
-            <textarea
+            <Label>Description</Label>
+            <Textarea
               value={seo.description ?? ""}
               onChange={(e) => setSeo((s) => ({ ...s, description: e.target.value }))}
               rows={2}
               maxLength={300}
-              className={`${field} w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+              className={field}
             />
           </div>
           <div>
-            <label className={label}>Social image URL</label>
+            <Label>Social image URL</Label>
             <Input value={seo.ogImage ?? ""} onChange={(e) => setSeo((s) => ({ ...s, ogImage: e.target.value }))} className={field} placeholder="https://…" />
           </div>
         </div>
@@ -99,38 +101,38 @@ export function LandingSettings({
       <section className="rounded-xl border bg-card p-5">
         <div className="flex items-center justify-between">
           <h3 className="font-medium">Lead form</h3>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.enabled} onChange={(e) => setF("enabled", e.target.checked)} className="size-4 accent-primary" />
+          <Label className="cursor-pointer font-normal">
+            <Checkbox checked={form.enabled} onCheckedChange={(c) => setF("enabled", c)} />
             {form.enabled ? "On" : "Off"}
-          </label>
+          </Label>
         </div>
         {form.enabled ? (
           <div className="mt-3 space-y-3">
             <div>
-              <label className={label}>Tag applied to new leads</label>
+              <Label>Tag applied to new leads</Label>
               <Input value={form.tag} onChange={(e) => setF("tag", e.target.value)} className={field} placeholder={`Landing: ${name}`} maxLength={80} />
               <p className={`${hint} mt-1`}>Leave blank to use &ldquo;Landing: {name}&rdquo;. An automation with a matching &ldquo;tag added&rdquo; trigger picks these leads up.</p>
             </div>
             <div>
-              <label className={label}>Consent checkbox text</label>
+              <Label>Consent checkbox text</Label>
               <Input value={form.consentText} onChange={(e) => setF("consentText", e.target.value)} className={field} maxLength={300} />
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.consentRequired} onChange={(e) => setF("consentRequired", e.target.checked)} className="size-4 accent-primary" />
+            <Label className="font-normal">
+              <Checkbox checked={form.consentRequired} onCheckedChange={(c) => setF("consentRequired", c)} />
               Require the consent box to be ticked
-            </label>
+            </Label>
             <div>
-              <label className={label}>Success message</label>
+              <Label>Success message</Label>
               <Input value={form.successMessage} onChange={(e) => setF("successMessage", e.target.value)} className={field} maxLength={300} />
             </div>
             <div>
-              <label className={label}>Redirect after submit (optional)</label>
+              <Label>Redirect after submit (optional)</Label>
               <Input value={form.redirectUrl ?? ""} onChange={(e) => setF("redirectUrl", e.target.value)} className={field} placeholder="https://… (leave blank to show the message)" />
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.notify === "staff"} onChange={(e) => setF("notify", e.target.checked ? "staff" : "none")} className="size-4 accent-primary" />
+            <Label className="font-normal">
+              <Checkbox checked={form.notify === "staff"} onCheckedChange={(c) => setF("notify", c ? "staff" : "none")} />
               Notify the team when a lead comes in
-            </label>
+            </Label>
           </div>
         ) : (
           <p className={`${hint} mt-2`}>The form is hidden — this page won&apos;t capture leads.</p>

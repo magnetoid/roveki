@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LoaderCircleIcon, PaletteIcon, SendIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { RichTextEditor, type RichTextHandle } from "@/components/ui/rich-text-editor";
 import { Notice } from "@/components/briefing/notices";
 import { SMS_MAX_LEN } from "@/lib/campaigns/types";
@@ -55,7 +56,7 @@ function MergeTokenChips({
           type="button"
           onClick={() => onInsert(t)}
           title={`Insert ${t}`}
-          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {t}
         </button>
@@ -193,7 +194,7 @@ export function ContentStep({
       ) : (
         <div className="space-y-2.5">
           <MergeTokenChips tokens={MERGE_TOKENS} onInsert={insertMerge} caption={TOKEN_CAPTION} />
-          <textarea
+          <Textarea
             ref={bodyRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -201,7 +202,7 @@ export function ContentStep({
             rows={9}
             maxLength={SMS_MAX_LEN}
             placeholder={`Hi {first_name}, …`}
-            className="w-full resize-y rounded-xl border bg-background px-4 py-[18px] text-sm leading-[1.7] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-52 resize-y leading-[1.7]"
           />
           <div className="flex justify-end text-xs text-muted-foreground">
             <span className={cn("tabular-nums", body.length > SMS_MAX_LEN ? "text-delta-down" : "")}>

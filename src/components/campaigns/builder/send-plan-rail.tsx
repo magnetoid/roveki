@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Eyebrow, Panel } from "@/components/briefing/primitives";
 import { FactRows } from "@/components/briefing/rows";
 import {
@@ -141,29 +144,31 @@ function ScheduleControl({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 text-right text-sm font-medium text-foreground hover:underline"
+        className="inline-flex items-center gap-1 rounded-sm text-right text-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {label}
         <ChevronDownIcon className={cn("size-3.5 text-muted-foreground transition-transform", open ? "rotate-180" : "")} />
       </button>
       {open ? (
         <div className="flex w-full flex-col gap-1.5 rounded-lg border bg-background p-2 text-xs font-normal">
-          <label className="flex items-center gap-2">
-            <input type="radio" name="sendmode" checked={sendMode === "now"} onChange={() => setSendMode("now")} />
-            <span className="font-medium">Send now</span>
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="sendmode" checked={sendMode === "later"} onChange={() => setSendMode("later")} />
-            <span className="font-medium">Schedule for</span>
-          </label>
-          <input
+          <RadioGroup name="sendmode" value={sendMode} onValueChange={(v) => setSendMode(v as "now" | "later")} className="gap-1.5">
+            <Label className="text-xs">
+              <RadioGroupItem value="now" />
+              <span className="font-medium">Send now</span>
+            </Label>
+            <Label className="text-xs">
+              <RadioGroupItem value="later" />
+              <span className="font-medium">Schedule for</span>
+            </Label>
+          </RadioGroup>
+          <Input
             type="datetime-local"
             value={scheduledAt}
             onChange={(e) => {
               setScheduledAt(e.target.value);
               setSendMode("later");
             }}
-            className="w-full rounded-lg border bg-background px-2 py-1 text-xs"
+            className="h-8 text-xs"
           />
         </div>
       ) : null}

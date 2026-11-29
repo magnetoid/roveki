@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheckIcon, PencilLineIcon, TriangleAlertIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CategoryBar } from "@/components/tremor/category-bar";
 import { Eyebrow } from "@/components/briefing/primitives";
@@ -93,14 +94,16 @@ export function SummaryRail({
                 )}
                 {r.label}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => onJump(r.key)}
-                className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+                className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
                 aria-label={`Edit ${r.label}`}
               >
                 <PencilLineIcon className="size-3.5" />
-              </button>
+              </Button>
             </div>
             <div className={cn("min-w-0", r.ok ? "" : "opacity-80")}>{r.value}</div>
             {rowIssues.map((msg) => (

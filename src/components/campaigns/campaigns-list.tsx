@@ -54,9 +54,10 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
           {FILTERS.map((f) => (
             <button
               key={f.key}
+              type="button"
               onClick={() => setFilter(f.key)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                 filter === f.key ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >

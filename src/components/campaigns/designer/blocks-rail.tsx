@@ -46,7 +46,7 @@ export function BlocksRail({
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
-          className="flex w-full items-center justify-between gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-full items-center justify-between gap-2 rounded-sm text-xs font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           More blocks
           <ChevronDownIcon className={cn("size-4 transition-transform", moreOpen && "rotate-180")} />
@@ -64,7 +64,7 @@ export function BlocksRail({
               disabled={disabled}
               onClick={() => onInsertField(`{${f.token}}`)}
               title={`${f.label} — e.g. “${f.sample}”`}
-              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
             >
               {`{${f.token}}`}
             </button>

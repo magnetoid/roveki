@@ -121,14 +121,14 @@ export function PushControls({
 
         <div className="flex flex-col gap-3 border-t pt-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
-            <label htmlFor="props" className="flex items-center gap-2 text-sm">
+            <Label htmlFor="props" className="font-normal">
               <Switch id="props" checked={props} onCheckedChange={setProps} />
               Write custom properties (RFM, lifecycle, next order…)
-            </label>
-            <label htmlFor="enabled" className="flex items-center gap-2 text-sm">
+            </Label>
+            <Label htmlFor="enabled" className="font-normal">
               <Switch id="enabled" checked={enabled} onCheckedChange={setEnabled} />
               Include in scheduled auto-push
-            </label>
+            </Label>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={saveConfig} disabled={saving}>

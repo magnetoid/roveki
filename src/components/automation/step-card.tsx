@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, FlaskConicalIcon, GitBranchIcon, PaletteIcon, SendIcon, TagIcon, TimerIcon, Trash2Icon, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { ConditionEditor } from "./condition-editor";
@@ -9,7 +11,6 @@ import { STEP_LABELS, type AutomationStep } from "@/lib/automation/types";
 import type { MessageTemplateRow } from "@/db/schema";
 import type { MessageChannel } from "@/lib/messaging";
 
-const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export const STEP_ICONS: Record<AutomationStep["kind"], LucideIcon> = {
   send_message: SendIcon,
@@ -88,9 +89,8 @@ export function StepFields({
             </Select>
           </div>
           {step.channel === "email" ? (
-            <input
-              className={`${inputCls} w-full`}
-              placeholder="Subject"
+            <Input
+                            placeholder="Subject"
               value={step.subject ?? ""}
               onChange={(e) => onChange({ ...step, subject: e.target.value })}
             />
@@ -122,13 +122,9 @@ export function StepFields({
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-muted-foreground">Variables: {"{name}"}, {"{clinic}"}, {"{product}"}. Non-email channels send plain text.</p>
             {onTestSend ? (
-              <button
-                type="button"
-                onClick={onTestSend}
-                className="shrink-0 rounded-md border px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
+              <Button type="button" variant="outline" size="xs" onClick={onTestSend} className="shrink-0 text-muted-foreground">
                 Send test to me
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -138,10 +134,10 @@ export function StepFields({
         <div className="space-y-2">
           <div className={row}>
             <span className="text-sm text-muted-foreground">Wait</span>
-            <input
+            <Input
               type="number"
               min={1}
-              className={`${inputCls} w-20`}
+              className="w-20"
               value={step.amount}
               onChange={(e) => onChange({ ...step, amount: Math.max(1, Number(e.target.value) || 1) })}
             />
@@ -181,9 +177,9 @@ export function StepFields({
               </SelectContent>
             </Select>
             <span className="text-sm text-muted-foreground">at</span>
-            <input
+            <Input
               type="time"
-              className={`${inputCls} w-28`}
+              className="w-28"
               value={step.untilTime ?? ""}
               onChange={(e) => {
                 const next = { ...step };
@@ -223,11 +219,11 @@ export function StepFields({
         <div className="space-y-2">
           <div className={row}>
             <span className="text-sm text-muted-foreground">Send</span>
-            <input
+            <Input
               type="number"
               min={1}
               max={99}
-              className={`${inputCls} w-20`}
+              className="w-20"
               value={step.percentA}
               onChange={(e) => onChange({ ...step, percentA: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })}
             />
@@ -241,9 +237,8 @@ export function StepFields({
       ) : null}
 
       {step.kind === "add_tag" ? (
-        <input
-          className={`${inputCls} w-full`}
-          placeholder="Tag to add"
+        <Input
+                    placeholder="Tag to add"
           value={step.tag}
           onChange={(e) => onChange({ ...step, tag: e.target.value })}
         />
@@ -251,9 +246,8 @@ export function StepFields({
 
       {step.kind === "create_task" ? (
         <div className="space-y-2">
-          <input
-            className={`${inputCls} w-full`}
-            placeholder="Task title"
+          <Input
+                        placeholder="Task title"
             value={step.title}
             onChange={(e) => onChange({ ...step, title: e.target.value })}
           />
@@ -268,10 +262,10 @@ export function StepFields({
                 <SelectItem value="high">High</SelectItem>
               </SelectContent>
             </Select>
-            <input
+            <Input
               type="number"
               min={0}
-              className={`${inputCls} w-full ${stacked ? "" : "sm:w-32"}`}
+              className={stacked ? undefined : "sm:w-32"}
               placeholder="Due in days"
               value={step.dueInDays ?? ""}
               onChange={(e) => onChange({ ...step, dueInDays: e.target.value ? Number(e.target.value) : undefined })}
@@ -311,15 +305,15 @@ export function StepCard({
           {STEP_LABELS[step.kind]}
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={() => onMove(-1)} disabled={index === 0} className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30" title="Move up">
+          <Button type="button" variant="ghost" size="icon-xs" onClick={() => onMove(-1)} disabled={index === 0} className="text-muted-foreground" title="Move up">
             <ChevronUpIcon className="size-4" />
-          </button>
-          <button onClick={() => onMove(1)} disabled={index === total - 1} className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30" title="Move down">
+          </Button>
+          <Button type="button" variant="ghost" size="icon-xs" onClick={() => onMove(1)} disabled={index === total - 1} className="text-muted-foreground" title="Move down">
             <ChevronDownIcon className="size-4" />
-          </button>
-          <button onClick={onDelete} className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete step">
+          </Button>
+          <Button type="button" variant="ghost" size="icon-xs" onClick={onDelete} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete step">
             <Trash2Icon className="size-4" />
-          </button>
+          </Button>
         </div>
       </div>
 

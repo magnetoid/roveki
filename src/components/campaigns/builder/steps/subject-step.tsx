@@ -2,6 +2,8 @@
 
 import { FlaskConicalIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import {
   AB_SAMPLE_MIN,
@@ -63,7 +65,7 @@ export function SubjectStep({
       ) : null}
       {aiSlot}
       <div className="rounded-xl border p-3">
-        <label className="flex items-center justify-between gap-2">
+        <Label className="justify-between">
           <span className="inline-flex items-center gap-1.5 text-sm font-medium">
             <FlaskConicalIcon className="size-4 text-primary" /> A/B test the subject
           </span>
@@ -74,7 +76,7 @@ export function SubjectStep({
               saveAb({ enabled: v });
             }}
           />
-        </label>
+        </Label>
         {abEnabled ? (
           <div className="mt-3 space-y-3">
             <Input
@@ -84,47 +86,47 @@ export function SubjectStep({
               placeholder="Subject B — a different angle"
             />
             <div className="flex flex-wrap gap-4 text-sm">
-              <label className="flex items-center gap-2">
+              <Label className="font-normal">
                 Sample
-                <input
+                <Input
                   type="number"
                   min={AB_SAMPLE_MIN}
                   max={AB_SAMPLE_MAX}
                   value={samplePct}
                   onChange={(e) => setSamplePct(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, samplePct })}
-                  className="w-16 rounded-lg border bg-background px-2 py-1 text-sm"
+                  className="h-8 w-16"
                 />
                 %
-              </label>
-              <label className="flex items-center gap-2">
+              </Label>
+              <Label className="font-normal">
                 Winner by
-                <select
+                <NativeSelect
+                  size="sm"
                   value={winnerMetric}
                   onChange={(e) => {
                     const v = e.target.value as "opens" | "clicks";
                     setWinnerMetric(v);
                     saveAb({ enabled: true, winnerMetric: v });
                   }}
-                  className="rounded-lg border bg-background px-2 py-1 text-sm"
                 >
-                  <option value="opens">Opens</option>
-                  <option value="clicks">Clicks</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-2">
+                  <NativeSelectOption value="opens">Opens</NativeSelectOption>
+                  <NativeSelectOption value="clicks">Clicks</NativeSelectOption>
+                </NativeSelect>
+              </Label>
+              <Label className="font-normal">
                 Decide after
-                <input
+                <Input
                   type="number"
                   min={AB_DECIDE_HOURS_MIN}
                   max={AB_DECIDE_HOURS_MAX}
                   value={decideAfterHours}
                   onChange={(e) => setDecideAfterHours(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, decideAfterHours })}
-                  className="w-16 rounded-lg border bg-background px-2 py-1 text-sm"
+                  className="h-8 w-16"
                 />
                 h
-              </label>
+              </Label>
             </div>
             <p className="text-xs text-muted-foreground">
               The sample splits evenly between A and B; the winner goes to everyone else.

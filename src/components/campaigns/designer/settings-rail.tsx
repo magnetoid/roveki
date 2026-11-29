@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import type { RefObject } from "react";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
@@ -64,7 +65,7 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded px-2 py-1 text-xs transition-colors disabled:opacity-50",
+            "rounded px-2 py-1 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
             o.value === value ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -167,13 +168,9 @@ export function SettingsRail({
                 label="Source"
                 hint="The only source there is: nothing here reads a customer's own order history."
               >
-                <button
-                  type="button"
-                  onClick={onChooseProducts}
-                  className="rounded-md border px-2 py-[3px] text-xs font-medium transition-colors hover:bg-accent"
-                >
+                <Button type="button" variant="outline" size="xs" onClick={onChooseProducts}>
                   Specific products — change…
-                </button>
+                </Button>
               </SettingRow>
               <SettingRow label="Products shown" hint="Up to 3. They stack into one column on a phone.">
                 <span className="tabular-nums">{selected.columns}</span>

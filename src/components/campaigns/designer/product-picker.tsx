@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { CheckIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -87,12 +88,12 @@ export function ProductPicker({
       <ModalBody className="space-y-3">
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <Input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name or SKU…"
-            className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
+            className="pl-8"
           />
           {loading ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
         </div>
@@ -108,7 +109,7 @@ export function ProductPicker({
                   type="button"
                   onClick={() => toggle(p)}
                   className={cn(
-                    "flex w-full items-center gap-3 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted",
+                    "flex w-full items-center gap-3 border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-muted focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
                     on ? "bg-primary/5" : "",
                   )}
                 >

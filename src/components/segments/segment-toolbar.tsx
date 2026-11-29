@@ -296,7 +296,7 @@ function SegmentBuilder({
                   type="button"
                   onClick={() => setMode(o.v)}
                   className={cn(
-                    "rounded-lg border px-3 py-2 text-left transition-colors",
+                    "rounded-lg border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     mode === o.v ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "hover:bg-muted/50",
                   )}
                 >

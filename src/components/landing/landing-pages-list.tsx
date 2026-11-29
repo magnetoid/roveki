@@ -147,12 +147,14 @@ export function LandingPagesList({
                   <PaletteIcon className="size-3.5" /> {p.status === "published" ? "Design" : "Open builder"}
                 </Button>
                 {p.status === "published" ? (
-                  <button
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
                     onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Public URL copied"))}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border bg-background px-2.5 text-xs font-medium hover:bg-muted"
                   >
                     <CopyIcon className="size-3.5" /> Copy URL
-                  </button>
+                  </Button>
                 ) : null}
                 {canManage && p.status !== "published" ? (
                   <Button size="sm" onClick={() => act(p.id, `/api/landing-pages/${p.id}/publish`, "Published")} disabled={busy !== null || !p.hasDesign}>

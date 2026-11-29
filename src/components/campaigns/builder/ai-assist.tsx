@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { LoaderCircleIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * AI copy affordances for the campaign wizard. Rendered only when AI is
@@ -63,7 +64,7 @@ export function SubjectIdeas({
               type="button"
               onClick={() => onApply(s)}
               title="Use this subject"
-              className="rounded-full border bg-muted/40 px-2.5 py-1 text-xs transition-colors hover:border-primary hover:bg-primary/5"
+              className="rounded-full border bg-muted/40 px-2.5 py-1 text-xs outline-none transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {s}
             </button>
@@ -117,12 +118,12 @@ export function DraftWithAi({
       <div className="flex items-center gap-1.5 text-sm font-medium">
         <SparklesIcon className="size-4 text-primary" /> Draft with AI
       </div>
-      <textarea
+      <Textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         rows={2}
         placeholder="e.g. Announce the new spring peel range to clinics, friendly but professional, one clear call to action"
-        className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="resize-y"
       />
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Writes a first draft in your brand voice — you edit before anything sends.</p>

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabGroup } from "@/components/tremor/tab-group";
@@ -163,7 +164,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
       </div>
 
       <div className="flex items-center gap-4">
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Enable this automation">
+        <Label className="gap-1.5 text-xs text-muted-foreground" title="Enable this automation">
           <Switch
             checked={enabled}
             onCheckedChange={(v) => {
@@ -172,8 +173,8 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
             }}
           />
           Enabled
-        </label>
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Send automatically (off = draft for approval)">
+        </Label>
+        <Label className="gap-1.5 text-xs text-muted-foreground" title="Send automatically (off = draft for approval)">
           <Switch
             checked={autoSend}
             onCheckedChange={(v) => {
@@ -182,7 +183,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
             }}
           />
           Auto-send
-        </label>
+        </Label>
         <DeleteAutomationButton id={a.id} name={a.name} />
       </div>
     </div>

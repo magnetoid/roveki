@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { starterMjml, type EmailBrand } from "@/lib/campaigns/email-theme";
 import { productGridMjml, KIND_ATTR, type CampaignProduct, type CommerceOpts } from "@/lib/campaigns/commerce-mjml";
@@ -659,9 +660,7 @@ export function CampaignDesigner({
             className="space-y-3"
           >
             <div className="space-y-1.5">
-              <label htmlFor="tpl-name" className="text-sm font-medium">
-                Template name
-              </label>
+              <Label htmlFor="tpl-name">Template name</Label>
               <Input
                 id="tpl-name"
                 value={tplName}

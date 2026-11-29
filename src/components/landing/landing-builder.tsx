@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, GaugeIcon, GlobeIcon, LoaderCircleIcon, PaletteIcon, PencilLineIcon, SendIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { SLUG_RE, normalizeSlug, DEFAULT_FORM_CONFIG, type LandingSeo, type LandingFormConfig } from "@/lib/landing/types";
 import type { LandingPage } from "@/db/schema";
@@ -134,7 +136,7 @@ export function LandingBuilder({
         </Link>
         <div className="mx-1 h-5 w-px bg-border" />
         {editingName ? (
-          <input
+          <Input
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -151,10 +153,10 @@ export function LandingBuilder({
                 setEditingName(false);
               }
             }}
-            className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-1 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
+            className="h-8 min-w-0 flex-1 font-medium sm:max-w-sm"
           />
         ) : (
-          <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-medium" title="Rename page">
+          <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" title="Rename page">
             <span className="truncate">{name}</span>
             <PencilLineIcon className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </button>
@@ -182,7 +184,7 @@ export function LandingBuilder({
                   type="button"
                   onClick={() => setActive(s.key)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     active === s.key ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60",
                   )}
                 >
@@ -226,10 +228,10 @@ export function LandingBuilder({
 
             {active === "form" ? (
               <Section title="Lead capture" hint="When on, the page shows a form (name, email, phone, company, message + a consent tick). Submissions become contacts.">
-                <label className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm">
+                <Label className="justify-between rounded-xl border p-3">
                   <span className="font-medium">Show a lead form</span>
                   <Switch checked={form.enabled} onCheckedChange={(v) => { const f = { ...form, enabled: v }; setForm(f); void save({ form: f }); }} />
-                </label>
+                </Label>
                 {form.enabled ? (
                   <div className="space-y-3">
                     <Field label="Tag applied on submit" hint="Tags the new contact — a “tag added” automation can pick it up.">
@@ -238,20 +240,20 @@ export function LandingBuilder({
                     <Field label="Consent checkbox text">
                       <Input value={form.consentText} onChange={(e) => setForm({ ...form, consentText: e.target.value })} onBlur={() => save({ form })} />
                     </Field>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" checked={form.consentRequired} onChange={(e) => { const f = { ...form, consentRequired: e.target.checked }; setForm(f); void save({ form: f }); }} />
+                    <Label className="font-normal">
+                      <Checkbox checked={form.consentRequired} onCheckedChange={(c) => { const f = { ...form, consentRequired: c }; setForm(f); void save({ form: f }); }} />
                       Consent is required to submit
-                    </label>
+                    </Label>
                     <Field label="Success message" hint="Shown after a successful submit (unless a redirect is set).">
                       <Input value={form.successMessage} onChange={(e) => setForm({ ...form, successMessage: e.target.value })} onBlur={() => save({ form })} />
                     </Field>
                     <Field label="Redirect URL (optional)">
                       <Input value={form.redirectUrl ?? ""} onChange={(e) => setForm({ ...form, redirectUrl: e.target.value })} onBlur={() => save({ form })} placeholder="https://…" />
                     </Field>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" checked={form.notify === "staff"} onChange={(e) => { const f = { ...form, notify: (e.target.checked ? "staff" : "none") as "staff" | "none" }; setForm(f); void save({ form: f }); }} />
+                    <Label className="font-normal">
+                      <Checkbox checked={form.notify === "staff"} onCheckedChange={(c) => { const f = { ...form, notify: (c ? "staff" : "none") as "staff" | "none" }; setForm(f); void save({ form: f }); }} />
                       Notify staff of new leads
-                    </label>
+                    </Label>
                   </div>
                 ) : (
                   <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">The form is off — this page just shows content, with no lead capture.</p>
@@ -347,7 +349,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="block text-sm font-medium">{label}</label>
+      <Label>{label}</Label>
       {children}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>

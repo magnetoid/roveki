@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { channelMeta } from "@/lib/channels";
 import { CAMPAIGN_CHANNELS, type CampaignChannel } from "@/lib/campaigns/types";
 import { Section, IssueList } from "../section";
@@ -39,7 +41,7 @@ export function ChannelStep({
               disabled={disabled}
               onClick={() => onPickChannel(c)}
               className={cn(
-                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm transition-colors",
+                "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                 channel === c ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                 disabled ? "cursor-not-allowed opacity-50" : "",
               )}
@@ -55,27 +57,27 @@ export function ChannelStep({
       <IssueList issues={issues} />
       {forChannel.length > 0 ? (
         <div className="mt-2">
-          <label className="block text-sm font-medium">Start from a template</label>
+          <Label>Start from a template</Label>
           {/* An ACTION, not a stored choice: it copies the template's content in
               and is then done. Pinned to "" so it always resets — left
               uncontrolled it kept displaying a template you'd since declined to
               load (loading now asks first when it would overwrite your work),
               and re-picking the same one fired no change event at all. */}
-          <select
+          <NativeSelect
             value=""
             onChange={(e) => {
               const t = templates.find((x) => x.id === Number(e.target.value));
               if (t) onApplyTemplate(t);
             }}
-            className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 w-full"
           >
-            <option value="">Choose a template…</option>
+            <NativeSelectOption value="">Choose a template…</NativeSelectOption>
             {forChannel.map((t) => (
-              <option key={t.id} value={t.id}>
+              <NativeSelectOption key={t.id} value={t.id}>
                 {t.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       ) : null}
     </Section>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { RichText } from "@/components/ui/rich-text";
@@ -141,8 +142,7 @@ export function ApprovalsPanel({
       <ModalHeader title="Edit message" onClose={() => setEditing(null)} />
       <ModalBody className="space-y-3">
         {editing?.channel === "email" ? (
-          <input
-            className="h-9 w-full rounded-lg border bg-background px-2.5 text-sm"
+          <Input
             placeholder="Subject"
             value={editSubject}
             onChange={(e) => setEditSubject(e.target.value)}
@@ -235,9 +235,9 @@ export function ApprovalsPanel({
           </div>
         ))}
         {hidden > 0 && onSeeAll ? (
-          <button type="button" onClick={onSeeAll} className="self-start text-xs font-medium text-foreground hover:underline">
+          <Button type="button" variant="link" size="xs" onClick={onSeeAll} className="self-start px-0">
             See all {actions.length} &rarr;
-          </button>
+          </Button>
         ) : null}
         {editModal}
       </div>

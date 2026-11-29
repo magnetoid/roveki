@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { LoaderCircleIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,16 +71,18 @@ export function AiStrategyCard({
             <SparklesIcon className="size-4 shrink-0 text-violet-600" />
             <span className="truncate">Strategy: {strategy.name}</span>
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => load(true)}
             disabled={loading || refreshing}
             title="Regenerate from this segment's current data"
-            className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground hover:text-foreground disabled:opacity-50"
+            className="font-normal text-muted-foreground hover:text-foreground"
           >
             {refreshing ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <RefreshCwIcon className="size-3.5" />}
             Regenerate
-          </button>
+          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">

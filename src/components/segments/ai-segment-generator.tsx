@@ -7,6 +7,8 @@ import { LoaderCircleIcon, SparklesIcon, Undo2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import type { SegmentCriteria } from "@/lib/segments/types";
 import { formatNumber } from "@/lib/format";
@@ -115,21 +117,22 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
 
           {!result ? (
             <div className="space-y-3">
-              <textarea
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="e.g. VIP clinics that haven't ordered in 60 days"
-                className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-20 resize-y"
                 disabled={!aiOn || loading}
               />
               <div className="flex flex-wrap gap-1.5">
                 {EXAMPLES.map((ex) => (
                   <button
                     key={ex}
+                    type="button"
                     onClick={() => setDescription(ex)}
                     disabled={!aiOn || loading}
-                    className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:border-violet-400 hover:text-foreground"
+                    className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground outline-none transition-colors hover:border-violet-400 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
                   >
                     {ex}
                   </button>
@@ -139,7 +142,7 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
           ) : (
             <div className="space-y-3">
               <div className="grid gap-1.5">
-                <label className="text-sm font-medium">Name</label>
+                <Label>Name</Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="rounded-xl border bg-muted/20 p-3">
@@ -151,9 +154,9 @@ export function AiSegmentGenerator({ aiOn }: { aiOn: boolean }) {
                   <span className="font-medium text-foreground/80">Defined as:</span> {result.description}
                 </p>
               </div>
-              <button onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+              <Button type="button" variant="ghost" size="xs" onClick={reset} className="text-muted-foreground hover:text-foreground">
                 <Undo2Icon className="size-3.5" /> Edit description
-              </button>
+              </Button>
             </div>
           )}
         </ModalBody>
