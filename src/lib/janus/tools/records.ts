@@ -8,14 +8,23 @@ import { audit } from "@/lib/audit";
 import { addTag, removeTag } from "@/lib/crm/tags";
 import { listOrders } from "@/lib/crm/orders";
 import { NOTE_TYPE_VALUES, TASK_PRIORITY_VALUES, TASK_TYPE_VALUES } from "@/lib/crm/constants";
+import { notifySafe } from "@/lib/messaging/notify";
 import { requireCustomer } from "./customers";
+import { customerKey, janusTag, proposableTag } from "./shapes";
 import { defineTool, ToolRefusal, type ToolContext } from "./types";
 
 /** Every change Janus makes is audited under Janus, marked as its own, and — when
  * a person approved it — says who. */
 const by = (ctx: ToolContext) => ({ via: "janus", ...(ctx.approvedBy ? { approvedBy: ctx.approvedBy } : {}) });
 const customer = (a: { customerKey: string }) => ({ entity: "customer", entityId: a.customerKey, customerKey: a.customerKey });
-const tagShape = z.string().trim().min(1).max(60);
+
+/** The end of the day `days` from now — a task due "today" should not already
+ * be overdue the moment it is created. */
+function endOfDay(days: number): Date {
+  const d = new Date(Date.now() + days * 86_400_000);
+  d.setHours(23, 59, 0, 0);
+  return d;
+}
 
 /* --------------------------------- reads --------------------------------- */
 
@@ -25,7 +34,7 @@ export const listOrdersTool = defineTool({
   description: "Recent store orders, newest first, optionally for one customer (by customerKey) or one status. Read-only: Roveki never changes the store.",
   risk: "read",
   input: {
-    customerKey: z.string().max(200).optional(),
+    customerKey: customerKey.optional(),
     status: z.string().max(40).optional(),
     limit: z.number().int().min(1).max(25).optional(),
   },
@@ -33,7 +42,21 @@ export const listOrdersTool = defineTool({
   summarize: (a) => (a.customerKey ? `Listed orders for ${a.customerKey}` : "Listed recent orders"),
   subject: (a) => (a.customerKey ? customer({ customerKey: a.customerKey }) : {}),
   run: async (a) => {
-    const { rows, total } = await listOrders({ q: a.customerKey, status: a.status, limit: a.limit ?? 10 });
+    if (a.customerKey) {
+      // EXACT, on purpose. listOrders() takes a search term and matches it as a
+      // substring, so "ana@example.com" also returned diana@example.com's orders
+      // — and Janus would then write notes and propose messages from another
+      // customer's order history.
+      const { rows } = await getClient().query(
+        `select o.id, o.number, o.status, o.total, o.date_created
+           from woo_orders o
+          where o.email_normalized = $1 and ($2::text is null or o.status = $2)
+          order by o.date_created desc nulls last limit $3`,
+        [a.customerKey, a.status ?? null, a.limit ?? 10],
+      );
+      return { count: rows.length, orders: rows };
+    }
+    const { rows, total } = await listOrders({ status: a.status, limit: a.limit ?? 10 });
     return { total, count: rows.length, orders: rows };
   },
 });
@@ -44,7 +67,7 @@ export const listTasks = defineTool({
   description: "Follow-up tasks, soonest due first. Filter by customerKey and by status (open or completed). Check this before creating a task, so you do not create one that already exists.",
   risk: "read",
   input: {
-    customerKey: z.string().max(200).optional(),
+    customerKey: customerKey.optional(),
     status: z.enum(["open", "completed"]).optional(),
     limit: z.number().int().min(1).max(50).optional(),
   },
@@ -57,7 +80,7 @@ export const listTasks = defineTool({
          from tasks t left join users u on u.id = t.assigned_user_id
         where ($1::text is null or t.customer_key = $1) and ($2::text is null or t.status = $2)
         order by t.due_at asc nulls last, t.id desc limit $3`,
-      [a.customerKey?.trim().toLowerCase() ?? null, a.status ?? null, a.limit ?? 20],
+      [a.customerKey ?? null, a.status ?? null, a.limit ?? 20],
     );
     return { count: rows.length, tasks: rows };
   },
@@ -68,7 +91,7 @@ export const listNotes = defineTool({
   title: "Notes on a customer",
   description: "The team's shared notes on one customer, newest first, with who wrote each. Private notes are not included. Read these before adding a note or proposing a message.",
   risk: "read",
-  input: { customerKey: z.string().min(3).max(200), limit: z.number().int().min(1).max(30).optional() },
+  input: { customerKey, limit: z.number().int().min(1).max(30).optional() },
   example: { customerKey: "ana@example.com" },
   summarize: (a) => `Read the notes on ${a.customerKey}`,
   subject: customer,
@@ -92,7 +115,7 @@ export const createNote = defineTool({
   title: "Add a note",
   description: "Add a shared internal note to a customer. Use it to leave the team what you found or why you did something. It is visible to staff, never to the customer.",
   risk: "write",
-  input: { customerKey: z.string().min(3).max(200), body: z.string().trim().min(1).max(4000), type: z.string().max(40).optional() },
+  input: { customerKey, body: z.string().trim().min(1).max(4000), type: z.string().max(40).optional() },
   example: { customerKey: "ana@example.com", body: "No order in 94 days; usual gap is 30." },
   summarize: (a) => `Added a note to ${a.customerKey}`,
   subject: customer,
@@ -109,10 +132,10 @@ export const createNote = defineTool({
 export const createTask = defineTool({
   name: "create_task",
   title: "Create a task",
-  description: "Create a follow-up task about a customer for the team. Give it a clear title a person can act on. Optionally assign it to a staff member by their email, and set how many days until it is due.",
+  description: "Create a follow-up task about a customer for the team. Give it a clear title a person can act on. It goes to the customer's owner and is due today unless you say otherwise: optionally name a staff member by email, and how many days until it is due.",
   risk: "write",
   input: {
-    customerKey: z.string().min(3).max(200),
+    customerKey,
     title: z.string().trim().min(3).max(300),
     details: z.string().trim().max(2000).optional(),
     type: z.string().max(40).optional(),
@@ -125,7 +148,21 @@ export const createTask = defineTool({
   subject: customer,
   run: async (a, ctx) => {
     const key = await requireCustomer(a.customerKey);
+    // A task nobody is assigned to and with no date appears on nobody's My Day,
+    // badge, digest or calendar — and the generated worklist treats any open
+    // task as "a person is handling this" and retires its own. So an unassigned,
+    // undated task from Janus would silently REPLACE the rep's task with one
+    // they never see. It goes to the customer's active owner, dated.
     let assignedUserId: number | null = null;
+    if (!a.assigneeEmail) {
+      const { rows } = await getClient().query<{ id: number }>(
+        `select u.id from customer_ownership co
+           join users u on u.id = co.assigned_user_id and u.active = true and u.role <> 'agent'
+          where co.customer_key = $1 limit 1`,
+        [key],
+      );
+      assignedUserId = rows[0]?.id ?? null;
+    }
     if (a.assigneeEmail) {
       const { rows } = await getClient().query<{ id: number }>(
         `select id from users where email_normalized = $1 and active = true and role <> 'agent' limit 1`,
@@ -149,12 +186,21 @@ export const createTask = defineTool({
         // `source` exists so a generated backlog can be told apart from what a
         // person wrote — Janus's tasks are their own kind.
         source: "janus",
-        dueAt: typeof a.dueInDays === "number" ? new Date(Date.now() + a.dueInDays * 86_400_000) : null,
+        dueAt: endOfDay(a.dueInDays ?? 0),
         assignedUserId,
         createdBy: ctx.actorId,
       })
       .returning({ id: tasks.id });
     await audit({ userId: ctx.actorId, action: "task.create", entity: "task", entityId: row.id, detail: { customerKey: key, type, priority, ...by(ctx) } });
+    if (assignedUserId != null) {
+      await notifySafe([assignedUserId], {
+        type: "task_assigned",
+        title: `Janus left you a task: ${a.title}`,
+        body: `A ${priority} priority task about ${key}.`,
+        href: `/contacts/${encodeURIComponent(key)}`,
+        about: key,
+      });
+    }
     return { ok: true, taskId: row.id, assigned: assignedUserId != null };
   },
 });
@@ -162,7 +208,7 @@ export const createTask = defineTool({
 export const completeTask = defineTool({
   name: "complete_task",
   title: "Complete a task",
-  description: "Mark an open task as completed, by its id (from list_tasks). Only for a task whose work is actually done — for example one you created and then resolved.",
+  description: "Mark one of YOUR OWN open tasks as completed, by its id (from list_tasks). You can only complete tasks you created; a task a person created is theirs to close.",
   risk: "write",
   input: { taskId: z.number().int().positive() },
   example: { taskId: 42 },
@@ -173,9 +219,11 @@ export const completeTask = defineTool({
     const [row] = await db
       .update(tasks)
       .set({ status: "completed", completedAt: new Date() })
-      .where(and(eq(tasks.id, a.taskId), eq(tasks.status, "open")))
+      // created_by = Janus: closing the team's follow-ups is not an ordinary
+      // write. A person's task is theirs to close.
+      .where(and(eq(tasks.id, a.taskId), eq(tasks.status, "open"), eq(tasks.createdBy, ctx.actorId)))
       .returning({ id: tasks.id, customerKey: tasks.customerKey });
-    if (!row) throw new ToolRefusal(`No open task with the id ${a.taskId}.`);
+    if (!row) throw new ToolRefusal(`There is no open task ${a.taskId} that you created. You can only complete your own tasks; leave the team a note if one of theirs looks done.`);
     await audit({ userId: ctx.actorId, action: "task.update", entity: "task", entityId: row.id, detail: { status: "completed", customerKey: row.customerKey, ...by(ctx) } });
     return { ok: true };
   },
@@ -184,10 +232,10 @@ export const completeTask = defineTool({
 export const addTagTool = defineTool({
   name: "add_tag",
   title: "Add a tag",
-  description: "Add one tag to one customer (for example \"win-back\"). To tag many customers at once use bulk_add_tag, which a person approves.",
+  description: "Add one of YOUR OWN tags to a customer: a tag starting with \"janus:\" (for example \"janus:reviewed\"), for marking what you have looked at. Any other tag changes what the business does with a customer, so it is proposed with bulk_add_tag and a person approves it.",
   risk: "write",
-  input: { customerKey: z.string().min(3).max(200), tag: tagShape },
-  example: { customerKey: "ana@example.com", tag: "win-back" },
+  input: { customerKey, tag: janusTag },
+  example: { customerKey: "ana@example.com", tag: "janus:reviewed" },
   summarize: (a) => `Tagged ${a.customerKey} as "${a.tag}"`,
   subject: customer,
   run: async (a, ctx) => {
@@ -201,19 +249,14 @@ export const addTagTool = defineTool({
 export const removeTagTool = defineTool({
   name: "remove_tag",
   title: "Remove a tag",
-  description: "Remove one tag from one customer. Do not use this to change consent: the \"Do not contact\" tag is set by the customer's own opt-out and stays.",
+  description: "Remove one of YOUR OWN tags (starting with \"janus:\") from a customer. Tags a person or the system set are not yours to remove.",
   risk: "write",
-  input: { customerKey: z.string().min(3).max(200), tag: tagShape },
-  example: { customerKey: "ana@example.com", tag: "win-back" },
+  input: { customerKey, tag: janusTag },
+  example: { customerKey: "ana@example.com", tag: "janus:reviewed" },
   summarize: (a) => `Removed the tag "${a.tag}" from ${a.customerKey}`,
   subject: customer,
   run: async (a, ctx) => {
     const key = await requireCustomer(a.customerKey);
-    // Consent is the customer's decision. Nothing Janus is told — least of all
-    // by text in a customer's own message — may lift an opt-out.
-    if (/^do not contact$/i.test(a.tag) || /unsubscrib/i.test(a.tag)) {
-      throw new ToolRefusal("Consent tags record the customer's own choice and cannot be removed by Janus.");
-    }
     await removeTag(key, a.tag);
     await audit({ userId: ctx.actorId, action: "tag.remove", entity: "customer", entityId: key, detail: { tag: a.tag, ...by(ctx) } });
     return { ok: true };
@@ -224,14 +267,14 @@ export const removeTagTool = defineTool({
 
 export const bulkAddTag = defineTool({
   name: "bulk_add_tag",
-  title: "Tag many customers",
-  description: "Add one tag to many customers at once (2 to 500 customerKeys). A bulk change, so it needs a person's approval. Say in `reason` how the customers were chosen.",
+  title: "Tag customers",
+  description: "Add a tag to one or many customers (1 to 500 customerKeys). Tags can change what the business does with a customer — who is contacted, which automation they enter — so this needs a person's approval. Say in `reason` how the customers were chosen and why this tag.",
   risk: "risky",
-  input: { customerKeys: z.array(z.string().min(3).max(200)).min(2).max(500), tag: tagShape },
+  input: { customerKeys: z.array(customerKey).min(1).max(500), tag: proposableTag },
   example: { customerKeys: ["ana@example.com", "ben@example.com"], tag: "win-back-march" },
-  summarize: (a) => `Tag ${a.customerKeys.length} customers as "${a.tag}"`,
+  summarize: (a) => `Tag ${a.customerKeys.length === 1 ? a.customerKeys[0] : `${a.customerKeys.length} customers`} as "${a.tag}"`,
   run: async (a, ctx) => {
-    const keys = [...new Set(a.customerKeys.map((k) => k.trim().toLowerCase()))];
+    const keys = [...new Set(a.customerKeys)];
     const { rows } = await getClient().query<{ customer_key: string }>(
       `select customer_key from customer_metrics where customer_key = any($1::text[])`,
       [keys],

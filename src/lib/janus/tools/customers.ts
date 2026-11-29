@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getClient } from "@/db";
 import { escapeLike } from "@/lib/crm/contact-search";
 import { listTags } from "@/lib/crm/tags";
+import { customerKey } from "./shapes";
 import { defineTool, ToolRefusal } from "./types";
 
 const like = (s: string) => `%${escapeLike(s.toLowerCase())}%`;
@@ -72,7 +73,7 @@ export const getCustomer = defineTool({
   title: "Customer snapshot",
   description: "The full picture of one customer by customerKey: lifecycle, health, spend, order cadence, reorder status and their tags. Read this before proposing anything for a customer.",
   risk: "read",
-  input: { customerKey: z.string().min(3).max(200) },
+  input: { customerKey },
   example: { customerKey: "ana@example.com" },
   summarize: (a) => `Read the snapshot for ${a.customerKey}`,
   subject: (a) => ({ entity: "customer", entityId: a.customerKey, customerKey: a.customerKey }),

@@ -108,9 +108,9 @@ test("completing a task works once", async () => {
 });
 
 test("tags go on and come off, but a customer's opt-out is not Janus's to lift", async () => {
-  await call("add_tag", { customerKey: "ana@example.com", tag: "win-back" });
-  assert.deepEqual(await tags.listTags("ana@example.com"), ["win-back"]);
-  await call("remove_tag", { customerKey: "ana@example.com", tag: "win-back" });
+  await call("add_tag", { customerKey: "ana@example.com", tag: "janus:win-back" });
+  assert.deepEqual(await tags.listTags("ana@example.com"), ["janus:win-back"]);
+  await call("remove_tag", { customerKey: "ana@example.com", tag: "janus:win-back" });
   assert.deepEqual(await tags.listTags("ana@example.com"), []);
   await tags.addSystemTag("ana@example.com", "Do not contact");
   const r = await call("remove_tag", { customerKey: "ana@example.com", tag: "Do not contact" });
@@ -190,12 +190,110 @@ test("what a customer wrote is handed to Janus labelled as the customer's text",
 test("the read tools return what the screens would", async () => {
   const found = (await call("search_customers", { query: "ana" })).body as { customers: { customer_key: string }[] };
   assert.deepEqual(found.customers.map((c) => c.customer_key), ["ana@example.com"]);
-  await call("add_tag", { customerKey: "ana@example.com", tag: "vip" });
+  await call("add_tag", { customerKey: "ana@example.com", tag: "janus:vip-watch" });
   const one = (await call("get_customer", { customerKey: "ANA@example.com " })).body as { customer: { first_name: string }; tags: string[] };
   assert.equal(one.customer.first_name, "Ana");
-  assert.deepEqual(one.tags, ["vip"]);
+  assert.deepEqual(one.tags, ["janus:vip-watch"]);
   const stats = (await call("overview_stats", {})).body as { customers: number; at_risk: number };
   assert.deepEqual([stats.customers, stats.at_risk], [2, 1]);
   const mine = (await call("list_my_proposals", {})).body as { count: number };
   assert.equal(mine.count, 0);
+});
+
+/* ------------------------------------------------------------------------- *
+ * Found by an independent review of this branch. Each one was a way for Janus
+ * to do, with an "ordinary" tool, something the owner put behind an approval.
+ * ------------------------------------------------------------------------- */
+
+test("a tag is not an ordinary write: Janus tags freely only in its own namespace", async () => {
+  const consent = await import("@/lib/messaging/consent");
+  // In this app a tag can opt a customer out, enrol them in an automation that
+  // sends, or move them into a segment that is pushed elsewhere. So the only
+  // tags Janus may set without a person are ones nothing else is wired to.
+  for (const tag of ["win-back", "Landing lead", "vip", "Do not contact", "do NOT contact", "Unsubscribed: email", " unsubscribed: EMAIL "]) {
+    const r = await call("add_tag", { customerKey: "ana@example.com", tag });
+    assert.equal(r.outcome, "refused", `add_tag set "${tag}" with no approval`);
+  }
+  assert.deepEqual(await tags.listTags("ana@example.com"), []);
+  assert.equal((await consent.canContact("ana@example.com", "email")).ok, true, "Janus opted a customer out by tagging them");
+
+  // A tag a person set is not Janus's to take off either.
+  await tags.addTag("ana@example.com", "No marketing", 13);
+  assert.equal((await call("remove_tag", { customerKey: "ana@example.com", tag: "No marketing" })).outcome, "refused");
+  assert.deepEqual(await tags.listTags("ana@example.com"), ["No marketing"]);
+
+  assert.equal((await call("add_tag", { customerKey: "ana@example.com", tag: "janus:reviewed" })).outcome, "ok");
+  assert.equal((await call("remove_tag", { customerKey: "ana@example.com", tag: "JANUS:reviewed" })).outcome, "refused", "remove must name the tag exactly");
+  assert.equal((await call("remove_tag", { customerKey: "ana@example.com", tag: "janus:reviewed" })).outcome, "ok");
+});
+
+test("any other tag goes to a person, and a consent tag is never Janus's to propose", async () => {
+  const one = await call("bulk_add_tag", { customerKeys: ["ana@example.com"], tag: "win-back", reason: "Lapsed VIP." });
+  assert.equal(one.outcome, "proposed", "a single non-Janus tag must be proposable");
+  for (const tag of ["Do not contact", "DO NOT CONTACT", "Unsubscribed: email", "unsubscribed: sms"]) {
+    const r = await call("bulk_add_tag", { customerKeys: ["ana@example.com", "ben@example.com"], tag });
+    assert.equal(r.outcome, "refused", `Janus proposed setting the consent tag "${tag}"`);
+  }
+  assert.equal(await count("agent_proposals"), 1);
+});
+
+test("a task Janus creates lands with the customer's owner, dated, and they are told", async () => {
+  await pg.query(`INSERT INTO customer_ownership (customer_key, assigned_user_id) VALUES ('ana@example.com', 13)`);
+  await call("create_task", { customerKey: "ana@example.com", title: "Call Ana about her reorder" });
+  await call("create_task", { customerKey: "ben@example.com", title: "Check on Ben" });
+  const rows = (await pg.query<{ customer_key: string; assigned_user_id: number | null; due: boolean }>(
+    `select customer_key, assigned_user_id, due_at is not null as due from tasks order by id`,
+  )).rows;
+  assert.deepEqual(rows, [
+    { customer_key: "ana@example.com", assigned_user_id: 13, due: true },
+    // No owner: unassigned, but still dated so it shows on the calendar.
+    { customer_key: "ben@example.com", assigned_user_id: null, due: true },
+  ]);
+  const told = (await pg.query<{ user_id: number; type: string; title: string }>(`select user_id, type, title from notifications`)).rows;
+  assert.deepEqual(told, [{ user_id: 13, type: "task_assigned", title: "Janus left you a task: Call Ana about her reorder" }]);
+});
+
+test("Janus completes only the tasks it created", async () => {
+  await pg.query(`INSERT INTO tasks (id, customer_key, title, status, created_by, assigned_user_id) VALUES (500, 'ana@example.com', 'A person wrote this', 'open', 13, 13)`);
+  const theirs = await call("complete_task", { taskId: 500 });
+  assert.equal(theirs.outcome, "refused", "Janus closed a task a person created");
+  assert.equal((await pg.query<{ status: string }>(`select status from tasks where id = 500`)).rows[0].status, "open");
+});
+
+test("a customer key is stored in one form, however Janus typed it", async () => {
+  await call("create_note", { customerKey: "  ANA@Example.com ", body: "Canonical?" });
+  const asked = await call("send_message", { customerKey: " Ana@EXAMPLE.com", channel: "email", body: "Hi Ana", reason: "x" });
+  assert.equal(asked.outcome, "proposed");
+  assert.equal((await pg.query<{ customer_key: string }>(`select customer_key from notes`)).rows[0].customer_key, "ana@example.com");
+  const prop = (await pg.query<{ customer_key: string; title: string; payload: { customerKey: string } }>(`select customer_key, title, payload from agent_proposals`)).rows[0];
+  assert.deepEqual([prop.customer_key, prop.payload.customerKey, prop.title], ["ana@example.com", "ana@example.com", "Send an email to ana@example.com"]);
+  const logged = (await pg.query<{ customer_key: string }>(`select distinct customer_key from agent_activity`)).rows;
+  assert.deepEqual(logged, [{ customer_key: "ana@example.com" }]);
+  // …which is what lets erasure find every one of them.
+  const gdpr = await import("@/lib/compliance/gdpr");
+  await gdpr.gdprDelete("ana@example.com");
+  assert.equal(await count("agent_proposals"), 0, "a pending message to an erased customer survived");
+  assert.equal(await count("agent_activity"), 0);
+});
+
+test("one customer's orders means that customer's orders", async () => {
+  await pg.query(`INSERT INTO customer_metrics (customer_key, email, first_name) VALUES ('diana@example.com', 'diana@example.com', 'Diana')`);
+  await pg.query(
+    `INSERT INTO woo_orders (id, number, email_normalized, first_name, last_name, status, total, date_created) VALUES
+       (1, 'W-1', 'ana@example.com', 'Ana', 'Maric', 'completed', 10, now()),
+       (2, 'W-2', 'diana@example.com', 'Diana', 'Prince', 'completed', 20, now())`,
+  );
+  // "ana@example.com" is a substring of "diana@example.com".
+  const r = (await call("list_orders", { customerKey: "ana@example.com" })).body as { count: number; orders: { number: string }[] };
+  assert.deepEqual(r.orders.map((o) => o.number), ["W-1"]);
+});
+
+test("a message is plain text: markup is refused before anyone is asked to approve it", async () => {
+  for (const body of ['Hi <a href="https://evil.example">click</a>', "Hello<img src=x>", "<p>Hi</p>", "<!-- hidden --> Hi"]) {
+    const r = await call("send_message", { customerKey: "ana@example.com", channel: "email", body });
+    assert.equal(r.outcome, "refused", `a message containing markup was queued: ${body}`);
+  }
+  assert.equal(await count("agent_proposals"), 0);
+  // An ordinary sentence with a "<" in it is still text.
+  assert.equal((await call("send_message", { customerKey: "ana@example.com", channel: "email", body: "Orders under 3 < 5 days? Tell us." })).outcome, "proposed");
 });
