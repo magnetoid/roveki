@@ -191,6 +191,21 @@ test("a tool saying no is a normal answer, and a tool breaking does not leak how
   assert.match(rows[1].error ?? "", /database exploded/, "the real error must be kept for people to read");
 });
 
+test("many small writes in an hour stop: a bulk change done one at a time is still a bulk change", async () => {
+  const { read, write } = fakeTools();
+  const { rateLimitReset } = await import("@/lib/redis");
+  await rateLimitReset(dispatchMod.WRITE_BUCKET);
+  const outcomes: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    outcomes.push((await dispatchMod.dispatch(write, { customerKey: "ana@example.com", body: `n${i}` }, { writesPerHour: 3 })).outcome);
+  }
+  assert.deepEqual(outcomes, ["ok", "ok", "ok", "refused", "refused"]);
+  assert.equal(calls.filter((c) => c.tool === "fake_write").length, 3, "a write ran past the hourly limit");
+  // Looking is never rationed by the write limit.
+  assert.equal((await dispatchMod.dispatch(read, { q: "ana" }, { writesPerHour: 3 })).outcome, "ok");
+  await rateLimitReset(dispatchMod.WRITE_BUCKET);
+});
+
 test("long arguments are stored cut down, never whole", async () => {
   const { write } = fakeTools();
   await dispatchMod.dispatch(write, { customerKey: "ana@example.com", body: "x".repeat(5000) });

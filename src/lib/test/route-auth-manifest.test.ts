@@ -24,9 +24,14 @@ const API_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.
  * called it and then served its payload to anonymous callers with
  * `Access-Control-Allow-Origin: *`, and this scan recorded the route as guarded
  * because the identifier appeared in the file. Every token below actually
- * REFUSES: it throws, or returns a 401/403 response the handler must return. */
+ * REFUSES: it throws, or returns a 401/403 response the handler must return.
+ *
+ * `verifyJanusKey` is Janus's own door (/api/janus/mcp). It refuses: anything
+ * but Janus's key makes it return false, and the route then answers 401 —
+ * src/lib/janus/door.test.ts calls the route with no key, a wrong key and both
+ * kinds of staff key and requires a 401 each time. */
 const AUTH_TOKEN =
-  /requireRole|guardRole|requireUser|requirePlatformAdmin|requireSiteKey|CRON_SECRET|secretsMatch|verifyStripeSignature|verifySuperSignature|authVoiceWebhook/;
+  /requireRole|guardRole|requireUser|requirePlatformAdmin|requireSiteKey|CRON_SECRET|secretsMatch|verifyStripeSignature|verifySuperSignature|authVoiceWebhook|verifyJanusKey/;
 
 /** Routes that are anonymous BY DESIGN (charter: /login, /api/auth/*, public embeds). */
 const PUBLIC_ROUTES = new Set([

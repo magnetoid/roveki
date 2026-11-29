@@ -15,6 +15,7 @@
  * that" and "that is waiting for a person" must not look like faults.
  */
 import { z } from "zod";
+import { rateLimit } from "@/lib/redis";
 import { ensureJanusUser } from "./identity";
 import { recordActivity, type Outcome } from "./activity";
 import { createProposal } from "./proposals";
@@ -38,7 +39,14 @@ function describeIssues(error: z.ZodError): string {
     .join("; ");
 }
 
-export async function dispatch(tool: AnyTool, rawArgs: unknown): Promise<DispatchResult> {
+/** Ordinary writes Janus may make in an hour. Tagging one customer is an
+ * ordinary write and tagging five hundred needs a person — so five hundred
+ * single tags in a row must not be a way round that. Past this, Janus is told
+ * to use the bulk tool, which is approved. */
+export const WRITES_PER_HOUR = 120;
+export const WRITE_BUCKET = "janus:writes";
+
+export async function dispatch(tool: AnyTool, rawArgs: unknown, opts: { writesPerHour?: number } = {}): Promise<DispatchResult> {
   const started = Date.now();
   const raw = rawArgs && typeof rawArgs === "object" ? { ...(rawArgs as Record<string, unknown>) } : {};
   let reason: string | null = null;
@@ -95,6 +103,21 @@ export async function dispatch(tool: AnyTool, rawArgs: unknown): Promise<Dispatc
       },
       { summary, args, subject, proposalId },
     );
+  }
+
+  if (tool.risk === "write") {
+    const limit = await rateLimit(WRITE_BUCKET, opts.writesPerHour ?? WRITES_PER_HOUR, 3600);
+    if (!limit.ok) {
+      return done(
+        "refused",
+        {
+          ok: false,
+          refused: true,
+          reason: "You have made as many individual changes as are allowed in an hour. If many records need the same change, propose it once with a bulk tool so a person can approve it.",
+        },
+        { summary, args, subject },
+      );
+    }
   }
 
   try {

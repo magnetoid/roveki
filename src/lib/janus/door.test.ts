@@ -1,0 +1,123 @@
+import { test, before, beforeEach, after } from "node:test";
+import assert from "node:assert/strict";
+import { installTestDb, resetTestDb, teardownTestDb } from "@/lib/test/db";
+
+/**
+ * THE DOOR ITSELF: ONLY JANUS'S KEY OPENS IT, AND WHAT COMES THROUGH IS THE
+ * REGISTRY.
+ *
+ * The staff MCP door had no test at all — its auth and its tools lived in a
+ * route nothing exercised. This one is called here the way Janus calls it: a
+ * real JSON-RPC request to the route handler, with and without the key.
+ */
+
+let pg: Awaited<ReturnType<typeof installTestDb>>["pg"];
+let route: typeof import("@/app/api/janus/mcp/[transport]/route");
+let key: typeof import("./key");
+let settings: typeof import("@/lib/settings");
+let identity: typeof import("./identity");
+let registry: typeof import("./tools");
+
+const URL = "http://localhost/api/janus/mcp/mcp";
+
+async function rpc(bearer: string | null, method: string, params: unknown = {}) {
+  const res = await route.POST(
+    new Request(URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    }),
+  );
+  const text = await res.text();
+  // Streamable HTTP may answer as JSON or as a one-event SSE stream.
+  const data = text.split("\n").find((l) => l.startsWith("data: "));
+  let json: { result?: Record<string, unknown>; error?: unknown } | null = null;
+  try {
+    json = JSON.parse(data ? data.slice(6) : text);
+  } catch {
+    json = null;
+  }
+  return { status: res.status, json, text };
+}
+
+before(async () => {
+  ({ pg } = await installTestDb());
+  // mcp-handler starts a housekeeping setInterval when the handler is created
+  // (at import) and never clears it, which would keep this test process alive
+  // after the last test. In the server that timer is wanted; here it is unref'd
+  // so the process can exit. Only timers created during this one import are
+  // touched.
+  const realSetInterval = globalThis.setInterval;
+  globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
+    const handle = realSetInterval(...args);
+    handle.unref?.();
+    return handle;
+  }) as typeof setInterval;
+  try {
+    route = await import("@/app/api/janus/mcp/[transport]/route");
+  } finally {
+    globalThis.setInterval = realSetInterval;
+  }
+  key = await import("./key");
+  settings = await import("@/lib/settings");
+  identity = await import("./identity");
+  registry = await import("./tools");
+});
+after(teardownTestDb);
+beforeEach(async () => {
+  await resetTestDb();
+  await settings.mergeCredentials({});
+  identity.__resetJanusUserCache();
+  await pg.query(`INSERT INTO customer_metrics (customer_key, email, first_name) VALUES ('ana@example.com', 'ana@example.com', 'Ana')`);
+});
+
+test("without Janus's key the door stays shut", async () => {
+  const good = await key.generateJanusKey();
+  // A staff workspace key and a personal key, both valid at the OTHER door.
+  await settings.mergeCredentials({ mcpApiKey: "workspace-key-123" });
+  await pg.query(
+    `INSERT INTO users (id, email, email_normalized, password_hash, name, role, active, mcp_key)
+     VALUES (11, 'admin@x.com', 'admin@x.com', 'x', 'Ada', 'admin', true, 'mcp_${"a".repeat(48)}')`,
+  );
+  for (const bearer of [null, "", "nope", "workspace-key-123", `mcp_${"a".repeat(48)}`, good.slice(0, -1) + "0"]) {
+    const r = await rpc(bearer, "tools/list");
+    assert.equal(r.status, 401, `the door opened for ${JSON.stringify(bearer)}`);
+  }
+  assert.equal((await pg.query(`select 1 from agent_activity`)).rows.length, 0);
+});
+
+test("with the key, Janus sees exactly the registry, with risky tools marked", async () => {
+  const good = await key.generateJanusKey();
+  const r = await rpc(good, "tools/list");
+  assert.equal(r.status, 200, r.text.slice(0, 300));
+  const tools = r.json?.result?.tools as { name: string; description: string; inputSchema: { properties: Record<string, unknown> }; annotations: { destructiveHint?: boolean; readOnlyHint?: boolean } }[];
+  assert.deepEqual(tools.map((t) => t.name).sort(), registry.TOOLS.map((t) => t.name).sort());
+  const send = tools.find((t) => t.name === "send_message");
+  assert.match(send?.description ?? "", /NEEDS APPROVAL/);
+  assert.ok(send && "reason" in send.inputSchema.properties, "a risky tool must accept Janus's reason");
+  assert.equal(send?.annotations.destructiveHint, true);
+  const note = tools.find((t) => t.name === "create_note");
+  assert.ok(note && !("reason" in note.inputSchema.properties));
+  assert.equal(tools.find((t) => t.name === "get_customer")?.annotations.readOnlyHint, true);
+});
+
+test("a call through the door writes as Janus, and a risky one only asks", async () => {
+  const good = await key.generateJanusKey();
+  const wrote = await rpc(good, "tools/call", { name: "create_note", arguments: { customerKey: "ana@example.com", body: "Through the door." } });
+  assert.equal(wrote.status, 200, wrote.text.slice(0, 300));
+  assert.notEqual((wrote.json?.result as { isError?: boolean })?.isError, true);
+  const janusId = await identity.ensureJanusUser();
+  assert.equal((await pg.query<{ author_id: number }>(`select author_id from notes`)).rows[0].author_id, janusId);
+
+  const asked = await rpc(good, "tools/call", { name: "send_message", arguments: { customerKey: "ana@example.com", channel: "email", body: "Hi", reason: "Testing." } });
+  const result = asked.json?.result as { isError?: boolean; content: { text: string }[] };
+  assert.notEqual(result.isError, true, "pending approval must not look like an error to Janus");
+  assert.equal(JSON.parse(result.content[0].text).status, "pending_approval");
+  assert.equal((await pg.query(`select 1 from messages`)).rows.length, 0);
+  assert.equal((await pg.query(`select 1 from agent_proposals where status = 'pending'`)).rows.length, 1);
+  assert.equal((await key.janusKeyStatus()).lastUsedAt != null, true, "using the key should stamp when it was last used");
+});
