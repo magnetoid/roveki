@@ -3,7 +3,7 @@
  * Passwords are scrypt-hashed (no external dependency).
  */
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, orgMembers, DEFAULT_ORG_ID, type User, type NewUser } from "@/db/schema";
 
@@ -90,9 +90,14 @@ export async function recordLogin(id: number): Promise<void> {
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, id));
 }
 
+/** The people who use the app. Janus has a row in this table (it needs to be
+ * the author of the notes and tasks it writes — see @/lib/janus/identity) but it
+ * is not a person: it must never be offered as an owner or assignee, shown in
+ * the user list, or counted as staff. So it is left out here, at the source,
+ * rather than filtered by each of this function's callers. */
 export async function listUsers(): Promise<User[]> {
   const db = await getDb();
-  return db.select().from(users).orderBy(users.createdAt);
+  return db.select().from(users).where(ne(users.role, "agent")).orderBy(users.createdAt);
 }
 
 /** True when `id` is a real, active user — for validating assignee/owner ids
