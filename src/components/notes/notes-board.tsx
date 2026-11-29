@@ -18,6 +18,10 @@ import { cn } from "@/lib/utils";
 import { formatRelative, formatDate } from "@/lib/format";
 import { NOTE_TYPES, noteTypeLabel } from "@/lib/crm/constants";
 import type { NoteItem } from "@/lib/crm/notes";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type EntityKind = "none" | "contact" | "deal" | "company";
 
@@ -112,32 +116,30 @@ export function NotesBoard({
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div className="relative">
             <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-            <input
+            <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search notes…"
-              className="h-9 w-44 rounded-lg border bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-44 pl-8"
             />
           </div>
-          <select
+          <NativeSelect
             value={scope}
             onChange={(e) => setScope(e.target.value as "all" | "mine")}
-            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
-            <option value="all">All notes</option>
-            <option value="mine">Mine</option>
-          </select>
-          <select
+            <NativeSelectOption value="all">All notes</NativeSelectOption>
+            <NativeSelectOption value="mine">Mine</NativeSelectOption>
+          </NativeSelect>
+          <NativeSelect
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
-            <option value="">Any type</option>
-            <option value="contact">Contacts</option>
-            <option value="deal">Deals</option>
-            <option value="company">Companies</option>
-            <option value="standalone">Standalone</option>
-          </select>
+            <NativeSelectOption value="">Any type</NativeSelectOption>
+            <NativeSelectOption value="contact">Contacts</NativeSelectOption>
+            <NativeSelectOption value="deal">Deals</NativeSelectOption>
+            <NativeSelectOption value="company">Companies</NativeSelectOption>
+            <NativeSelectOption value="standalone">Standalone</NativeSelectOption>
+          </NativeSelect>
           <Button size="sm" onClick={() => setComposing(true)}>
             <PlusIcon className="size-4" /> New note
           </Button>
@@ -189,12 +191,12 @@ export function NotesBoard({
                   <span className="ml-auto flex items-center gap-1">
                     {canEdit ? (
                       <>
-                        <button type="button" onClick={() => togglePin(n)} className="rounded p-0.5 hover:bg-muted" title={n.pinned ? "Unpin" : "Pin"}>
+                        <Button type="button" variant="ghost" size="icon-xs" onClick={() => togglePin(n)} title={n.pinned ? "Unpin" : "Pin"}>
                           <PinIcon className={cn("size-3.5", n.pinned ? "text-primary" : "text-muted-foreground")} />
-                        </button>
-                        <button type="button" onClick={() => setDeleting(n)} className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete">
+                        </Button>
+                        <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(n)} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete">
                           <Trash2Icon className="size-3.5" />
-                        </button>
+                        </Button>
                       </>
                     ) : n.pinned ? (
                       <PinIcon className="size-3.5 text-primary" />
@@ -327,16 +329,15 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
     }
   }
 
-  const inputCls = "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const dealMatches = deals.filter((d) => d.title.toLowerCase().includes(dealQ.trim().toLowerCase())).slice(0, 8);
 
   return (
     <div className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-medium">New note</span>
-        <button type="button" onClick={onClose} className="rounded p-1 hover:bg-muted" aria-label="Close">
+        <Button type="button" variant="ghost" size="icon-xs" onClick={onClose} aria-label="Close">
           <XIcon className="size-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="space-y-3">
@@ -344,23 +345,23 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Type</label>
-            <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
+            <Label className="text-xs font-medium text-muted-foreground">Type</Label>
+            <NativeSelect value={type} onChange={(e) => setType(e.target.value)} className="w-full">
               {NOTE_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
+                <NativeSelectOption key={t.value} value={t.value}>
                   {t.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Attach to</label>
-            <select value={kind} onChange={(e) => pickKind(e.target.value as EntityKind)} className={inputCls}>
-              <option value="none">Nothing (standalone)</option>
-              <option value="contact">Contact</option>
-              <option value="deal">Deal</option>
-              <option value="company">Company</option>
-            </select>
+            <Label className="text-xs font-medium text-muted-foreground">Attach to</Label>
+            <NativeSelect value={kind} onChange={(e) => pickKind(e.target.value as EntityKind)} className="w-full">
+              <NativeSelectOption value="none">Nothing (standalone)</NativeSelectOption>
+              <NativeSelectOption value="contact">Contact</NativeSelectOption>
+              <NativeSelectOption value="deal">Deal</NativeSelectOption>
+              <NativeSelectOption value="company">Company</NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
 
@@ -371,13 +372,13 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
                 <UserIcon className="size-4 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{entityLabel}</span>
-                <button type="button" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-xs text-muted-foreground hover:text-foreground">
+                <Button type="button" variant="ghost" size="xs" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-muted-foreground">
                   Change
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="relative">
-                <input value={contactQ} onChange={(e) => setContactQ(e.target.value)} placeholder="Search a contact…" className={inputCls} />
+                <Input value={contactQ} onChange={(e) => setContactQ(e.target.value)} placeholder="Search a contact…"  />
                 {contactHits.length ? (
                   <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
                     {contactHits.map((h) => (
@@ -390,7 +391,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
                           setContactHits([]);
                           setContactQ("");
                         }}
-                        className="flex w-full flex-col rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                        className="flex w-full flex-col rounded px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="truncate font-medium">{h.name ?? h.email ?? h.customerKey}</span>
                         {h.email ? <span className="truncate text-xs text-muted-foreground">{h.email}</span> : null}
@@ -407,13 +408,13 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
                 <TargetIcon className="size-4 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{entityLabel}</span>
-                <button type="button" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-xs text-muted-foreground hover:text-foreground">
+                <Button type="button" variant="ghost" size="xs" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-muted-foreground">
                   Change
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="relative">
-                <input value={dealQ} onChange={(e) => setDealQ(e.target.value)} placeholder="Search a deal…" className={inputCls} />
+                <Input value={dealQ} onChange={(e) => setDealQ(e.target.value)} placeholder="Search a deal…"  />
                 {dealMatches.length ? (
                   <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
                     {dealMatches.map((d) => (
@@ -425,7 +426,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
                           setEntityLabel(d.title);
                           setDealQ("");
                         }}
-                        className="flex w-full rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                        className="flex w-full rounded px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="truncate">{d.title}</span>
                       </button>
@@ -439,32 +440,31 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
           </div>
         ) : kind === "company" ? (
           <div className="grid gap-1.5">
-            <input
+            <Input
               value={entityLabel}
               onChange={(e) => {
                 setEntityLabel(e.target.value);
                 setEntityId(e.target.value.trim() || null);
               }}
               placeholder="Company name"
-              className={inputCls}
             />
           </div>
         ) : null}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</label>
-            <input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)} className={inputCls} />
+            <Label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</Label>
+            <Input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)}  />
           </div>
           <div className="flex items-end gap-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+            <Label className="font-normal">
+              <Checkbox checked={isPrivate} onCheckedChange={(c) => setIsPrivate(c)} />
               Personal (only me)
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+            </Label>
+            <Label className="font-normal">
+              <Checkbox checked={pinned} onCheckedChange={(c) => setPinned(c)} />
               Pin
-            </label>
+            </Label>
           </div>
         </div>
 

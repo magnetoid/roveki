@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Result {
   matched: number;
@@ -48,12 +49,12 @@ export function CostImporter() {
         <code className="font-mono text-xs">sku,cost</code> (a header row is fine). Costs are ex-VAT.
       </p>
       <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="block text-sm" />
-      <textarea
+      <Textarea
         value={csv}
         onChange={(e) => setCsv(e.target.value)}
         rows={8}
         placeholder={"SKU-1001,12.50\nSKU-1002,8.00\n1042,19.99"}
-        className="w-full rounded-lg border bg-background p-2 font-mono text-xs"
+        className="min-h-48 font-mono text-xs"
       />
       <div className="flex items-center gap-3">
         <Button size="sm" onClick={importNow} disabled={pending || !csv.trim()}>

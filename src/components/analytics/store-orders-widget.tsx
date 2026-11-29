@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, ShoppingBagIcon } from "lucide-react";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass, orderStatusLabel, orderStatusRank } from "@/lib/crm/constants";
@@ -144,18 +145,18 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
         <CardTitle className="flex items-center gap-2 text-base">
           <ShoppingBagIcon className="size-4 text-muted-foreground" /> Orders
         </CardTitle>
-        <select
+        <NativeSelect
+          size="sm"
           value={preset}
           onChange={(e) => setPreset(e.target.value)}
           aria-label="Orders period"
-          className="h-8 rounded-lg border bg-background px-2 text-xs"
         >
           {PRESETS.map((p) => (
-            <option key={p.value} value={p.value}>
+            <NativeSelectOption key={p.value} value={p.value}>
               {p.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Status toggles */}
@@ -172,7 +173,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
                   aria-pressed={!off}
                   title={off ? "Show in totals" : "Hide from totals"}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium capitalize transition-colors",
+                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium capitalize transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     off
                       ? "border-dashed text-muted-foreground/60 line-through"
                       : orderStatusBadgeClass(s) || "border-border",

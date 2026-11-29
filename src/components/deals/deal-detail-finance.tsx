@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CopyIcon, ExternalLinkIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -66,22 +67,22 @@ export function InvoicesCard({
           No invoices yet — raise one with “New invoice”.
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2">Invoice</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="px-4 py-2 text-right">Total</th>
-              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="hidden sm:table-cell">Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {invoices.map((inv) => (
               <InvoiceRow key={inv.id} inv={inv} currency={currency} />
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </div>
   );
@@ -115,22 +116,22 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
   const isDraft = inv.status === "draft";
 
   return (
-    <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5">
+    <TableRow>
+      <TableCell>
         <Link href={`/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
           {inv.number ?? `#${inv.id}`}
         </Link>
-      </td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell>
         <Badge variant="outline" className={cn("text-2xs", INVOICE_STATUS_STYLE[inv.status])}>
           {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
         </Badge>
-      </td>
-      <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+      </TableCell>
+      <TableCell className="text-right font-medium tabular-nums">
         {formatCurrency(Number(inv.total) || 0, ccy)}
-      </td>
-      <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</TableCell>
+      <TableCell>
         <div className="flex items-center justify-end gap-1">
           {isDraft ? (
             <>
@@ -168,8 +169,8 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
             </Button>
           )}
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -235,21 +236,21 @@ export function PaymentLinksCard({
             : "No payment links yet."}
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2 text-right">Amount</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="hidden sm:table-cell">Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {paymentLinks.map((link) => (
               <PaymentLinkRow key={link.id} link={link} currency={currency} />
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </div>
   );
@@ -269,20 +270,20 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
   }
 
   return (
-    <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+    <TableRow>
+      <TableCell className="text-right font-medium tabular-nums">
         {formatCurrency((link.amountMinor ?? 0) / 100, ccy)}
-      </td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell>
         <Badge variant="outline" className={cn("text-2xs", PAYMENT_LINK_STATUS_STYLE[link.status])}>
           {PAYMENT_LINK_STATUS_LABEL[link.status] ?? link.status}
         </Badge>
         {link.description ? (
           <div className="mt-0.5 max-w-[16rem] truncate text-xs text-muted-foreground">{link.description}</div>
         ) : null}
-      </td>
-      <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(link.createdAt)}</td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground sm:table-cell">{toDate(link.createdAt)}</TableCell>
+      <TableCell>
         <div className="flex items-center justify-end gap-1">
           {link.url ? (
             <>
@@ -301,7 +302,7 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
             <span className="text-xs text-muted-foreground">No link URL</span>
           )}
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

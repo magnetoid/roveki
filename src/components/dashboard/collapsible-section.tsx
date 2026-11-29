@@ -9,8 +9,9 @@ export function CollapsibleSection({ title, children, defaultOpen = false }: { t
   return (
     <section className="animate-rise">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         aria-expanded={isOpen}
       >
         {isOpen ? (

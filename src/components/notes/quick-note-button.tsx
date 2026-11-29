@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { MentionTextarea } from "@/components/notes/mention-textarea";
 import { NOTE_TYPES } from "@/lib/crm/constants";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 /** What the note is attached to. `label` is shown while composing; the server
  * re-derives the display label for /notes from entityType + entityId. In this CRM
@@ -25,8 +29,6 @@ const ENTITY_NOUN: Record<QuickNoteEntity["type"], string> = {
   automation: "automation",
 };
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 type BtnVariant = "default" | "outline" | "secondary" | "ghost";
 type BtnSize = "default" | "xs" | "sm" | "lg" | "icon-sm";
@@ -143,55 +145,55 @@ function QuickNoteModal({
         ) : null}
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Note *</label>
+          <Label className="text-xs font-medium text-muted-foreground">Note *</Label>
           <MentionTextarea
             value={body}
             onChange={setBody}
             placeholder="What happened, what to remember, what's next… (@name notifies a teammate)"
             rows={5}
-            className={inputCls + " mt-1 resize-y"}
+            className="mt-1"
             autoFocus
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Type</label>
-            <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls + " mt-1"}>
+            <Label className="text-xs font-medium text-muted-foreground">Type</Label>
+            <NativeSelect value={type} onChange={(e) => setType(e.target.value)} className="mt-1 w-full">
               {NOTE_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
+                <NativeSelectOption key={t.value} value={t.value}>
                   {t.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Visibility</label>
-            <select
+            <Label className="text-xs font-medium text-muted-foreground">Visibility</Label>
+            <NativeSelect
               value={isPrivate ? "personal" : "shared"}
               onChange={(e) => setIsPrivate(e.target.value === "personal")}
-              className={inputCls + " mt-1"}
+              className="mt-1 w-full"
             >
-              <option value="shared">Shared — whole team sees it</option>
-              <option value="personal">Personal — only you</option>
-            </select>
+              <NativeSelectOption value="shared">Shared — whole team sees it</NativeSelectOption>
+              <NativeSelectOption value="personal">Personal — only you</NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</label>
-            <input
+            <Label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</Label>
+            <Input
               type="date"
               value={followUp}
               onChange={(e) => setFollowUp(e.target.value)}
-              className={inputCls + " mt-1"}
+              className="mt-1"
             />
           </div>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm">
-            <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="size-4" />
+          <Label className="self-end pb-2 font-normal">
+            <Checkbox checked={pinned} onCheckedChange={(c) => setPinned(c)} />
             Pin to top
-          </label>
+          </Label>
         </div>
       </ModalBody>
 

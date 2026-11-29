@@ -78,15 +78,17 @@ export function PageHelpButton({ path }: { path: string }) {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={onOpen}
         aria-label="Help for this page"
         title="Help for this page"
-        className="flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="text-muted-foreground"
       >
         <CircleHelpIcon className="size-4" />
-      </button>
+      </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="3xl">
             <ModalHeader title={help.title} onClose={() => setOpen(false)} />
@@ -97,7 +99,7 @@ export function PageHelpButton({ path }: { path: string }) {
                 type="button"
                 onClick={() => setTab("howto")}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
+                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   tab === "howto" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -108,7 +110,7 @@ export function PageHelpButton({ path }: { path: string }) {
                   type="button"
                   onClick={() => setTab("guide")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
+                    "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     tab === "guide" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -119,7 +121,7 @@ export function PageHelpButton({ path }: { path: string }) {
                 type="button"
                 onClick={openAbout}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium",
+                  "flex items-center gap-1.5 rounded-t-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   tab === "about" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >

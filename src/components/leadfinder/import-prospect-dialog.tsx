@@ -9,6 +9,10 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/moda
 import type { LeadProspect } from "@/db/schema";
 import { CUSTOMER_TYPE_VALUES } from "@/lib/crm/constants";
 import { capitalize as typeLabel } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const CUSTOM = "__custom__";
 
@@ -67,8 +71,6 @@ export function ImportProspectDialog({
     });
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <Modal open onClose={onClose} size="4xl">
@@ -76,38 +78,31 @@ export function ImportProspectDialog({
 
         <ModalBody className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Email *</label>
+            <Label className="text-xs font-medium text-muted-foreground">Email *</Label>
             {prospect.emails.length > 0 ? (
-              <div className="mt-1 space-y-1.5">
+              <RadioGroup
+                name="prospect-email"
+                value={choice}
+                onValueChange={(v) => setChoice(v as string)}
+                className="mt-1 gap-1.5"
+              >
                 {prospect.emails.map((e) => (
-                  <label
+                  <Label
                     key={e.value}
-                    className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50"
+                    className="cursor-pointer rounded-md border px-3 py-2 font-normal leading-normal transition-colors hover:bg-muted/50"
                   >
-                    <input
-                      type="radio"
-                      name="prospect-email"
-                      checked={choice === e.value}
-                      onChange={() => setChoice(e.value)}
-                      className="accent-primary"
-                    />
+                    <RadioGroupItem value={e.value} />
                     <span className="min-w-0 flex-1 truncate">{e.value}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {e.source === "hunter" ? "hunter" : "site"}
                       {typeof e.confidence === "number" ? ` · ${e.confidence}%` : ""}
                     </span>
-                  </label>
+                  </Label>
                 ))}
-                <label className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                  <input
-                    type="radio"
-                    name="prospect-email"
-                    checked={choice === CUSTOM}
-                    onChange={() => setChoice(CUSTOM)}
-                    className="accent-primary"
-                  />
+                <Label className="cursor-pointer rounded-md border px-3 py-2 font-normal leading-normal transition-colors hover:bg-muted/50">
+                  <RadioGroupItem value={CUSTOM} />
                   <span className="shrink-0">Other:</span>
-                  <input
+                  <Input
                     value={custom}
                     onChange={(e) => {
                       setCustom(e.target.value);
@@ -116,17 +111,17 @@ export function ImportProspectDialog({
                     onFocus={() => setChoice(CUSTOM)}
                     placeholder="name@business.co.uk"
                     type="email"
-                    className="min-w-0 flex-1 bg-transparent outline-none"
+                    className="h-8 flex-1"
                   />
-                </label>
-              </div>
+                </Label>
+              </RadioGroup>
             ) : (
-              <input
+              <Input
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
                 placeholder="name@business.co.uk"
                 type="email"
-                className={inputCls + " mt-1"}
+                className="mt-1"
                 autoFocus
               />
             )}
@@ -134,29 +129,29 @@ export function ImportProspectDialog({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">First name</label>
-              <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputCls + " mt-1"} />
+              <Label className="text-xs font-medium text-muted-foreground">First name</Label>
+              <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1" />
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Last name</label>
-              <input value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputCls + " mt-1"} />
+              <Label className="text-xs font-medium text-muted-foreground">Last name</Label>
+              <Input value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1" />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Customer type</label>
-            <select
+            <Label className="text-xs font-medium text-muted-foreground">Customer type</Label>
+            <NativeSelect
               value={customerType}
               onChange={(e) => setCustomerType(e.target.value)}
-              className={inputCls + " mt-1"}
+              className="mt-1 w-full"
             >
-              <option value="">—</option>
+              <NativeSelectOption value="">—</NativeSelectOption>
               {CUSTOMER_TYPE_VALUES.map((t) => (
-                <option key={t} value={t}>
+                <NativeSelectOption key={t} value={t}>
                   {typeLabel(t)}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
           <p className="text-xs text-muted-foreground">

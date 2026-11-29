@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { ArrowUpRightIcon, BookOpenIcon, BoxIcon, Building2Icon, CalendarIcon, CircleCheckIcon, HandshakeIcon, LoaderCircleIcon, MegaphoneIcon, MessagesSquareIcon, SearchIcon, StickyNoteIcon, UserIcon, UsersIcon, WorkflowIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { SearchGroup, SearchItem } from "@/app/api/search/route";
 
 // Static pages users can jump to (client-side filtered, instant). Kept small.
@@ -230,7 +232,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
               onMouseEnter={() => setActive(idx)}
               onClick={() => go(r.href)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors",
+                "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 on ? "bg-accent" : "hover:bg-accent/50",
               )}
             >
@@ -272,7 +274,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
       >
         <div className="flex items-center gap-2 border-b px-3">
           <SearchIcon className="size-4 text-muted-foreground" />
-          <input
+          <Input
             ref={inputRef}
             value={q}
             onChange={(e) => {
@@ -281,7 +283,7 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
             }}
             onKeyDown={onKeyDown}
             placeholder="Search everything — contacts, companies, deals, notes, tasks, messages…"
-            className="flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
+            className="h-11 flex-1 rounded-none border-0 bg-transparent px-0 text-sm focus-visible:ring-0 dark:bg-transparent"
           />
           {loading ? <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" /> : null}
         </div>
@@ -339,16 +341,18 @@ export function GlobalSearch({ enabledPlugins = [] }: { enabledPlugins?: string[
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-lg border bg-background/60 px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent sm:w-64"
+        className="bg-background/60 font-normal text-muted-foreground sm:w-64"
         aria-label="Search"
       >
         <SearchIcon className="size-4" />
         <span className="hidden flex-1 text-left sm:inline">Search…</span>
         <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-2xs sm:inline">⌘K</kbd>
-      </button>
+      </Button>
       {mounted && open
         ? createPortal(palette, document.body)
         : null}

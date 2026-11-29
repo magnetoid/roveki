@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckIcon, CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { DEAL_STAGES, dealWinProbability, isDealTerminal } from "@/lib/crm/constants";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -109,7 +110,7 @@ export function StageStepper({
                 disabled={!!saving || active}
                 title={s.label}
                 className={cn(
-                  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md px-1.5 py-1.5 text-center transition-colors",
+                  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md px-1.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   active ? "bg-primary/10" : "hover:bg-muted",
                 )}
               >
@@ -137,11 +138,11 @@ export function StageStepper({
 
       {lostOpen ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
-          <input
+          <Input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason lost (optional)…"
-            className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex-1"
           />
           <Button
             size="sm"

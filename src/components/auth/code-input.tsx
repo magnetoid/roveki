@@ -135,7 +135,7 @@ export function CodeInput({
   return (
     <div role="group" aria-label={ariaLabel} className="flex justify-center gap-2">
       {Array.from({ length }, (_, i) => (
-        <input
+        <Input
           key={i}
           ref={(el) => {
             refs.current[i] = el;
@@ -157,9 +157,8 @@ export function CodeInput({
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={(e) => handlePaste(i, e)}
           className={cn(
-            "h-[46px] w-10 rounded-lg border border-input bg-transparent text-center text-lg font-semibold tabular-nums text-foreground outline-none transition-colors",
-            "focus:border-[var(--chart-1)] focus:ring-3 focus:ring-ring/50",
-            "disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30",
+            "h-[46px] w-10 px-0 text-center text-lg font-semibold tabular-nums text-foreground md:text-lg",
+            "focus:border-[var(--chart-1)]",
           )}
         />
       ))}

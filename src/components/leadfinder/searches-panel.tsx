@@ -11,6 +11,10 @@ import type { PlaceResult, ProspectStatus } from "@/lib/leadfinder/types";
 import type { ProspectMatch } from "@/lib/growth/prospect-match";
 import { ratingText, shortDomain } from "./shared";
 import { ImportProspectDialog } from "./import-prospect-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const MIN_RATINGS = [
   { value: "", label: "Any rating" },
@@ -163,7 +167,6 @@ export function SearchesPanel({
       return next;
     });
 
-  const inputCls = "rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
@@ -173,17 +176,17 @@ export function SearchesPanel({
         className="rounded-xl border bg-card p-4"
       >
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input
+          <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={'e.g. "aesthetic clinic in Manchester"'}
-            className={inputCls + " w-full flex-1"}
+            className="w-full flex-1"
           />
-          <select value={minRating} onChange={(e) => setMinRating(e.target.value)} className={inputCls + " sm:w-36"} aria-label="Minimum rating">
+          <NativeSelect value={minRating} onChange={(e) => setMinRating(e.target.value)} className="w-full sm:w-36" aria-label="Minimum rating">
             {MIN_RATINGS.map((r) => (
-              <option key={r.value} value={r.value}>{r.label}</option>
+              <NativeSelectOption key={r.value} value={r.value}>{r.label}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           <Button type="submit" disabled={searching}>
             {searching ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SearchIcon className="size-4" />}
             Search
@@ -195,10 +198,10 @@ export function SearchesPanel({
       </form>
 
       {searches.length > 0 ? (
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input type="checkbox" checked={hideKnown} onChange={(e) => setHideKnown(e.target.checked)} className="accent-primary" />
+        <Label className="font-normal text-muted-foreground">
+          <Checkbox checked={hideKnown} onCheckedChange={(c) => setHideKnown(c)} />
           Hide businesses we already serve
-        </label>
+        </Label>
       ) : null}
 
       {searches.length === 0 ? (
@@ -216,7 +219,7 @@ export function SearchesPanel({
               <div key={s.id} className="overflow-hidden rounded-xl border bg-card">
                 {/* Thread header */}
                 <div className="flex items-center gap-2 px-3 py-2.5">
-                  <button type="button" onClick={() => toggle(s.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                  <button type="button" onClick={() => toggle(s.id)} className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                     {isOpen ? <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /> : <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}
                     <span className="truncate font-medium">{s.query}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">

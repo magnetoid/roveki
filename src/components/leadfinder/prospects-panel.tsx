@@ -201,7 +201,7 @@ export function ProspectsPanel({
                           type="button"
                           onClick={() => copyEmail(e.value)}
                           title="Click to copy"
-                          className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors hover:bg-muted"
+                          className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           <span className="font-medium">{e.value}</span>
                           <span className="text-muted-foreground">

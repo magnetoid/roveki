@@ -105,14 +105,16 @@ export function StaffPushNudge() {
         {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
         Enable
       </Button>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted"
+        className="shrink-0 text-muted-foreground"
       >
         <XIcon className="size-4" />
-      </button>
+      </Button>
     </div>
   );
 }

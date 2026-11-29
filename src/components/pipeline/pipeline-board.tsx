@@ -9,6 +9,8 @@ import { DEAL_STAGES } from "@/lib/crm/constants";
 import { formatCurrency, formatDate, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { InputDialog } from "@/components/ui/confirm-dialog";
 import type { BoardDeal } from "@/lib/crm/deals";
 
@@ -170,9 +172,10 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                     return (
                       <button
                         key={d.id}
+                        type="button"
                         onClick={() => setSelected(d)}
                         className={cn(
-                          "w-full rounded-md border border-l-4 bg-card p-2.5 text-left shadow-sm transition-colors hover:bg-muted/40",
+                          "w-full rounded-md border border-l-4 bg-card p-2.5 text-left shadow-sm transition-colors outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50",
                           meta?.bar ?? "border-l-muted-foreground",
                         )}
                       >
@@ -269,8 +272,8 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
               </dl>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Move stage</label>
-                <select
+                <Label className="text-xs font-medium text-muted-foreground">Move stage</Label>
+                <NativeSelect
                   value={selected.stage}
                   disabled={pending}
                   onChange={(e) => {
@@ -278,14 +281,14 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                     if (next === "lost" && next !== selected.stage) setLosing(selected);
                     else move(selected, next);
                   }}
-                  className="h-9 w-full rounded-lg border bg-background px-2 text-sm"
+                  className="w-full"
                 >
                   {DEAL_STAGES.map((s) => (
-                    <option key={s.value} value={s.value}>
+                    <NativeSelectOption key={s.value} value={s.value}>
                       {s.value === selected.stage ? `● ${s.label}` : `Move to ${s.label}`}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
 

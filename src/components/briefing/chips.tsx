@@ -79,7 +79,7 @@ export function Chip({
  */
 export function chipClass(active: boolean, tone: Tone = "neutral"): string {
   return cn(
-    "inline-flex items-center gap-[7px] rounded-lg border px-3 py-[5px] text-sm font-medium transition-colors",
+    "inline-flex items-center gap-[7px] rounded-lg border px-3 py-[5px] text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
     active
       ? "border-foreground bg-foreground text-background"
       : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),

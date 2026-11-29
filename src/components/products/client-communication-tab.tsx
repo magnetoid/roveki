@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { toast } from "sonner";
 import { LoaderCircleIcon, MailIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MESSAGE_TEMPLATES, renderTemplate, templateMatchesChannel } from "@/lib/messaging/templates";
@@ -104,6 +107,7 @@ export function ClientCommunicationTab({
   const [selectedCustomerKey, setSelectedCustomerKey] = useState<string>(initialThread?.customer.customerKey ?? buyers[0]?.customerKey ?? "");
   const [thread, setThread] = useState(initialThread);
   const [channel, setChannel] = useState<Channel>("sms");
+  const uid = useId();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [loading, startLoading] = useTransition();
@@ -246,7 +250,7 @@ export function ClientCommunicationTab({
                   type="button"
                   onClick={() => setSelectedCustomerKey(buyer.customerKey)}
                   className={cn(
-                    "w-full rounded-lg border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "w-full rounded-lg border px-3 py-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     active ? "border-primary bg-primary/5" : "hover:bg-muted/40",
                   )}
                   aria-pressed={active}
@@ -393,16 +397,16 @@ export function ClientCommunicationTab({
                     </p>
 
                     {channel === "email" ? (
-                      <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium">Subject</span>
-                        <input
+                      <div className="grid gap-1.5">
+                        <Label htmlFor={`${uid}-subject`}>Subject</Label>
+                        <Input
+                          id={`${uid}-subject`}
                           value={subject}
                           onChange={(event) => setSubject(event.target.value)}
-                          className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           placeholder={`Regarding ${productName}`}
                           aria-label="Email subject"
                         />
-                      </label>
+                      </div>
                     ) : null}
 
                     <div className="flex flex-wrap gap-2">
@@ -419,24 +423,25 @@ export function ClientCommunicationTab({
                               }),
                             )
                           }
-                          className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           {template.label}
                         </button>
                       ))}
                     </div>
 
-                    <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium">Message</span>
-                      <textarea
+                    <div className="grid gap-1.5">
+                      <Label htmlFor={`${uid}-message`}>Message</Label>
+                      <Textarea
+                        id={`${uid}-message`}
                         value={body}
                         onChange={(event) => setBody(event.target.value)}
                         rows={5}
-                        className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="min-h-28"
                         placeholder={`Write a message to ${activeCustomer.name}…`}
                         aria-label="Message body"
                       />
-                    </label>
+                    </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       {aiConfigured ? (

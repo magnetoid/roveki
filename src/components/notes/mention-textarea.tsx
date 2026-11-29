@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Teammate {
   id: number;
@@ -91,7 +92,7 @@ export function MentionTextarea({
 
   return (
     <div className="relative">
-      <textarea
+      <Textarea
         ref={ref}
         value={value}
         onChange={(e) => {
@@ -116,7 +117,7 @@ export function MentionTextarea({
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
         rows={rows}
-        className={className}
+        className={cn("min-h-28", className)}
         autoFocus={autoFocus}
       />
       {open && matches.length > 0 ? (
@@ -130,7 +131,7 @@ export function MentionTextarea({
                 pick(u);
               }}
               className={cn(
-                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 i === hi ? "bg-accent" : "hover:bg-accent",
               )}
             >

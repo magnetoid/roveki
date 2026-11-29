@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useId, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarDaysIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate } from "@/lib/format";
 
@@ -115,6 +117,7 @@ export function DateRangePicker({
    * after today are greyed out. Set true for a picker over future dates. */
   allowFuture?: boolean;
 }) {
+  const uid = useId();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -314,26 +317,32 @@ export function DateRangePicker({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 border-t p-2">
                 <div className="flex items-end gap-2">
-                  <label className="flex flex-col gap-0.5 text-2xs font-semibold text-muted-foreground">
-                    From
-                    <input
+                  <div className="grid gap-0.5">
+                    <Label htmlFor={`${uid}-from`} className="text-2xs font-semibold text-muted-foreground">
+                      From
+                    </Label>
+                    <Input
+                      id={`${uid}-from`}
                       type="date"
-                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8 w-auto text-sm text-foreground"
                       value={toISO(draft?.from) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("from", e.target.value)}
                     />
-                  </label>
-                  <label className="flex flex-col gap-0.5 text-2xs font-semibold text-muted-foreground">
-                    To
-                    <input
+                  </div>
+                  <div className="grid gap-0.5">
+                    <Label htmlFor={`${uid}-to`} className="text-2xs font-semibold text-muted-foreground">
+                      To
+                    </Label>
+                    <Input
+                      id={`${uid}-to`}
                       type="date"
-                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8 w-auto text-sm text-foreground"
                       value={toISO(draft?.to) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("to", e.target.value)}
                     />
-                  </label>
+                  </div>
                 </div>
                 {/* A complete range applies itself on the second click; this is
                     for an open-ended one ("from March onwards") and for typed

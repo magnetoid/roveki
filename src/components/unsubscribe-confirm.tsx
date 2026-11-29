@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 /** The unsubscribe page's confirm step — the opt-out only happens on this
  * explicit POST, never on the page load (scanner-prefetch safety). */
@@ -45,13 +46,9 @@ export function UnsubscribeConfirm({
         Stop marketing emails to <span className="font-medium text-foreground">{maskedEmail}</span>? Order and
         service emails are unaffected.
       </p>
-      <button
-        onClick={unsubscribe}
-        disabled={state === "working"}
-        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-60"
-      >
+      <Button onClick={unsubscribe} disabled={state === "working"}>
         {state === "working" ? "Unsubscribing…" : "Unsubscribe"}
-      </button>
+      </Button>
       {state === "error" ? (
         <p className="text-sm text-rose-600">That didn&apos;t work — please try again, or reply to the email and ask to be removed.</p>
       ) : null}

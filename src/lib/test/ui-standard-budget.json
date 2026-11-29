@@ -24,6 +24,14 @@
       "count": 1,
       "why": "policy choice cards are click targets with their own shape"
     },
+    "src/components/analytics/granularity-picker.tsx": {
+      "count": 1,
+      "why": "segments of a segmented control"
+    },
+    "src/components/analytics/store-orders-widget.tsx": {
+      "count": 1,
+      "why": "status chip toggles"
+    },
     "src/components/automation/new-automation-dialog.tsx": {
       "count": 1,
       "why": "mode tiles are card-shaped click targets"
@@ -152,6 +160,26 @@
       "count": 1,
       "why": "watcher toggle chips"
     },
+    "src/components/dashboard/collapsible-section.tsx": {
+      "count": 1,
+      "why": "disclosure row"
+    },
+    "src/components/deals/deal-detail.tsx": {
+      "count": 1,
+      "why": "customer search-result list items"
+    },
+    "src/components/deals/new-deal-invoice-dialog.tsx": {
+      "count": 1,
+      "why": "customer search-result list items"
+    },
+    "src/components/deals/stage-stepper.tsx": {
+      "count": 1,
+      "why": "stepper stage segments with their own shape"
+    },
+    "src/components/global-search.tsx": {
+      "count": 1,
+      "why": "command-palette result rows"
+    },
     "src/components/inbox/communications/channel-chips.tsx": {
       "count": 1,
       "why": "channel chips are pill toggles"
@@ -180,9 +208,41 @@
       "count": 1,
       "why": "template cards are click targets"
     },
+    "src/components/leadfinder/lead-finder.tsx": {
+      "count": 1,
+      "why": "tabs of a segmented tab bar"
+    },
+    "src/components/leadfinder/prospects-panel.tsx": {
+      "count": 2,
+      "why": "filter chip toggles and click-to-copy email chips"
+    },
+    "src/components/leadfinder/searches-panel.tsx": {
+      "count": 1,
+      "why": "disclosure row for a search thread"
+    },
+    "src/components/notes/mention-textarea.tsx": {
+      "count": 1,
+      "why": "@-mention popup list items (mousedown-driven)"
+    },
+    "src/components/notes/notes-board.tsx": {
+      "count": 2,
+      "why": "contact and deal search-result list items"
+    },
     "src/components/notifications-bell.tsx": {
       "count": 3,
       "why": "section disclosure headers and notification row are click targets with their own shape"
+    },
+    "src/components/page-help-button.tsx": {
+      "count": 3,
+      "why": "tabs inside the help modal"
+    },
+    "src/components/pipeline/pipeline-board.tsx": {
+      "count": 1,
+      "why": "kanban deal cards are click targets with their own shape"
+    },
+    "src/components/products/client-communication-tab.tsx": {
+      "count": 2,
+      "why": "buyer list cards and template chips"
     },
     "src/components/segments/ai-segment-generator.tsx": {
       "count": 1,
@@ -225,125 +285,5 @@
       "why": "tab chips, channel chips and variable-insert chips"
     }
   },
-  "pending": {
-    "src/components/analytics/cross-sell-board.tsx": {
-      "table": 1
-    },
-    "src/components/analytics/granularity-picker.tsx": {
-      "button": 1
-    },
-    "src/components/analytics/store-orders-widget.tsx": {
-      "button": 1,
-      "select": 1
-    },
-    "src/components/auth/code-input.tsx": {
-      "input": 1
-    },
-    "src/components/briefing/rows.tsx": {
-      "table": 1
-    },
-    "src/components/costs/cost-importer.tsx": {
-      "textarea": 1
-    },
-    "src/components/dashboard/collapsible-section.tsx": {
-      "button": 1
-    },
-    "src/components/date-range-picker.tsx": {
-      "input": 2,
-      "label": 2
-    },
-    "src/components/deals/deal-detail-finance.tsx": {
-      "table": 2
-    },
-    "src/components/deals/deal-detail.tsx": {
-      "button": 1,
-      "input": 7,
-      "select": 2,
-      "label": 7,
-      "fieldClass": 1
-    },
-    "src/components/deals/new-deal-dialog.tsx": {
-      "input": 5,
-      "select": 2,
-      "label": 7,
-      "fieldClass": 1
-    },
-    "src/components/deals/new-deal-invoice-dialog.tsx": {
-      "button": 1,
-      "input": 8,
-      "select": 1,
-      "label": 5,
-      "fieldClass": 1
-    },
-    "src/components/deals/new-payment-link-dialog.tsx": {
-      "input": 3,
-      "select": 1,
-      "label": 4,
-      "fieldClass": 1
-    },
-    "src/components/deals/stage-stepper.tsx": {
-      "button": 1,
-      "input": 1
-    },
-    "src/components/global-search.tsx": {
-      "button": 2,
-      "input": 1
-    },
-    "src/components/leadfinder/import-prospect-dialog.tsx": {
-      "input": 6,
-      "select": 1,
-      "label": 6,
-      "fieldClass": 1
-    },
-    "src/components/leadfinder/lead-finder.tsx": {
-      "button": 1
-    },
-    "src/components/leadfinder/prospects-panel.tsx": {
-      "button": 2
-    },
-    "src/components/leadfinder/searches-panel.tsx": {
-      "button": 1,
-      "input": 2,
-      "select": 1,
-      "label": 1,
-      "fieldClass": 1
-    },
-    "src/components/notes/mention-textarea.tsx": {
-      "button": 1,
-      "textarea": 1
-    },
-    "src/components/notes/notes-board.tsx": {
-      "button": 7,
-      "input": 7,
-      "select": 4,
-      "label": 5,
-      "fieldClass": 1
-    },
-    "src/components/notes/quick-note-button.tsx": {
-      "input": 2,
-      "select": 2,
-      "label": 5,
-      "fieldClass": 1
-    },
-    "src/components/page-help-button.tsx": {
-      "button": 4
-    },
-    "src/components/pipeline/pipeline-board.tsx": {
-      "button": 1,
-      "select": 1,
-      "label": 1
-    },
-    "src/components/products/client-communication-tab.tsx": {
-      "button": 2,
-      "input": 1,
-      "textarea": 1,
-      "label": 2
-    },
-    "src/components/staff-push-nudge.tsx": {
-      "button": 1
-    },
-    "src/components/unsubscribe-confirm.tsx": {
-      "button": 1
-    }
-  }
+  "pending": {}
 }

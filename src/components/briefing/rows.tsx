@@ -10,6 +10,7 @@
  */
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusDot } from "./chips";
 import { TONE_TEXT, type Tone } from "./tone";
 
@@ -210,32 +211,29 @@ export function MiniTable({
     return <div className="text-sm leading-[1.5] text-muted-foreground">{empty}</div>;
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr>
+    <div>
+      <Table>
+        <TableHeader>
+          <TableRow>
             {columns.map((c) => (
-              <th
+              <TableHead
                 key={c.key}
                 style={c.width ? { width: c.width } : undefined}
-                className={cn(
-                  "border-b pb-[7px] text-2xs font-semibold text-muted-foreground",
-                  c.align === "right" ? "text-right" : "text-left",
-                )}
+                className={c.align === "right" ? "text-right" : "text-left"}
               >
                 {c.label}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b last:border-b-0">
+            <TableRow key={r.key}>
               {r.cells.map((cell, i) => (
-                <td
+                <TableCell
                   key={columns[i]?.key ?? i}
                   className={cn(
-                    "py-[9px] align-top",
+                    "align-top",
                     columns[i]?.align === "right" ? "text-right tabular-nums" : "text-left",
                     i === 0 ? "font-medium text-foreground" : "text-muted-foreground",
                     r.tone && i === r.cells.length - 1 ? TONE_TEXT[r.tone] : null,
@@ -248,12 +246,12 @@ export function MiniTable({
                   ) : (
                     cell
                   )}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {footer ? <div className="pt-2 text-xs text-muted-foreground">{footer}</div> : null}
     </div>
   );
