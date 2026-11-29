@@ -39,8 +39,10 @@ name, the provider's endpoint, and its context length.
    JANUS_API_SERVER_KEY=… deploy/janus/check.sh
    ```
 
-   It must print `OK: Janus's only tools are Roveki's.` If it lists anything
-   else, stop Janus and fix the config mount before going further.
+   It must print `OK: no built-in toolset is enabled; … Roveki tools
+   registered.` If it prints `FAIL`, stop Janus and fix what it names before
+   going further. The script needs the same variables in your shell (or in the
+   `.env` beside the compose files) that the stack itself needs.
 6. In Roveki, open **Janus** in the sidebar and press **Run now** on Morning
    review. Within a minute "What Janus has been doing" should start to fill. If
    Super Admin → Janus still says the key was "never used", Janus has not reached
@@ -83,7 +85,12 @@ is in Roveki — notes, tasks, proposals, the activity log — not in Janus.
 
 ## What Janus must never be given
 
-No shell, no file access, no web, no browser, no memory of its own
-(`config.yaml` turns each of these off), and no network route to the database.
-Port 8642 is never published: whoever can reach it with the API key can rewrite
-Janus's configuration.
+No shell, no file access, no web, no browser and no memory of its own:
+`config.yaml` turns each of these off, and `check.sh` confirms it on the running
+container. No route to the database or Redis: the overlay puts Janus on its own
+network, shared only with the app. Port 8642 is never published: whoever can
+reach it with the API key can rewrite Janus's configuration.
+
+Janus can reach the internet, because it has to reach its model provider. If
+your provider is reachable on a private network, make the `janus` network
+`internal: true`.

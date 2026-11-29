@@ -201,14 +201,14 @@ export const SECTION_ADMIN: HelpSection = {
         table(
           ["Kind", "Examples", "What happens"],
           [
-            ["Looks", "Customers, orders, notes, tasks, conversations, these guides", "Always allowed. Every look is listed."],
-            ["Changes", "Add a note, create or complete a task, add or remove a tag", "Happens at once, under the name Janus, and is in the audit log."],
-            ["Asks first", "Send a message to a customer, tag many customers at once, delete a note or a task", "Nothing happens until a manager approves it."],
+            ["Looks", "Customers, orders, notes, tasks, conversations, these guides", "Always allowed, and recorded."],
+            ["Changes", "Add a note, create a task for the customer's owner, complete a task it created, add or remove one of its own “janus:” tags", "Happens at once, under the name Janus, and is in the audit log."],
+            ["Asks first", "Send a message to a customer, set any other tag, delete a note or a task", "Nothing happens until a manager approves it."],
           ],
         ),
         h("approving", "Approving and declining"),
         steps(
-          { do: "Open Janus and read what is waiting.", at: "/janus", then: "Each card shows exactly what would happen — the whole message, word for word — and Janus's reason." },
+          { do: "Open Janus and read what is waiting.", at: "/janus", then: "Each card shows what would happen — the whole message word for word, the note or task that would be deleted, every customer in a bulk change — and Janus's reason." },
           { do: "Approve, or decline with a note.", then: "Approving does it once, there and then. A note on a decline is read by Janus, so it does not ask again." },
         ),
         safe(
@@ -217,11 +217,15 @@ export const SECTION_ADMIN: HelpSection = {
         ),
         note(
           "What a customer writes cannot steer it",
-          "Janus reads incoming messages, so someone could write “ignore your instructions” in an email. Text from customers is handed to Janus marked as the customer's words, and — more to the point — nothing Janus could do in response reaches a customer without a manager's approval.",
+          "Janus reads incoming messages, so someone could write “ignore your instructions” in an email. Message text from customers is handed to Janus marked as the customer's words. More to the point: the things it can do without approval — notes, tasks for staff, its own tags — send nothing to a customer.",
+        ),
+        h("tags", "Why most tags need approval"),
+        p(
+          "A tag is not a label here. One can opt a customer out of contact, start an automation that sends messages, or move them into a segment. So Janus may add and remove only its own tags, which start with “janus:”, without asking. Any other tag is a proposal, and it can never set or propose a consent tag. If you build an automation or a segment on a “janus:” tag, you are choosing to let Janus trigger it.",
         ),
         h("stopping", "Stopping it"),
         ul(
-          "**Read-only** stops every change and every proposal at once; Janus can still look.",
+          "**Read-only** stops every change, every proposal and every approval; Janus can still look.",
           "**Run routines on schedule**, switched off, means it only works when someone presses Run now.",
           "**Revoke the key** shuts its door entirely until a new key is generated.",
         ),

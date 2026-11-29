@@ -21,6 +21,9 @@
 
 services:
   app:
+    # The app keeps its place on the default network (database, Redis) and also
+    # joins Janus's. Both are listed: naming one would take it off the other.
+    networks: [default, janus]
     environment:
       # Where Roveki finds Janus, and the key to wake it. These can also be set in
       # Super Admin → Janus; values saved there take precedence.
@@ -62,7 +65,12 @@ services:
       - ./deploy/janus/config.yaml:/opt/data/config.yaml:ro
       - ./deploy/janus/SOUL.md:/opt/data/SOUL.md:ro
       - ./deploy/janus/no-bundled-skills:/opt/data/.no-bundled-skills:ro
-    # Internal only. Nothing outside the compose network reaches Janus.
+    # Janus is on its OWN network, shared only with the app. It has no route to
+    # the database or to Redis, which sit on the default network — Redis runs
+    # there without a password precisely because that network is its boundary.
+    # The network is not `internal`: Janus must reach its model provider.
+    networks: [janus]
+    # Never published. Nothing outside reaches Janus.
     expose:
       - "8642"
     logging:
@@ -70,6 +78,9 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+networks:
+  janus:
 
 volumes:
   # Janus's own state: its session history and logs. Not business data — that is

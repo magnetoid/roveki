@@ -4,16 +4,17 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
-    version: "0.5.306",
+    version: "0.5.307",
     date: "2026-11-29",
     title: "Janus: the brain that works inside the app",
     changes: [
       "**Janus is the app's own brain.** Nobody chats with it. The app wakes it — each morning, or when a manager presses Run now — and it works through the business: who needs attention, what the team should do about it. It is part of the app, not a plugin you switch on.",
-      "**It looks freely, makes ordinary changes, and asks before anything risky.** Adding a note, creating or completing a task and tagging a customer happen at once, under the name Janus. Sending a message to a customer, tagging many customers at once and deleting a note or a task never happen until a manager approves them.",
-      "**A new Janus screen for managers.** What is waiting for a decision, shown word for word with Janus's reason; one click to approve, or decline with a note it will read. Below that, everything it has done — including everything it merely looked at.",
+      "**It looks freely, makes ordinary changes, and asks before anything risky.** Adding a note, creating a task for the customer's owner, completing a task it created itself and marking a customer with one of its own tags (they start with “janus:”) happen at once, under the name Janus. Sending a message to a customer, setting any other tag, and deleting a note or a task never happen until a manager approves them.",
+      "**Why tags need approval.** Here a tag can opt a customer out of contact, start an automation that sends messages, or move them into a segment. So Janus may only use its own tags without asking, and it can never set or propose a consent tag.",
+      "**A new Janus screen for managers.** What is waiting for a decision — a message word for word, a note or task as it stands, every customer in a bulk change — with Janus's reason; one click to approve, or decline with a note it will read. Below that, what it has done most recently, including what it merely looked at.",
       "**A message is checked again at the moment you approve it.** If the customer opted out while it waited, it does not send.",
-      "**What a customer writes cannot steer it.** Text from customers is handed to Janus marked as the customer's own words, and nothing it could do in response reaches a customer without a manager's approval.",
-      "**Brakes in Super Admin → Janus:** read-only, which stops every change at once; a switch for scheduled runs; and revoking its key. Its key is shown once and only a fingerprint is stored.",
+      "**What a customer writes should not steer it, and cannot make it contact anyone.** Message text from customers is handed to Janus marked as the customer's own words. Whatever it makes of them, the things it can do without approval — notes, tasks for staff, its own tags — do not send anything to a customer. Messages are plain text only.",
+      "**Brakes in Super Admin → Janus:** read-only, which stops every change and every approval; a switch for scheduled runs; and revoking its key. Its key is shown once and only a fingerprint is stored. It is also limited in how much it may change or propose in an hour.",
       "Janus runs as its own service beside the app and is updated on its own. It is not switched on by this release: it needs a key generated for it and a language-model key of its own. The steps are in deploy/janus/README.md.",
     ],
   },

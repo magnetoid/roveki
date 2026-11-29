@@ -7,7 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RiCheckLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
 import { ProposalDecision } from "@/components/janus/proposal-decision";
-import { ProposalPreview } from "@/components/janus/proposal-preview";
+import { ProposalPreview, type ProposalRecord } from "@/components/janus/proposal-preview";
+import { getClient } from "@/db";
 import { RunRoutineButton } from "@/components/janus/run-routine-button";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
@@ -36,6 +37,47 @@ const DECIDED: Record<string, { label: string; className: string }> = {
 };
 const KIND: Record<string, string> = { read: "Looked", write: "Changed", risky: "Needs approval" };
 
+/** For each delete proposal, the note or task it would remove — so the person
+ * deciding reads the record itself, not only Janus's account of it. */
+async function recordsFor(pending: { id: number; tool: string; payload: unknown }[]): Promise<Map<number, ProposalRecord>> {
+  const idOf = (payload: unknown, field: string) => {
+    const v = (payload as Record<string, unknown> | null)?.[field];
+    return typeof v === "number" && Number.isInteger(v) ? v : null;
+  };
+  const noteIds = pending.filter((p) => p.tool === "delete_note").map((p) => idOf(p.payload, "noteId")).filter((n): n is number => n != null);
+  const taskIds = pending.filter((p) => p.tool === "delete_task").map((p) => idOf(p.payload, "taskId")).filter((n): n is number => n != null);
+  const c = getClient();
+  const [notes, tasks] = await Promise.all([
+    noteIds.length
+      ? c.query<{ id: number; body: string; author: string | null; customer_key: string | null }>(
+          `select n.id, left(n.body, 1200) as body, u.name as author, n.customer_key
+             from notes n left join users u on u.id = n.author_id
+            where n.id = any($1::int[]) and n.is_private = false`,
+          [noteIds],
+        )
+      : Promise.resolve({ rows: [] }),
+    taskIds.length
+      ? c.query<{ id: number; title: string; status: string; assignee: string | null; customer_key: string | null }>(
+          `select t.id, t.title, t.status, u.name as assignee, t.customer_key
+             from tasks t left join users u on u.id = t.assigned_user_id
+            where t.id = any($1::int[])`,
+          [taskIds],
+        )
+      : Promise.resolve({ rows: [] }),
+  ]);
+  const out = new Map<number, ProposalRecord>();
+  for (const p of pending) {
+    if (p.tool === "delete_note") {
+      const n = notes.rows.find((r) => r.id === idOf(p.payload, "noteId"));
+      if (n) out.set(p.id, { kind: "note", text: n.body, detail: `Written by ${n.author ?? "someone"}${n.customer_key ? ` · about ${n.customer_key}` : ""}` });
+    } else if (p.tool === "delete_task") {
+      const t = tasks.rows.find((r) => r.id === idOf(p.payload, "taskId"));
+      if (t) out.set(p.id, { kind: "task", text: t.title, detail: `${t.status}${t.assignee ? ` · assigned to ${t.assignee}` : " · unassigned"}${t.customer_key ? ` · about ${t.customer_key}` : ""}` });
+    }
+  }
+  return out;
+}
+
 /**
  * Janus — Roveki's inside brain. This is where a manager decides what it asks
  * for and sees what it has been doing. Core, not a plugin.
@@ -52,6 +94,7 @@ export default async function JanusPage() {
     getJanusSettings(),
     janusKeyStatus(),
   ]);
+  const records = await recordsFor(pending);
   const connected = Boolean(settings.url && settings.apiKeySet);
   const cannotRun = !connected ? "Janus is not connected yet — an admin sets this up in Super Admin → Janus." : null;
   const lastRun = (id: string) => runs.find((r) => r.routine === id);
@@ -82,7 +125,7 @@ export default async function JanusPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-bold">
-          Waiting for your decision {pending.length > 0 ? <Badge variant="secondary">{pending.length}</Badge> : null}
+          Waiting for your decision {pending.length > 0 ? <Badge variant="secondary">{pending.length === 50 ? "50+" : pending.length}</Badge> : null}
         </h2>
         {pending.length === 0 ? (
           <EmptyState icon={RiCheckLine} title="Nothing is waiting." description="When Janus wants to send, delete or change many records at once, it asks here first." />
@@ -97,7 +140,7 @@ export default async function JanusPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <ProposalPreview tool={p.tool} payload={p.payload} />
+                  <ProposalPreview tool={p.tool} payload={p.payload} record={records.get(p.id) ?? null} />
                   {p.reason ? (
                     <div className="text-sm">
                       <span className="text-xs font-bold text-muted-foreground">Janus&apos;s reason</span>
@@ -151,9 +194,9 @@ export default async function JanusPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold">What Janus has been doing</h2>
+        <h2 className="text-base font-bold">What Janus has been doing lately</h2>
         {activity.length === 0 ? (
-          <EmptyState icon={RiSparkling2Line} title="Nothing yet." description="Every time Janus looks at or changes something, it is listed here." />
+          <EmptyState icon={RiSparkling2Line} title="Nothing yet." description="Each time Janus looks at or changes something it is recorded. The most recent are listed here." />
         ) : (
           <div className="rounded-md border">
             <Table>

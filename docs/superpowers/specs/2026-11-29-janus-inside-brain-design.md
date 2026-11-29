@@ -114,6 +114,11 @@ First tool set:
 | write | `create_note`, `create_task`, `complete_task`, `add_tag`, `remove_tag` |
 | risky | `send_message` (one customer), `bulk_add_tag` (many customers), `delete_note`, `delete_task` |
 
+Amended after the independent review (see "Review" below): `add_tag` and
+`remove_tag` take only Janus's own `janus:` tags; any other tag is proposed with
+`bulk_add_tag` (1 to 500 customers); `complete_task` completes only tasks Janus
+created; `create_task` goes to the customer's owner and is dated.
+
 This covers the three risky kinds the owner named (send, bulk, delete) end to end.
 Deals, segments, templates, drafts, pages and files are added as more tools in the
 same registry; they are not in this change.
@@ -159,6 +164,26 @@ Arguments are stored truncated. Reads are recorded too.
 `config.yaml` (Roveki's MCP door as its only tool source, memory and learning off,
 tool search off, sampling off), its `SOUL.md` (who it is and the approval rule), and
 a runbook. The image is pinned; updating Janus means changing that one line.
+
+## Review
+
+An independent reviewer read the branch and probed it. The mechanism held: a
+risky tool has two call sites and neither is reachable without a manager's
+approval. What it found was that two "ordinary" tools were not ordinary in this
+app:
+
+- **Tags.** A tag can opt a customer out, start a tag-triggered automation that
+  sends, or move them into a pushed segment. Tagging without approval is now an
+  allow-list (Janus's own namespace), and consent tags are never Janus's.
+- **Tasks.** An unassigned, undated task is shown nowhere, and the generated
+  worklist retires its own task when any other open task exists. Janus's tasks
+  go to the owner, dated, with a notification; it completes only its own.
+
+Also fixed from that review: bad calls at the door are logged refusals, not
+errors; proposals are de-duplicated and capped; read-only blocks approvals; keys
+are normalised so erasure finds them; `list_orders` is exact; messages are plain
+text; the approval card shows the record a delete removes; Janus's records are
+purged after 180 days; the deploy check and network were corrected.
 
 ## Verification
 

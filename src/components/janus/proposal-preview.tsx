@@ -7,10 +7,35 @@
  */
 type Payload = Record<string, unknown>;
 
+/** The record a delete proposal points at, looked up when the queue is read —
+ * or `null` when it is already gone. `{"noteId": 7}` tells an approver nothing;
+ * the decision would rest on Janus's own description of what it wants deleted. */
+export interface ProposalRecord {
+  kind: "note" | "task";
+  text: string;
+  detail: string;
+}
+
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-export function ProposalPreview({ tool, payload }: { tool: string; payload: unknown }) {
+export function ProposalPreview({ tool, payload, record }: { tool: string; payload: unknown; record?: ProposalRecord | null }) {
   const p = (payload && typeof payload === "object" ? payload : {}) as Payload;
+
+  if (tool === "delete_note" || tool === "delete_task") {
+    return (
+      <div className="rounded-lg border bg-muted/40 p-3 text-sm">
+        <div className="text-xs text-muted-foreground">{tool === "delete_note" ? "This note would be deleted" : "This task would be deleted"}</div>
+        {record ? (
+          <>
+            <p className="mt-1.5 whitespace-pre-wrap break-words">{record.text}</p>
+            <div className="mt-1.5 text-xs text-muted-foreground">{record.detail}</div>
+          </>
+        ) : (
+          <p className="mt-1.5 text-muted-foreground">It no longer exists. Approving will do nothing; declining clears this.</p>
+        )}
+      </div>
+    );
+  }
 
   if (tool === "send_message") {
     return (
@@ -32,10 +57,15 @@ export function ProposalPreview({ tool, payload }: { tool: string; payload: unkn
         <div>
           Tag <span className="font-bold">“{str(p.tag)}”</span> on {keys.length} customers
         </div>
-        <p className="mt-1.5 break-words text-xs text-muted-foreground">
-          {keys.slice(0, 12).join(", ")}
-          {keys.length > 12 ? ` and ${keys.length - 12} more` : ""}
-        </p>
+        {keys.length <= 12 ? (
+          <p className="mt-1.5 break-words text-xs text-muted-foreground">{keys.join(", ")}</p>
+        ) : (
+          // Every address, not a sample: the approver is agreeing to all of them.
+          <details className="mt-1.5 text-xs text-muted-foreground">
+            <summary className="cursor-pointer font-bold text-foreground">Show all {keys.length} customers</summary>
+            <p className="mt-1.5 max-h-60 overflow-y-auto break-words">{keys.join(", ")}</p>
+          </details>
+        )}
       </div>
     );
   }

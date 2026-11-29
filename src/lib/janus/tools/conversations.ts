@@ -76,10 +76,11 @@ export const getConversation = defineTool({
       messages: recent.map((m) => ({
         at: m.createdAt,
         channel: m.channel,
-        subject: m.subject,
+        // An inbound subject line is the customer's words as much as the body
+        // is, so it sits inside customerText rather than beside it.
         ...(m.direction === "in"
-          ? { from: "customer", customerText: clipText(m.body, 2000) }
-          : { from: m.userName ?? "staff", staffText: clipText(m.body, 2000) }),
+          ? { from: "customer", customerText: clipText([m.subject, m.body].filter(Boolean).join("\n\n"), 2200) }
+          : { from: m.userName ?? "staff", subject: m.subject, staffText: clipText(m.body, 2000) }),
       })),
     };
   },

@@ -155,8 +155,18 @@ export function buildJobs(): Job[] {
       name: "Janus routines",
       cron: "30 6 * * *",
       run: async () => {
-        const { runScheduledRoutines } = await import("@/lib/janus/client");
-        return runScheduledRoutines();
+        const [{ runScheduledRoutines }, { purgeOldJanusRecords }] = await Promise.all([
+          import("@/lib/janus/client"),
+          import("@/lib/janus/retention"),
+        ]);
+        // Housekeeping runs whether or not routines are switched on: the log
+        // also fills from "Run now" and from anything approved by hand.
+        const purged = await purgeOldJanusRecords().catch((e) => {
+          console.error("[scheduler] Janus retention failed:", e);
+          return null;
+        });
+        const ran = await runScheduledRoutines();
+        return purged ? `${ran}; purged ${purged.activity} activity, ${purged.proposals} proposals, ${purged.runs} runs` : ran;
       },
     },
     {

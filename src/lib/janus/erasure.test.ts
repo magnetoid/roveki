@@ -74,3 +74,18 @@ test("an address that merely contains the erased one is left alone", async () =>
   const { rows } = await pg.query(`select 1 from agent_activity where args::text like '%diana@example.com%'`);
   assert.equal(rows.length, 1, "erasing ana@ also deleted a record about diana@");
 });
+
+test("Janus's records do not accumulate for ever", async () => {
+  const retention = await import("./retention");
+  // Everything seeded above is new. Age one of each kind past the limit.
+  await pg.query(`update agent_activity set at = now() - interval '200 days' where tool = 'overview_stats'`);
+  await pg.query(`update agent_proposals set status = 'rejected', decided_at = now() - interval '200 days', created_at = now() - interval '200 days' where customer_key = $1`, [BEN]);
+  await pg.query(`update agent_proposals set created_at = now() - interval '200 days' where customer_key = $1`, [ANA]); // old but still PENDING
+  await pg.query(`insert into agent_runs (routine, trigger, status, started_at) values ('morning-review', 'schedule', 'started', now() - interval '200 days'), ('morning-review', 'schedule', 'started', now())`);
+  const purged = await retention.purgeOldJanusRecords();
+  assert.deepEqual(purged, { activity: 1, proposals: 1, runs: 1 });
+  assert.equal((await pg.query(`select 1 from agent_activity`)).rows.length, 3);
+  // A pending proposal is never purged by age: expiry is what retires it.
+  assert.equal((await pg.query(`select 1 from agent_proposals where customer_key = $1`, [ANA])).rows.length, 1);
+  assert.equal((await pg.query(`select 1 from agent_runs`)).rows.length, 1);
+});
