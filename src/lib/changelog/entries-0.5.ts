@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.304",
+    date: "2026-11-29",
+    title: "Switching AI Insights off now stops its advice at the source",
+    changes: [
+      "**The AI advice on AI Insights follows the plugin's switch all the way down.** With AI Insights off the page and its buttons were already gone, but the service that writes the advice would still answer a request sent to it directly, and spend AI credit doing so. It now refuses, like the rest of the plugin.",
+      "Found by a code review of the previous release, before that release went out.",
+    ],
+  },
+  {
     version: "0.5.303",
     date: "2026-11-29",
     title: "Five more features you can switch off, and the built-in assistant is gone",

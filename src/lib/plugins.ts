@@ -228,7 +228,9 @@ export const PLUGINS = [
       "An AI-written overview of the store, and the \"explain this chart\" buttons on Analytics. The figures come from Analytics; the writing needs an AI key and hides itself without one.",
     featureHref: "/insights",
     defaultEnabled: true,
-    surfaces: { pages: ["/insights"], api: ["/api/insights"] },
+    // /api/playbook writes the advice card on the AI Insights page — its only
+    // caller — so it is this plugin's backend too, not a core route.
+    surfaces: { pages: ["/insights"], api: ["/api/insights", "/api/playbook"] },
   },
 ] as const satisfies readonly PluginMeta[];
 
