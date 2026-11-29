@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LoaderCircleIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { CALL_OUTCOMES } from "@/lib/crm/constants";
 import { cn } from "@/lib/utils";
@@ -33,6 +37,7 @@ export function LogCallButton({
   iconOnly?: boolean;
 }) {
   const router = useRouter();
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState("");
   const [note, setNote] = useState("");
@@ -86,15 +91,17 @@ export function LogCallButton({
   return (
     <>
       {iconOnly ? (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon-xs"
           onClick={() => setOpen(true)}
           title="Log a call"
           aria-label={`Log a call with ${contactName}`}
-          className="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="text-muted-foreground"
         >
           <PhoneIcon className="size-3.5" />
-        </button>
+        </Button>
       ) : (
         <Button variant="outline" size="sm" className="gap-1" onClick={() => setOpen(true)}>
           <PhoneIcon className="size-3.5" /> Log call
@@ -105,7 +112,7 @@ export function LogCallButton({
           <ModalHeader title="Log a call" description={contactName} onClose={() => !pending && setOpen(false)} />
           <ModalBody className="space-y-4">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Outcome</label>
+              <Label className="text-xs text-muted-foreground">Outcome</Label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {CALL_OUTCOMES.map((o) => (
                   <button
@@ -113,7 +120,7 @@ export function LogCallButton({
                     type="button"
                     onClick={() => pickOutcome(o.value)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "rounded-full border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                       outcome === o.value
                         ? cn(o.cls, "border-transparent ring-2 ring-primary/40")
                         : "text-muted-foreground hover:bg-muted",
@@ -126,35 +133,35 @@ export function LogCallButton({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Note (optional)</label>
-              <textarea
+              <Label htmlFor={`${uid}-note`} className="text-xs text-muted-foreground">Note (optional)</Label>
+              <Textarea
+                id={`${uid}-note`}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 placeholder="What happened on the call?"
-                className="mt-1 w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 min-h-20 resize-y"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+              <Label htmlFor={`${uid}-followup`} className="font-normal">
+                <Checkbox
+                  id={`${uid}-followup`}
                   checked={followUp}
-                  onChange={(e) => {
-                    setFollowUp(e.target.checked);
-                    if (e.target.checked && !followUpAt) setFollowUpAt(defaultFollowUp());
+                  onCheckedChange={(c) => {
+                    setFollowUp(c);
+                    if (c && !followUpAt) setFollowUpAt(defaultFollowUp());
                   }}
-                  className="accent-primary"
                 />
                 Create a follow-up task
-              </label>
+              </Label>
               {followUp ? (
-                <input
+                <Input
                   type="datetime-local"
                   value={followUpAt}
                   onChange={(e) => setFollowUpAt(e.target.value)}
-                  className="mt-1.5 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1.5 w-auto"
                 />
               ) : null}
             </div>

@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass } from "@/lib/ui/labels";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReorderButton } from "@/components/orders/start-order";
 import type { ProfileOrder } from "@/lib/crm/customer-profile";
-
-const fieldCls = "h-8 rounded-lg border bg-background px-2 text-xs";
 
 export function OrderHistory({
   orders,
@@ -20,6 +23,7 @@ export function OrderHistory({
   /** Show the per-order Reorder action. Off unless the seat may create orders. */
   canOrder?: boolean;
 }) {
+  const uid = useId();
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [status, setStatus] = useState("");
   const [product, setProduct] = useState("");
@@ -81,101 +85,101 @@ export function OrderHistory({
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className={fieldCls} aria-label="Filter by status">
-          <option value="">All statuses</option>
+        <NativeSelect size="sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
+          <NativeSelectOption value="">All statuses</NativeSelectOption>
           {statuses.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
         {productNames.length > 1 ? (
-          <select value={product} onChange={(e) => setProduct(e.target.value)} className={`${fieldCls} max-w-[10rem]`} aria-label="Filter by product">
-            <option value="">All products</option>
+          <NativeSelect size="sm" value={product} onChange={(e) => setProduct(e.target.value)} className="max-w-[10rem]" aria-label="Filter by product">
+            <NativeSelectOption value="">All products</NativeSelectOption>
             {productNames.map((p) => (
-              <option key={p} value={p}>{p}</option>
+              <NativeSelectOption key={p} value={p}>{p}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
         {brands.length > 1 ? (
-          <select value={brand} onChange={(e) => setBrand(e.target.value)} className={fieldCls} aria-label="Filter by brand">
-            <option value="">All brands</option>
+          <NativeSelect size="sm" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter by brand">
+            <NativeSelectOption value="">All brands</NativeSelectOption>
             {brands.map((b) => (
-              <option key={b} value={b}>{b}</option>
+              <NativeSelectOption key={b} value={b}>{b}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
         {categories.length > 1 ? (
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className={fieldCls} aria-label="Filter by category">
-            <option value="">All categories</option>
+          <NativeSelect size="sm" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
+            <NativeSelectOption value="">All categories</NativeSelectOption>
             {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
-        <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={fieldCls} aria-label="From date" title="From date" />
-        <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={fieldCls} aria-label="To date" title="To date" />
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={refundedOnly} onChange={(e) => setRefundedOnly(e.target.checked)} /> Refunded
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={discountedOnly} onChange={(e) => setDiscountedOnly(e.target.checked)} /> Discounted
-        </label>
-        <input
+        <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 w-auto text-xs" aria-label="From date" title="From date" />
+        <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 w-auto text-xs" aria-label="To date" title="To date" />
+        <Label htmlFor={`${uid}-refunded`} className="gap-1.5 text-xs font-normal">
+          <Checkbox id={`${uid}-refunded`} checked={refundedOnly} onCheckedChange={(c) => setRefundedOnly(c)} /> Refunded
+        </Label>
+        <Label htmlFor={`${uid}-discounted`} className="gap-1.5 text-xs font-normal">
+          <Checkbox id={`${uid}-discounted`} checked={discountedOnly} onCheckedChange={(c) => setDiscountedOnly(c)} /> Discounted
+        </Label>
+        <Input
           type="number"
           value={minValue}
           onChange={(e) => setMinValue(e.target.value)}
           placeholder="Min £"
-          className={`${fieldCls} w-20`}
+          className="h-8 w-20 text-xs"
           aria-label="Minimum value"
         />
         <span className="ml-auto text-muted-foreground">{filtered.length} of {orders.length}</span>
       </div>
 
-      <div className="max-h-[30rem] overflow-auto rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-card text-left text-xs font-semibold text-muted-foreground">
-            <tr className="border-b">
-              <th className="w-6 px-2 py-2"></th>
-              <th className="px-2 py-2">Date</th>
-              <th className="px-2 py-2">Order</th>
-              <th className="px-2 py-2">Status</th>
-              <th className="px-2 py-2 text-right">ex-VAT</th>
-              <th className="px-2 py-2 text-right">inc-VAT</th>
-            </tr>
-          </thead>
+      <div className="max-h-[30rem] overflow-auto rounded-md border [&_[data-slot=table-container]]:overflow-visible">
+        <Table>
+          <TableHeader className="sticky top-0 bg-card">
+            <TableRow>
+              <TableHead className="w-6 px-2"></TableHead>
+              <TableHead className="px-2">Date</TableHead>
+              <TableHead className="px-2">Order</TableHead>
+              <TableHead className="px-2">Status</TableHead>
+              <TableHead className="px-2 text-right">ex-VAT</TableHead>
+              <TableHead className="px-2 text-right">inc-VAT</TableHead>
+            </TableRow>
+          </TableHeader>
           {filtered.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={6} className="h-16 text-center text-muted-foreground">No matching orders.</td>
-              </tr>
-            </tbody>
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">No matching orders.</TableCell>
+              </TableRow>
+            </TableBody>
           ) : (
             filtered.map((o) => {
                 const isOpen = open.has(o.id);
                 const refunded = Number(o.refundedTotal) > 0;
                 return (
-                  <tbody key={o.id} className="border-b last:border-0">
-                    <tr className="cursor-pointer hover:bg-muted/40" onClick={() => toggle(o.id)}>
-                      <td className="px-2 py-2 text-muted-foreground">
+                  <TableBody key={o.id} className="border-b last:border-0">
+                    <TableRow className={isOpen ? "cursor-pointer border-b-0" : "cursor-pointer"} onClick={() => toggle(o.id)}>
+                      <TableCell className="px-2 py-2 text-muted-foreground">
                         <ChevronRightIcon className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2">{formatDate(o.dateCreated)}</td>
-                      <td className="px-2 py-2">
+                      </TableCell>
+                      <TableCell className="px-2 py-2">{formatDate(o.dateCreated)}</TableCell>
+                      <TableCell className="px-2 py-2">
                         #{o.number ?? o.id}
                         {refunded ? <span className="ml-1 text-xs text-rose-600">↩</span> : null}
                         {o.couponCodes && o.couponCodes.length ? <span className="ml-1 text-xs text-amber-600">%</span> : null}
-                      </td>
-                      <td className="px-2 py-2">
+                      </TableCell>
+                      <TableCell className="px-2 py-2">
                         <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${orderStatusBadgeClass(o.status)}`}>
                           {o.status ?? "—"}
                         </span>
-                      </td>
-                      <td className="px-2 py-2 text-right tabular-nums">{formatCurrency(o.totalExVat, currency)}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{formatCurrency(o.totalIncVat, currency)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="px-2 py-2 text-right tabular-nums">{formatCurrency(o.totalExVat, currency)}</TableCell>
+                      <TableCell className="px-2 py-2 text-right tabular-nums">{formatCurrency(o.totalIncVat, currency)}</TableCell>
+                    </TableRow>
                     {isOpen ? (
-                      <tr className="bg-muted/20">
-                        <td></td>
-                        <td colSpan={5} className="px-2 py-2">
+                      <TableRow className="bg-muted/20">
+                        <TableCell></TableCell>
+                        <TableCell colSpan={5} className="px-2 py-2 whitespace-normal">
                           <ul className="mb-2 space-y-0.5">
                             {o.items.map((it, i) => (
                               <li key={i} className="flex justify-between gap-3">
@@ -219,14 +223,14 @@ export function OrderHistory({
                               <ReorderButton orderId={o.id} />
                             </div>
                           ) : null}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : null}
-                  </tbody>
+                  </TableBody>
                 );
               })
             )}
-        </table>
+        </Table>
       </div>
     </div>
   );

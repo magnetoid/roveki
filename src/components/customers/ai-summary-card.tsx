@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 import { formatRelative } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 
 interface Summary {
   summary: string;
@@ -66,14 +67,9 @@ export function AiSummaryCard({
         <p className="text-sm leading-[1.55] text-muted-foreground">
           A plain-English read of this account, written from its own order history.
         </p>
-        <button
-          type="button"
-          onClick={generate}
-          disabled={pending}
-          className="inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent disabled:opacity-50"
-        >
+        <Button type="button" variant="outline" size="xs" onClick={generate} disabled={pending} className="w-fit">
           <SparklesIcon className="size-3.5" /> {pending ? "Generating…" : "Generate"}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -88,14 +84,9 @@ export function AiSummaryCard({
       ) : null}
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         {data.createdAt ? <span suppressHydrationWarning>Written {formatRelative(data.createdAt)}</span> : null}
-        <button
-          type="button"
-          onClick={generate}
-          disabled={pending}
-          className="inline-flex items-center gap-1 font-medium hover:text-foreground disabled:opacity-50"
-        >
+        <Button type="button" variant="ghost" size="xs" onClick={generate} disabled={pending}>
           <RefreshCwIcon className={`size-3 ${pending ? "animate-spin" : ""}`} /> Regenerate
-        </button>
+        </Button>
       </div>
     </div>
   );

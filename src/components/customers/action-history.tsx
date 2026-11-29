@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { BellIcon, CalendarIcon, CircleAlertIcon, CircleCheckIcon, GiftIcon, HandshakeIcon, ListChecksIcon, MessageCircleIcon, MousePointer2Icon, ShoppingBagIcon, StickyNoteIcon, type LucideIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ActionEvent, ActionKind } from "@/lib/crm/action-history";
 
 const STYLE: Record<ActionKind, { icon: LucideIcon; ring: string; fg: string }> = {
@@ -74,12 +76,13 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
           {CATEGORIES.map((c) => (
             <button
               key={c.key}
+              type="button"
               onClick={() => {
                 setCat(c.key);
                 setLimit(PAGE);
               }}
               className={cn(
-                "rounded-md border px-2 py-0.5 text-xs transition-colors",
+                "rounded-md border px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                 cat === c.key ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -89,39 +92,39 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           {actors.length > 0 ? (
-            <select
+            <NativeSelect
+              size="sm"
               value={actor}
               onChange={(e) => {
                 setActor(e.target.value);
                 setLimit(PAGE);
               }}
-              className="h-7 rounded-lg border bg-background px-2 text-xs"
               aria-label="Filter by person"
             >
-              <option value="all">Anyone</option>
+              <NativeSelectOption value="all">Anyone</NativeSelectOption>
               {actors.map((a) => (
-                <option key={a} value={a}>
+                <NativeSelectOption key={a} value={a}>
                   {a}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           ) : null}
-          <select
+          <NativeSelect
+            size="sm"
             value={range}
             onChange={(e) => {
               setRange(e.target.value);
               setRangeNow(Date.now());
               setLimit(PAGE);
             }}
-            className="h-7 rounded-lg border bg-background px-2 text-xs"
             aria-label="Filter by date"
           >
             {RANGES.map((r) => (
-              <option key={r.key} value={r.key}>
+              <NativeSelectOption key={r.key} value={r.key}>
                 {r.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
@@ -156,9 +159,9 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
             : `${filtered.length} of ${events.length} events`}
         </span>
         {shown.length < filtered.length ? (
-          <button onClick={() => setLimit((n) => n + PAGE)} className="font-medium text-primary hover:underline">
+          <Button type="button" variant="link" size="xs" onClick={() => setLimit((n) => n + PAGE)}>
             Show more
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>

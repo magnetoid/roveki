@@ -1,16 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LoaderCircleIcon, PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { LogCallButton } from "@/components/customers/log-call-button";
 import { CUSTOMER_TYPES, ACCOUNT_STATUSES, DEAL_STAGES, dealStageLabel } from "@/lib/crm/constants";
 
-const inputCls =
-  "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+/** A caption above one control, as siblings (Label is a flex row). */
+function FieldRow({ id, label, children }: { id?: string; label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
+      {children}
+    </div>
+  );
+}
 
 export type QuickEditInitial = {
   firstName: string;
@@ -72,6 +83,7 @@ export function QuickEditContactModal({
   onSaved?: () => void;
 }) {
   const router = useRouter();
+  const uid = useId();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<QuickEditInitial>(initial);
   const [note, setNote] = useState("");
@@ -135,22 +147,20 @@ export function QuickEditContactModal({
             company is one attribute of them, not the headline. */}
         <div className="rounded-xl border bg-muted/20 p-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">First name</label>
+            <FieldRow id={`${uid}-first`} label="First name">
               {initial.nameEditable ? (
-                <input value={form.firstName} onChange={(e) => field("firstName", e.target.value)} className={inputCls} placeholder="e.g. Sarah" />
+                <Input id={`${uid}-first`} value={form.firstName} onChange={(e) => field("firstName", e.target.value)} placeholder="e.g. Sarah" />
               ) : (
-                <div className="mt-1 rounded-md border bg-muted/40 px-3 py-2 text-sm">{form.firstName || "—"}</div>
+                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">{form.firstName || "—"}</div>
               )}
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Last name</label>
+            </FieldRow>
+            <FieldRow id={`${uid}-last`} label="Last name">
               {initial.nameEditable ? (
-                <input value={form.lastName} onChange={(e) => field("lastName", e.target.value)} className={inputCls} placeholder="e.g. Doyle" />
+                <Input id={`${uid}-last`} value={form.lastName} onChange={(e) => field("lastName", e.target.value)} placeholder="e.g. Doyle" />
               ) : (
-                <div className="mt-1 rounded-md border bg-muted/40 px-3 py-2 text-sm">{form.lastName || "—"}</div>
+                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">{form.lastName || "—"}</div>
               )}
-            </div>
+            </FieldRow>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {form.email ? <span className="font-medium">{form.email}</span> : null}
@@ -162,63 +172,56 @@ export function QuickEditContactModal({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Company / clinic</label>
-            <input value={form.company} onChange={(e) => field("company", e.target.value)} className={inputCls} placeholder="e.g. Bonnie Aesthetics" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Phone</label>
-            <input value={form.phone} onChange={(e) => field("phone", e.target.value)} className={inputCls} placeholder="+44 …" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">WhatsApp</label>
-            <input value={form.whatsapp} onChange={(e) => field("whatsapp", e.target.value)} className={inputCls} placeholder="+44 …" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Agreed pricing</label>
-            <input value={form.agreedPricing} onChange={(e) => field("agreedPricing", e.target.value)} className={inputCls} placeholder="e.g. 10% off list" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Customer type</label>
-            <select value={form.customerType} onChange={(e) => field("customerType", e.target.value)} className={inputCls + " capitalize"}>
-              <option value="">—</option>
+          <FieldRow id={`${uid}-company`} label="Company / clinic">
+            <Input id={`${uid}-company`} value={form.company} onChange={(e) => field("company", e.target.value)} placeholder="e.g. Bonnie Aesthetics" />
+          </FieldRow>
+          <FieldRow id={`${uid}-phone`} label="Phone">
+            <Input id={`${uid}-phone`} value={form.phone} onChange={(e) => field("phone", e.target.value)} placeholder="+44 …" />
+          </FieldRow>
+          <FieldRow id={`${uid}-whatsapp`} label="WhatsApp">
+            <Input id={`${uid}-whatsapp`} value={form.whatsapp} onChange={(e) => field("whatsapp", e.target.value)} placeholder="+44 …" />
+          </FieldRow>
+          <FieldRow id={`${uid}-pricing`} label="Agreed pricing">
+            <Input id={`${uid}-pricing`} value={form.agreedPricing} onChange={(e) => field("agreedPricing", e.target.value)} placeholder="e.g. 10% off list" />
+          </FieldRow>
+          <FieldRow id={`${uid}-type`} label="Customer type">
+            <NativeSelect id={`${uid}-type`} value={form.customerType} onChange={(e) => field("customerType", e.target.value)} className="w-full capitalize">
+              <NativeSelectOption value="">—</NativeSelectOption>
               {Array.from(
                 new Set([...CUSTOMER_TYPES, ...form.customCustomerTypes, ...(form.customerType ? [form.customerType] : [])].filter(Boolean)),
               ).map((t) => (
-                <option key={t} value={t}>{t}</option>
+                <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
               ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Account status</label>
-            <select value={form.accountStatusOverride} onChange={(e) => field("accountStatusOverride", e.target.value)} className={inputCls}>
-              <option value="">Auto (computed)</option>
+            </NativeSelect>
+          </FieldRow>
+          <FieldRow id={`${uid}-status`} label="Account status">
+            <NativeSelect id={`${uid}-status`} value={form.accountStatusOverride} onChange={(e) => field("accountStatusOverride", e.target.value)} className="w-full">
+              <NativeSelectOption value="">Auto (computed)</NativeSelectOption>
               {ACCOUNT_STATUSES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>
               ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Pipeline stage</label>
-            <select value={form.pipelineStage} onChange={(e) => field("pipelineStage", e.target.value)} className={inputCls}>
-              <option value="">No stage</option>
+            </NativeSelect>
+          </FieldRow>
+          <FieldRow id={`${uid}-stage`} label="Pipeline stage">
+            <NativeSelect id={`${uid}-stage`} value={form.pipelineStage} onChange={(e) => field("pipelineStage", e.target.value)} className="w-full">
+              <NativeSelectOption value="">No stage</NativeSelectOption>
               {DEAL_STAGES.map((s) => (
-                <option key={s.value} value={s.value}>{dealStageLabel(s.value)}</option>
+                <NativeSelectOption key={s.value} value={s.value}>{dealStageLabel(s.value)}</NativeSelectOption>
               ))}
-            </select>
-          </div>
+            </NativeSelect>
+          </FieldRow>
         </div>
 
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Add a note (optional)</label>
-          <textarea
+        <FieldRow id={`${uid}-note`} label="Add a note (optional)">
+          <Textarea
+            id={`${uid}-note`}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             placeholder="Logged alongside this edit — e.g. what you agreed."
-            className="mt-1 w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="resize-y"
           />
-        </div>
+        </FieldRow>
       </ModalBody>
       <ModalFooter className="justify-between">
         <LogCallButton customerKey={customerKey} contactName={name} contactPhone={form.phone.trim() || null} />
@@ -280,16 +283,18 @@ export function QuickEditRowButton({
   const { loading, initial, open, close } = useLazyQuickEdit(customerKey);
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-xs"
         onClick={open}
         disabled={loading}
         title="Quick edit"
         aria-label={`Quick edit ${name}`}
-        className="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:opacity-50"
+        className="text-muted-foreground"
       >
         {loading ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <PencilIcon className="size-3.5" />}
-      </button>
+      </Button>
       {initial ? (
         <QuickEditContactModal
           customerKey={customerKey}

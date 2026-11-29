@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export interface AssignableUser {
   id: number;
@@ -54,21 +56,20 @@ export function OwnerAssign({
   }
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">Owner</span>
-      <select
+    <Label>
+      <span className="font-normal text-muted-foreground">Owner</span>
+      <NativeSelect
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={pending}
-        className="h-9 rounded-lg border bg-background px-2.5 text-sm shadow-sm disabled:opacity-60"
       >
-        <option value="">Unassigned</option>
+        <NativeSelectOption value="">Unassigned</NativeSelectOption>
         {users.map((u) => (
-          <option key={u.id} value={u.id}>
+          <NativeSelectOption key={u.id} value={u.id}>
             {u.name || u.email}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-    </label>
+      </NativeSelect>
+    </Label>
   );
 }

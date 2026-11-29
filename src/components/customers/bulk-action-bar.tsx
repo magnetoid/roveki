@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useContactsSelection } from "@/components/customers/contacts-selection";
 import type { AssignableUser } from "@/components/customers/owner-assign";
 import { TONE_TINT } from "@/components/briefing/tone";
@@ -119,31 +122,28 @@ export function BulkActionBar({
     });
   }
 
-  const actionClass =
-    "rounded-md px-2 py-1 text-sm font-medium text-label transition-colors hover:bg-background/70 hover:text-foreground disabled:opacity-50";
-
   const segmentPicker = (thenPush: boolean) => (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">
+    <Label>
+      <span className="font-normal text-muted-foreground">
         {thenPush
           ? `Add these ${sel.count} to a manual segment, then push that segment:`
           : "Manual segment:"}
       </span>
-      <select
+      <NativeSelect
+        size="sm"
         autoFocus
         defaultValue=""
         disabled={pending || segments.length === 0}
         onChange={(e) => addToSegment(e.target.value, thenPush)}
-        className="h-7 rounded-md border bg-background px-2 text-sm"
       >
-        <option value="">{segments.length ? "Choose…" : "No manual segments yet"}</option>
+        <NativeSelectOption value="">{segments.length ? "Choose…" : "No manual segments yet"}</NativeSelectOption>
         {segments.map((s) => (
-          <option key={s.id} value={s.id}>
+          <NativeSelectOption key={s.id} value={s.id}>
             {s.name}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-    </label>
+      </NativeSelect>
+    </Label>
   );
 
   return (
@@ -160,21 +160,21 @@ export function BulkActionBar({
 
       {mode === null ? (
         <>
-          <button type="button" className={actionClass} onClick={() => setMode("tag")}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setMode("tag")}>
             Add tag
-          </button>
+          </Button>
           {canAssign ? (
             <>
-              <button type="button" className={actionClass} onClick={() => setMode("segment")}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setMode("segment")}>
                 Add to segment
-              </button>
-              <button type="button" className={actionClass} onClick={() => setMode("owner")}>
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setMode("owner")}>
                 Assign owner
-              </button>
+              </Button>
               {omnisendWriteEnabled ? (
-                <button type="button" className={actionClass} onClick={() => setMode("push")}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setMode("push")}>
                   Push to Omnisend
-                </button>
+                </Button>
               ) : null}
             </>
           ) : null}
@@ -197,12 +197,12 @@ export function BulkActionBar({
             placeholder="Tag to add…"
             className="h-7 w-48 text-sm"
           />
-          <button type="submit" disabled={pending || !tag.trim()} className={actionClass}>
+          <Button type="submit" variant="ghost" size="sm" disabled={pending || !tag.trim()}>
             Apply
-          </button>
-          <button type="button" className={actionClass} onClick={() => setMode(null)}>
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setMode(null)}>
             Cancel
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -210,35 +210,37 @@ export function BulkActionBar({
       {mode === "push" ? segmentPicker(true) : null}
 
       {mode === "owner" ? (
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Owner:</span>
-          <select
+        <Label>
+          <span className="font-normal text-muted-foreground">Owner:</span>
+          <NativeSelect
+            size="sm"
             autoFocus
             defaultValue=""
             disabled={pending}
             onChange={(e) => applyOwner(e.target.value)}
-            className="h-7 rounded-md border bg-background px-2 text-sm"
           >
-            <option value="">Unassigned</option>
+            <NativeSelectOption value="">Unassigned</NativeSelectOption>
             {users.map((u) => (
-              <option key={u.id} value={u.id}>
+              <NativeSelectOption key={u.id} value={u.id}>
                 {u.name || u.email}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
       ) : null}
 
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={() => {
           setMode(null);
           sel.clear();
         }}
-        className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="ml-auto text-muted-foreground"
       >
         <XIcon className="size-3.5" /> Clear
-      </button>
+      </Button>
     </div>
   );
 }

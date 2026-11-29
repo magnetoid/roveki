@@ -27,7 +27,7 @@ export function SuggestedReorder({ text, link }: { text: string; link: string | 
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-muted-foreground hover:bg-muted"
+          className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />} Copy
         </button>

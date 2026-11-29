@@ -7,6 +7,8 @@ import { PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatCurrency, formatDate } from "@/lib/format";
 import {
   COMPLAINT_CATEGORIES,
@@ -79,35 +81,32 @@ export function ComplaintsPanel({
 
         {open ? (
           <div className="space-y-2 rounded-xl border bg-card/60 p-3">
-            <textarea
-              className="min-h-[64px] w-full rounded-lg border bg-background p-2 text-sm"
+            <Textarea
               placeholder="What happened?"
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
             <div className="flex flex-wrap gap-2">
-              <select
-                className="rounded-lg border bg-background px-2 py-1.5 text-sm"
+              <NativeSelect
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
                 {COMPLAINT_CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
+                  <NativeSelectOption key={c.value} value={c.value}>
                     {c.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-              <select
-                className="rounded-lg border bg-background px-2 py-1.5 text-sm"
+              </NativeSelect>
+              <NativeSelect
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
               >
                 {COMPLAINT_SEVERITIES.map((s) => (
-                  <option key={s.value} value={s.value}>
+                  <NativeSelectOption key={s.value} value={s.value}>
                     {s.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
               <Input
                 className="w-32"
                 placeholder="Order # (optional)"

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { LoaderCircleIcon, MessageCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { MESSAGE_TEMPLATES, renderTemplate } from "@/lib/messaging/templates";
 import { productUrl, reorderUrl } from "@/lib/crm/store-links";
@@ -119,7 +120,7 @@ export function SendMessagePanel({
                   type="button"
                   onClick={() => setChannel(ch)}
                   className={cn(
-                    "rounded-md border px-3 py-1.5 text-sm transition-colors",
+                    "rounded-md border px-3 py-1.5 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     channel === ch
                       ? "border-primary bg-primary/5 font-medium"
                       : "border-border text-muted-foreground hover:bg-muted/50",
@@ -155,7 +156,7 @@ export function SendMessagePanel({
                   onClick={() =>
                     setBody(renderTemplate(t.body, { name: firstName, clinic: clinic ?? "your clinic" }))
                   }
-                  className="rounded border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted/50"
+                  className="rounded border px-2 py-0.5 text-xs text-muted-foreground outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {t.label}
                 </button>
@@ -169,7 +170,7 @@ export function SendMessagePanel({
                   <button
                     type="button"
                     onClick={() => setBody((b) => `${b}${b && !b.endsWith(" ") ? " " : ""}${prodLink}`)}
-                    className="rounded border px-2 py-0.5 hover:bg-muted/50"
+                    className="rounded border px-2 py-0.5 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Product link
                   </button>
@@ -178,7 +179,7 @@ export function SendMessagePanel({
                   <button
                     type="button"
                     onClick={() => setBody((b) => `${b}${b && !b.endsWith(" ") ? " " : ""}${cartLink}`)}
-                    className="rounded border px-2 py-0.5 hover:bg-muted/50"
+                    className="rounded border px-2 py-0.5 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Reorder link
                   </button>
@@ -186,12 +187,12 @@ export function SendMessagePanel({
               </div>
             ) : null}
 
-            <textarea
+            <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={3}
               placeholder="Type a message…"
-              className="w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-20"
             />
 
             <div className="flex items-center justify-between gap-2">

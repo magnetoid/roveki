@@ -1,13 +1,44 @@
 {
-  "rawButtons": {},
+  "rawButtons": {
+    "src/components/customers/action-history.tsx": {
+      "count": 1,
+      "why": "category filter chips are toggle pills with their own shape"
+    },
+    "src/components/customers/contacts-table/index.tsx": {
+      "count": 1,
+      "why": "column sort headers are click targets inside the table head"
+    },
+    "src/components/customers/log-call-button.tsx": {
+      "count": 1,
+      "why": "call outcome pills are a single-choice chip set with per-outcome colours"
+    },
+    "src/components/customers/quick-actions.tsx": {
+      "count": 3,
+      "why": "menu rows inside the native details disclosure (details left alone per brief); full-width list items"
+    },
+    "src/components/customers/save-view-button.tsx": {
+      "count": 5,
+      "why": "dashed chips that are the trailing slot of the saved-views chip row"
+    },
+    "src/components/customers/send-message-panel.tsx": {
+      "count": 4,
+      "why": "channel toggle, template and insert-link chips"
+    },
+    "src/components/customers/suggested-reorder.tsx": {
+      "count": 1,
+      "why": "small chip paired with a sibling link chip"
+    },
+    "src/components/customers/tags-panel.tsx": {
+      "count": 1,
+      "why": "dashed '+ Tag' chip in a tag chip row"
+    },
+    "src/components/customers/tasks-panel.tsx": {
+      "count": 1,
+      "why": "watcher toggle chips"
+    }
+  },
   "pending": {
     "src/app/analytics/page.tsx": {
-      "table": 1
-    },
-    "src/app/companies/[...name]/components/members-table.tsx": {
-      "table": 1
-    },
-    "src/app/contacts/[key]/components/pricing-card.tsx": {
       "table": 1
     },
     "src/app/deals/page.tsx": {
@@ -318,10 +349,6 @@
     "src/components/chat/chat-playground.tsx": {
       "input": 2
     },
-    "src/components/companies/companies-table.tsx": {
-      "button": 2,
-      "table": 1
-    },
     "src/components/connections/campaigns-panel.tsx": {
       "table": 1
     },
@@ -336,130 +363,6 @@
     },
     "src/components/costs/cost-importer.tsx": {
       "textarea": 1
-    },
-    "src/components/customers/action-history.tsx": {
-      "button": 2,
-      "select": 2
-    },
-    "src/components/customers/add-customer-dialog.tsx": {
-      "input": 5,
-      "select": 1,
-      "label": 6,
-      "fieldClass": 1
-    },
-    "src/components/customers/ai-summary-card.tsx": {
-      "button": 2
-    },
-    "src/components/customers/bulk-action-bar.tsx": {
-      "button": 7,
-      "select": 2,
-      "label": 2
-    },
-    "src/components/customers/chat-conversation.tsx": {
-      "textarea": 1
-    },
-    "src/components/customers/company-dedup-panel.tsx": {
-      "input": 1,
-      "label": 1
-    },
-    "src/components/customers/complaints-panel.tsx": {
-      "select": 2,
-      "textarea": 1
-    },
-    "src/components/customers/contacts-table/cells.tsx": {
-      "button": 4
-    },
-    "src/components/customers/contacts-table/columns-context.tsx": {
-      "button": 2
-    },
-    "src/components/customers/contacts-table/index.tsx": {
-      "button": 1,
-      "input": 2
-    },
-    "src/components/customers/customer-filters.tsx": {
-      "button": 1
-    },
-    "src/components/customers/deals-panel.tsx": {
-      "button": 1,
-      "input": 4,
-      "select": 2,
-      "fieldClass": 1
-    },
-    "src/components/customers/documents-panel.tsx": {
-      "button": 1,
-      "select": 2
-    },
-    "src/components/customers/log-call-button.tsx": {
-      "button": 2,
-      "input": 2,
-      "textarea": 1,
-      "label": 3
-    },
-    "src/components/customers/notes-panel.tsx": {
-      "button": 2,
-      "input": 3,
-      "select": 1,
-      "label": 3,
-      "fieldClass": 1
-    },
-    "src/components/customers/order-history.tsx": {
-      "input": 5,
-      "select": 4,
-      "table": 1,
-      "label": 2,
-      "fieldClass": 1
-    },
-    "src/components/customers/owner-assign.tsx": {
-      "select": 1,
-      "label": 1
-    },
-    "src/components/customers/profile-attributes.tsx": {
-      "button": 2,
-      "select": 2,
-      "fieldClass": 1
-    },
-    "src/components/customers/quick-actions.tsx": {
-      "button": 3,
-      "select": 1,
-      "label": 1
-    },
-    "src/components/customers/quick-edit-contact.tsx": {
-      "button": 1,
-      "input": 6,
-      "select": 3,
-      "textarea": 1,
-      "label": 10,
-      "fieldClass": 1
-    },
-    "src/components/customers/samples-panel.tsx": {
-      "button": 2,
-      "input": 2,
-      "fieldClass": 1
-    },
-    "src/components/customers/save-view-button.tsx": {
-      "button": 5
-    },
-    "src/components/customers/send-message-panel.tsx": {
-      "button": 4,
-      "textarea": 1
-    },
-    "src/components/customers/suggested-reorder.tsx": {
-      "button": 1
-    },
-    "src/components/customers/tags-panel.tsx": {
-      "button": 2,
-      "input": 1
-    },
-    "src/components/customers/tasks-panel.tsx": {
-      "button": 4,
-      "input": 2,
-      "select": 3,
-      "fieldClass": 1
-    },
-    "src/components/customers/training-panel.tsx": {
-      "button": 1,
-      "input": 2,
-      "fieldClass": 1
     },
     "src/components/dashboard/collapsible-section.tsx": {
       "button": 1

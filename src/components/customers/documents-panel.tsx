@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FileTextIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DOCUMENT_TYPES, documentTypeLabel } from "@/lib/crm/constants";
 import { formatBytes, formatRelative } from "@/lib/format";
@@ -76,17 +77,17 @@ export function DocumentsPanel({
         <h3 className="text-base font-medium">Documents</h3>
         {canEdit && configured ? (
           <div className="flex items-center gap-2">
-            <select
+            <NativeSelect
+              size="sm"
               value={uploadType}
               onChange={(e) => setUploadType(e.target.value)}
-              className="h-8 rounded-lg border bg-background px-2 text-xs"
               title="Document type for the next upload"
             >
-              <option value="">Type…</option>
+              <NativeSelectOption value="">Type…</NativeSelectOption>
               {DOCUMENT_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+                <NativeSelectOption key={t.value} value={t.value}>{t.label}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <input
               ref={fileRef}
               type="file"
@@ -104,17 +105,17 @@ export function DocumentsPanel({
       </div>
 
       {configured && documents.some((d) => d.type) ? (
-        <select
+        <NativeSelect
+          size="sm"
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="h-8 rounded-lg border bg-background px-2 text-xs"
           aria-label="Filter documents by type"
         >
-          <option value="">All types</option>
+          <NativeSelectOption value="">All types</NativeSelectOption>
           {DOCUMENT_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
+            <NativeSelectOption key={t.value} value={t.value}>{t.label}</NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
 
       {!configured ? (
@@ -141,9 +142,9 @@ export function DocumentsPanel({
                 <span>{formatBytes(d.size, { empty: "", kbDigits: 0 })}</span>
                 <span suppressHydrationWarning>· {formatRelative(d.createdAt)}</span>
                 {canEdit ? (
-                  <button onClick={() => setDeleting(d.id)} className="hover:text-destructive">
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(d.id)} className="hover:text-destructive">
                     <Trash2Icon className="size-3.5" />
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </li>

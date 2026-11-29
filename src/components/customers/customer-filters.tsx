@@ -134,18 +134,17 @@ export function CustomerFilters({
             )
           : null}
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="xs"
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
-          className={cn(
-            "inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-sm transition-colors hover:bg-accent",
-            foldedActive ? "border-foreground/40 text-foreground" : "text-label",
-          )}
+          className={cn(foldedActive ? "border-foreground/40 text-foreground" : "text-label")}
         >
           More filters
           <ChevronDownIcon className={cn("size-3.5 transition-transform", more && "rotate-180")} />
-        </button>
+        </Button>
 
         {hasFilters ? (
           <Button variant="ghost" size="sm" onClick={() => router.push(pathname)}>

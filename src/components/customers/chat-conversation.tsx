@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
 
@@ -103,12 +104,12 @@ export function ChatConversation({
         <div className="border-t p-3 text-center text-sm text-muted-foreground">This conversation is closed.</div>
       ) : (
         <div className="flex items-end gap-2 border-t p-3">
-          <textarea
+          <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={2}
             placeholder="Reply to the visitor…"
-            className="flex-1 resize-none rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-0 flex-1 resize-none field-sizing-fixed"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();

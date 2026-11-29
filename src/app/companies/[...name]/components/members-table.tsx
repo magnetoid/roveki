@@ -19,8 +19,9 @@ import type { CompanyContact } from "@/lib/crm/companies";
 import { capitalize, formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 import { FREQUENCY_BAND_SHORT, labelize } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-const TH = "px-[22px] py-2 text-xs font-semibold text-muted-foreground";
+const TH = "px-[22px]";
 
 /** The band pill. Only the top band takes the solid treatment — a table where
  *  every row is emphasised has emphasised nothing. */
@@ -56,47 +57,45 @@ export function MembersTable({
         <h3 className="text-base font-semibold text-foreground">Members</h3>
         <p className="mt-1 text-xs leading-[1.5] text-muted-foreground">{basis}</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
-            <tr>
-              <th className={TH}>Contact</th>
-              <th className={TH}>Type</th>
-              <th className={cn(TH, "text-right")}>Orders</th>
-              <th className={cn(TH, "text-right")}>Spend</th>
-              <th className={cn(TH, "text-right")}>Last order</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {members.map((m) => (
-              <tr key={m.customerKey} className="transition-colors hover:bg-accent/40">
-                <td className="max-w-[280px] px-[22px] py-2.5">
-                  <Link href={`/contacts/${encodeURIComponent(m.customerKey)}`} className="hover:underline">
-                    <span className="block truncate font-medium text-foreground">{m.name}</span>
-                    <span className="mt-[1px] block truncate text-xs text-muted-foreground">
-                      {m.email ?? m.customerKey}
-                      {m.customerType ? ` · ${capitalize(labelize(m.customerType))}` : ""}
-                      {m.phone ? <span className="hidden md:inline"> · {m.phone}</span> : null}
-                    </span>
-                  </Link>
-                </td>
-                <td className="px-[22px] py-2.5">
-                  <BandPill band={m.frequencyBand} />
-                </td>
-                <td className="px-[22px] py-2.5 text-right tabular-nums text-label">
-                  {formatNumber(m.orders ?? 0)}
-                </td>
-                <td className="px-[22px] py-2.5 text-right font-medium tabular-nums text-foreground">
-                  {formatCurrency(m.totalSpent, currency)}
-                </td>
-                <td className="px-[22px] py-2.5 text-right text-muted-foreground">
-                  {m.lastOrderAt ? formatRelative(m.lastOrderAt) : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className={TH}>Contact</TableHead>
+            <TableHead className={TH}>Type</TableHead>
+            <TableHead className={cn(TH, "text-right")}>Orders</TableHead>
+            <TableHead className={cn(TH, "text-right")}>Spend</TableHead>
+            <TableHead className={cn(TH, "text-right")}>Last order</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {members.map((m) => (
+            <TableRow key={m.customerKey}>
+              <TableCell className="max-w-[280px] px-[22px]">
+                <Link href={`/contacts/${encodeURIComponent(m.customerKey)}`} className="hover:underline">
+                  <span className="block truncate font-medium text-foreground">{m.name}</span>
+                  <span className="mt-[1px] block truncate text-xs text-muted-foreground">
+                    {m.email ?? m.customerKey}
+                    {m.customerType ? ` · ${capitalize(labelize(m.customerType))}` : ""}
+                    {m.phone ? <span className="hidden md:inline"> · {m.phone}</span> : null}
+                  </span>
+                </Link>
+              </TableCell>
+              <TableCell className="px-[22px]">
+                <BandPill band={m.frequencyBand} />
+              </TableCell>
+              <TableCell className="px-[22px] text-right tabular-nums text-label">
+                {formatNumber(m.orders ?? 0)}
+              </TableCell>
+              <TableCell className="px-[22px] text-right font-medium tabular-nums text-foreground">
+                {formatCurrency(m.totalSpent, currency)}
+              </TableCell>
+              <TableCell className="px-[22px] text-right text-muted-foreground">
+                {m.lastOrderAt ? formatRelative(m.lastOrderAt) : "—"}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </section>
   );
 }

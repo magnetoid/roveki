@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PlusIcon, TagIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { SUGGESTED_TAGS } from "@/lib/crm/constants";
 
 export function TagsPanel({
@@ -63,20 +64,23 @@ export function TagsPanel({
           className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium"
         >
           {t}
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => remove(t)}
             disabled={pending}
-            className="text-muted-foreground hover:text-destructive"
+            className="size-4 rounded-full text-muted-foreground hover:text-destructive"
             aria-label={`Remove ${t}`}
           >
             <XIcon className="size-3" />
-          </button>
+          </Button>
         </span>
       ))}
 
       {adding ? (
         <span className="inline-flex items-center gap-1">
-          <input
+          <Input
             list="tag-suggestions"
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -86,21 +90,22 @@ export function TagsPanel({
             }}
             placeholder="Add tag…"
             autoFocus
-            className="h-7 w-40 rounded-lg border bg-background px-2 text-xs"
+            className="h-7 w-40 px-2 text-xs"
           />
           <datalist id="tag-suggestions">
             {unused.map((t) => (
               <option key={t} value={t} />
             ))}
           </datalist>
-          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => add(value)} disabled={pending}>
+          <Button type="button" size="xs" variant="ghost" onClick={() => add(value)} disabled={pending}>
             Add
           </Button>
         </span>
       ) : (
         <button
+          type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <PlusIcon className="size-3" /> Tag
         </button>

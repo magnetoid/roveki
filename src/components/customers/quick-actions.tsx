@@ -4,6 +4,8 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CopyIcon, EllipsisIcon, ExternalLinkIcon, HeadsetIcon, PhoneIcon, ShoppingBagIcon, StarIcon, TagIcon, TriangleAlertIcon } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { MESSAGE_TEMPLATES, renderTemplate } from "@/lib/messaging/templates";
 import { apiFetch } from "@/lib/net/api-fetch";
 import { QuickEditContact } from "./quick-edit-contact";
@@ -94,7 +96,7 @@ export function QuickActions({
   }
 
   const item =
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50";
+    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
 
   return (
     <details className="relative print:hidden">
@@ -142,25 +144,26 @@ export function QuickActions({
           ) : null}
 
           <div className="my-1 border-t" />
-          <label className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted-foreground">
+          <Label className="px-2 py-1.5 font-normal text-muted-foreground">
             <CopyIcon className="size-3.5 shrink-0" />
-            <select
+            <NativeSelect
+              size="sm"
+              className="w-full"
               defaultValue=""
               onChange={(e) => {
                 if (e.target.value) copyTemplate(e.target.value);
                 e.target.value = "";
               }}
-              className="h-7 w-full rounded-md border bg-background px-1.5 text-xs"
               title="Copy a message template"
             >
-              <option value="">Copy template…</option>
+              <NativeSelectOption value="">Copy template…</NativeSelectOption>
               {MESSAGE_TEMPLATES.map((t) => (
-                <option key={t.key} value={t.key}>
+                <NativeSelectOption key={t.key} value={t.key}>
                   {t.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </Label>
 
           {canEdit || aiConfigured ? (
             <div className="flex flex-wrap gap-1.5 px-1 pt-1.5">
