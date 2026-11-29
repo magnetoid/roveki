@@ -94,7 +94,28 @@ const CRM_TABLES = [
   // own. Profiling output about an identified person is personal data in its
   // own right, and it is keyed by their email.
   "prediction_log",
+  // What Janus, the inside brain, recorded about this person: every time it
+  // looked at them, and every action it proposed for them — a proposed message
+  // holds their address and the words written to them. Rows that name the person
+  // ONLY inside a json payload (a bulk proposal lists many customers and has no
+  // customer_key) are swept separately below; see JANUS_JSON_TABLES.
+  "agent_activity",
+  "agent_proposals",
 ] as const;
+
+/**
+ * Janus's tables also hold customer keys INSIDE json: a bulk proposal's payload
+ * is a list of addresses, on a row whose customer_key is NULL. The schema-driven
+ * erasure test walks `customer_key` columns and cannot see those, so they are
+ * matched here on the key as a whole quoted json string — `"ana@x.com"` — which
+ * a longer address containing it (`"diana@x.com"`) does not match. position(),
+ * not LIKE, so nothing in an address is read as a wildcard.
+ */
+const JANUS_JSON_TABLES = [
+  { table: "agent_activity", column: "args" },
+  { table: "agent_proposals", column: "payload" },
+] as const;
+const janusJsonMention = (column: string, param: string) => `position('"' || lower(${param}) || '"' in lower(${column}::text)) > 0`;
 
 /** Tables that also hold a bare `email` for rows never matched to a contact. */
 const EMAIL_FALLBACK_TABLES = ["landing_submissions", "invoices", "payment_links"] as const;
@@ -241,6 +262,16 @@ export async function gdprExport(customerKey: string): Promise<Record<string, un
     // keyed by (kind='customer', ref_key=customer_key) and are erased (audit C1),
     // so the SAR must disclose them too (audit #24).
     conversationStates: await q(`SELECT * FROM conversation_states WHERE kind = 'customer' AND ref_key = $1`),
+    // What Janus recorded about the person, including bulk proposals that only
+    // list them inside the payload. Erased below, so disclosed here.
+    janusActivity: await q(
+      `SELECT id, at, tool, outcome, summary, args FROM agent_activity
+        WHERE customer_key = $1 OR ${janusJsonMention("args", "$1")} ORDER BY id`,
+    ),
+    janusProposals: await q(
+      `SELECT id, created_at, tool, title, payload, reason, status, decided_at, decision_note FROM agent_proposals
+        WHERE customer_key = $1 OR ${janusJsonMention("payload", "$1")} ORDER BY id`,
+    ),
     // Erasure removes these, so the SAR must disclose them — export ⊇ erasure.
     orderDrafts: await q(`SELECT * FROM order_drafts WHERE customer_key = $1`),
     orderDraftItems: await q(
@@ -325,6 +356,13 @@ export async function gdprDelete(
   for (const t of EMAIL_FALLBACK_TABLES) {
     const { rows } = await c.query(`DELETE FROM ${t} WHERE customer_key = $1 OR email = $1 RETURNING 1`, [customerKey]);
     out[t] = rows.length;
+  }
+  // Janus's records that name the person only inside json (see JANUS_JSON_TABLES).
+  // The whole row goes: a bulk proposal with one address removed would no longer
+  // be the request a person was asked to approve.
+  for (const { table, column } of JANUS_JSON_TABLES) {
+    const { rows } = await c.query(`DELETE FROM ${table} WHERE ${janusJsonMention(column, "$1")} RETURNING 1`, [customerKey]);
+    out[`${table}_json`] = rows.length;
   }
   // Communications ingested before the person was ever matched to a contact keep
   // their email/phone (and message body/transcript) with customer_key NULL — the

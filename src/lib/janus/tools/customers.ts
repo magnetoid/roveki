@@ -60,7 +60,7 @@ export const searchCustomers = defineTool({
               health_score, total_spent, last_order_at, reorder_status
          from customer_metrics
         where lower(email) like $1 or lower(coalesce(first_name,'') || ' ' || coalesce(last_name,'')) like $1
-        order by total_spent desc nulls last, customer_key limit $2`,
+        order by total_spent desc, customer_key limit $2`,
       [like(a.query), clamp(a.limit, 12, 25)],
     );
     return { count: rows.length, customers: rows };

@@ -70,3 +70,17 @@ test("Janus is never 'the first admin', and never an assignable person", async (
   assert.equal(await identity.isJanusUser(janusId), true);
   assert.equal(await identity.isJanusUser(rows[0].id), false);
 });
+
+test("the Janus row cannot be turned into a person", async () => {
+  const janusId = await identity.ensureJanusUser();
+  // Each of these is how an admin screen changes a user. None may touch Janus:
+  // a role, a password or a staff MCP key would each make the row a way in.
+  await assert.rejects(() => users.updateUser(janusId, { role: "admin", active: true }), /built in/);
+  await assert.rejects(() => users.setPasswordById(janusId, "correct horse battery"), /built in/);
+  await assert.rejects(() => users.generateMcpKey(janusId), /built in/);
+  const u = await users.getUserById(janusId);
+  assert.equal(u?.role, identity.AGENT_ROLE);
+  assert.equal(u?.active, false);
+  assert.equal(u?.mcpKey, null);
+  assert.equal(await users.verifyLogin(identity.JANUS_EMAIL, "correct horse battery"), null);
+});

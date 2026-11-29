@@ -83,7 +83,10 @@ test("without Janus's key the door stays shut", async () => {
     `INSERT INTO users (id, email, email_normalized, password_hash, name, role, active, mcp_key)
      VALUES (11, 'admin@x.com', 'admin@x.com', 'x', 'Ada', 'admin', true, 'mcp_${"a".repeat(48)}')`,
   );
-  for (const bearer of [null, "", "nope", "workspace-key-123", `mcp_${"a".repeat(48)}`, good.slice(0, -1) + "0"]) {
+  // One character off the real key. Flipped, not replaced by a fixed character:
+  // a fixed one is the real key again one time in sixteen.
+  const oneOff = good.slice(0, -1) + (good.endsWith("0") ? "1" : "0");
+  for (const bearer of [null, "", "nope", "workspace-key-123", `mcp_${"a".repeat(48)}`, oneOff]) {
     const r = await rpc(bearer, "tools/list");
     assert.equal(r.status, 401, `the door opened for ${JSON.stringify(bearer)}`);
   }

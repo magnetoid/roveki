@@ -43,6 +43,15 @@ async function seedPerson(key: string, phone: string) {
   await db.insert(schema.notes).values({ customerKey: key, body: "note", authorId: 1 });
   await db.insert(schema.tasks).values({ customerKey: key, title: "call", status: "open", createdBy: 1 });
   await db.insert(schema.customerTags).values({ customerKey: key, tag: "vip" });
+  // What Janus recorded about them: one look, one proposed message.
+  await db.insert(schema.agentActivity).values({ tool: "get_customer", risk: "read", outcome: "ok", summary: `Read the snapshot for ${key}`, customerKey: key });
+  await db.insert(schema.agentProposals).values({
+    tool: "send_message",
+    title: `Send an email to ${key}`,
+    payload: { customerKey: key, channel: "email", body: "hi" },
+    customerKey: key,
+    expiresAt: new Date(Date.now() + 86_400_000),
+  });
   await db.insert(schema.messages).values({ customerKey: key, channel: "email", direction: "out", toAddr: key, body: "hi" });
   await db.insert(schema.chatSessions).values({ customerKey: key, visitorEmail: key, token: `tok-${key}` });
   await db
