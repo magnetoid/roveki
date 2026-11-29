@@ -12,12 +12,15 @@ import { atLeastRole } from "@/lib/roles";
 import { findDuplicateCandidates, listMerges } from "@/lib/crm/merge";
 import { findCompanyDuplicateGroups, findUserDuplicateGroups } from "@/lib/crm/dedup";
 import { storeCurrency } from "@/lib/analytics/queries";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 /** The system-wide dedup surface: duplicate contacts (mergeable), duplicate
  * company spellings (normalizable) and look-alike staff accounts (admin info). */
 export default async function DuplicatesPage() {
+  if (!(await isPluginEnabled("dedup"))) return <PluginDisabled title="Duplicates" name="Deduplication" />;
   const me = await requirePageUser();
   if (!atLeastRole(me.role, "manager")) return <AccessDenied title="Duplicates" min="manager" />;
   const isAdmin = me.role === "admin";

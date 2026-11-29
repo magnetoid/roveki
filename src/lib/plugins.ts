@@ -175,6 +175,61 @@ export const PLUGINS = [
     defaultEnabled: false,
     surfaces: { pages: ["/landing-pages", "/p"], api: ["/api/landing-pages"] },
   },
+  // The five below shipped as ordinary always-on pages and were converted to
+  // plugins afterwards, so every one defaults ON: a workspace that has never
+  // opened the Plugins page must look exactly as it did the day before.
+  {
+    id: "winback",
+    name: "Win-back",
+    category: "Sales",
+    description:
+      "Lapsed accounts ranked by how likely they are to come back, with a one-click AI win-back email to edit and send. Powers the Win-back section.",
+    featureHref: "/winback",
+    defaultEnabled: true,
+    surfaces: { pages: ["/winback"], api: [] },
+  },
+  {
+    id: "notes",
+    name: "Notes board",
+    category: "Productivity",
+    description:
+      "One board of every note the team writes, plus the quick-note button in the header. Notes on a contact, deal or company stay available either way.",
+    featureHref: "/notes",
+    defaultEnabled: true,
+    // /api/notes is deliberately NOT a surface: the contact, deal and company
+    // note panels are core and read and write through it.
+    surfaces: { pages: ["/notes"], api: [] },
+  },
+  {
+    id: "companies",
+    name: "Companies",
+    category: "Sales",
+    description:
+      "Company accounts grouped from your contacts — the Companies list, each company's page, and company results in search.",
+    featureHref: "/companies",
+    defaultEnabled: true,
+    surfaces: { pages: ["/companies"], api: ["/api/companies"] },
+  },
+  {
+    id: "dedup",
+    name: "Deduplication",
+    category: "Data",
+    description:
+      "Find and merge duplicate contacts, and undo a merge that was a mistake. Powers the Deduplication page.",
+    featureHref: "/contacts/duplicates",
+    defaultEnabled: true,
+    surfaces: { pages: ["/contacts/duplicates"], api: ["/api/customers/merge", "/api/customers/unmerge"] },
+  },
+  {
+    id: "ai-insights",
+    name: "AI Insights",
+    category: "Analytics",
+    description:
+      "An AI-written overview of the store, and the \"explain this chart\" buttons on Analytics. The figures come from Analytics; the writing needs an AI key and hides itself without one.",
+    featureHref: "/insights",
+    defaultEnabled: true,
+    surfaces: { pages: ["/insights"], api: ["/api/insights"] },
+  },
 ] as const satisfies readonly PluginMeta[];
 
 /** The registry's own ids, as a union — so the readiness map below cannot omit one. */
@@ -339,6 +394,14 @@ const READINESS: Record<PluginId, Readiness> = {
       configured: Boolean(s.publicBase),
       detail: s.publicBase ? `Publishing at ${s.publicBase.replace(/^https?:\/\//, "")}` : null,
     }),
+  },
+  winback: { needs: "nothing", because: "ranked from customer data that is already here; the AI draft hides itself without a key" },
+  notes: { needs: "nothing", because: "the board is internal — no credentials, no external service" },
+  companies: { needs: "nothing", because: "grouped from the company field on contacts that are already here" },
+  dedup: { needs: "nothing", because: "matching and merging run on the local contact records" },
+  "ai-insights": {
+    needs: "nothing",
+    because: "the figures are computed from synced orders; the written narrative is graceful-off without an AI key",
   },
 };
 

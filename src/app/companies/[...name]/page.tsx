@@ -40,6 +40,7 @@ import { appLocale, formatCurrency, formatDate, formatNumber, formatRelative } f
 import { MembersTable } from "./components/members-table";
 import { DealsList } from "./components/deals-list";
 import { RevenueStrip, type RevenueBar } from "./components/revenue-strip";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ const monthLabel = (ym: string) => MONTH_FMT().format(new Date(`${ym}-01T00:00:0
 const churnTone = (risk: number): Tone => (risk < 34 ? "ok" : risk < 67 ? "warn" : "risk");
 
 export default async function CompanyDetailPage({ params }: { params: Promise<{ name: string[] }> }) {
+  if (!(await isPluginEnabled("companies"))) return <PluginDisabled title="Company" name="Companies" />;
   // Catch-all segment: company names can contain "/" ("C/o Simon Henry", "N/A").
   // `[...name]` captures every segment; decode each, then rejoin. Next's dynamic
   // params are NOT auto-decoded here (see contacts/[key], which decodeURIComponent's

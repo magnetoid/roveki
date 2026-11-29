@@ -8,6 +8,7 @@ import { computeStoreInsights, narrateInsights, type InsightNarrative } from "@/
 import { storeCurrency } from "@/lib/analytics/queries";
 import type { PulseWindow } from "@/lib/analytics/pulse";
 import { londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,8 @@ const cache = new Map<string, { at: number; value: InsightNarrative }>();
 export async function GET(req: Request) {
   try {
     const user = await requireUser();
+    const off = await guardPlugin("ai-insights");
+    if (off) return off;
     // Commerce data (revenue/orders/refunds/brand) — same role gate the Overview
     // page enforces via requireCommerceUser; without it a commerce-blind role
     // (e.g. `crm`) could read this narrative directly.

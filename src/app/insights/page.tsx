@@ -19,6 +19,8 @@ import { londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getBranding } from "@/lib/settings";
 import { requireCommerceUser } from "@/lib/session";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,7 @@ export default async function InsightsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  if (!(await isPluginEnabled("ai-insights"))) return <PluginDisabled title="AI Insights" name="AI Insights" />;
   await requireCommerceUser();
 
   const sp = await searchParams;

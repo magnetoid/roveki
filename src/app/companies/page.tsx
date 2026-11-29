@@ -6,6 +6,8 @@ import { requirePageUser } from "@/lib/session";
 import { getUserPreferences } from "@/lib/crm/preferences";
 import { listCompanies, companyCount, listCompanyCountries, type CompanyFilter } from "@/lib/crm/companies";
 import { storeCurrency } from "@/lib/analytics/queries";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +16,7 @@ export default async function CompaniesPage({
 }: {
   searchParams: Promise<{ q?: string; from?: string; to?: string; country?: string; hasOrders?: string; sort?: string; dir?: string }>;
 }) {
+  if (!(await isPluginEnabled("companies"))) return <PluginDisabled title="Companies" name="Companies" />;
   const me = await requirePageUser(); // deactivated users keep a valid cookie — don't render company PII
   const sp = await searchParams;
   const q = sp.q?.trim() || undefined;

@@ -38,16 +38,16 @@ const crm: NavItem[] = [
   { title: "Calendar & tasks", href: "/calendar", icon: RiCalendarEventLine },
   { title: "Conversations", href: "/inbox", icon: RiInboxLine },
   { title: "Contacts", href: "/contacts", icon: RiTeamLine },
-  { title: "Companies", href: "/companies", icon: RiBuilding2Line },
+  { title: "Companies", href: "/companies", icon: RiBuilding2Line, plugin: "companies" },
   { title: "Orders", href: "/orders", icon: RiShoppingBag3Line },
   // commerce-gated: a draft's whole purpose is to become a store order, and the
   // drafts APIs deny commerce-blind roles — advertising the page to them would
   // just lead to a redirect and a 403 on every button.
-  { title: "Notes", href: "/notes", icon: RiStickyNoteLine },
+  { title: "Notes", href: "/notes", icon: RiStickyNoteLine, plugin: "notes" },
   { title: "Lead Finder", href: "/leads", icon: RiMapPinLine, min: "sales", plugin: "leadfinder" },
   { title: "Pipeline", href: "/pipeline", icon: RiTargetLine, min: "sales", plugin: "deals" },
   { title: "Invoices", href: "/invoices", icon: RiFileTextLine, min: "sales", plugin: "stripe" },
-  { title: "Win-back", href: "/winback", icon: RiLoopLeftLine, min: "sales" },
+  { title: "Win-back", href: "/winback", icon: RiLoopLeftLine, min: "sales", plugin: "winback" },
 ];
 
 const marketing: NavItem[] = [
@@ -62,7 +62,7 @@ const marketing: NavItem[] = [
 const analytics: NavItem[] = [
   // AI Insights — Kaisha's AI overview of the store (reads revenue/AOV, so it's
   // commerce-gated). Her chat copilot lives in the CRM group + the page header.
-  { title: "AI Insights", href: "/insights", icon: RiSparkling2Line, commerce: true },
+  { title: "AI Insights", href: "/insights", icon: RiSparkling2Line, commerce: true, plugin: "ai-insights" },
   { title: "Store Pulse", href: "/", icon: RiDashboardLine },
   { title: "Analytics", href: "/analytics", icon: RiBarChartLine },
   { title: "Sales analytics", href: "/analytics/sales", icon: RiPulseLine, min: "manager", plugin: "deals" },
@@ -75,7 +75,7 @@ const analytics: NavItem[] = [
 const system: NavItem[] = [
   // Connectors, "Email & calendar", Web Push and Tracking & popups live only
   // under Settings (as tabs), not the left nav.
-  { title: "Deduplication", href: "/contacts/duplicates", icon: RiFileCopyLine, min: "manager" },
+  { title: "Deduplication", href: "/contacts/duplicates", icon: RiFileCopyLine, min: "manager", plugin: "dedup" },
   { title: "Templates", href: "/settings/templates", icon: RiFileTextLine, min: "manager" },
   // Product costs moved into the Settings tabs (project config, admin-only).
   // Personal settings live in the avatar dropdown (My account); the left-nav gear is

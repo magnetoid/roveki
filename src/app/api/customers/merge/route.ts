@@ -5,6 +5,7 @@ import { ROLE_SETS } from "@/lib/roles";
 import { mergeContacts, MergeError } from "@/lib/crm/merge";
 import { parseBody } from "@/lib/net/parse-body";
 import { handleApiError } from "@/lib/net/api-error";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,8 @@ const mergeSchema = z
 export async function POST(req: Request) {
   try {
     const user = await requireRole(...ROLE_SETS.managerUp);
+    const off = await guardPlugin("dedup");
+    if (off) return off;
     const parsed = await parseBody(req, mergeSchema);
     if (!parsed.ok) return parsed.response;
     const b = parsed.data;

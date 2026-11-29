@@ -11,10 +11,13 @@ import { RiUserFollowLine } from "@/lib/icons/remix-shim";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { WinbackDraft } from "@/components/customers/winback-draft";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 export default async function WinbackPage() {
+  if (!(await isPluginEnabled("winback"))) return <PluginDisabled title="Win-back" name="Win-back" />;
   const me = await requirePageUser();
   if (!atLeastRole(me.role, "sales")) return <AccessDenied title="Win-back" min="sales" />;
   const [{ rows, total }, currency] = await Promise.all([listLapsed(60), storeCurrency()]);
