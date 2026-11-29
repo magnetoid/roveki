@@ -108,6 +108,8 @@ beforeEach(async () => {
   identity.__resetJanusUserCache();
   calls.length = 0;
   await seedStaff();
+  const { rateLimitReset } = await import("@/lib/redis");
+  for (const bucket of [dispatchMod.WRITE_BUCKET, dispatchMod.PROPOSAL_BUCKET, "janus:approval-notify"]) await rateLimitReset(bucket);
 });
 
 test("a read runs and is recorded, even though it changes nothing", async () => {
@@ -211,4 +213,36 @@ test("long arguments are stored cut down, never whole", async () => {
   await dispatchMod.dispatch(write, { customerKey: "ana@example.com", body: "x".repeat(5000) });
   const { rows } = await pg.query<{ args: { body: string } }>(`select args from agent_activity`);
   assert.ok(rows[0].args.body.length < 400, `stored ${rows[0].args.body.length} characters of a 5,000-character argument`);
+});
+
+test("asking for the same thing twice is one proposal and one notification", async () => {
+  const { risky } = fakeTools();
+  const args = { customerKey: "ana@example.com", body: "Come back!", reason: "Lapsed." };
+  const a = (await dispatchMod.dispatch(risky, args)).body as { proposalId: number };
+  const b = (await dispatchMod.dispatch(risky, { ...args, reason: "Still lapsed." })).body as { proposalId: number; status: string };
+  assert.equal(b.proposalId, a.proposalId, "the same request was queued twice");
+  assert.equal(b.status, "pending_approval");
+  assert.equal((await pg.query(`select 1 from agent_proposals`)).rows.length, 1);
+  assert.equal((await pg.query(`select 1 from notifications`)).rows.length, 2, "two approvers, told once");
+});
+
+test("a burst of proposals does not become a burst of notifications", async () => {
+  const { risky } = fakeTools();
+  for (let i = 0; i < 6; i++) await dispatchMod.dispatch(risky, { customerKey: `c${i}@example.com`, body: "Hi" });
+  assert.equal((await pg.query(`select 1 from agent_proposals`)).rows.length, 6);
+  // Two approvers × one notification for the burst — not twelve pushes.
+  assert.equal((await pg.query(`select 1 from notifications`)).rows.length, 2);
+});
+
+test("the queue has a ceiling, and so does an hour", async () => {
+  const { risky } = fakeTools();
+  const out: string[] = [];
+  for (let i = 0; i < 4; i++) out.push((await dispatchMod.dispatch(risky, { customerKey: `p${i}@example.com`, body: "Hi" }, { maxPending: 3 })).outcome);
+  assert.deepEqual(out, ["proposed", "proposed", "proposed", "refused"], "a fourth proposal was queued past a ceiling of three");
+  await pg.query(`delete from agent_proposals`);
+  const { rateLimitReset } = await import("@/lib/redis");
+  await rateLimitReset(dispatchMod.PROPOSAL_BUCKET);
+  const hour: string[] = [];
+  for (let i = 0; i < 4; i++) hour.push((await dispatchMod.dispatch(risky, { customerKey: `h${i}@example.com`, body: "Hi" }, { proposalsPerHour: 2 })).outcome);
+  assert.deepEqual(hour, ["proposed", "proposed", "refused", "refused"]);
 });

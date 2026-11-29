@@ -18,7 +18,7 @@ import { z } from "zod";
 import { rateLimit } from "@/lib/redis";
 import { ensureJanusUser } from "./identity";
 import { recordActivity, type Outcome } from "./activity";
-import { createProposal } from "./proposals";
+import { countPendingProposals, createProposal, findPendingDuplicate } from "./proposals";
 import { getJanusSettings } from "./settings";
 import { ToolRefusal, type AnyTool, type Subject } from "./tools/types";
 
@@ -46,7 +46,20 @@ function describeIssues(error: z.ZodError): string {
 export const WRITES_PER_HOUR = 120;
 export const WRITE_BUCKET = "janus:writes";
 
-export async function dispatch(tool: AnyTool, rawArgs: unknown, opts: { writesPerHour?: number } = {}): Promise<DispatchResult> {
+/** Proposals are work for a person. Two ceilings keep Janus from burying the
+ * people who approve: how many may be waiting at once, and how many it may
+ * raise in an hour. */
+export const MAX_PENDING_PROPOSALS = 50;
+export const PROPOSALS_PER_HOUR = 30;
+export const PROPOSAL_BUCKET = "janus:proposals";
+
+export interface DispatchOptions {
+  writesPerHour?: number;
+  proposalsPerHour?: number;
+  maxPending?: number;
+}
+
+export async function dispatch(tool: AnyTool, rawArgs: unknown, opts: DispatchOptions = {}): Promise<DispatchResult> {
   const started = Date.now();
   const raw = rawArgs && typeof rawArgs === "object" ? { ...(rawArgs as Record<string, unknown>) } : {};
   let reason: string | null = null;
@@ -92,6 +105,35 @@ export async function dispatch(tool: AnyTool, rawArgs: unknown, opts: { writesPe
   }
 
   if (tool.risk === "risky") {
+    const waiting = await findPendingDuplicate(tool.name, args);
+    if (waiting != null) {
+      return done(
+        "proposed",
+        {
+          status: "pending_approval",
+          proposalId: waiting,
+          title: summary,
+          note: "You already asked for exactly this and it is still waiting for a person. Nothing new was queued. Do not ask again.",
+        },
+        { summary, args, subject, proposalId: waiting },
+      );
+    }
+    const maxPending = opts.maxPending ?? MAX_PENDING_PROPOSALS;
+    if ((await countPendingProposals()) >= maxPending) {
+      return done(
+        "refused",
+        { ok: false, refused: true, reason: `${maxPending} proposals are already waiting for a person. Do not propose anything more until some have been decided.` },
+        { summary, args, subject },
+      );
+    }
+    const hourly = await rateLimit(PROPOSAL_BUCKET, opts.proposalsPerHour ?? PROPOSALS_PER_HOUR, 3600);
+    if (!hourly.ok) {
+      return done(
+        "refused",
+        { ok: false, refused: true, reason: "You have proposed as much as a person can reasonably review in an hour. Stop proposing for now." },
+        { summary, args, subject },
+      );
+    }
     const proposalId = await createProposal({ tool: tool.name, title: summary, payload: args, reason, subject });
     return done(
       "proposed",

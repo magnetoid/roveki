@@ -17,6 +17,8 @@ import { getClient, getDb } from "@/db";
 import { agentProposals } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { notifySafe } from "@/lib/messaging/notify";
+import { rateLimit } from "@/lib/redis";
+import { getJanusSettings } from "./settings";
 import { ensureJanusUser } from "./identity";
 import { recordActivity } from "./activity";
 import { ToolRefusal, type AnyTool, type Subject } from "./tools/types";
@@ -26,6 +28,8 @@ export type ProposalRow = typeof agentProposals.$inferSelect;
 
 /** A proposal nobody decides goes stale: the customer it was about has moved on. */
 const EXPIRES_AFTER_DAYS = 14;
+const NOTIFY_BUCKET = "janus:approval-notify";
+const NOTIFY_WINDOW_SECONDS = 600;
 
 /** The people who decide: active admins and managers. */
 async function approverIds(): Promise<number[]> {
@@ -57,14 +61,33 @@ export async function createProposal(input: {
       expiresAt: new Date(Date.now() + EXPIRES_AFTER_DAYS * 86_400_000),
     })
     .returning({ id: agentProposals.id });
-  await notifySafe(await approverIds(), {
-    type: "janus_approval",
-    title: "Janus needs your approval",
-    body: input.title.slice(0, 200),
-    href: "/janus",
-    about: input.subject?.customerKey ?? undefined,
-  });
+  // One bell and one push per approver for a burst, not one per proposal: a
+  // routine that proposes six messages should not buzz every manager's phone
+  // six times. The queue itself shows how many are waiting.
+  const firstInWindow = await rateLimit(NOTIFY_BUCKET, 1, NOTIFY_WINDOW_SECONDS);
+  if (firstInWindow.ok) {
+    await notifySafe(await approverIds(), {
+      type: "janus_approval",
+      title: "Janus needs your approval",
+      body: input.title.slice(0, 200),
+      href: "/janus",
+      about: input.subject?.customerKey ?? undefined,
+    });
+  }
   return row.id;
+}
+
+/** A pending proposal for exactly this action, if one is already waiting. Janus
+ * is told not to ask twice, but it is a language model: asking again must not
+ * queue a second copy for a person to approve — and send — twice. */
+export async function findPendingDuplicate(tool: string, payload: unknown): Promise<number | null> {
+  const { rows } = await getClient().query<{ id: number }>(
+    `select id from agent_proposals
+      where status = 'pending' and expires_at > now() and tool = $1 and payload = $2::jsonb
+      order by id limit 1`,
+    [tool, JSON.stringify(payload)],
+  );
+  return rows[0]?.id ?? null;
 }
 
 /** Mark pending proposals past their date as expired. Cheap; called before the
@@ -127,6 +150,12 @@ export async function approveProposal(
   by: { userId: number; note?: string | null },
   findTool: (name: string) => AnyTool | undefined,
 ): Promise<Decision> {
+  // The read-only brake covers the queue as well as the door. Without this, a
+  // proposal from a run an admin has just stopped is still one click from
+  // happening. It stays pending; declining is always allowed.
+  if ((await getJanusSettings()).readOnly) {
+    return { ok: false, status: "conflict", error: "Janus is in read-only mode. An admin switches that off in Super Admin → Janus before anything can be approved." };
+  }
   const db = await getDb();
   // The claim. Only a pending, unexpired row can be taken, and only once.
   const [row] = await db
@@ -161,15 +190,23 @@ export async function approveProposal(
   if (!parsed.success) return fail("What Janus asked for is no longer a valid request for this action.");
 
   const started = Date.now();
+  let result: unknown;
   try {
-    const result = await tool.run(parsed.data, { actorId: await ensureJanusUser(), approvedBy: by.userId });
-    await finish("executed", { result });
-    await recordActivity({ tool: row.tool, risk: "risky", outcome: "ok", summary: `Approved and done: ${row.title}`, args: row.payload, subject, proposalId: id, durationMs: Date.now() - started });
-    await audit({ userId: by.userId, action: "janus.proposal.approve", entity: "agent_proposal", entityId: id, detail: { tool: row.tool, title: row.title, outcome: "executed" } });
-    return { ok: true, status: "executed", result };
+    result = await tool.run(parsed.data, { actorId: await ensureJanusUser(), approvedBy: by.userId });
   } catch (err) {
     if (err instanceof ToolRefusal) return fail(err.message);
     console.error(`[janus] approved proposal ${id} failed:`, err);
-    return fail(err instanceof Error ? err.message : String(err), "The action could not be completed. The details are in the activity log.");
+    return fail(err instanceof Error ? err.message : String(err), "The action could not be completed. It has been logged for an admin to look at.");
   }
+  // The action HAS happened. If writing that down fails, it must not be reported
+  // as "could not be completed" — that invites a second approval and a second
+  // send. The row stays "running", which the queue shows as started.
+  try {
+    await finish("executed", { result });
+    await recordActivity({ tool: row.tool, risk: "risky", outcome: "ok", summary: `Approved and done: ${row.title}`, args: row.payload, subject, proposalId: id, durationMs: Date.now() - started });
+    await audit({ userId: by.userId, action: "janus.proposal.approve", entity: "agent_proposal", entityId: id, detail: { tool: row.tool, title: row.title, outcome: "executed" } });
+  } catch (err) {
+    console.error(`[janus] proposal ${id} ran but could not be recorded as done:`, err);
+  }
+  return { ok: true, status: "executed", result };
 }

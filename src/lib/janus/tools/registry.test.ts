@@ -42,6 +42,15 @@ test("the risky tools are exactly the ones named here", () => {
   assert.deepEqual(TOOLS.filter((t) => t.risk === "risky").map((t) => t.name).sort(), RISKY);
 });
 
+test("the tools that change things without approval are exactly the ones named here", () => {
+  // The risky list alone is not enough: a NEW tool declared "write" that should
+  // have been risky passes the naming rule unless its verb happens to be on it.
+  // complete_task and the two tag tools were each wider than they looked. So
+  // the write set is pinned by name too — adding one means editing this line,
+  // in review, having thought about what the app does downstream of it.
+  assert.deepEqual(TOOLS.filter((t) => t.risk === "write").map((t) => t.name).sort(), ["add_tag", "complete_task", "create_note", "create_task", "remove_tag"]);
+});
+
 test("a tool's verb matches its risk", () => {
   for (const t of TOOLS) {
     if (/^(delete|send|bulk|merge|publish|schedule)_/.test(t.name)) {

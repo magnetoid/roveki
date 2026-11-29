@@ -49,3 +49,11 @@ test("the board lists notes on contacts, deals, companies and nothing at all", a
   const contact = rows.find((n) => n.body === "on a contact");
   assert.equal(contact?.entity?.href, "/contacts/ana%40example.com");
 });
+
+test("an entity id too long to be a number does not break the board either", async () => {
+  // entity_id is free text from POST /api/notes. Eleven digits pass a bare
+  // "all digits" check and then overflow the cast to integer.
+  await pg.query(`INSERT INTO notes (customer_key, entity_type, entity_id, author_id, body) VALUES (null, 'deal', '99999999999', 1, 'on a deal that cannot exist')`);
+  const rows = await notes.listAllNotes({ userId: 1, isAdmin: true, role: "admin" }, {});
+  assert.equal(rows.length, 5);
+});

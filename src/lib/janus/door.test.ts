@@ -124,3 +124,27 @@ test("a call through the door writes as Janus, and a risky one only asks", async
   assert.equal((await pg.query(`select 1 from agent_proposals where status = 'pending'`)).rows.length, 1);
   assert.equal((await key.janusKeyStatus()).lastUsedAt != null, true, "using the key should stamp when it was last used");
 });
+
+test("a badly formed call is an ordinary refusal, and it is logged", async () => {
+  // Janus stops calling a server for a minute after three ERROR results in a
+  // row. A model that sends limit: 500, a wrong type or an unknown tool name is
+  // making an ordinary mistake — three of those must not shut Roveki's tools.
+  const good = await key.generateJanusKey();
+  const calls: [string, Record<string, unknown>][] = [
+    ["list_tasks", { limit: 500 }],
+    ["create_note", { customerKey: 42, body: "x" }],
+    ["create_note", { customerKey: "ana@example.com", body: "x", surprise: true }],
+    ["no_such_tool", {}],
+  ];
+  for (const [name, args] of calls) {
+    const r = await rpc(good, "tools/call", { name, arguments: args });
+    assert.equal(r.status, 200, `${name}: ${r.text.slice(0, 200)}`);
+    const result = r.json?.result as { isError?: boolean; content: { text: string }[] } | undefined;
+    assert.ok(result, `${name}: the door answered with a protocol error instead of a result — ${r.text.slice(0, 200)}`);
+    assert.notEqual(result.isError, true, `${name}: a mistake came back as an error`);
+    assert.equal(JSON.parse(result.content[0].text).refused, true, `${name}: not refused`);
+  }
+  assert.equal((await pg.query(`select 1 from notes`)).rows.length, 0, "a call with an unknown argument was run");
+  const logged = (await pg.query<{ tool: string; outcome: string }>(`select tool, outcome from agent_activity order by id`)).rows;
+  assert.deepEqual(logged.map((l) => l.outcome), ["refused", "refused", "refused", "refused"], "a refused call left no trace");
+});

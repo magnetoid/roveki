@@ -15,9 +15,12 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
 import { rateLimit } from "@/lib/redis";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { recordActivity } from "@/lib/janus/activity";
 import { dispatch, REASON_FIELD } from "@/lib/janus/dispatch";
 import { stampJanusKeyUsed, verifyJanusKey } from "@/lib/janus/key";
-import { TOOLS } from "@/lib/janus/tools";
+import { TOOLS, findTool } from "@/lib/janus/tools";
+import type { AnyTool } from "@/lib/janus/tools/types";
 
 export const maxDuration = 60;
 
@@ -35,36 +38,48 @@ const reason = z
   .optional()
   .describe("Why you are proposing this, in a sentence or two. Shown to the person who decides.");
 
+/** What Janus is shown for one tool: its name, what it does, and the shape of
+ * its arguments. A risky tool also takes `reason`, Janus's note to the approver. */
+function listing(tool: AnyTool) {
+  const risky = tool.risk === "risky";
+  const shape = risky ? { ...tool.input, [REASON_FIELD]: reason } : tool.input;
+  return {
+    name: tool.name,
+    title: tool.title,
+    description: risky
+      ? `${tool.description} NEEDS APPROVAL: calling this does not do it — it asks a person, and returns "pending_approval".`
+      : tool.description,
+    // `io: "input"`: describe what may be SENT. Several fields trim and
+    // lower-case what they are given; the schema is of the value before that.
+    inputSchema: z.toJSONSchema(z.object(shape), { io: "input" }) as { type: "object"; [k: string]: unknown },
+    annotations: { title: tool.title, readOnlyHint: tool.risk === "read", destructiveHint: risky, openWorldHint: false },
+  };
+}
+
 const handler = createMcpHandler(
   (server) => {
-    for (const tool of TOOLS) {
-      const risky = tool.risk === "risky";
-      server.registerTool(
-        tool.name,
-        {
-          description: risky
-            ? `${tool.description} NEEDS APPROVAL: calling this does not do it — it asks a person, and returns "pending_approval".`
-            : tool.description,
-          inputSchema: risky ? { ...tool.input, [REASON_FIELD]: reason } : tool.input,
-          annotations: {
-            title: tool.title,
-            readOnlyHint: tool.risk === "read",
-            destructiveHint: risky,
-            openWorldHint: false,
-          },
-        },
-        async (args: unknown) => {
-          const limit = await rateLimit("janus:calls", CALLS_PER_MINUTE, 60);
-          if (!limit.ok) {
-            // A normal result, not an error: three errors in a row make Janus stop
-            // calling Roveki entirely for a minute.
-            return out({ ok: false, refused: true, reason: "Too many calls in one minute. Pause, then carry on." });
-          }
-          await stampJanusKeyUsed();
-          return out((await dispatch(tool, args)).body);
-        },
-      );
-    }
+    // Registered on the protocol layer rather than with server.registerTool().
+    // registerTool validates arguments itself and answers a bad call with an
+    // ERROR result before our code runs — and Janus stops calling a server for a
+    // minute after three errors in a row, so three ordinary slips by the model
+    // (limit: 500, a wrong type) would shut every Roveki tool. Here the call
+    // always reaches dispatch(), which validates, refuses as a normal result,
+    // and records it.
+    const protocol = server.server;
+    protocol.registerCapabilities({ tools: {} });
+    protocol.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS.map(listing) }));
+    protocol.setRequestHandler(CallToolRequestSchema, async (request) => {
+      const limit = await rateLimit("janus:calls", CALLS_PER_MINUTE, 60);
+      if (!limit.ok) return out({ ok: false, refused: true, reason: "Too many calls in one minute. Pause, then carry on." });
+      await stampJanusKeyUsed();
+      const tool = findTool(request.params.name);
+      if (!tool) {
+        const reasonText = `There is no tool called "${String(request.params.name).slice(0, 80)}". Use only the tools you were given.`;
+        await recordActivity({ tool: String(request.params.name).slice(0, 80), risk: "read", outcome: "refused", summary: "Called a tool that does not exist", error: reasonText });
+        return out({ ok: false, refused: true, reason: reasonText });
+      }
+      return out((await dispatch(tool, request.params.arguments ?? {})).body);
+    });
   },
   {
     instructions:

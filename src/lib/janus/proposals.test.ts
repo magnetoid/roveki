@@ -151,3 +151,15 @@ test("a proposal for a tool that is gone, or no longer risky, is not run", async
   assert.equal(d.status, "failed");
   assert.equal(runs.length, 0);
 });
+
+test("read-only stops approvals too: a paused Janus has nothing one click from running", async () => {
+  const janusSettings = await import("./settings");
+  const id = await propose();
+  await janusSettings.setJanusReadOnly(true);
+  const d = await proposals.approveProposal(id, { userId: 12 }, find);
+  assert.equal(d.ok, false);
+  assert.equal(runs.length, 0, "an action ran while Janus was paused");
+  assert.equal((await row(id)).status, "pending", "the proposal must stay pending, to be decided once the brake is off");
+  // Declining is always allowed.
+  assert.equal((await proposals.rejectProposal(id, { userId: 12 })).status, "rejected");
+});
