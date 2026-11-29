@@ -49,7 +49,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
   const deal = Number.isInteger(id) ? await getDealById(id) : null;
   if (!deal) notFound();
 
-  const [invoices, paymentLinks, currency, users, companies, stripePluginOn, stripeConfigured, superPluginOn, superConfigured] =
+  const [invoices, paymentLinks, currency, users, companies, stripePluginOn, stripeConfigured, superPluginOn, superConfigured, companiesPluginOn] =
     await Promise.all([
       listInvoicesForDeal(deal.id),
       listPaymentLinksForDeal(deal.id),
@@ -60,6 +60,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
       isStripeConfigured(),
       isPluginEnabled("superpayments"),
       isSuperConfigured(),
+      isPluginEnabled("companies"),
     ]);
 
   const superEnabled = superPluginOn && superConfigured;
@@ -112,6 +113,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
         stripeEnabled={stripePluginOn}
         stripeConfigured={stripeConfigured}
         superEnabled={superEnabled}
+        companiesEnabled={companiesPluginOn}
       />
     </div>
   );

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { companyHref } from "@/lib/crm/company-links";
+import { isPluginEnabled } from "@/lib/plugins";
 import { RiSearchLine } from "@/lib/icons/remix-shim";
 import { PageHeader } from "@/components/page-header";
 import { CreateOrderButton } from "./create-order-button";
@@ -88,7 +90,7 @@ export default async function OrdersPage({
   // there is one Orders screen, not a separate "drafts" area. `drafts` is a
   // pseudo-status: WooCommerce has no status by that name, so it can't collide.
   const showDrafts = canDraft && sp.status === "drafts";
-  const [{ rows: orders, total }, statusCounts, currency, transport, drafts] = await Promise.all([
+  const [{ rows: orders, total }, statusCounts, currency, transport, drafts, companiesPluginOn] = await Promise.all([
     listOrders({ q, status, from, to, company, limit, offset }),
     orderStatusCounts({ q, from, to, company }),
     storeCurrency(),
@@ -96,6 +98,7 @@ export default async function OrdersPage({
     // actually take the order — cheaper to learn now than after building it.
     canDraft ? checkWpTransport(WP_CREATE_ORDER_MIN_PLUGIN_VERSION) : Promise.resolve(null),
     canDraft ? listDraftViews() : Promise.resolve([]),
+    isPluginEnabled("companies"),
   ]);
 
   // Which of the orders ON THIS PAGE started as a CRM draft. `created_via` can't
@@ -422,12 +425,16 @@ export default async function OrdersPage({
                             row is tight: it is the only path from an order to its
                             company 360 on this screen. */}
                         {o.company ? (
-                          <Link
-                            href={`/companies/${encodeURIComponent(o.company)}`}
-                            className="block truncate text-11p5 text-muted-foreground hover:underline"
-                          >
-                            {o.company}
-                          </Link>
+                          companiesPluginOn ? (
+                            <Link
+                              href={companyHref(o.company, true) ?? "#"}
+                              className="block truncate text-11p5 text-muted-foreground hover:underline"
+                            >
+                              {o.company}
+                            </Link>
+                          ) : (
+                            <span className="block truncate text-11p5 text-muted-foreground">{o.company}</span>
+                          )
                         ) : null}
                       </td>
                       <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</td>

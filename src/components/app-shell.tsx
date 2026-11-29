@@ -349,7 +349,10 @@ export function AppShell({
           {user ? (
             <div className="ml-auto flex items-center gap-1.5">
               {!adminChrome && !docsChrome ? <GlobalSearch /> : null}
-              {!adminChrome && !docsChrome ? (
+              {/* A standalone note has nowhere to live but the Notes board, so the
+                  header button goes when that plugin is off. Notes on a contact,
+                  deal or company are core and keep their own buttons. */}
+              {!adminChrome && !docsChrome && enabledPlugins?.includes("notes") ? (
                 <span className="hidden sm:inline-flex">
                   <QuickNoteButton variant="ghost" size="icon-sm" iconOnly label="Add a note" />
                 </span>

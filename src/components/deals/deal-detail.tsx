@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { companyHref } from "@/lib/crm/company-links";
 import {
   RiBuilding2Line,
   RiCloseLine,
@@ -38,6 +39,7 @@ export function DealDetail({
   stripeEnabled,
   stripeConfigured,
   superEnabled,
+  companiesEnabled,
 }: {
   deal: BoardDeal;
   invoices: Invoice[];
@@ -51,6 +53,8 @@ export function DealDetail({
   /** Stripe API key present — off keeps invoices in local-draft mode. */
   stripeConfigured: boolean;
   superEnabled: boolean;
+  /** Companies PLUGIN toggle — off, the attached company is plain text. */
+  companiesEnabled: boolean;
 }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -62,7 +66,7 @@ export function DealDetail({
         <PaymentLinksCard deal={deal} paymentLinks={paymentLinks} currency={currency} superEnabled={superEnabled} />
       </div>
       <div className="space-y-4">
-        <AttachCard deal={deal} companyNames={companyNames} />
+        <AttachCard deal={deal} companyNames={companyNames} companiesEnabled={companiesEnabled} />
       </div>
     </div>
   );
@@ -211,7 +215,15 @@ interface Recipient {
   email?: string;
 }
 
-function AttachCard({ deal, companyNames }: { deal: BoardDeal; companyNames: string[] }) {
+function AttachCard({
+  deal,
+  companyNames,
+  companiesEnabled,
+}: {
+  deal: BoardDeal;
+  companyNames: string[];
+  companiesEnabled: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -239,7 +251,13 @@ function AttachCard({ deal, companyNames }: { deal: BoardDeal; companyNames: str
       <h2 className="mb-3 text-sm font-bold">Attached to</h2>
       <CustomerAttach deal={deal} busy={busy} onPatch={patch} />
       <div className="my-4 h-px bg-border" />
-      <CompanyAttach deal={deal} companyNames={companyNames} busy={busy} onPatch={patch} />
+      <CompanyAttach
+        deal={deal}
+        companyNames={companyNames}
+        companiesEnabled={companiesEnabled}
+        busy={busy}
+        onPatch={patch}
+      />
     </div>
   );
 }
@@ -346,16 +364,19 @@ function CustomerAttach({
 function CompanyAttach({
   deal,
   companyNames,
+  companiesEnabled,
   busy,
   onPatch,
 }: {
   deal: BoardDeal;
   companyNames: string[];
+  companiesEnabled: boolean;
   busy: boolean;
   onPatch: (body: Record<string, unknown>, ok: string) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(deal.companyName ?? "");
+  const companyLink = companyHref(deal.companyName, companiesEnabled);
 
   async function save() {
     setEditing(false);
@@ -401,12 +422,13 @@ function CompanyAttach({
       ) : (
         <div className="flex items-center justify-between gap-2">
           {deal.companyName ? (
-            <Link
-              href={`/companies/${encodeURIComponent(deal.companyName)}`}
-              className="min-w-0 truncate text-sm font-bold text-primary hover:underline"
-            >
-              {deal.companyName}
-            </Link>
+            companyLink ? (
+              <Link href={companyLink} className="min-w-0 truncate text-sm font-bold text-primary hover:underline">
+                {deal.companyName}
+              </Link>
+            ) : (
+              <span className="min-w-0 truncate text-sm font-bold">{deal.companyName}</span>
+            )
           ) : (
             <span className="text-sm text-muted-foreground">No company set</span>
           )}

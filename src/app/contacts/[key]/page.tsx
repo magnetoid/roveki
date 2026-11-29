@@ -108,6 +108,7 @@ export default async function CustomerProfilePage({
   // Same expression as ⌘K, on purpose. The Deals TAB inherits it: an unknown or
   // forbidden tab falls back to Overview rather than 404ing a bookmark.
   const dealsOn = (await isPluginEnabled("deals")) && atLeastRole(currentUser.role, "sales");
+  const companiesPluginOn = await isPluginEnabled("companies");
   const wanted = (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : "overview";
   const tab: TabKey = wanted === "deals" && !dealsOn ? "overview" : wanted;
 
@@ -569,7 +570,7 @@ export default async function CustomerProfilePage({
         />
       </div>
 
-      <FooterBreadcrumbs s={s} contact={contact} />
+      <FooterBreadcrumbs s={s} contact={contact} companiesEnabled={companiesPluginOn} />
     </div>
   );
 }

@@ -61,11 +61,12 @@ export async function GET(req: Request) {
     const isAdmin = user.role === "admin";
     const canTeam = atLeastRole(user.role, "manager");
 
-    const [dealsOn, commerceOn, campaignsOn, automationOn] = await Promise.all([
+    const [dealsOn, commerceOn, campaignsOn, automationOn, companiesOn] = await Promise.all([
       isPluginEnabled("deals"),
       isPluginEnabled("commerce"),
       isPluginEnabled("campaigns"),
       isPluginEnabled("automation"),
+      isPluginEnabled("companies"),
     ]);
     // Products are commerce data — gate on the role too (not just the plugin), so
     // a commerce-blind role (e.g. `crm`) can't enumerate the catalog via search.
@@ -98,13 +99,18 @@ export async function GET(req: Request) {
         // tested — and because its OR spanned two tables, which no index could
         // ever serve. See the module header.
         searchContactsForPalette(like, lim(6, "contacts")).then((rows) => ({ rows })),
-        c.query<{ label: string; city: string | null; country: string | null }>(
-          `SELECT company AS label, min(city) AS city, min(country) AS country
-             FROM customer_contact
-            WHERE company IS NOT NULL AND company <> '' AND lower(company) LIKE $1
-            GROUP BY company ORDER BY count(*) DESC LIMIT ${lim(5, "companies")}`,
-          [like],
-        ),
+        // Companies is a plugin: off, there is no company page for a result to
+        // open, so the group is not queried at all (contacts still match on
+        // their company field through the contacts lookup above).
+        companiesOn
+          ? c.query<{ label: string; city: string | null; country: string | null }>(
+              `SELECT company AS label, min(city) AS city, min(country) AS country
+                 FROM customer_contact
+                WHERE company IS NOT NULL AND company <> '' AND lower(company) LIKE $1
+                GROUP BY company ORDER BY count(*) DESC LIMIT ${lim(5, "companies")}`,
+              [like],
+            )
+          : none<{ label: string; city: string | null; country: string | null }>(),
         canPipeline
           ? c.query<{ id: number; label: string; sub: string | null }>(
               `SELECT id, title AS label, stage AS sub FROM deals
