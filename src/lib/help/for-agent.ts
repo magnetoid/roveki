@@ -1,10 +1,14 @@
 /**
- * The guides, shaped for Kaisha.
+ * The guides, shaped for an AI agent.
  *
- * She has no product knowledge at all today — every one of her tools reads CRM
- * data, so "how do I run a campaign?" gets a guess or a refusal. Grounding her in
- * the real articles follows the same rule as everything else she does (ADR 0016):
- * narrate content we computed, never invent it.
+ * An agent's tools read CRM data, so without these "how do I run a campaign?"
+ * gets a guess or a refusal. Grounding it in the real articles follows the same
+ * rule as every other AI surface here (ADR 0016): narrate content we computed,
+ * never invent it.
+ *
+ * Nothing in the app calls this today — the built-in assistant that did was
+ * removed. It is kept, with its tests, for the MCP surface an outside agent
+ * connects through.
  *
  * The important export is `readGuide`. It returns an error object rather than
  * throwing or guessing, which is what turns a hallucinated link into a visible

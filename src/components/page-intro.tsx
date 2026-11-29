@@ -14,16 +14,16 @@ import { PAGE_HELP } from "@/lib/page-help";
  * their own entity header instead and are skipped here.
  */
 // Routes that keep their "?" help entry but suppress the on-page intro block —
-// full-surface tools (Kaisha chat) where the heading only steals space, and
-// My Day, which renders its own personalized rotating greeting instead.
-const HIDE_INTRO = new Set(["/kaisha", "/dashboard", "/help"]);
+// My Day, which renders its own personalized rotating greeting instead, and
+// the guides, which draw their own title.
+const HIDE_INTRO = new Set(["/dashboard", "/help"]);
 
 export function PageIntro({ headingOnly = false }: { headingOnly?: boolean }) {
   const pathname = usePathname();
   const help = PAGE_HELP[pathname];
   if (!help) return null;
-  // HIDE_INTRO pages draw their OWN h1 — My Day's greeting, Kaisha's hello, the
-  // guides' title — so this must render nothing there or the page gets two.
+  // HIDE_INTRO pages draw their OWN h1 — My Day's greeting, the guides'
+  // title — so this must render nothing there or the page gets two.
   if (HIDE_INTRO.has(pathname)) return null;
   // The full-surface screens (inbox, the builders, super-admin) replace the
   // heading block with their own chrome and had no h1 at all, which leaves a

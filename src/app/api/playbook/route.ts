@@ -21,7 +21,7 @@ const playbookSchema = z
   })
   .passthrough();
 
-/** Kaisha Playbook drawer payload for the current page.
+/** AI Playbook drawer payload for the current page.
  * Body: { path: string, refresh?: boolean }.
  *
  * The drawer surfaces the same rollups its page does, so it MUST honour the same

@@ -52,7 +52,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
         const d = await res.json().catch(() => ({}));
         throw new Error(d.error ?? "Save failed");
       }
-      toast.success("AI customization saved", { description: "Applies to summaries and the Kaisha." });
+      toast.success("AI customization saved", { description: "Applies to summaries, drafts and generated content." });
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");
@@ -69,7 +69,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
         </CardTitle>
         <CardDescription>
           Pick the model, train the AI with your own house instructions, and tune advanced options. Applies to
-          customer summaries and the Kaisha.
+          customer summaries, drafts and generated content.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -99,7 +99,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
             />
           ) : null}
           <p className="text-xs text-muted-foreground">
-            Vercel AI Gateway model id (creator/model), used by summaries, the Kaisha agent and the inbox
+            Vercel AI Gateway model id (creator/model), used by summaries, generated content and the inbox
             composer. The default Gemini Flash runs on the gateway free tier; premium Claude/GPT models need
             paid gateway credits, otherwise AI features fall back to their rules output.
           </p>
@@ -116,7 +116,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
             className="resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <p className="text-xs text-muted-foreground">
-            Injected into every AI summary and Kaisha prompt to steer tone, priorities and house style.
+            Injected into every AI summary and prompt to steer tone, priorities and house style.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
               className="w-32"
             />
             <p className="text-xs text-muted-foreground">
-              0 = focused/deterministic, 1 = creative. Blank uses the defaults (0.3 summaries · 0.2 Kaisha).
+              0 = focused/deterministic, 1 = creative. Blank uses the default (0.3).
             </p>
           </div>
         </details>

@@ -96,6 +96,7 @@ export const SECTION_EVERYDAY: HelpSection = {
       title: "Companies and whole accounts",
       summary: "Several buyers at one clinic, seen as one account.",
       keywords: ["company", "clinic", "account", "business", "b2b", "group", "organisation"],
+      gates: [{ kind: "plugin", id: "companies" }],
       routes: ["/companies"],
       related: ["the-contact-record", "how-customers-are-identified"],
       body: [

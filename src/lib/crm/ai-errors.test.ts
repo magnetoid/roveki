@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describeAiError } from "./ai-errors";
 
 /**
- * Kaisha was putting the provider's raw failure straight into the chat. What a
+ * The AI chat was putting the provider's raw failure straight on screen. What a
  * user actually saw, verbatim:
  *
  *   "Failed after 3 attempts. Last error: Free tier requests on this model are
@@ -18,7 +18,7 @@ import { describeAiError } from "./ai-errors";
  * the account is out of credit sends them round a loop indefinitely.
  */
 
-test("the exact error Kaisha showed becomes an actionable sentence", () => {
+test("the exact error the AI chat showed becomes an actionable sentence", () => {
   const r = describeAiError(
     new Error(
       "Failed after 3 attempts. Last error: Free tier requests on this model are rate-limited. Upgrade to paid credits at https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dtop-up for unrestricted access.",

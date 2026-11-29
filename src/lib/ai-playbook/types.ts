@@ -1,4 +1,4 @@
-/** Kaisha Playbook — a page-contextual AI advisor available from every page via
+/** AI Playbook — a page-contextual AI advisor available from every page via
  * a side drawer. It reads the data relevant to the CURRENT page and returns a
  * set of grounded, actionable answers. The static operating-manual content still
  * lives in `src/lib/playbook.ts` (used by Segments/About); this module is the

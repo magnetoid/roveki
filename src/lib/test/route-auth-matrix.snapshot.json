@@ -21,8 +21,6 @@
   "admin/server-costs::POST": "role:admin",
   "admin/simulation::GET": "role:admin",
   "admin/simulation::POST": "role:admin",
-  "agent/act::POST": "user",
-  "agent::POST": "user",
   "audit::GET": "guardRole:admin",
   "auth/forgot::POST": "PUBLIC",
   "auth/google/callback::GET": "PUBLIC",

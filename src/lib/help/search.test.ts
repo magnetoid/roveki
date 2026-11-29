@@ -28,7 +28,7 @@ test("finds by keyword even when the word is nowhere in the prose", () => {
 });
 
 test("a natural question finds the right guide, not one that shares a filler word", () => {
-  // Both surfaces take sentences: the /help search box, and Kaisha passing the
+  // Both surfaces take sentences: the /help search box, and an AI agent passing the
   // user's question straight through. Before filler words were dropped, "what
   // does revenue mean" ranked "What this CRM is" first (on "what") and
   // ELIMINATED the correct article, because "does" appears in no guide and every
@@ -203,7 +203,7 @@ test("flattening strips the inline markdown dialect", () => {
 });
 
 test("EVERY article flattens to real prose with no markup left", () => {
-  // This is what Kaisha is grounded on. Markup reaching the model wastes tokens
+  // This is what an AI agent is grounded on. Markup reaching the model wastes tokens
   // and gets echoed back into answers.
   //
   // Checking every article, not a sample: the first version of this test looked

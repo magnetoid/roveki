@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 /** Friendly not-found for the guides — covers a bad section slug, a bad article
  * slug, and any link to a guide that has since been renamed. Worth having its own
- * rather than the framework default, because Kaisha cites guide links and a
+ * rather than the framework default, because AI answers cite guide links and a
  * pasted-around URL will eventually outlive the article it points at. */
 export default function HelpNotFound() {
   return (

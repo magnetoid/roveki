@@ -223,8 +223,8 @@ export function AppShell({
   enabledPlugins?: string[];
   /** Per-role nav-section visibility (Super Admin → Roles); forwarded to the sidebar. */
   sections?: Partial<Record<NavSection, boolean>>;
-  /** Whether this role may see commerce data (canSeeCommerce) — gates Kaisha in
-   * the nav, whose /api/agent backend is commerce-gated (audit R1). */
+  /** Whether this role may see commerce data (canSeeCommerce) — hides the nav
+   * items flagged `commerce` (AI Insights) from commerce-blind roles. */
   commerce?: boolean;
   /** Global simulation/developer mode — shows a header banner; sends are blocked. */
   simulation?: boolean;
@@ -233,7 +233,7 @@ export function AppShell({
   mfaMustEnroll?: boolean;
   /** "v0.1.0 · sha" build string shown at the bottom of the avatar menu. */
   appVersion?: string;
-  /** White-label branding — provided to client components (sidebar, Kaisha avatar) via context. */
+  /** White-label branding — provided to client components (sidebar, header) via context. */
   branding: Branding;
   /** Server-authoritative UI prefs (sound/toast/availability) to seed the
    * localStorage mirror the bell + avatar read — so they're correct on first load,

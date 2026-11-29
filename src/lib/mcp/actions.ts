@@ -1,6 +1,7 @@
-/** Write-actions Kaisha (the CRM copilot) can PROPOSE. Proposals are never applied by the
- * model — the user approves them, and only then does executeAction() run, going
- * through the same audited insert paths as the manual UI. */
+/** The three write-actions an MCP client can apply to a customer: add a note,
+ * create a task, add a tag. executeAction() goes through the same audited
+ * insert paths as the manual UI, so a change made over MCP is indistinguishable
+ * in the audit log from one a person made by hand — except for who made it. */
 import { getDb } from "@/db";
 import { notes, tasks } from "@/db/schema";
 import { addTag } from "@/lib/crm/tags";
@@ -12,12 +13,7 @@ export type AgentAction =
   | { kind: "task"; customerKey: string; title: string; type?: string | null; priority?: string | null; dueAt?: string | null }
   | { kind: "tag"; customerKey: string; tag: string };
 
-export interface AgentProposal {
-  id: string;
-  action: AgentAction;
-  label: string;
-}
-
+/** One line saying what an action does — the audit detail and the reply. */
 export function describeAction(a: AgentAction): string {
   if (a.kind === "note") {
     const t = a.type && a.type !== "note" ? `${a.type} ` : "";
@@ -27,31 +23,6 @@ export function describeAction(a: AgentAction): string {
     return `Create task “${a.title}” for ${a.customerKey}${a.dueAt ? ` (due ${a.dueAt.slice(0, 10)})` : ""}`;
   }
   return `Tag ${a.customerKey} as “${a.tag}”`;
-}
-
-/** Validate an untrusted action payload coming back from the approve endpoint. */
-export function parseAction(raw: unknown): AgentAction | null {
-  if (!raw || typeof raw !== "object") return null;
-  const a = raw as Record<string, unknown>;
-  const customerKey = typeof a.customerKey === "string" ? a.customerKey.trim() : "";
-  if (!customerKey) return null;
-  if (a.kind === "note" && typeof a.body === "string" && a.body.trim()) {
-    return { kind: "note", customerKey, body: a.body.trim().slice(0, 4000), type: typeof a.type === "string" ? a.type : null };
-  }
-  if (a.kind === "task" && typeof a.title === "string" && a.title.trim()) {
-    return {
-      kind: "task",
-      customerKey,
-      title: a.title.trim().slice(0, 300),
-      type: typeof a.type === "string" ? a.type : null,
-      priority: typeof a.priority === "string" ? a.priority : null,
-      dueAt: typeof a.dueAt === "string" ? a.dueAt : null,
-    };
-  }
-  if (a.kind === "tag" && typeof a.tag === "string" && a.tag.trim()) {
-    return { kind: "tag", customerKey, tag: a.tag.trim().slice(0, 60) };
-  }
-  return null;
 }
 
 export async function executeAction(a: AgentAction, userId: number): Promise<{ ok: boolean; detail?: string; error?: string }> {

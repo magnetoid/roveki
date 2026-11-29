@@ -2,7 +2,7 @@
  * Turn a provider failure into something a person can act on.
  *
  * AI errors arrive as whatever the SDK or the gateway happened to say, and we
- * were putting that string straight into Kaisha's chat bubble. What a user
+ * were putting that string straight into the AI chat bubble. What a user
  * actually saw was:
  *
  *   "Failed after 3 attempts. Last error: Free tier requests on this model are

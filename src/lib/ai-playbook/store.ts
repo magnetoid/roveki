@@ -1,4 +1,4 @@
-/** Read/write cached Kaisha Playbook advice, and the top-level orchestration the
+/** Read/write cached AI Playbook advice, and the top-level orchestration the
  * API calls: resolve the page context, return fresh cache when available, else
  * gather numbers + generate + persist. */
 import { eq } from "drizzle-orm";

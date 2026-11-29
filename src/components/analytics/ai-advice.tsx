@@ -5,7 +5,6 @@ import Link from "next/link";
 import { RiSparkling2Line, RiRefreshLine, RiBookOpenLine } from "@/lib/icons/remix-shim";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useBranding } from "@/components/branding-provider";
 import { formatRelative } from "@/lib/format";
 import type { PlaybookResponse, PlaybookItem } from "@/lib/ai-playbook/types";
 
@@ -53,14 +52,13 @@ async function fetchAdvice(path: string, refresh: boolean): Promise<{ data?: Pla
 }
 
 /**
- * Kaisha's store-wide advice, inline on the Insights page. Same grounded engine as
+ * Store-wide AI advice, inline on the Insights page. Same grounded engine as
  * the old top-bar Playbook drawer (`/api/playbook`, overview context) — every card
  * cites the number it's based on; the advice is cached server-side so viewing the
  * page reuses it and only "Refresh" spends new tokens. The deterministic "chips"
  * (the live numbers) always render, even when AI is unconfigured.
  */
-export function KaishaAdvice({ path = "/insights" }: { path?: string }) {
-  const aiName = useBranding().aiName || "Kaisha";
+export function AiAdvice({ path = "/insights" }: { path?: string }) {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<PlaybookResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +104,7 @@ export function KaishaAdvice({ path = "/insights" }: { path?: string }) {
           <span className="flex size-6 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
             <RiSparkling2Line className="size-3.5" />
           </span>
-          <span className="text-sm font-bold">What {aiName} suggests</span>
+          <span className="text-sm font-bold">What the AI suggests</span>
           <span className="hidden text-11 text-muted-foreground sm:inline">grounded in your current numbers</span>
           <Button
             variant="outline"
@@ -151,7 +149,7 @@ export function KaishaAdvice({ path = "/insights" }: { path?: string }) {
           </div>
         ) : data?.unavailable ? (
           <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-            <RiBookOpenLine className="mb-1 size-4" /> {aiName} isn&apos;t available here for your role.
+            <RiBookOpenLine className="mb-1 size-4" /> AI advice isn&apos;t available here for your role.
           </div>
         ) : data && !data.configured ? (
           <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
@@ -160,7 +158,7 @@ export function KaishaAdvice({ path = "/insights" }: { path?: string }) {
             <Link href="/settings/ai" className="font-bold text-foreground hover:underline">
               Settings → AI APIs
             </Link>{" "}
-            to turn on {aiName}. The numbers above are always available.
+            to turn it on. The numbers above are always available.
           </div>
         ) : data && data.items.length ? (
           <>

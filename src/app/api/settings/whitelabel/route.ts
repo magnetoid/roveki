@@ -16,8 +16,6 @@ const whitelabelSchema = z
     brandLogoDark: z.unknown().optional(),
     brandFavicon: z.unknown().optional(),
     brandColor: z.unknown().optional(),
-    kaishaAvatar: z.unknown().optional(),
-    aiName: z.unknown().optional(),
   })
   .passthrough();
 
@@ -40,12 +38,9 @@ export async function POST(req: Request) {
       brandLogoDark?: string;
       brandFavicon?: string;
       brandColor?: string;
-      kaishaAvatar?: string;
-      aiName?: string;
     } = {};
     if (b.brandName !== undefined) patch.brandName = String(b.brandName);
     if (b.brandTagline !== undefined) patch.brandTagline = String(b.brandTagline);
-    if (b.aiName !== undefined) patch.aiName = String(b.aiName);
     if (b.brandColor !== undefined) patch.brandColor = String(b.brandColor);
     if (b.brandLogo !== undefined) {
       if (!validImage(b.brandLogo)) return NextResponse.json({ error: "The logo must be an image." }, { status: 400 });
@@ -58,10 +53,6 @@ export async function POST(req: Request) {
     if (b.brandFavicon !== undefined) {
       if (!validImage(b.brandFavicon)) return NextResponse.json({ error: "The favicon must be an image." }, { status: 400 });
       patch.brandFavicon = b.brandFavicon;
-    }
-    if (b.kaishaAvatar !== undefined) {
-      if (!validImage(b.kaishaAvatar)) return NextResponse.json({ error: "The Kaisha avatar must be an image." }, { status: 400 });
-      patch.kaishaAvatar = b.kaishaAvatar;
     }
 
     await setBranding(patch); // throws on an invalid colour

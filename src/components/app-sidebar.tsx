@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RiBarChartLine, RiBookOpenLine, RiBox3Line, RiBuilding2Line, RiCalendar2Line, RiCalendarEventLine, RiClipboardLine, RiCursorLine, RiDashboardLine, RiFileCopyLine, RiFileTextLine, RiGlobalLine, RiInboxLine, RiLoopLeftLine, RiMapPinLine, RiMegaphoneLine, RiRouteLine, RiSettings3Line, RiShoppingBag3Line, RiSparkling2Line, RiStackLine, RiStickyNoteLine, RiTargetLine, RiPulseLine, RiTeamLine, type RemixiconComponentType } from "@/lib/icons/remix-shim";
 import { atLeastRole, type NavSection, type Role } from "@/lib/roles";
-import { KaishaAvatar } from "@/components/kaisha-avatar";
 import { useBranding } from "@/components/branding-provider";
 import {
   Sidebar,
@@ -27,14 +26,10 @@ interface NavItem {
   min?: Role; // minimum user level to see this item
   plugin?: string; // plugin id — item is hidden unless that plugin is enabled
   commerce?: boolean; // hidden for commerce-blind roles (canSeeCommerce is false)
-  avatar?: boolean; // render Kaisha's avatar (+ branded aiName) instead of the icon
 }
 
 const crm: NavItem[] = [
   { title: "My Day", href: "/dashboard", icon: RiClipboardLine },
-  // Kaisha's chat copilot. Her /api/agent backend reads store revenue/AOV, so it's
-  // commerce-gated; the nav shows her branded avatar instead of a generic icon.
-  { title: "Kaisha", href: "/kaisha", icon: RiSparkling2Line, commerce: true, avatar: true },
   { title: "Calendar & tasks", href: "/calendar", icon: RiCalendarEventLine },
   { title: "Conversations", href: "/inbox", icon: RiInboxLine },
   { title: "Contacts", href: "/contacts", icon: RiTeamLine },
@@ -60,8 +55,8 @@ const marketing: NavItem[] = [
 ];
 
 const analytics: NavItem[] = [
-  // AI Insights — Kaisha's AI overview of the store (reads revenue/AOV, so it's
-  // commerce-gated). Her chat copilot lives in the CRM group + the page header.
+  // AI Insights — an AI-written overview of the store (reads revenue/AOV, so
+  // it's commerce-gated).
   { title: "AI Insights", href: "/insights", icon: RiSparkling2Line, commerce: true, plugin: "ai-insights" },
   { title: "Store Pulse", href: "/", icon: RiDashboardLine },
   { title: "Analytics", href: "/analytics", icon: RiBarChartLine },
@@ -100,7 +95,7 @@ export function AppSidebar({
   commerce?: boolean;
 }) {
   const pathname = usePathname();
-  const { brandName, brandLogo, brandLogoDark, brandTagline, aiName } = useBranding();
+  const { brandName, brandLogo, brandLogoDark, brandTagline } = useBranding();
   const displayName = brandName || companyName?.trim() || "Roveki CRM";
   // /contacts is exact-match so it doesn't double-highlight with Deduplication
   // (/contacts/duplicates) — detail pages (/contacts/<key>) still count via prefix.
@@ -129,15 +124,11 @@ export function AppSidebar({
         // In icon mode the <span> below is hidden, so this tooltip IS the label.
         // Without it a collapsed rail is ten unnamed glyphs. Shown only while
         // collapsed — the primitive suppresses it when the label is visible.
-        tooltip={item.avatar ? aiName || item.title : item.title}
+        tooltip={item.title}
         className="transition-all duration-200 ease-out hover:translate-x-0.5"
       >
-        {item.avatar ? (
-          <KaishaAvatar className="size-4 rounded-[5px] transition-transform duration-200 ease-out group-hover/menu-button:scale-110" />
-        ) : (
-          <item.icon className="transition-transform duration-200 ease-out group-hover/menu-button:scale-110" />
-        )}
-        <span>{item.avatar ? aiName || item.title : item.title}</span>
+        <item.icon className="transition-transform duration-200 ease-out group-hover/menu-button:scale-110" />
+        <span>{item.title}</span>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

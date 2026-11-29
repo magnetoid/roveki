@@ -43,7 +43,6 @@ const LABELS: Record<string, string> = {
   "/products/category": "Categories",
   "/invoices": "Invoices",
   "/cohorts": "Cohorts",
-  "/kaisha": "Kaisha",
   "/chat": "Chat",
   "/chat/playground": "Playground",
   // Settings

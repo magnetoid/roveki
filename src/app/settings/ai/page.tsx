@@ -22,7 +22,7 @@ export default async function AiApisPage() {
     <div className="space-y-6">
       <PageHeader
         title="AI"
-        description="Everything AI in one place — choose the model, train it with your own instructions, and set the provider keys (Anthropic or Vercel AI Gateway) it runs on. Powers customer summaries, generated content and Kaisha."
+        description="Everything AI in one place — choose the model, train it with your own instructions, and set the provider keys (Anthropic or Vercel AI Gateway) it runs on. Powers customer summaries, drafts and generated content."
       />
       <AiCustomizationForm
         initial={{

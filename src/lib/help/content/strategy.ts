@@ -6,7 +6,7 @@
  * so the guides and the segment-detail strategy card can never disagree.
  *
  * Named "strategy" rather than "playbook" on purpose: this repo already has two
- * things called playbook (the manual, and Kaisha's live advice), and a third
+ * things called playbook (the manual, and the live AI advice), and a third
  * would be one too many.
  */
 import { type HelpSection, p, h, ul, steps, note, tip, warn, go, embed } from "../types";

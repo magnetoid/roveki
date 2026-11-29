@@ -43,7 +43,6 @@ const PAGES: { label: string; href: string }[] = [
   { label: "Cohorts", href: "/cohorts" },
   { label: "Automation", href: "/automation" },
   { label: "Win-back", href: "/winback" },
-  { label: "Kaisha", href: "/kaisha" },
   { label: "Settings", href: "/settings" },
   { label: "Help & guides", href: "/help" },
 ];

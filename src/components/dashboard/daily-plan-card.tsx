@@ -62,17 +62,17 @@ export function DailyPlanCard() {
     }
   }
 
-  // A rail card, not a panel: it sits beside the worklist as Kaisha's reading
+  // A rail card, not a panel: it sits beside the worklist as an AI reading
   // of it, and reads the same list the page already shows rather than a
   // different one. The plan is fetched on request — an AI call on every page
   // load would be paid for by everyone who only wanted the list.
   return (
-    <section id="kaisha" className="scroll-mt-24 rounded-[10px] border border-sky-500/25 bg-sky-500/10 p-3.5">
+    <section id="day-plan" className="scroll-mt-24 rounded-[10px] border border-sky-500/25 bg-sky-500/10 p-3.5">
       <div className="flex items-center gap-2">
         <span className="flex size-5 items-center justify-center rounded-[5px] bg-sky-600 text-10p5 font-black text-white" aria-hidden>
-          K
+          AI
         </span>
-        <h3 className="text-13 font-black text-foreground">Kaisha&apos;s read on today</h3>
+        <h3 className="text-13 font-black text-foreground">An AI read on today</h3>
       </div>
       {plan === null ? (
         <>

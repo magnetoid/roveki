@@ -152,7 +152,7 @@ export type StaticEmbed =
 export interface HelpArticle {
   slug: string;
   title: string;
-  /** One sentence. Shown on section cards, in ⌘K, and cited by Kaisha. */
+  /** One sentence. Shown on section cards, in ⌘K, and cited by AI answers. */
   summary: string;
   /** Terms someone might type that don't appear in the body ("VAT", "why can't I"). */
   keywords: string[];

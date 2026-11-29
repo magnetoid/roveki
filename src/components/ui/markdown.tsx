@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
  * `*italic*`, `code`, links). Deliberately dependency-free — the app has no
  * markdown lib and this covers everything our generators emit.
  *
- * Kaisha's chat has its own violet-accented copy of this; this one is the
- * neutral house style for everywhere else (page help, insights, summaries).
+ * This is the neutral house style used everywhere AI text is shown (page help,
+ * insights, summaries).
  */
 
 /** Minimal inline markdown → bold, italic, `code`, [links](url). */

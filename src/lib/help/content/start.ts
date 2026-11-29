@@ -102,7 +102,6 @@ export const SECTION_START: HelpSection = {
           ["Screen", "What it's for"],
           [
             ["My Day", "Your to-do list, written for you each morning"],
-            ["Kaisha", "Ask questions about your customers in plain English"],
             ["Calendar & tasks", "Everything with a date on it"],
             ["Conversations", "Email, SMS, WhatsApp, Telegram, web chat and calls in one inbox"],
             ["Contacts", "Every customer, filterable by how they behave"],
