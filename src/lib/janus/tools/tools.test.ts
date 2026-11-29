@@ -82,14 +82,15 @@ test("work is never filed under a customer who does not exist", async () => {
   assert.equal(await count("audit_log"), 0);
 });
 
-test("a task Janus creates is marked as Janus's, unassigned unless it names a real staff member", async () => {
+test("a task Janus creates is marked as Janus's and always has a person responsible for it", async () => {
   await call("create_task", { customerKey: "ana@example.com", title: "Call Ana about her reorder", dueInDays: 2 });
   await call("create_task", { customerKey: "ana@example.com", title: "Send Ana a sample", assigneeEmail: "sam@x.com" });
   const rows = (await pg.query<{ source: string; created_by: number; assigned_user_id: number | null }>(
     `select source, created_by, assigned_user_id from tasks order by id`,
   )).rows;
   assert.deepEqual(rows, [
-    { source: "janus", created_by: janusId, assigned_user_id: null },
+    // Ana has no owner: it falls to a manager rather than to nobody.
+    { source: "janus", created_by: janusId, assigned_user_id: 12 },
     { source: "janus", created_by: janusId, assigned_user_id: 13 },
   ]);
   const nobody = await call("create_task", { customerKey: "ana@example.com", title: "Assign to nobody", assigneeEmail: "nobody@x.com" });
@@ -246,11 +247,28 @@ test("a task Janus creates lands with the customer's owner, dated, and they are 
   )).rows;
   assert.deepEqual(rows, [
     { customer_key: "ana@example.com", assigned_user_id: 13, due: true },
-    // No owner: unassigned, but still dated so it shows on the calendar.
-    { customer_key: "ben@example.com", assigned_user_id: null, due: true },
+    // No owner. An unassigned task is on nobody's My Day, and the generated
+    // worklist retires its own task for a customer who has any other open task
+    // — so "unassigned" would swap a rep's follow-up for work nobody owns. It
+    // falls to an active manager or admin instead, as generated tasks do.
+    { customer_key: "ben@example.com", assigned_user_id: 12, due: true },
   ]);
-  const told = (await pg.query<{ user_id: number; type: string; title: string }>(`select user_id, type, title from notifications`)).rows;
-  assert.deepEqual(told, [{ user_id: 13, type: "task_assigned", title: "Janus left you a task: Call Ana about her reorder" }]);
+  const told = (await pg.query<{ user_id: number; type: string; title: string }>(`select user_id, type, title from notifications order by id`)).rows;
+  assert.deepEqual(told, [
+    { user_id: 13, type: "task_assigned", title: "Janus left you a task: Call Ana about her reorder" },
+    { user_id: 12, type: "task_assigned", title: "Janus left you a task: Check on Ben" },
+  ]);
+});
+
+test("with nobody to give a task to, Janus is told so rather than filing it under no one", async () => {
+  // The owner is deactivated and there is no active manager or admin left.
+  await pg.query(`INSERT INTO customer_ownership (customer_key, assigned_user_id) VALUES ('ben@example.com', 12)`);
+  await pg.query(`update users set active = false where id = 12`);
+  const r = await call("create_task", { customerKey: "ben@example.com", title: "Check on Ben" });
+  assert.equal(r.outcome, "refused");
+  assert.equal(await count("tasks"), 0, "a task was created with nobody responsible for it");
+  // Naming someone still works.
+  assert.equal((await call("create_task", { customerKey: "ben@example.com", title: "Check on Ben", assigneeEmail: "sam@x.com" })).outcome, "ok");
 });
 
 test("Janus completes only the tasks it created", async () => {
@@ -296,4 +314,35 @@ test("a message is plain text: markup is refused before anyone is asked to appro
   assert.equal(await count("agent_proposals"), 0);
   // An ordinary sentence with a "<" in it is still text.
   assert.equal((await call("send_message", { customerKey: "ana@example.com", channel: "email", body: "Orders under 3 < 5 days? Tell us." })).outcome, "proposed");
+});
+
+test("a long conversation is read from its newest end, and private mail stays private", async () => {
+  // 505 messages, oldest first. The app's own thread query returns the OLDEST
+  // 500, so taking "the last few" of that returned messages 496-500 and never
+  // the five most recent — the ones Janus must read before proposing anything.
+  await pg.query(
+    `INSERT INTO messages (customer_key, channel, direction, from_addr, to_addr, body, status, created_at)
+     SELECT 'ana@example.com', 'email', 'in', 'ana@example.com', 'shop@x.com', 'message ' || g, 'received', now() - (600 - g) * interval '1 minute'
+       FROM generate_series(1, 505) g`,
+  );
+  // The very latest message is in a staff member's PRIVATE mailbox.
+  await pg.query(
+    `INSERT INTO email_accounts (id, owner_user_id, label, imap_host, imap_user, imap_password_enc, smtp_host, smtp_user, smtp_password_enc)
+     VALUES (9, 13, 'Sam private', 'imap.x.com', 'sam', 'x', 'smtp.x.com', 'sam', 'x')`,
+  );
+  await pg.query(
+    `INSERT INTO messages (customer_key, channel, direction, from_addr, to_addr, body, status, created_at, mailbox_id)
+     VALUES ('ana@example.com', 'email', 'in', 'ana@example.com', 'sam@x.com', 'private to Sam', 'received', now(), 9)`,
+  );
+  const r = (await call("get_conversation", { customerKey: "ana@example.com", limit: 5 })).body as {
+    count: number;
+    omittedOlder: number;
+    messages: { customerText?: string }[];
+  };
+  assert.deepEqual(
+    r.messages.map((m) => m.customerText),
+    ["message 501", "message 502", "message 503", "message 504", "message 505"],
+  );
+  assert.equal(r.omittedOlder, 500);
+  assert.ok(!JSON.stringify(r).includes("private to Sam"), "mail from a private mailbox was shown to Janus");
 });

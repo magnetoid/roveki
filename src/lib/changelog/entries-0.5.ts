@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.308",
+    date: "2026-11-29",
+    title: "Janus: no task without an owner, and it reads the latest messages",
+    changes: [
+      "**A task Janus creates always has a person responsible for it.** For a customer with no active owner it used to be left unassigned, which no one sees — and which would still displace the task the app generates for that customer. It now falls to a manager or admin, and if there is nobody at all Janus is told so instead of filing it.",
+      "**Janus reads a long conversation from its newest end.** For a customer with more than 500 messages it was shown the tail of the oldest 500, and could have proposed a message without seeing the latest reply.",
+      "Both were found by a code review of the previous release, before Janus was switched on anywhere.",
+    ],
+  },
+  {
     version: "0.5.307",
     date: "2026-11-29",
     title: "Janus: the brain that works inside the app",

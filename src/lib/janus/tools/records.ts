@@ -162,6 +162,22 @@ export const createTask = defineTool({
         [key],
       );
       assignedUserId = rows[0]?.id ?? null;
+      // No active owner. "Unassigned" is not a safe default here: the task would
+      // be on nobody's My Day, and the generated worklist would still retire its
+      // own task for this customer because another open one exists. So it falls
+      // to a manager or admin, as generated tasks fall to a system user —
+      // though only an ACTIVE one, which that code does not check.
+      if (assignedUserId == null) {
+        const fallback = await getClient().query<{ id: number }>(
+          `select id from users where active = true and role in ('admin', 'manager')
+            order by case role when 'manager' then 0 else 1 end, id limit 1`,
+          [],
+        );
+        assignedUserId = fallback.rows[0]?.id ?? null;
+      }
+      if (assignedUserId == null) {
+        throw new ToolRefusal("There is nobody to give this task to: the customer has no active owner and there is no active manager or admin. Name a staff member with assigneeEmail, or leave a note instead.");
+      }
     }
     if (a.assigneeEmail) {
       const { rows } = await getClient().query<{ id: number }>(
