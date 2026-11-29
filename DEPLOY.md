@@ -104,6 +104,16 @@ query rather than a container setting.
 logs are the usual way a self-hosted box fills its disk: quietly, weeks later,
 taking the database down with it.
 
+## 2c. Janus, the brain (optional fourth service)
+
+Janus is Roveki's inside brain. It is not in `docker-compose.yml`: it needs a
+language-model key to do anything, so adding it is a step you take, with the
+overlay file `docker-compose.janus.yml`. The values it needs, the first-start
+checks and how to update it on its own are in `deploy/janus/README.md`.
+
+Without it Roveki runs exactly as before. The Janus screens say that no key has
+been generated yet.
+
 ## 3. Deploy
 
 **The build needs ~4GB of memory.** Compiling Next with this many routes is the

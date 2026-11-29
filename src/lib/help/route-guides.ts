@@ -126,6 +126,18 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     summary: "Answering \"what do you hold on me?\" and \"delete me\" — and what erasure can't undo.",
     section: "Running the workspace",
   },
+  "/janus": {
+    href: "/help/admin/janus-the-brain",
+    title: "Janus, the brain",
+    summary: "What Janus does on its own, what it has to ask for, and how to stop it.",
+    section: "Running the workspace",
+  },
+  "/admin/janus": {
+    href: "/help/admin/janus-the-brain",
+    title: "Janus, the brain",
+    summary: "What Janus does on its own, what it has to ask for, and how to stop it.",
+    section: "Running the workspace",
+  },
   "/admin/mcp": {
     href: "/help/admin/connect-an-ai-client-mcp",
     title: "Connect an AI client (MCP)",
