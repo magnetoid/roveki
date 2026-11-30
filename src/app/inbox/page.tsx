@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { PluginDisabled } from "@/components/plugin-disabled";
 import { Communications } from "@/components/inbox/communications";
 import { CallsPanel } from "@/components/calls/calls-panel";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { htmlToText } from "@/lib/html";
 import { formatRelative } from "@/lib/format";
 import { channelLabel, ALL_CHANNELS } from "@/lib/channels";
@@ -48,7 +48,7 @@ async function UnknownSenderThread({
           href="/inbox"
           className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs hover:bg-muted/50"
         >
-          <RiArrowLeftLine className="size-3.5" /> Back to inbox
+          <ArrowLeftIcon className="size-3.5" /> Back to inbox
         </Link>
       </PageHeader>
 
@@ -63,13 +63,13 @@ async function UnknownSenderThread({
           {msgs.map((m) => (
             <div key={m.id} className="px-4 py-3">
               <div className="mb-1 flex items-baseline gap-2 text-xs text-muted-foreground">
-                <span className="font-bold text-foreground">
+                <span className="font-medium text-foreground">
                   {m.direction === "in" ? (m.fromAddr ?? "").trim() || displayName : "You"}
                 </span>
                 <span>{formatRelative(m.createdAt)}</span>
                 {m.status === "failed" ? <span className="text-destructive">failed</span> : null}
               </div>
-              {m.subject ? <div className="text-sm font-bold">{m.subject}</div> : null}
+              {m.subject ? <div className="text-sm font-medium">{m.subject}</div> : null}
               <p className="whitespace-pre-wrap text-sm">{htmlToText(m.body)}</p>
             </div>
           ))}
@@ -108,7 +108,7 @@ export default async function InboxPage({
             href="/inbox"
             className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs hover:bg-muted/50"
           >
-            <RiArrowLeftLine className="size-3.5" /> Back to conversations
+            <ArrowLeftIcon className="size-3.5" /> Back to conversations
           </Link>
         </PageHeader>
         <CallsPanel initial={calls} />

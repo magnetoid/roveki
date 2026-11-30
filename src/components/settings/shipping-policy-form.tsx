@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
 
 const EXAMPLE = `Free delivery on orders over £250 (before VAT).
 Under £250: £8.95 to mainland UK.
@@ -51,12 +52,12 @@ export function ShippingPolicyForm({ initial, max }: { initial: string; max: num
 
   return (
     <div className="space-y-3">
-      <textarea
+      <Textarea
         value={policy}
         onChange={(e) => setPolicy(e.target.value)}
         rows={10}
         placeholder={EXAMPLE}
-        className="w-full resize-y rounded-lg border bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-h-60 font-mono"
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={save} disabled={saving || !dirty || over}>
@@ -72,7 +73,7 @@ export function ShippingPolicyForm({ initial, max }: { initial: string; max: num
             Start from an example
           </Button>
         ) : null}
-        <span className={cn("text-xs tabular-nums", over ? "font-bold text-rose-600" : "text-muted-foreground")}>
+        <span className={cn("text-xs tabular-nums", over ? "font-medium text-rose-600" : "text-muted-foreground")}>
           {policy.length.toLocaleString()} / {max.toLocaleString()}
         </span>
         {over ? (

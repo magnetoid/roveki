@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ADDRESS_FIELDS } from "./types";
 
 /**
@@ -29,6 +31,7 @@ export function CustomerCard({
   addr: Record<string, string>;
   setAddrField: (key: string, value: string) => void;
 }) {
+  const uid = useId();
   return (
 <Card>
   <CardHeader>
@@ -36,23 +39,24 @@ export function CustomerCard({
   </CardHeader>
   <CardContent className="space-y-3 text-sm">
     <div className="flex flex-wrap gap-3">
-      <div className="min-w-64 flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">Customer email</label>
+      <div className="grid min-w-64 flex-1 gap-1.5">
+        <Label htmlFor={`${uid}-email`} className="text-xs text-muted-foreground">Customer email</Label>
         <Input
+          id={`${uid}-email`}
           type="email"
           placeholder="customer@example.com"
           value={customerKey}
           onChange={(e) => setCustomerKey(e.target.value)}
         />
       </div>
-      <div className="min-w-48">
-        <label className="mb-1 block text-xs text-muted-foreground">Coupon code (applied at checkout)</label>
-        <Input placeholder="e.g. WELCOME10" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
+      <div className="grid min-w-48 gap-1.5">
+        <Label htmlFor={`${uid}-coupon`} className="text-xs text-muted-foreground">Coupon code (applied at checkout)</Label>
+        <Input id={`${uid}-coupon`} placeholder="e.g. WELCOME10" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
       </div>
     </div>
 
     <div className="border-t pt-3">
-      <div className="text-xs font-bold">Name &amp; delivery address (optional)</div>
+      <div className="text-xs font-medium">Name &amp; delivery address (optional)</div>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Carried onto the order, so it&apos;s complete in your store and tax is worked out against the customer
         rather than your shop&apos;s own address.
@@ -60,14 +64,15 @@ export function CustomerCard({
       {prefilled ? <p className="mt-1 text-xs text-emerald-600">{prefilled}</p> : null}
       <div className="mt-2 flex flex-wrap gap-2">
         {ADDRESS_FIELDS.map((f) => (
-          <label key={f.key} className="flex flex-col gap-1 text-xs text-muted-foreground">
-            {f.label}
+          <div key={f.key} className="grid gap-1">
+            <Label htmlFor={`${uid}-${f.key}`} className="text-xs text-muted-foreground">{f.label}</Label>
             <Input
+              id={`${uid}-${f.key}`}
               className={f.w}
               value={addr[f.key] ?? ""}
               onChange={(e) => setAddrField(f.key, e.target.value)}
             />
-          </label>
+          </div>
         ))}
       </div>
     </div>

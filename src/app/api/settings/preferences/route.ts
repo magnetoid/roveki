@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     if ("receiveDigest" in b) next.receiveDigest = Boolean(b.receiveDigest);
     if ("defaultChannel" in b) next.defaultChannel = inSet(CHANNELS, b.defaultChannel) ? b.defaultChannel : "email";
     if ("density" in b) next.density = inSet(DENSITIES, b.density) ? b.density : "comfortable";
-    if ("fontChoice" in b) next.fontChoice = inSet(FONTS, b.fontChoice) ? b.fontChoice : "lato";
+    if ("fontChoice" in b) next.fontChoice = inSet(FONTS, b.fontChoice) ? b.fontChoice : "figtree";
     if ("textSize" in b) next.textSize = inSet(TEXT_SIZES, b.textSize) ? b.textSize : "md";
     if ("chatAvailability" in b) next.chatAvailability = inSet(CHAT_AVAILABILITY, b.chatAvailability) ? b.chatAvailability : "online";
     if ("chatAutoAssign" in b) next.chatAutoAssign = Boolean(b.chatAutoAssign);

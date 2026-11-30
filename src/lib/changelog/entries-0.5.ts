@@ -4,6 +4,21 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.311",
+    date: "2026-11-30",
+    title: "A new look across the whole app",
+    changes: [
+      "**The app has a new look: teal on a soft grey-green page, white cards, and a dark-teal sidebar.** Page titles are larger and in the dark teal, primary buttons are teal, filter chips and status labels are rounded pills, and the contact list shows each person's initials beside their name.",
+      "**Figtree is the new font, with headings and buttons a touch bolder and text about 10% larger than before.** If you had chosen Lato, you are now on Figtree like everyone else; Lato, Inter and the other fonts are still in Settings → Appearance if you prefer one.",
+      "**Every screen now draws its buttons, fields, dropdowns, checkboxes, tables, menus and dialogs the same way.** Before, many screens had their own copy of “a text field” or “a button”, each a little different in height, corners and weight. They now all use one shared set, so a control looks and behaves the same wherever you meet it. Labels are in sentence case rather than capitals, dialogs have more room and no dividing lines, and every icon comes from one set.",
+      "**Menus are the same everywhere** — the menu under your name, the builders' “More” menus, the add-step menus on the automation canvas, the inbox's assign and AI-edit menus. They open with the keyboard and close with Escape.",
+      "**Two questions that used the browser's own pop-up now ask in the app:** discarding unsaved changes when editing a user, and deleting an order draft. Escape closes only the question, not the window behind it.",
+      "**A wide table scrolls inside its own box.** With many columns on, the contact list used to push the whole page sideways, header and all.",
+      "**If you set a brand colour, focus outlines now follow it** as well as the buttons. **The sidebar shows your dark-mode logo in both themes**, because it is dark in both; without one, your logo sits on a white tile there. The logo settings say so.",
+      "A check before each release now fails if a screen adds its own hand-made control instead of the shared one, or paints a button in its own colour instead of the theme's.",
+    ],
+  },
+  {
     version: "0.5.308",
     date: "2026-11-29",
     title: "Janus: no task without an owner, and it reads the latest messages",

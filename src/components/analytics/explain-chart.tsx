@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RiSparkling2Line, RiLoader4Line, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type State =
@@ -45,7 +45,7 @@ export function ExplainChart({ kind, title, data }: { kind: string; title: strin
     return (
       <div className="mt-3 border-t pt-2">
         <Button variant="ghost" size="xs" onClick={run} className="text-muted-foreground">
-          <RiSparkling2Line className="size-3.5" /> Explain this chart
+          <SparklesIcon className="size-3.5" /> Explain this chart
         </Button>
       </div>
     );
@@ -53,17 +53,17 @@ export function ExplainChart({ kind, title, data }: { kind: string; title: strin
 
   return (
     <div className="mt-3 space-y-1.5 border-t pt-2">
-      <div className="flex items-center gap-1.5 text-11 font-bold text-muted-foreground">
-        <RiSparkling2Line className="size-3.5" /> AI reading
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <SparklesIcon className="size-3.5" /> AI reading
         {state.status === "done" ? (
           <Button variant="ghost" size="icon-xs" className="ml-auto" onClick={run} title="Regenerate">
-            <RiRefreshLine className="size-3" />
+            <RefreshCwIcon className="size-3" />
           </Button>
         ) : null}
       </div>
       {state.status === "loading" ? (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <RiLoader4Line className="size-3.5 animate-spin" /> Reading the numbers…
+          <LoaderCircleIcon className="size-3.5 animate-spin" /> Reading the numbers…
         </p>
       ) : state.status === "done" ? (
         <p className="text-sm">{state.text}</p>

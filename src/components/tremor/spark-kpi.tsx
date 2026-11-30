@@ -2,7 +2,7 @@
 "use client";
 import Link from "next/link";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
-import { RiArrowRightDownLine, RiArrowRightUpLine } from "@/lib/icons/remix-shim";
+import { ArrowDownRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { deltaPct } from "@/lib/analytics/chart-utils";
 
@@ -35,7 +35,7 @@ export function SparkKpi({
     <>
       <div className="text-sm text-muted-foreground">{label}</div>
       <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="text-26 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+        <div className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
         <div className="h-8 w-20">
           {/* initialDimension matches the fixed h-8 w-20 wrapper so the SSR pass
               doesn't warn about a -1×-1 container. */}
@@ -48,7 +48,7 @@ export function SparkKpi({
       </div>
       {d != null ? (
         <div className={cn("mt-0.5 flex items-center gap-0.5 text-xs", up ? "text-emerald-600" : "text-rose-600")}>
-          {up ? <RiArrowRightUpLine className="size-3" /> : <RiArrowRightDownLine className="size-3" />} {Math.abs(d)}% vs prior
+          {up ? <ArrowUpRightIcon className="size-3" /> : <ArrowDownRightIcon className="size-3" />} {Math.abs(d)}% vs prior
         </div>
       ) : (
         <div className="mt-0.5 text-xs text-muted-foreground">—</div>

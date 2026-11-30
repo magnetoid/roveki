@@ -45,37 +45,21 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Page titles, dialog titles and the selected filter chip: look C's dark teal. */
+  --color-heading: var(--heading);
+  /* The backdrop behind a dialog. */
+  --color-overlay: var(--overlay);
   /* ---------------------------------------------------------------- type ---
-   * The canvases' type scale, as rem.
-   *
-   * Each name IS its size in pixels at the default 16px root ("p" reads as the
-   * decimal point), so `text-12p5` is the canvases' 12.5px caption and the
-   * source still says what the design says. They are rem rather than px for
-   * one reason: Settings → Appearance → Text size scales the ROOT font size,
-   * and a px literal ignores it. The app was accumulating hundreds of
-   * `text-[12.5px]` literals, each one a spot the accessibility setting could
-   * no longer reach.
-   *
-   * 12, 14, 16 and 18 are deliberately absent — those are text-xs / -sm /
-   * -base / -lg already, and a second name for a size that has one is how a
-   * scale starts drifting.
-   */
-  --text-9: 0.5625rem;
-  --text-10: 0.625rem;
-  --text-10p5: 0.65625rem;
-  --text-11: 0.6875rem;
-  --text-11p5: 0.71875rem;
-  --text-12p5: 0.78125rem;
-  --text-13: 0.8125rem;
-  --text-13p5: 0.84375rem;
-  --text-14p5: 0.90625rem;
-  --text-15: 0.9375rem;
-  --text-16p5: 1.03125rem;
-  --text-19: 1.1875rem;
-  --text-21: 1.3125rem;
-  --text-23: 1.4375rem;
-  --text-26: 1.625rem;
-  --text-30: 1.875rem;
+   * Tailwind's own scale (text-xs … text-3xl), plus one step below it for
+   * badges and counters. The app used to carry a private scale of 16 sizes
+   * (text-12p5, text-13, …) that set most content at 12.5–13.5px, and
+   * ui-standard.test.ts now refuses the old names. Look C ("Clinic", the
+   * owner's choice) sets content a touch larger than stock: text-sm is 14.5px.
+   * Everything stays in rem, so Settings → Appearance → Text size still scales
+   * all of it. */
+  --text-sm: 0.90625rem;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -86,31 +70,39 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Look C, "Clinic" (docs/superpowers/specs/2026-11-29-shadcn-ui-standard-design.md
+ * §1a): teal on a soft grey-green page, white cards and fields, a dark-teal
+ * sidebar. The light values are taken from the owner's C boards; dark mode is
+ * the same structure on a dark teal page. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #f3f7f7;
+  --foreground: #10201f;
+  --card: #ffffff;
+  --card-foreground: #10201f;
+  --popover: #ffffff;
+  --popover-foreground: #10201f;
+  --primary: #0d6e6e;
+  --primary-foreground: #ffffff;
+  --secondary: #e8efee;
+  --secondary-foreground: #10201f;
+  --muted: #eef4f3;
+  --muted-foreground: #566867;
+  --accent: #e4efee;
+  --accent-foreground: #10201f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #dbe5e4;
+  --input: #d3dfde;
+  --ring: #0d6e6e;
+  /* Page and dialog titles. */
+  --heading: #0f3a3c;
+  /* Dialog backdrop: the heading teal at half strength, the C board's teal-grey. */
+  --overlay: rgb(15 58 60 / 50%);
   /* Briefing language (dashboard/analytics redesign). `--label` is the strong
    * secondary grey that names a number; it sits between --foreground and
    * --muted-foreground so a label reads as structure, not as a caption.
    * --delta-up/down colour a comparison, and are deliberately darker than
    * --chart-2/-5 because they carry TEXT, which needs contrast a fill does not. */
-  --label: oklch(0.42 0 0);
+  --label: #344645;
   --delta-up: oklch(0.52 0.16 162.48);
   --delta-down: oklch(0.51 0.2 16.439);
   /* Analytics palette — multi-hue, ordered series colors used by every chart
@@ -126,44 +118,43 @@
   --chart-8: oklch(0.704 0.140 182.503); /* teal    */
   /* Every corner in the app derives from this one value (--radius-sm through
    * --radius-4xl are multiples of it), so a change here is consistent by
-   * construction — no component drifts to its own rounding. 0.5rem reads a
-   * little crisper and more like a tool than the softer 0.625rem it replaced. */
-  /* 7px, the corner the redesign canvases use throughout — 20 of their 23
-     non-pill radii. Every rounded-lg in the app derives from this, and the
-     scale below lands on the canvas's other radii too: sm 4.2, md 5.6,
-     xl 9.8, 2xl 12.6 against its 4, 6, 10 and 12. */
-  --radius: 0.4375rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+   * construction. Look C: 10px controls, 14px cards and tables. */
+  --radius: 0.625rem;
+  /* The sidebar is dark teal in both modes: light text, the active item white
+   * on a 14% white wash, the brand mark white with teal letters. */
+  --sidebar: #0f3a3c;
+  --sidebar-foreground: #d5e8e6;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0f3a3c;
+  --sidebar-accent: rgb(255 255 255 / 14%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #7fd1ca;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0b1918;
+  --foreground: #e3efee;
+  --card: #112322;
+  --card-foreground: #e3efee;
+  --popover: #142827;
+  --popover-foreground: #e3efee;
+  --primary: #3fb5ae;
+  --primary-foreground: #04201f;
+  --secondary: #1b3332;
+  --secondary-foreground: #e3efee;
+  --muted: #182e2d;
+  --muted-foreground: #93aba9;
+  --accent: #1d3736;
+  --accent-foreground: #e3efee;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(213 232 230 / 12%);
+  --input: rgb(213 232 230 / 18%);
+  --ring: #3fb5ae;
+  --heading: #d9efec;
+  --overlay: rgb(0 0 0 / 60%);
   /* Briefing language, lightened for the dark card. */
-  --label: oklch(0.78 0 0);
+  --label: #b9cccb;
   --delta-up: oklch(0.76 0.16 163.22);
   --delta-down: oklch(0.72 0.19 13.43);
   /* Brighter (Tailwind-400) shades so series stay vivid against the dark card. */
@@ -175,19 +166,29 @@
   --chart-6: oklch(0.789 0.154 211.530); /* cyan    */
   --chart-7: oklch(0.740 0.238 322.160); /* fuchsia */
   --chart-8: oklch(0.777 0.152 181.912); /* teal    */
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #0a2423;
+  --sidebar-foreground: #c9dedc;
+  --sidebar-primary: #3fb5ae;
+  --sidebar-primary-foreground: #04201f;
+  --sidebar-accent: rgb(255 255 255 / 10%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #3fb5ae;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* lucide icons draw at 24px by default. The app's icons used to be
+   * FontAwesome, which sizes to the text (1em) and sits on the baseline; an icon
+   * with no size class keeps doing that. Any size-* utility still wins (the
+   * utilities layer beats base). */
+  svg.lucide {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
   }
   body {
     @apply bg-background text-foreground;
@@ -240,6 +241,14 @@
    prefer reduced motion. */
 html {
   scroll-behavior: smooth;
+}
+
+/* An open Modal holds the page still (modal.tsx sets the attribute, ref-counted
+   across nested modals). A rule rather than an inline style, so nothing can
+   snapshot it, and Base UI's own lock sees hidden overflow on <html> and stands
+   down while a menu is open inside a dialog. */
+html[data-modal-open] {
+  overflow: hidden;
 }
 
 @keyframes dc-rise {
@@ -406,26 +415,33 @@ html[data-density="compact"] table tr {
 }
 
 /* Per-user typeface — [data-font] on <html> swaps the app font var (headings use
- * it too, since --font-heading maps to --font-sans). Lato is the default (base
+ * it too, since --font-heading maps to --font-sans). Figtree is the default (base
  * --font-sans); each option maps to a self-hosted next/font var (see layout.tsx). */
-html[data-font="montserrat"] { --font-sans: var(--font-montserrat); }
+/* Figtree IS the base --font-sans (next/font sets it on <html>), so its rule
+   must NOT set --font-sans: `--font-sans: var(--font-sans)` is a cycle, which
+   CSS resolves to "invalid at computed-value time" and the app renders in a
+   serif (guarded by no-self-referencing-css-var.test.ts). It carries look C's
+   emphasis instead: medium and semibold one step heavier than stock shadcn. */
+html[data-font="figtree"] {
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+}
 html[data-font="inter"] { --font-sans: var(--font-inter); }
+html[data-font="montserrat"] { --font-sans: var(--font-montserrat); }
 html[data-font="poppins"] { --font-sans: var(--font-poppins); }
 html[data-font="roboto"] { --font-sans: var(--font-roboto); }
 html[data-font="open-sans"] { --font-sans: var(--font-open-sans); }
-/* Lato IS the base --font-sans (next/font sets it on <html>), so picking it needs
-   NO rule here. There used to be one — `--font-sans: var(--font-sans)` — and a
-   custom property that references itself is a cycle, which CSS resolves to
-   "invalid at computed-value time". Every `font-family: var(--font-sans)` below
-   it then fell back to the browser default, and the whole app rendered in a
-   serif for anyone on the default font choice, which is everyone. Guarded by
-   no-self-referencing-css-var.test.ts. */
+/* Lato ships 400/700 only: its medium and semibold are 700. */
+html[data-font="lato"] {
+  --font-sans: var(--font-lato);
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+}
 html[data-font="nunito"] { --font-sans: var(--font-nunito); }
 html[data-font="work-sans"] { --font-sans: var(--font-work-sans); }
 html[data-font="manrope"] { --font-sans: var(--font-manrope); }
 html[data-font="dm-sans"] { --font-sans: var(--font-dm-sans); }
 html[data-font="jakarta"] { --font-sans: var(--font-jakarta); }
-html[data-font="figtree"] { --font-sans: var(--font-figtree); }
 html[data-font="system"] {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -436,34 +452,6 @@ html[data-text-size="sm"] { font-size: 15px; }
 html[data-text-size="md"] { font-size: 16px; }
 html[data-text-size="lg"] { font-size: 18px; }
 
-/* Native <select> affordance — a clear dropdown chevron + focus ring, app-wide, so
- * selects read as dropdowns rather than plain inputs. The `:not([multiple])` selector
- * has specificity (0,1,1), which beats the utility padding classes so the chevron
- * never overlaps the text. base-ui's Select renders its own trigger (not a real
- * <select>), so it is unaffected. */
-select:not([multiple]):not([size]) {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.55rem center;
-  background-size: 1.05rem;
-  padding-right: 1.9rem;
-}
-.dark select:not([multiple]):not([size]) {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-}
-select:not([multiple]):not([size]):focus-visible {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 45%, transparent);
-}
-/* Dropdown option list: readable padding + themed background (Firefox/Blink honor these). */
-select:not([multiple]):not([size]) option {
-  background: var(--popover);
-  color: var(--popover-foreground);
-}
 
 /* ---------------------------------------------------------------------------
  * PWA safe-area insets. Installed to the home screen the CRM runs with

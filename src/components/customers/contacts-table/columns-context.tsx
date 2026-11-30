@@ -13,7 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { RiListCheck2, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { ListChecksIcon, RefreshCwIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { ALL_KEYS, MANDATORY, OPTIONAL, normalize } from "./columns";
 
@@ -92,24 +93,25 @@ export function ColumnsButton() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
-        <RiListCheck2 className="size-4 text-muted-foreground" />
+        <ListChecksIcon className="size-4 text-muted-foreground" />
         Columns
         <span className="text-xs text-muted-foreground">
           {shownCount}/{OPTIONAL.length}
         </span>
-      </button>
+      </Button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Columns">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
-          <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <RiRefreshLine className="size-3.5" /> Reset
-          </button>
+          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
+          <Button type="button" variant="ghost" size="xs" onClick={reset} className="text-muted-foreground">
+            <RefreshCwIcon className="size-3.5" /> Reset
+          </Button>
         </div>
         <div className="my-1 h-px bg-border" />
         {OPTIONAL.map((c) => (

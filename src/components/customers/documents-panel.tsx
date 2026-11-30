@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiFileTextLine, RiUploadLine } from "@/lib/icons/remix-shim";
+import { FileTextIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DOCUMENT_TYPES, documentTypeLabel } from "@/lib/crm/constants";
 import { formatBytes, formatRelative } from "@/lib/format";
@@ -73,20 +74,20 @@ export function DocumentsPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold">Documents</h3>
+        <h3 className="text-base font-medium">Documents</h3>
         {canEdit && configured ? (
           <div className="flex items-center gap-2">
-            <select
+            <NativeSelect
+              size="sm"
               value={uploadType}
               onChange={(e) => setUploadType(e.target.value)}
-              className="h-8 rounded-lg border bg-background px-2 text-xs"
               title="Document type for the next upload"
             >
-              <option value="">Type…</option>
+              <NativeSelectOption value="">Type…</NativeSelectOption>
               {DOCUMENT_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+                <NativeSelectOption key={t.value} value={t.value}>{t.label}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <input
               ref={fileRef}
               type="file"
@@ -97,24 +98,24 @@ export function DocumentsPanel({
               }}
             />
             <Button size="sm" variant="outline" className="gap-1" disabled={busy} onClick={() => fileRef.current?.click()}>
-              <RiUploadLine className="size-4" /> {busy ? "Uploading…" : "Upload"}
+              <UploadIcon className="size-4" /> {busy ? "Uploading…" : "Upload"}
             </Button>
           </div>
         ) : null}
       </div>
 
       {configured && documents.some((d) => d.type) ? (
-        <select
+        <NativeSelect
+          size="sm"
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="h-8 rounded-lg border bg-background px-2 text-xs"
           aria-label="Filter documents by type"
         >
-          <option value="">All types</option>
+          <NativeSelectOption value="">All types</NativeSelectOption>
           {DOCUMENT_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
+            <NativeSelectOption key={t.value} value={t.value}>{t.label}</NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
 
       {!configured ? (
@@ -133,7 +134,7 @@ export function DocumentsPanel({
                 rel="noreferrer"
                 className="flex min-w-0 items-center gap-2 hover:underline"
               >
-                <RiFileTextLine className="size-4 shrink-0 text-muted-foreground" />
+                <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate">{d.filename}</span>
               </a>
               {d.type ? <Badge variant="secondary" className="shrink-0">{documentTypeLabel(d.type)}</Badge> : null}
@@ -141,9 +142,9 @@ export function DocumentsPanel({
                 <span>{formatBytes(d.size, { empty: "", kbDigits: 0 })}</span>
                 <span suppressHydrationWarning>· {formatRelative(d.createdAt)}</span>
                 {canEdit ? (
-                  <button onClick={() => setDeleting(d.id)} className="hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
-                  </button>
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(d.id)} className="hover:text-destructive">
+                    <Trash2Icon className="size-3.5" />
+                  </Button>
                 ) : null}
               </div>
             </li>

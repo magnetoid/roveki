@@ -5,17 +5,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { readClientPrefs, playNotifyBlip } from "@/lib/user/client-prefs";
-import {
-  RiNotification3Line,
-  RiCloseLine,
-  RiShoppingBagLine,
-  RiStickyNoteLine,
-  RiListCheck2,
-  RiChat1Line,
-  RiCircleLine,
-  RiArrowDownSLine,
-} from "@/lib/icons/remix-shim";
+import { BellIcon, ChevronDownIcon, CircleIcon, ListChecksIcon, MessageCircleIcon, ShoppingBagIcon, StickyNoteIcon, XIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface NotificationItem {
@@ -35,11 +27,11 @@ interface ActivityItem {
 }
 
 const POLL_MS = 60_000;
-const ACT_ICON: Record<string, typeof RiCircleLine> = {
-  order: RiShoppingBagLine,
-  note: RiStickyNoteLine,
-  task: RiListCheck2,
-  message: RiChat1Line,
+const ACT_ICON: Record<string, typeof CircleIcon> = {
+  order: ShoppingBagIcon,
+  note: StickyNoteIcon,
+  task: ListChecksIcon,
+  message: MessageCircleIcon,
 };
 
 /**
@@ -220,43 +212,36 @@ export function NotificationsBell() {
             type="button"
             onClick={() => setShowNotifs((s) => !s)}
             aria-expanded={showNotifs}
-            className="flex items-center gap-1 text-base font-bold outline-none"
+            className="flex items-center gap-1 rounded-sm text-base font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <RiArrowDownSLine className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
+            <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", showNotifs ? "" : "-rotate-90")} />
             Notifications
             {unread > 0 ? (
-              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-bold text-primary-foreground">
+              <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium text-primary-foreground">
                 {unread}
               </span>
             ) : null}
           </button>
           <div className="flex items-center gap-3">
             {unread > 0 ? (
-              <button
-                type="button"
-                onClick={() => markRead("all")}
-                className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
-              >
+              <Button type="button" variant="ghost" size="xs" onClick={() => markRead("all")} className="text-muted-foreground">
                 Mark all read
-              </button>
+              </Button>
             ) : null}
             {items.length > 0 ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => remove("all")}
-                className="text-xs text-muted-foreground transition-colors hover:text-destructive hover:underline"
+                className="text-muted-foreground hover:text-destructive"
               >
                 Clear all
-              </button>
+              </Button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close"
-              className="flex size-7 items-center justify-center rounded-md transition-colors hover:bg-accent"
-            >
-              <RiCloseLine className="size-4" />
-            </button>
+            <Button type="button" variant="ghost" size="icon-xs" onClick={() => setOpen(false)} aria-label="Close">
+              <XIcon className="size-4" />
+            </Button>
           </div>
         </div>
 
@@ -275,13 +260,13 @@ export function NotificationsBell() {
                         type="button"
                         onClick={() => toggleItem(n)}
                         aria-expanded={isOpen}
-                        className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-1.5 text-left outline-none focus-visible:bg-accent"
+                        className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-1.5 text-left outline-none focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="mt-1.5 flex size-1.5 shrink-0 rounded-full" aria-hidden>
                           <span className={cn("size-1.5 rounded-full", n.readAt ? "bg-transparent" : "bg-primary")} />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={cn("block text-sm", !n.readAt && "font-bold", !isOpen && "truncate")}>
+                          <span className={cn("block text-sm", !n.readAt && "font-medium", !isOpen && "truncate")}>
                             {n.title}
                           </span>
                           {n.body ? (
@@ -297,21 +282,23 @@ export function NotificationsBell() {
                           <span suppressHydrationWarning className="block text-xs text-muted-foreground/80">{formatRelative(n.createdAt)}</span>
                         </span>
                       </button>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         onClick={() => remove([n.id])}
                         aria-label="Remove notification"
-                        className="mr-1 mt-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-background hover:text-destructive"
+                        className="mr-1 mt-1 shrink-0 text-muted-foreground/60 hover:text-destructive"
                       >
-                        <RiCloseLine className="size-3.5" />
-                      </button>
+                        <XIcon className="size-3.5" />
+                      </Button>
                     </div>
                     {isOpen && n.href ? (
                       <div className="px-2 pb-2 pl-[1.375rem]">
                         <Link
                           href={n.href}
                           onClick={() => openLink(n)}
-                          className="text-xs font-bold text-primary hover:underline"
+                          className="text-xs font-medium text-primary hover:underline"
                         >
                           View →
                         </Link>
@@ -329,9 +316,9 @@ export function NotificationsBell() {
               type="button"
               onClick={() => setShowActivity((s) => !s)}
               aria-expanded={showActivity}
-              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground outline-none hover:text-foreground"
+              className="flex w-full items-center gap-1 px-4 pb-1 pt-3 text-left text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 hover:text-foreground"
             >
-              <RiArrowDownSLine className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
+              <ChevronDownIcon className={cn("size-3.5 transition-transform", showActivity ? "" : "-rotate-90")} />
               Recent activity
             </button>
             {showActivity ? (
@@ -342,14 +329,14 @@ export function NotificationsBell() {
                 <li className="px-3 py-4 text-sm text-muted-foreground">No recent activity.</li>
               ) : (
                 activity.map((it, i) => {
-                  const Icon = ACT_ICON[it.kind] ?? RiCircleLine;
+                  const Icon = ACT_ICON[it.kind] ?? CircleIcon;
                   return (
                     <li key={i} className="flex items-start gap-2 rounded-md px-2 py-1.5">
                       <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm">{it.title}</div>
                         {it.detail ? <div className="truncate text-xs text-muted-foreground">{it.detail}</div> : null}
-                        <div suppressHydrationWarning className="text-11 text-muted-foreground/80">{formatRelative(it.ts)}</div>
+                        <div suppressHydrationWarning className="text-xs text-muted-foreground/80">{formatRelative(it.ts)}</div>
                       </div>
                     </li>
                   );
@@ -365,21 +352,23 @@ export function NotificationsBell() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
-        className="relative flex size-8 items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative"
       >
-        <RiNotification3Line className="size-4 text-muted-foreground" />
+        <BellIcon className="size-4 text-muted-foreground" />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-10 font-bold leading-none text-primary-foreground">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium leading-none text-primary-foreground">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
-      </button>
+      </Button>
       {mounted ? createPortal(drawer, document.body) : null}
     </>
   );

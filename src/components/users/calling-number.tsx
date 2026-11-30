@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiSaveLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -47,7 +47,7 @@ export function CallingNumber({ initialPhone }: { initialPhone: string }) {
         className="w-56"
       />
       <Button onClick={save} disabled={saving}>
-        {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />} Save
+        {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />} Save
       </Button>
     </div>
   );

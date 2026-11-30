@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Delete a deal (confirm inline), then return to the pipeline list. The API
@@ -38,7 +38,7 @@ export function DeleteDealButton({ dealId }: { dealId: number }) {
           onClick={del}
           disabled={busy}
         >
-          {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDeleteBinLine className="size-4" />}
+          {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Trash2Icon className="size-4" />}
           Delete
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
@@ -49,7 +49,7 @@ export function DeleteDealButton({ dealId }: { dealId: number }) {
   }
   return (
     <Button size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10" onClick={() => setConfirming(true)}>
-      <RiDeleteBinLine className="size-4" /> Delete deal
+      <Trash2Icon className="size-4" /> Delete deal
     </Button>
   );
 }

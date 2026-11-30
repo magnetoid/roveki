@@ -1,7 +1,8 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
-import { RiLoader4Line, RiSearchLine, RiCheckLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
@@ -86,15 +87,15 @@ export function ProductPicker({
       />
       <ModalBody className="space-y-3">
         <div className="relative">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name or SKU…"
-            className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
+            className="pl-8"
           />
-          {loading ? <RiLoader4Line className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
+          {loading ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
         </div>
         <div className="max-h-80 overflow-y-auto rounded-md border">
           {results.length === 0 && !loading ? (
@@ -108,7 +109,7 @@ export function ProductPicker({
                   type="button"
                   onClick={() => toggle(p)}
                   className={cn(
-                    "flex w-full items-center gap-3 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted",
+                    "flex w-full items-center gap-3 border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-muted focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
                     on ? "bg-primary/5" : "",
                   )}
                 >
@@ -116,12 +117,12 @@ export function ProductPicker({
                     // eslint-disable-next-line @next/next/no-img-element -- external store CDN, fixed 40px thumb
                     <img src={p.imageUrl} alt="" className="size-10 shrink-0 rounded-md border object-cover" />
                   ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-10 text-muted-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-2xs text-muted-foreground">
                       No img
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{p.name}</span>
+                    <span className="block truncate font-medium">{p.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {p.sku ? `${p.sku} · ` : ""}
                       {p.price ?? "—"}
@@ -134,7 +135,7 @@ export function ProductPicker({
                         on ? "border-primary bg-primary text-white" : "border-muted-foreground/30",
                       )}
                     >
-                      {on ? <RiCheckLine className="size-3.5" /> : null}
+                      {on ? <CheckIcon className="size-3.5" /> : null}
                     </span>
                   ) : null}
                 </button>

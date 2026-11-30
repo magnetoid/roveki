@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, ReactNode } from "react";
-import { RiArrowDownSLine, RiArrowUpSLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 export function CollapsibleSection({ title, children, defaultOpen = false }: { title: string | ReactNode; children: ReactNode; defaultOpen?: boolean }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -9,14 +9,15 @@ export function CollapsibleSection({ title, children, defaultOpen = false }: { t
   return (
     <section className="animate-rise">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-10 items-center gap-2 rounded-md text-sm font-bold text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         aria-expanded={isOpen}
       >
         {isOpen ? (
-          <RiArrowUpSLine className="size-4 transition-transform duration-200" />
+          <ChevronUpIcon className="size-4 transition-transform duration-200" />
         ) : (
-          <RiArrowDownSLine className="size-4 transition-transform duration-200" />
+          <ChevronDownIcon className="size-4 transition-transform duration-200" />
         )}
         {title}
       </button>

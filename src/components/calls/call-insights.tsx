@@ -1,18 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import {
-  RiCheckLine,
-  RiFileCopyLine,
-  RiListCheck2,
-  RiLoader4Line,
-  RiMagicLine,
-  RiMailLine,
-  RiSendPlaneLine,
-  RiSparkling2Line,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, CopyIcon, ListChecksIcon, LoaderCircleIcon, MailIcon, SendIcon, SparklesIcon, WandSparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { textToHtml, htmlToText } from "@/lib/html";
@@ -94,12 +87,12 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
   return (
     <div className="mt-2 rounded-md border bg-muted/20 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <RiSparkling2Line className="size-3.5 text-muted-foreground" />
-        <span className="text-xs font-bold">AI insights</span>
+        <SparklesIcon className="size-3.5 text-muted-foreground" />
+        <span className="text-xs font-medium">AI insights</span>
 
         {analyzing || call.aiStatus === "pending" ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <RiLoader4Line className="size-3.5 animate-spin" /> Analyzing…
+            <LoaderCircleIcon className="size-3.5 animate-spin" /> Analyzing…
           </span>
         ) : done ? (
           <>
@@ -114,7 +107,7 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
               </span>
             ) : null}
             <Button variant="ghost" size="icon-xs" onClick={analyze} title="Re-run analysis">
-              <RiMagicLine className="size-3" />
+              <WandSparklesIcon className="size-3" />
             </Button>
           </>
         ) : call.aiStatus === "failed" ? (
@@ -130,7 +123,7 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
           </span>
         ) : (
           <Button variant="outline" size="xs" onClick={analyze}>
-            <RiMagicLine className="size-3" /> Generate insights
+            <WandSparklesIcon className="size-3" /> Generate insights
           </Button>
         )}
       </div>
@@ -139,8 +132,8 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
 
       {done && call.aiActionItems.length > 0 ? (
         <div className="mt-2 space-y-1.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-            <RiListCheck2 className="size-3.5" /> Action items
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <ListChecksIcon className="size-3.5" /> Action items
           </p>
           {call.aiActionItems.map((it, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
@@ -149,11 +142,11 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
               <span className="text-xs text-muted-foreground">due in {it.dueInDays}d</span>
               {it.taskId ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <RiCheckLine className="size-3" /> Task created
+                  <CheckIcon className="size-3" /> Task created
                 </span>
               ) : (
                 <Button variant="outline" size="xs" onClick={() => addTask(i)} disabled={taskPending !== null}>
-                  {taskPending === i ? <RiLoader4Line className="size-3 animate-spin" /> : null}
+                  {taskPending === i ? <LoaderCircleIcon className="size-3 animate-spin" /> : null}
                   Add task
                 </Button>
               )}
@@ -165,20 +158,21 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
       {followUp ? (
         <div className="mt-2 border-t pt-2">
           <div className="flex flex-wrap items-center gap-2">
-            <RiMailLine className="size-3.5 shrink-0 text-muted-foreground" />
+            <MailIcon className="size-3.5 shrink-0 text-muted-foreground" />
             <button
+              type="button"
               onClick={() => setDraftExpanded((v) => !v)}
-              className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
+              className="min-w-0 flex-1 truncate rounded-sm text-left text-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               title={draftExpanded ? "Hide draft" : "Show draft"}
             >
               <span className="text-muted-foreground">Follow-up draft:</span> {followUp.subject}
             </button>
             <Button variant="ghost" size="xs" onClick={() => copyDraft(followUp.subject, followUp.body)}>
-              <RiFileCopyLine className="size-3" /> Copy
+              <CopyIcon className="size-3" /> Copy
             </Button>
             {call.customerKey ? (
               <Button variant="outline" size="xs" onClick={() => setDraftOpen(true)}>
-                <RiSendPlaneLine className="size-3" /> Review & send
+                <SendIcon className="size-3" /> Review & send
               </Button>
             ) : null}
           </div>
@@ -202,9 +196,6 @@ export function CallInsights({ call, onUpdate }: { call: CallView; onUpdate: (ne
   );
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
-
 /** Review-and-send modal for the drafted follow-up email. Edits are local, so
  * a poll refresh mid-review never clobbers what the user typed. */
 function FollowUpDialog({
@@ -216,6 +207,7 @@ function FollowUpDialog({
   draft: CallFollowUp;
   onClose: () => void;
 }) {
+  const subjectId = useId();
   const [subject, setSubject] = useState(draft.subject);
   // The AI drafts plain text; load it into the rich editor as HTML so the sent
   // follow-up is formatted and line breaks survive.
@@ -247,13 +239,13 @@ function FollowUpDialog({
       <ModalHeader title="Follow-up email" onClose={onClose} />
 
       <ModalBody className="space-y-3">
-        <div>
-          <label className="text-xs font-bold text-muted-foreground">Subject</label>
-          <input value={subject} onChange={(e) => setSubject(e.target.value)} className={inputCls + " mt-1"} />
+        <div className="grid gap-1.5">
+          <Label htmlFor={subjectId} className="text-xs text-muted-foreground">Subject</Label>
+          <Input id={subjectId} value={subject} onChange={(e) => setSubject(e.target.value)} />
         </div>
-        <div>
-          <label className="text-xs font-bold text-muted-foreground">Body</label>
-          <div className="mt-1">
+        <div className="grid gap-1.5">
+          <Label className="text-xs text-muted-foreground">Body</Label>
+          <div>
             <RichTextEditor value={body} onChange={setBody} minHeight="9rem" placeholder="Follow-up email…" />
           </div>
         </div>
@@ -262,10 +254,10 @@ function FollowUpDialog({
 
       <ModalFooter className="justify-between">
         <Button variant="ghost" size="sm" onClick={() => copyDraft(subject.trim(), htmlToText(body))}>
-          <RiFileCopyLine className="size-3.5" /> Copy
+          <CopyIcon className="size-3.5" /> Copy
         </Button>
         <Button size="sm" onClick={send} disabled={pending}>
-          {pending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
+          {pending ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SendIcon className="size-3.5" />}
           Send
         </Button>
       </ModalFooter>

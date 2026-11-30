@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCheckboxCircleFill, RiCheckboxBlankCircleLine, RiDeleteBinLine, RiGiftLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, CircleIcon, GiftIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/format";
 
@@ -15,8 +16,6 @@ export interface SampleItem {
   converted: boolean;
   note: string | null;
 }
-
-const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function SamplesPanel({
   customerKey,
@@ -75,20 +74,20 @@ export function SamplesPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-base font-bold">
-          <RiGiftLine className="size-4 text-pink-500" /> Samples
+        <h3 className="flex items-center gap-1.5 text-base font-medium">
+          <GiftIcon className="size-4 text-pink-500" /> Samples
         </h3>
         {canEdit ? (
           <Button size="sm" variant="outline" className="gap-1" onClick={() => setOpen((v) => !v)}>
-            <RiAddLine className="size-4" /> Log sample
+            <PlusIcon className="size-4" /> Log sample
           </Button>
         ) : null}
       </div>
 
       {open ? (
         <div className="flex flex-wrap items-end gap-2 rounded-xl border p-3">
-          <input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Product sampled" className={`${fieldCls} flex-1`} autoFocus />
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className={`${fieldCls} flex-1`} />
+          <Input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Product sampled" className="flex-1" autoFocus />
+          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className="flex-1" />
           <Button size="sm" onClick={add} disabled={pending || !product.trim()}>Save</Button>
         </div>
       ) : null}
@@ -100,24 +99,27 @@ export function SamplesPanel({
           {samples.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
               <div className="min-w-0">
-                <span className="font-bold">{s.product}</span>
+                <span className="font-medium">{s.product}</span>
                 {s.note ? <span className="text-muted-foreground"> · {s.note}</span> : null}
                 <div className="text-xs text-muted-foreground">{s.sentAt ? `Sent ${formatDate(s.sentAt)}` : "Sent —"}</div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={() => canEdit && toggle(s)}
                   disabled={!canEdit || pending}
                   title={s.converted ? "Converted to an order" : "Mark as converted"}
-                  className={`inline-flex items-center gap-1 text-xs font-bold ${s.converted ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground hover:text-foreground"}`}
+                  className={s.converted ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}
                 >
-                  {s.converted ? <RiCheckboxCircleFill className="size-4" /> : <RiCheckboxBlankCircleLine className="size-4" />}
+                  {s.converted ? <CircleCheckIcon className="size-4" /> : <CircleIcon className="size-4" />}
                   {s.converted ? "Converted" : "Not yet"}
-                </button>
+                </Button>
                 {canEdit ? (
-                  <button onClick={() => setDeleting(s.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
-                  </button>
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(s.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
+                    <Trash2Icon className="size-3.5" />
+                  </Button>
                 ) : null}
               </div>
             </li>

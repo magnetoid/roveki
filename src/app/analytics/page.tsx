@@ -63,6 +63,7 @@ import {
   rfmGridCaption,
 } from "@/lib/analytics/analytics-copy";
 import { SectionNav } from "./components/section-nav";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -118,8 +119,8 @@ function Figures({ items }: { items: { key: string; label: string; value: string
       {items.map((f) => (
         <div key={f.key} className="min-w-0">
           <div className="text-xs text-muted-foreground">{f.label}</div>
-          <div className="text-base font-black tabular-nums text-foreground">{f.value}</div>
-          <div className="text-11p5 text-muted-foreground">{f.note}</div>
+          <div className="text-base font-semibold tabular-nums text-foreground">{f.value}</div>
+          <div className="text-xs text-muted-foreground">{f.note}</div>
         </div>
       ))}
     </div>
@@ -480,7 +481,7 @@ export default async function AnalyticsDashboardPage({
                 title="New customers per month"
                 caption="First-time buyers, counted in the month of their first paid order."
                 action={
-                  <span className="text-11p5 text-muted-foreground">{windowed ? "in range" : "last 12 months"}</span>
+                  <span className="text-xs text-muted-foreground">{windowed ? "in range" : "last 12 months"}</span>
                 }
               >
                 <AreaChart data={acquisitionSeries} compareLabel={cmpAcquisition ? compareLabel : undefined} />
@@ -490,7 +491,7 @@ export default async function AnalyticsDashboardPage({
               <Panel
                 title="Retention cohorts"
                 caption="Each row is a join-month cohort; a cell is the percentage of that cohort still ordering N months later. The join month itself is omitted — it is always 100%."
-                action={<span className="text-11p5 text-muted-foreground">all-time</span>}
+                action={<span className="text-xs text-muted-foreground">all-time</span>}
               >
                 <CohortHeatmap
                   rows={cohortRows}
@@ -579,7 +580,7 @@ export default async function AnalyticsDashboardPage({
                 {accountRows.length > 0 ? (
                   <BarRows rows={accountRows} />
                 ) : (
-                  <p className="text-12p5 text-muted-foreground">No account spent anything in this range.</p>
+                  <p className="text-sm text-muted-foreground">No account spent anything in this range.</p>
                 )}
                 {explainOn ? <ExplainChart kind="top_customers" title="Top customers" data={customers} /> : null}
               </Panel>
@@ -587,7 +588,7 @@ export default async function AnalyticsDashboardPage({
               <Panel
                 title="RFM grid"
                 caption="Every customer placed by how recently they last ordered and how many paid orders they have placed. Cells are customer counts, not shares."
-                action={<span className="text-11p5 text-muted-foreground">recency × frequency · all-time</span>}
+                action={<span className="text-xs text-muted-foreground">recency × frequency · all-time</span>}
               >
                 {rfm.total > 0 ? (
                   <CohortHeatmap rows={rfmRows} colLabels={rfm.colLabels} valueFormatter={formatNumber} />
@@ -632,40 +633,38 @@ export default async function AnalyticsDashboardPage({
                 caption="Segment pushes the app has sent. Reads only; writes stay behind the master switch and never touch subscription or consent."
               >
                 {pushLog.length === 0 ? (
-                  <p className="text-12p5 text-muted-foreground">No push activity yet.</p>
+                  <p className="text-sm text-muted-foreground">No push activity yet.</p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-12p5">
-                      <thead>
-                        <tr className="border-b text-left text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                          <th className="pb-[7px] pr-4">Segment</th>
-                          <th className="pb-[7px] pr-4">Action</th>
-                          <th className="pb-[7px] pr-4 text-right">Tagged</th>
-                          <th className="pb-[7px] pr-4">Status</th>
-                          <th className="pb-[7px]">When</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                  <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Segment</TableHead>
+                          <TableHead>Action</TableHead>
+                          <TableHead className="text-right">Tagged</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>When</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {pushLog.map((row, i) => (
-                          <tr key={i} className="border-b last:border-0">
-                            <td className="py-[9px] pr-4 font-bold text-foreground">{row.segment}</td>
-                            <td className="py-[9px] pr-4 text-label">{row.action}</td>
-                            <td className="py-[9px] pr-4 text-right tabular-nums text-label">
+                          <TableRow key={i}>
+                            <TableCell className="font-medium text-foreground whitespace-normal">{row.segment}</TableCell>
+                            <TableCell className="text-label whitespace-normal">{row.action}</TableCell>
+                            <TableCell className="text-right tabular-nums text-label whitespace-normal">
                               {formatNumber(row.tagged)}
-                            </td>
-                            <td className="py-[9px] pr-4">
+                            </TableCell>
+                            <TableCell className="whitespace-normal">
                               {/error|fail/i.test(row.status) ? (
                                 <Chip tone="risk">{row.status}</Chip>
                               ) : (
                                 <span className="text-muted-foreground">{row.status}</span>
                               )}
-                            </td>
-                            <td className="py-[9px] text-muted-foreground">{formatRelative(row.when)}</td>
-                          </tr>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground whitespace-normal">{formatRelative(row.when)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      </TableBody>
+                    </Table>
                 )}
               </Panel>
             </div>

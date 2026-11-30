@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiGlobalLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { GlobeIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function DomainForm({
   initialDomain,
@@ -64,16 +66,16 @@ export function DomainForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          <label className="block text-xs font-bold text-muted-foreground">Your domain</label>
+          <Label className="text-xs text-muted-foreground">Your domain</Label>
           <div className="flex flex-wrap gap-2">
-            <input
+            <Input
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="https://crm.yourdomain.com"
-              className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-w-0 flex-1"
             />
             <Button onClick={() => setConfirm({ value: domain.trim(), which: "save" })} disabled={busy !== null || domain.trim() === saved}>
-              {busy === "save" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiGlobalLine className="size-4" />} Save
+              {busy === "save" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <GlobeIcon className="size-4" />} Save
             </Button>
             {saved ? (
               <Button
@@ -82,7 +84,7 @@ export function DomainForm({
                 disabled={busy !== null}
                 className="text-destructive hover:bg-destructive/10"
               >
-                {busy === "clear" ? <RiLoader4Line className="size-4 animate-spin" /> : null} Clear
+                {busy === "clear" ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Clear
               </Button>
             ) : null}
           </div>

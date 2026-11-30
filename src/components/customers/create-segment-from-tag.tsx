@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiStackLine } from "@/lib/icons/remix-shim";
+import { LayersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function CreateSegmentFromTag({ tag }: { tag: string }) {
@@ -29,7 +29,7 @@ export function CreateSegmentFromTag({ tag }: { tag: string }) {
 
   return (
     <Button size="sm" variant="outline" onClick={create} disabled={pending} className="gap-1">
-      <RiStackLine className="size-4" /> Create segment from “{tag}”
+      <LayersIcon className="size-4" /> Create segment from “{tag}”
     </Button>
   );
 }

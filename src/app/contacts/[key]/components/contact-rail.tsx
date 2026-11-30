@@ -100,7 +100,7 @@ export function ContactRail({
     // page's own background, reference material on a slightly recessed one. It
     // only applies once the rail is actually a rail — stacked under the main
     // column on a phone it would just be a grey box.
-    <div className="flex flex-col gap-3.5 lg:rounded-[12px] lg:bg-muted/40 lg:p-3">
+    <div className="flex flex-col gap-3.5 lg:rounded-xl lg:bg-muted/40 lg:p-3">
       <RailCard eyebrow="AI summary">
         <AiSummaryCard
           // Remount when a fresh summary is saved so the card reflects it.
@@ -121,7 +121,7 @@ export function ContactRail({
           })}
           empty="No open tasks for this contact."
           footer={
-            <Link href="?tab=notes#tasks" className="font-bold hover:underline">
+            <Link href="?tab=notes#tasks" className="font-medium hover:underline">
               {open.length > shownTasks.length ? `All ${open.length} tasks →` : "Add a task →"}
             </Link>
           }
@@ -131,9 +131,9 @@ export function ContactRail({
       <RailCard eyebrow="Health" meta={health.status}>
         <div className="flex items-center gap-3.5">
           <ProgressCircle value={health.score} radius={28} strokeWidth={6} colorClass={HEALTH_RING[health.status] ?? "text-chart-1"}>
-            <span className="text-13 font-black tabular-nums">{health.score}</span>
+            <span className="text-sm font-semibold tabular-nums">{health.score}</span>
           </ProgressCircle>
-          <p className="min-w-0 flex-1 text-11p5 leading-[1.5] text-muted-foreground">
+          <p className="min-w-0 flex-1 text-xs leading-[1.5] text-muted-foreground">
             Out of 100, from RFM scores and reorder timing, adjusted for margin, refunds, product variety and email
             engagement.
           </p>

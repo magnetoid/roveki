@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { requireSalesCommerceUser } from "@/lib/session";
 import { isStoreShippingQuotesEnabled } from "@/lib/settings";
@@ -20,9 +20,9 @@ export default async function NewOrderDraftPage({
       <SetBreadcrumb label="New draft" />
       <div>
         <Link href="/orders?status=drafts" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-          <RiArrowLeftLine className="size-4" /> All drafts
+          <ArrowLeftIcon className="size-4" /> All drafts
         </Link>
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">New order draft</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-heading">New order draft</h1>
       </div>
       <DraftEditor initial={customer ? { customerKey: customer } : undefined} storeQuotes={storeQuotes} />
     </div>

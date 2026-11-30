@@ -5,19 +5,21 @@
  * how to phrase themselves, plus the small shared bits every column reads.
  * Plain value cells stay inline in the registry beside their header.
  */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiArrowDownSLine,
-  RiCheckLine,
-  RiFlowChart,
-  RiFileCopyLine,
-  RiPhoneLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, ChevronDownIcon, CopyIcon, PhoneIcon, WorkflowIcon } from "lucide-react";
 import { StatusDot } from "@/components/briefing/chips";
 import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toNumber } from "@/lib/format";
 import { DEAL_STAGES, dealStageLabel, dealStageBadgeClass, dealStageDotClass } from "@/lib/crm/constants";
 import type { CustomerListRow, OpenDeal } from "@/lib/analytics/queries";
@@ -76,31 +78,14 @@ export const REORDER_TONE: Record<string, Tone> = {
 export const dash = <span className="text-muted-foreground">—</span>;
 
 /** Inline pipeline-stage editor for a contacts-list row: a compact stage pill
- * that opens a small custom menu (base-ui is banned here) and PATCHes the
+ * that opens the shared dropdown menu and PATCHes the
  * contact's profile. Optimistic — the pill updates immediately and reverts on
  * error, so re-sorting/refetching the whole page isn't needed. */
 export function PipelineStageCell({ customerKey, initial }: { customerKey: string; initial: string | null }) {
   const [stage, setStage] = useState<string | null>(initial);
-  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   async function choose(next: string | null) {
-    setOpen(false);
     if (next === stage) return;
     const prev = stage;
     setStage(next); // optimistic
@@ -121,51 +106,37 @@ export function PipelineStageCell({ customerKey, initial }: { customerKey: strin
   }
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
+    <DropdownMenu>
+      <DropdownMenuTrigger
         disabled={saving}
-        aria-expanded={open}
         aria-label="Change pipeline stage"
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 disabled:opacity-50 ${
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 ${
           stage ? dealStageBadgeClass(stage) : "border border-dashed text-muted-foreground"
         }`}
       >
         {stage ? dealStageLabel(stage) : "Set stage"}
-        <RiArrowDownSLine className="size-3" />
-      </button>
-      {open ? (
-        <div className="absolute left-0 z-40 mt-1 w-44 rounded-md border bg-popover p-1 shadow-lg">
-          {DEAL_STAGES.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              onClick={() => choose(s.value)}
-              className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
-            >
-              <span className="inline-flex items-center gap-2">
-                <span className={`inline-block size-2 rounded-full ${dealStageDotClass(s.value)}`} />
-                {s.label}
-              </span>
-              {stage === s.value ? <RiCheckLine className="size-3.5 text-muted-foreground" /> : null}
-            </button>
-          ))}
-          {stage ? (
-            <>
-              <div className="my-1 h-px bg-border" />
-              <button
-                type="button"
-                onClick={() => choose(null)}
-                className="w-full rounded px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted"
-              >
-                Clear stage
-              </button>
-            </>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+        <ChevronDownIcon className="size-3" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-44">
+        {DEAL_STAGES.map((s) => (
+          <DropdownMenuItem key={s.value} onClick={() => choose(s.value)} className="justify-between">
+            <span className="inline-flex items-center gap-2">
+              <span className={`inline-block size-2 rounded-full ${dealStageDotClass(s.value)}`} />
+              {s.label}
+            </span>
+            {stage === s.value ? <CheckIcon className="size-3.5 text-muted-foreground" /> : null}
+          </DropdownMenuItem>
+        ))}
+        {stage ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => choose(null)} className="text-muted-foreground">
+              Clear stage
+            </DropdownMenuItem>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -178,9 +149,9 @@ export function OpenDealBadge({ customerKey, deal }: { customerKey: string; deal
     <Link
       href={`/contacts/${encodeURIComponent(customerKey)}#deals`}
       title={`Open deal: ${deal.title} — click to view`}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${dealStageBadgeClass(deal.stage)}`}
     >
-      <RiFlowChart className="size-3" />
+      <WorkflowIcon className="size-3" />
       {dealStageLabel(deal.stage)}
     </Link>
   );
@@ -219,7 +190,7 @@ export function ContactCallCell({ phone, compact = false }: { phone: string | nu
         aria-label={`Call ${phone}`}
         className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <RiPhoneLine className="size-3.5" />
+        <PhoneIcon className="size-3.5" />
       </a>
     );
   }
@@ -233,19 +204,21 @@ export function ContactCallCell({ phone, compact = false }: { phone: string | nu
           <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="rounded px-1 py-0.5 text-foreground hover:bg-muted hover:underline">
             {phone}
           </a>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={copy}
             title={copied ? "Copied" : "Copy number"}
             aria-label="Copy number"
-            className="rounded p-0.5 hover:bg-muted"
+            className="size-5"
           >
             {copied ? (
-              <RiCheckLine className="size-3.5 text-emerald-600" />
+              <CheckIcon className="size-3.5 text-emerald-600" />
             ) : (
-              <RiFileCopyLine className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+              <CopyIcon className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
             )}
-          </button>
+          </Button>
         </span>
       ) : (
         <span className="text-xs text-muted-foreground">No number</span>
@@ -277,7 +250,7 @@ export function ReorderDueCell({ r }: { r: CustomerListRow }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <StatusDot tone={tone} />
-      <span className={cn(tone !== "neutral" && "font-bold", TONE_TEXT[tone])}>{phrase}</span>
+      <span className={cn(tone !== "neutral" && "font-medium", TONE_TEXT[tone])}>{phrase}</span>
     </span>
   );
 }

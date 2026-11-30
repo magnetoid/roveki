@@ -41,13 +41,13 @@ export function TodaySchedule({ events }: { events: CalendarEvent[] }) {
     <RailCard
       eyebrow="Today's schedule"
       meta={
-        <Link href="/calendar" className="text-11p5 font-bold text-foreground hover:underline">
+        <Link href="/calendar" className="text-xs font-medium text-foreground hover:underline">
           Calendar →
         </Link>
       }
     >
       {events.length === 0 ? (
-        <p className="text-12p5 text-muted-foreground">Nothing scheduled. The list on the left is the whole day.</p>
+        <p className="text-sm text-muted-foreground">Nothing scheduled. The list on the left is the whole day.</p>
       ) : (
         <ol className="flex flex-col gap-2.5">
           {events.map((e) => (
@@ -55,7 +55,7 @@ export function TodaySchedule({ events }: { events: CalendarEvent[] }) {
               <span className="w-[42px] shrink-0 pt-px text-12 tabular-nums text-muted-foreground">{when(e)}</span>
               <span className={cn("w-[2px] shrink-0 self-stretch rounded-full", CALENDAR_KIND_META[e.kind]?.dot ?? "bg-muted-foreground/40")} aria-hidden />
               <span className="min-w-0">
-                <Link href={e.href} className="block truncate text-12p5 font-bold text-foreground hover:underline">
+                <Link href={e.href} className="block truncate text-sm font-medium text-foreground hover:underline">
                   {e.title}
                 </Link>
                 {sub(e) ? <span className="block truncate text-12 text-muted-foreground">{sub(e)}</span> : null}
@@ -95,15 +95,15 @@ export function WeekScore({ score, money }: { score: WeekScore; money: (pence: n
     },
   ];
   return (
-    <RailCard eyebrow="This week" meta={<span className="text-11p5 text-muted-foreground">since {score.weekStartLabel}</span>}>
+    <RailCard eyebrow="This week" meta={<span className="text-xs text-muted-foreground">since {score.weekStartLabel}</span>}>
       <dl className="flex flex-col gap-2.5">
         {rows.map((r) => (
           <div key={r.key} className="flex items-baseline justify-between gap-3">
-            <dt className="text-12p5 text-label">
+            <dt className="text-sm text-label">
               {r.label}
-              {r.note ? <span className="block text-11 text-muted-foreground">{r.note}</span> : null}
+              {r.note ? <span className="block text-xs text-muted-foreground">{r.note}</span> : null}
             </dt>
-            <dd className="shrink-0 text-13p5 font-black tabular-nums text-foreground">{r.value}</dd>
+            <dd className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{r.value}</dd>
           </div>
         ))}
       </dl>

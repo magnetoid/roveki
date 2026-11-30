@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiLoader4Line, RiMagicLine, RiArrowRightSLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon, LoaderCircleIcon, SparklesIcon, WandSparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RailCard } from "@/components/briefing/notices";
 import { Chip } from "@/components/briefing/chips";
@@ -106,19 +106,21 @@ export function CopilotPane({
     <div className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
         <span className="flex size-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-500">
-          <RiSparkling2Line className="size-4" />
+          <SparklesIcon className="size-4" />
         </span>
-        <div className="text-sm font-black">AI copilot</div>
+        <div className="text-sm font-semibold">AI copilot</div>
         {onCollapse ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={onCollapse}
             title="Collapse the AI copilot"
             aria-label="Collapse the AI copilot"
-            className="ml-auto inline-flex items-center gap-0.5 rounded p-0.5 text-11 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="ml-auto text-muted-foreground"
           >
-            collapse <RiArrowRightSLine className="size-4" />
-          </button>
+            collapse <ChevronRightIcon className="size-4" />
+          </Button>
         ) : null}
       </div>
 
@@ -133,11 +135,11 @@ export function CopilotPane({
                     computes both, and unrendered model output is just cost. */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {sent ? (
-                    <Chip tone={sent.tone} dot className="px-1.5 py-0 text-10p5" why="How the customer sounds in this thread">
+                    <Chip tone={sent.tone} dot className="px-1.5 py-0 text-2xs" why="How the customer sounds in this thread">
                       {sent.label}
                     </Chip>
                   ) : null}
-                  <Chip className="px-1.5 py-0 text-10p5" why="The channel this reply is best sent on">
+                  <Chip className="px-1.5 py-0 text-2xs" why="The channel this reply is best sent on">
                     Reply by {chan(insight.suggestedChannel).label}
                   </Chip>
                 </div>
@@ -146,13 +148,13 @@ export function CopilotPane({
                 ) : null}
                 {insight.nextAction ? (
                   <p className="text-xs leading-[1.6] text-muted-foreground">
-                    <span className="font-bold text-foreground">Next best action.</span> {insight.nextAction}
+                    <span className="font-medium text-foreground">Next best action.</span> {insight.nextAction}
                   </p>
                 ) : null}
               </>
             ) : !aiConfigured ? (
-              <p className="rounded-[7px] border border-dashed p-2.5 text-11p5 leading-[1.55] text-muted-foreground">
-                Turn on AI in <span className="font-bold text-foreground">Settings → AI APIs</span> to get a summary and
+              <p className="rounded-lg border border-dashed p-2.5 text-xs leading-[1.55] text-muted-foreground">
+                Turn on AI in <span className="font-medium text-foreground">Settings → AI APIs</span> to get a summary and
                 a drafted reply. The account facts below are computed from your order history either way.
               </p>
             ) : null}
@@ -163,7 +165,7 @@ export function CopilotPane({
             ) : null}
 
             {insight ? (
-              <p className="text-10p5 text-muted-foreground">AI can be wrong — always read before you send.</p>
+              <p className="text-2xs text-muted-foreground">AI can be wrong — always read before you send.</p>
             ) : null}
           </div>
         )}
@@ -185,7 +187,7 @@ export function CopilotPane({
                 Read the thread and draft a reply grounded in this account&apos;s order history.
               </p>
               <Button size="sm" className="w-full" onClick={run} disabled={loading}>
-                {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiMagicLine className="size-4" />}
+                {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <WandSparklesIcon className="size-4" />}
                 {loading ? "Reading the thread…" : "Analyse conversation"}
               </Button>
             </div>
@@ -206,7 +208,7 @@ export function CopilotPane({
                   Use this draft ✓
                 </Button>
                 <Button size="xs" variant="outline" onClick={run} disabled={loading}>
-                  {loading ? <RiLoader4Line className="size-3.5 animate-spin" /> : null}
+                  {loading ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : null}
                   Regenerate
                 </Button>
               </div>

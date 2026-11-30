@@ -17,8 +17,9 @@ import Link from "next/link";
 import { listPluginViews } from "@/lib/plugins";
 import { ROLES, ROLE_META, type Role } from "@/lib/roles";
 import { Badge } from "@/components/ui/badge";
-import { RiCheckLine, RiCloseLine, RiPlugLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, PlugIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 export async function LivePluginsPanel() {
   const views = await listPluginViews();
@@ -30,16 +31,16 @@ export async function LivePluginsPanel() {
         What&rsquo;s switched on in this workspace right now — {on} of {views.length}. An admin changes these in
         Super&nbsp;Admin&nbsp;&rarr;&nbsp;Plugins.
       </p>
-      <div className="overflow-hidden rounded-lg border">
-        <table className="w-full text-13">
-          <tbody>
+      <div className="rounded-lg border">
+        <Table>
+          <TableBody>
             {views.map((v) => (
-              <tr key={v.id} className="border-b last:border-0">
-                <td className="p-3 align-top">
-                  <span className="font-bold">{v.name}</span>
+              <TableRow key={v.id}>
+                <TableCell className="align-top">
+                  <span className="font-medium">{v.name}</span>
                   {v.detail ? <span className="mt-0.5 block text-xs text-muted-foreground">{v.detail}</span> : null}
-                </td>
-                <td className="w-32 p-3 align-top">
+                </TableCell>
+                <TableCell className="w-32 align-top">
                   <Badge
                     variant="outline"
                     className={cn(
@@ -47,28 +48,28 @@ export async function LivePluginsPanel() {
                       v.enabled ? "border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground",
                     )}
                   >
-                    {v.enabled ? <RiCheckLine className="size-3" /> : <RiCloseLine className="size-3" />}
+                    {v.enabled ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}
                     {v.enabled ? "On" : "Off"}
                   </Badge>
-                </td>
-                <td className="w-28 p-3 align-top text-right">
+                </TableCell>
+                <TableCell className="w-28 align-top text-right">
                   {v.configHref ? (
                     <Link href={v.configHref} className="text-xs text-primary hover:underline">
                       Settings
                     </Link>
                   ) : null}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <RiPlugLine className="mt-0.5 size-4 shrink-0" />
+        <PlugIcon className="mt-0.5 size-4 shrink-0" />
         <span>
           Switched on isn&rsquo;t the same as ready. Several of these also need a service connected before they do
           anything — the detail line above says which, and{" "}
-          <Link href="/settings/connectors" className="font-bold text-foreground underline">
+          <Link href="/settings/connectors" className="font-medium text-foreground underline">
             Settings &rarr; Connectors
           </Link>{" "}
           is where that happens.
@@ -88,9 +89,9 @@ export function LiveRolesPanel({ me }: { me?: Role }) {
           return (
             <div key={role} className={cn("rounded-xl border bg-card/40 p-4", isMe && "ring-1 ring-primary")}>
               <div className="flex items-center gap-2">
-                <span className="font-bold">{meta.label}</span>
+                <span className="font-medium">{meta.label}</span>
                 {isMe ? (
-                  <span className="ml-auto text-10p5 font-black uppercase tracking-[0.07em] text-primary">you</span>
+                  <span className="ml-auto text-2xs font-semibold text-primary">you</span>
                 ) : null}
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{meta.description}</p>

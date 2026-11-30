@@ -19,6 +19,7 @@ import {
   formatNumber,
   formatDate,
   formatRelative,
+  initials,
   toNumber,
 } from "@/lib/format";
 import { FREQUENCY_BAND_SHORT, REORDER_LABELS, lifecycleBadgeClass } from "@/lib/ui/labels";
@@ -69,14 +70,20 @@ export const COLUMNS: Column[] = [
     label: "Contact",
     help: METRIC_HELP.customerName,
     cell: (r) => (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
+        {/* Look C's initials avatar. Decoration: the name beside it is the label. */}
+        <span
+          data-slot="contact-avatar"
+          aria-hidden="true"
+          className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+        >{initials(identity(r).title)}</span>
         <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="block min-w-0 flex-1 hover:underline">
-          <div className="font-bold">
+          <div className="font-medium">
             {identity(r).title}
             {r.source === "manual" || r.source === "subscriber" ? (
               <Badge
                 variant="outline"
-                className={`ml-1.5 px-1 py-0 align-middle text-10 font-normal ${
+                className={`ml-1.5 px-1 py-0 align-middle text-2xs font-normal ${
                   r.source === "subscriber" ? "border-sky-500/30 text-sky-600 dark:text-sky-400" : "text-muted-foreground"
                 }`}
               >
@@ -99,7 +106,15 @@ export const COLUMNS: Column[] = [
     key: "lifecycle",
     label: "Lifecycle",
     help: METRIC_HELP.lifecycle,
-    cell: (r) => (r.lifecycleStage ? <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>{r.lifecycleStage}</Badge> : "—"),
+    cell: (r) =>
+      r.lifecycleStage ? (
+        <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>
+          <span className="size-1.5 rounded-full bg-current" aria-hidden />
+          {r.lifecycleStage}
+        </Badge>
+      ) : (
+        "—"
+      ),
   },
   {
     key: "band",
@@ -190,7 +205,7 @@ export const COLUMNS: Column[] = [
     sortKey: "churnRisk",
     cell: (r) =>
       r.churnRisk != null ? (
-        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums ${churnClass(r.churnRisk)}`}>
+        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums ${churnClass(r.churnRisk)}`}>
           {r.churnRisk}%
         </span>
       ) : (
@@ -249,7 +264,7 @@ export const COLUMNS: Column[] = [
         r.lastContactedAt != null && formatDate(r.lastContactedAt) === formatDate(r.lastCall.at);
       return (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${callOutcomeClass(r.lastCall.outcome)}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${callOutcomeClass(r.lastCall.outcome)}`}>
             {callOutcomeLabel(r.lastCall.outcome)}
           </span>
           {!sameDay && <span className="text-xs text-muted-foreground">{formatDate(r.lastCall.at)}</span>}

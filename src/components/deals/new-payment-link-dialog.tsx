@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiBankCardLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CreditCardIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import type { PaymentLink } from "@/db/schema";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const CURRENCIES = ["gbp", "eur", "usd"];
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 async function copy(url: string) {
   try {
@@ -95,7 +96,7 @@ export function NewPaymentLinkDialog({
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiBankCardLine className="size-4" /> New payment link
+        <CreditCardIcon className="size-4" /> New payment link
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="4xl">
@@ -104,46 +105,46 @@ export function NewPaymentLinkDialog({
             <ModalBody className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Amount *</label>
-                  <input
+                  <Label className="text-xs font-medium text-muted-foreground">Amount *</Label>
+                  <Input
                     type="number"
                     min={0}
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0.00"
-                    className={inputCls + " mt-1"}
+                    className="mt-1"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Currency</label>
-                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls + " mt-1"}>
+                  <Label className="text-xs font-medium text-muted-foreground">Currency</Label>
+                  <NativeSelect value={currency} onChange={(e) => setCurrency(e.target.value)} className="mt-1 w-full">
                     {CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
+                      <NativeSelectOption key={c} value={c}>
                         {c.toUpperCase()}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Billing email</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Billing email</Label>
+                <Input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Optional — where to send the link"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Description</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Description</Label>
+                <Input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional — shown to the payer"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                 />
               </div>
 
@@ -158,7 +159,7 @@ export function NewPaymentLinkDialog({
                 Cancel
               </Button>
               <Button onClick={submit} disabled={saving}>
-                {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiBankCardLine className="size-4" />}
+                {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CreditCardIcon className="size-4" />}
                 Create link
               </Button>
             </ModalFooter>

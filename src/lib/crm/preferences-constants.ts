@@ -52,7 +52,7 @@ export interface UserPreferences {
   // per-device permission still lives in staff_push_subscriptions (PushOptIn).
   webPushEnabled?: boolean;
   // Appearance — applied as [data-font] / [data-text-size] on <html>, SSR-set (no flash).
-  fontChoice?: string; // lato (default) | montserrat | inter | system …
+  fontChoice?: string; // figtree (default) | inter | lato | montserrat | system …
   textSize?: string; // sm | md | lg
   // Calling — the operator's own phone for click-to-call (your phone rings first).
   // Kept per-user server-side so it follows you across devices, not just localStorage.
@@ -88,6 +88,7 @@ export const CHANNELS = ["email", "sms", "whatsapp", "telegram"] as const;
  * next/font vars in layout.tsx and the `html[data-font=…]` rules in globals.css.
  * `label` is shown in the Appearance picker. */
 export const FONT_OPTIONS = [
+  { value: "figtree", label: "Figtree" },
   { value: "montserrat", label: "Montserrat" },
   { value: "inter", label: "Inter" },
   { value: "poppins", label: "Poppins" },
@@ -99,7 +100,6 @@ export const FONT_OPTIONS = [
   { value: "manrope", label: "Manrope" },
   { value: "dm-sans", label: "DM Sans" },
   { value: "jakarta", label: "Plus Jakarta Sans" },
-  { value: "figtree", label: "Figtree" },
   { value: "system", label: "System default" },
 ] as const;
 
@@ -110,7 +110,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   receiveDigest: true,
   defaultChannel: "email",
   density: "comfortable",
-  fontChoice: "lato",
+  fontChoice: "figtree",
   textSize: "md",
   chatAvailability: "online",
   chatAutoAssign: false,

@@ -34,21 +34,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import "../../styles/react-flow-theme.css";
 import { Button } from "@/components/ui/button";
-import {
-  RiAlertLine,
-  RiArrowLeftLine,
-  RiCheckboxCircleLine,
-  RiDeleteBinLine,
-  RiErrorWarningLine,
-  RiFlaskLine,
-  RiLoader4Line,
-  RiLockLine,
-  RiMagicLine,
-  RiPauseCircleLine,
-  RiPulseLine,
-  RiPencilLine,
-  RiSaveLine,
-} from "@/lib/icons/remix-shim";
+import { ActivityIcon, ArrowLeftIcon, CircleAlertIcon, CircleCheckIcon, CirclePauseIcon, FlaskConicalIcon, LoaderCircleIcon, LockIcon, PencilLineIcon, SaveIcon, Trash2Icon, TriangleAlertIcon, WandSparklesIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Chip, StatusDot } from "@/components/briefing/chips";
 import { StatInline } from "@/components/briefing/primitives";
@@ -612,16 +598,16 @@ function CanvasBuilderInner({
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {errors.length > 0 ? (
               <>
-                <RiErrorWarningLine className="size-3.5 text-red-500" /> {errors[0].message}
+                <CircleAlertIcon className="size-3.5 text-red-500" /> {errors[0].message}
               </>
             ) : (
               <>
-                <RiCheckboxCircleLine className="size-3.5" /> {stepCount} step{stepCount === 1 ? "" : "s"} · flow is valid
+                <CircleCheckIcon className="size-3.5" /> {stepCount} step{stepCount === 1 ? "" : "s"} · flow is valid
               </>
             )}
           </span>
           <Button size="sm" className="ml-auto gap-1.5" render={<Link href={`/automation/${automation.id}/build`} />}>
-            <RiPencilLine className="size-4" /> Open builder
+            <PencilLineIcon className="size-4" /> Open builder
           </Button>
         </div>
       ) : (
@@ -633,17 +619,17 @@ function CanvasBuilderInner({
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/automation"
-              className="inline-flex shrink-0 items-center gap-1 text-12p5 text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <RiArrowLeftLine className="size-3.5" /> Exit
+              <ArrowLeftIcon className="size-3.5" /> Exit
             </Link>
             <span className="h-4 w-px shrink-0 bg-border" />
-            <span className="truncate text-sm font-black text-foreground">{flowName}</span>
+            <span className="truncate text-sm font-semibold text-foreground">{flowName}</span>
             <Chip tone={status.tone} dot why={status.title} className="shrink-0">
               {status.label}
             </Chip>
             {errors.length === 0 && unreachableCount === 0 ? (
-              <span className="hidden items-center gap-1.5 text-11p5 text-muted-foreground sm:inline-flex">
+              <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
                 <StatusDot tone="ok" /> {stepCount} step{stepCount === 1 ? "" : "s"} · valid
               </span>
             ) : null}
@@ -665,7 +651,7 @@ function CanvasBuilderInner({
               onClick={tidy}
               disabled={nodes.length < 2}
             >
-              <RiMagicLine className="size-3.5" />
+              <WandSparklesIcon className="size-3.5" />
             </Button>
             {fullHeight && hasStats ? (
               <Button
@@ -676,7 +662,7 @@ function CanvasBuilderInner({
                 aria-pressed={showAnalytics}
                 onClick={() => setShowAnalytics((v) => !v)}
               >
-                <RiPulseLine className="size-3.5" />
+                <ActivityIcon className="size-3.5" />
               </Button>
             ) : null}
             {fullHeight ? (
@@ -687,7 +673,7 @@ function CanvasBuilderInner({
                 aria-label="Test run"
                 onClick={() => setTestOpen(true)}
               >
-                <RiFlaskLine className="size-3.5" />
+                <FlaskConicalIcon className="size-3.5" />
               </Button>
             ) : null}
             {toolbarExtra}
@@ -701,11 +687,11 @@ function CanvasBuilderInner({
                 onClick={() => onActivateChange(!enabled)}
               >
                 {toggling ? (
-                  <RiLoader4Line className="size-3.5 animate-spin" />
+                  <LoaderCircleIcon className="size-3.5 animate-spin" />
                 ) : enabled ? (
-                  <RiPauseCircleLine className="size-3.5" />
+                  <CirclePauseIcon className="size-3.5" />
                 ) : (
-                  <RiCheckboxCircleLine className="size-3.5" />
+                  <CircleCheckIcon className="size-3.5" />
                 )}
                 {enabled ? "Pause flow" : "Activate"}
               </Button>
@@ -726,7 +712,7 @@ function CanvasBuilderInner({
                     : "Save the flow"
               }
             >
-              <RiSaveLine className="size-4" /> Save
+              <SaveIcon className="size-4" /> Save
               {dirty ? <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-card" title="Unsaved changes" /> : null}
             </Button>
           </div>
@@ -736,13 +722,13 @@ function CanvasBuilderInner({
       {/* One strip under the bar for whatever is standing in the way: first what
           is broken, then what is locked. Both can be true at once. */}
       {!readOnly && errors.length > 0 ? (
-        <div className="flex items-center gap-2 border-b bg-rose-500/10 px-4 py-2 text-12p5 text-rose-700 dark:text-rose-400">
-          <RiErrorWarningLine className="size-3.5 shrink-0" />
+        <div className="flex items-center gap-2 border-b bg-rose-500/10 px-4 py-2 text-sm text-rose-700 dark:text-rose-400">
+          <CircleAlertIcon className="size-3.5 shrink-0" />
           <span>{errors[0].message}</span>
         </div>
       ) : !readOnly && unreachableCount > 0 ? (
-        <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-2 text-12p5 text-amber-700 dark:text-amber-400">
-          <RiAlertLine className="size-3.5 shrink-0" />
+        <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400">
+          <TriangleAlertIcon className="size-3.5 shrink-0" />
           <span>
             {unreachableCount} step{unreachableCount === 1 ? " isn't" : "s aren't"} connected to the trigger and won&apos;t run.
           </span>
@@ -750,10 +736,10 @@ function CanvasBuilderInner({
       ) : null}
 
       {lock && !readOnly ? (
-        <div className="flex items-start gap-2 border-b bg-amber-500/10 px-4 py-2 text-12p5 text-amber-700 dark:text-amber-400">
-          <RiLockLine className="mt-[3px] size-3.5 shrink-0" />
+        <div className="flex items-start gap-2 border-b bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400">
+          <LockIcon className="mt-[3px] size-3.5 shrink-0" />
           <span>
-            <span className="font-black">Editing is partly locked: {lock.lead}</span>{" "}
+            <span className="font-semibold">Editing is partly locked: {lock.lead}</span>{" "}
             <span className="text-amber-700/85 dark:text-amber-400/85">{lock.rest}</span>
           </span>
         </div>
@@ -830,15 +816,17 @@ function CanvasBuilderInner({
               }}
               headerAction={
                 selectedNode && selectedNode.type !== "trigger" && !selectedLocked ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => deleteNode(selectedNode.id)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     title="Delete this step"
                     aria-label="Delete this step"
                   >
-                    <RiDeleteBinLine className="size-3.5" />
-                  </button>
+                    <Trash2Icon className="size-3.5" />
+                  </Button>
                 ) : null
               }
             >
@@ -846,14 +834,14 @@ function CanvasBuilderInner({
                 <div className="space-y-3">
                   {selectedNode.type === "trigger" ? (
                     <>
-                      <p className="text-12p5 font-bold text-foreground">{triggerHeadline(trigger, segmentName)}</p>
-                      <p className="text-11p5 leading-[1.5] text-muted-foreground">
+                      <p className="text-sm font-medium text-foreground">{triggerHeadline(trigger, segmentName)}</p>
+                      <p className="text-xs leading-[1.5] text-muted-foreground">
                         {triggerSubline(trigger, totals?.enrolled ?? 0)}. On the canvas the trigger is read-only — it is
                         edited in the step list.
                       </p>
                       {onOpenPanel ? (
                         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => onOpenPanel("sequence")}>
-                          <RiPencilLine className="size-3.5" /> Edit the trigger
+                          <PencilLineIcon className="size-3.5" /> Edit the trigger
                         </Button>
                       ) : null}
                     </>
@@ -878,19 +866,19 @@ function CanvasBuilderInner({
                         designHint={dirty || !initialIds.has(selectedNode.id) ? "Save the canvas first to open the email designer." : null}
                       />
                       {selectedLocked ? (
-                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
+                        <p className="text-xs leading-[1.5] text-muted-foreground">
                           Contacts are mid-flow, so this step can&apos;t be removed — its position is the cursor they are
                           holding. Its content is still editable.
                         </p>
                       ) : null}
                       {selectedNode.type === "condition" ? (
-                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
+                        <p className="text-xs leading-[1.5] text-muted-foreground">
                           Route the branches by dragging from the ✓ (yes) and ✗ (no) handles at the bottom of the node. A
                           branch with no edge ends the automation.
                         </p>
                       ) : null}
                       {selectedNode.type === "split" ? (
-                        <p className="text-11p5 leading-[1.5] text-muted-foreground">
+                        <p className="text-xs leading-[1.5] text-muted-foreground">
                           Drag from the A (green) and B (red) handles to the two paths you want to compare. Each contact is
                           assigned to one branch at random, consistently.
                         </p>

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { RiCloseLine, RiLoader4Line, RiPhoneLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon, SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 
 const OPERATOR_PHONE_KEY = "roveki-operator-phone";
@@ -15,13 +17,13 @@ interface CustomerResult {
   phone: string | null;
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
-
 /** Start an operator-first bridge call: your phone rings, then we dial the
  * client. Pick a customer (prefills their number) or call any number. */
 export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPlaced: () => void }) {
   const [pending, start] = useTransition();
+  const customerId = useId();
+  const clientId = useId();
+  const operatorId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CustomerResult[]>([]);
   const [selected, setSelected] = useState<CustomerResult | null>(null);
@@ -122,41 +124,47 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
 
         <ModalBody className="space-y-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Customer (optional)</label>
+            <Label htmlFor={customerId} className="text-xs text-muted-foreground">Customer (optional)</Label>
             {selected ? (
-              <div className="mt-1">
+              <div>
                 <span className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 pl-2.5 pr-1 text-xs animate-fade">
                   <span className="max-w-[220px] truncate">
                     {selected.name}
                     {selected.email ? <span className="text-muted-foreground"> · {selected.email}</span> : null}
                   </span>
-                  <button onClick={() => setSelected(null)} className="rounded-full p-0.5 hover:bg-muted">
-                    <RiCloseLine className="size-3" />
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="rounded-full p-0.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <XIcon className="size-3" />
                   </button>
                 </span>
               </div>
             ) : (
-              <div className="relative mt-1">
-                <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-                <input
+              <div className="relative">
+                <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                <Input
+                  id={customerId}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
                     if (e.target.value.trim().length < 2) setResults([]);
                   }}
                   placeholder="Search customers, or skip and call any number…"
-                  className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+                  className="pl-8"
                   autoFocus
                 />
                 {results.length ? (
                   <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border bg-popover shadow-lg">
                     {results.map((r) => (
                       <button
+                        type="button"
                         key={r.customerKey}
                         onClick={() => pick(r)}
-                        className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
+                        className="block w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
-                        <div className="font-bold">{r.name}</div>
+                        <div className="font-medium">{r.name}</div>
                         <div className="text-xs text-muted-foreground">
                           {[r.email, r.phone].filter(Boolean).join(" · ") || "no phone on file"}
                         </div>
@@ -168,26 +176,26 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
             )}
           </div>
 
-          <div>
-            <label className="text-xs font-bold text-muted-foreground">Client number *</label>
-            <input
+          <div className="grid gap-1.5">
+            <Label htmlFor={clientId} className="text-xs text-muted-foreground">Client number *</Label>
+            <Input
+              id={clientId}
               value={clientNumber}
               onChange={(e) => setClientNumber(e.target.value)}
               placeholder="+44 7700 900123"
               type="tel"
-              className={inputCls + " mt-1"}
             />
-            <p className="mt-1 text-xs text-muted-foreground">International format, e.g. +44…</p>
+            <p className="text-xs text-muted-foreground">International format, e.g. +44…</p>
           </div>
 
-          <div>
-            <label className="text-xs font-bold text-muted-foreground">Your phone *</label>
-            <input
+          <div className="grid gap-1.5">
+            <Label htmlFor={operatorId} className="text-xs text-muted-foreground">Your phone *</Label>
+            <Input
+              id={operatorId}
               value={operatorNumber}
               onChange={(e) => setOperatorNumber(e.target.value)}
               placeholder="+44 7700 900456"
               type="tel"
-              className={inputCls + " mt-1"}
             />
           </div>
 
@@ -200,7 +208,7 @@ export function NewCallDialog({ onClose, onPlaced }: { onClose: () => void; onPl
 
         <ModalFooter>
           <Button onClick={submit} disabled={pending}>
-            {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4" />}
+            {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4" />}
             Call now
           </Button>
         </ModalFooter>

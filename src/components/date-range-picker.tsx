@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useId, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RiCalendar2Line, RiCloseLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate } from "@/lib/format";
 
@@ -115,6 +117,7 @@ export function DateRangePicker({
    * after today are greyed out. Set true for a picker over future dates. */
   allowFuture?: boolean;
 }) {
+  const uid = useId();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -217,9 +220,9 @@ export function DateRangePicker({
           }
         >
           {pending ? (
-            <RiLoader4Line className="animate-spin text-muted-foreground" />
+            <LoaderCircleIcon className="animate-spin text-muted-foreground" />
           ) : (
-            <RiCalendar2Line className={hasRange ? "text-primary" : ""} />
+            <CalendarDaysIcon className={hasRange ? "text-primary" : ""} />
           )}
           <span className="max-w-[15rem] truncate">{text}</span>
         </PopoverTrigger>
@@ -233,7 +236,7 @@ export function DateRangePicker({
                 ] as const
               ).map(([heading, presets]) => (
                 <div key={heading} className="flex flex-col">
-                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-2xs font-semibold text-muted-foreground">
                     {heading}
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -244,7 +247,7 @@ export function DateRangePicker({
                           key={p.label}
                           variant={isActive ? "secondary" : "ghost"}
                           size="sm"
-                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-bold" : ""}`}
+                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-medium" : ""}`}
                           onClick={() => {
                             apply(p.range());
                             setOpen(false);
@@ -259,7 +262,7 @@ export function DateRangePicker({
               ))}
               {withCompare ? (
                 <div className="flex flex-col border-t pt-1">
-                  <span className="px-2 pb-1 pt-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                  <span className="px-2 pb-1 pt-0.5 text-2xs font-semibold text-muted-foreground">
                     Compare
                   </span>
                   <div className="flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
@@ -270,7 +273,7 @@ export function DateRangePicker({
                           key={o.label}
                           variant={isActive ? "secondary" : "ghost"}
                           size="sm"
-                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-bold" : ""}`}
+                          className={`shrink-0 justify-start whitespace-nowrap font-normal ${isActive ? "font-medium" : ""}`}
                           onClick={() => applyCompare(o.value)}
                         >
                           {o.label}
@@ -296,7 +299,7 @@ export function DateRangePicker({
                     setOpen(false);
                   }}
                 >
-                  <RiCloseLine className="size-3.5" /> {emptyLabel}
+                  <XIcon className="size-3.5" /> {emptyLabel}
                 </Button>
               ) : null}
             </div>
@@ -314,26 +317,32 @@ export function DateRangePicker({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 border-t p-2">
                 <div className="flex items-end gap-2">
-                  <label className="flex flex-col gap-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                    From
-                    <input
+                  <div className="grid gap-0.5">
+                    <Label htmlFor={`${uid}-from`} className="text-2xs font-semibold text-muted-foreground">
+                      From
+                    </Label>
+                    <Input
+                      id={`${uid}-from`}
                       type="date"
-                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8.5 w-auto text-sm text-foreground"
                       value={toISO(draft?.from) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("from", e.target.value)}
                     />
-                  </label>
-                  <label className="flex flex-col gap-0.5 text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                    To
-                    <input
+                  </div>
+                  <div className="grid gap-0.5">
+                    <Label htmlFor={`${uid}-to`} className="text-2xs font-semibold text-muted-foreground">
+                      To
+                    </Label>
+                    <Input
+                      id={`${uid}-to`}
                       type="date"
-                      className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+                      className="h-8.5 w-auto text-sm text-foreground"
                       value={toISO(draft?.to) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("to", e.target.value)}
                     />
-                  </label>
+                  </div>
                 </div>
                 {/* A complete range applies itself on the second click; this is
                     for an open-ended one ("from March onwards") and for typed
@@ -355,7 +364,7 @@ export function DateRangePicker({
       </Popover>
       {hasRange ? (
         <Button variant="ghost" size="icon-sm" onClick={() => apply(undefined)} aria-label="Clear dates">
-          <RiCloseLine />
+          <XIcon />
         </Button>
       ) : null}
     </div>

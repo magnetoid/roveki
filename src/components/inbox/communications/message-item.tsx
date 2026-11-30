@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { RiCheckLine, RiTimeLine, RiErrorWarningLine, RiLockLine, RiGroupLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, CheckIcon, CircleAlertIcon, ClockIcon, LockIcon, UsersIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { formatRelative, dayLabel } from "@/lib/format";
 import { callDuration } from "@/lib/messaging/inbox-copy";
@@ -13,9 +14,9 @@ import type { ThreadMessage } from "@/lib/messaging/inbox";
 import { EmailHtml } from "./email-html";
 
 function DeliveryStatus({ status }: { status: string }) {
-  if (status === "failed") return <RiErrorWarningLine className="size-3 text-rose-500" />;
-  if (status === "queued") return <RiTimeLine className="size-3 text-muted-foreground" />;
-  return <RiCheckLine className="size-3 text-muted-foreground" />;
+  if (status === "failed") return <CircleAlertIcon className="size-3 text-rose-500" />;
+  if (status === "queued") return <ClockIcon className="size-3 text-muted-foreground" />;
+  return <CheckIcon className="size-3 text-muted-foreground" />;
 }
 
 /** Collapsible quoted reply history for an email — hidden by default so the
@@ -27,7 +28,7 @@ function QuotedToggle({ html }: { html: string }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="rounded border px-1.5 py-0.5 text-11 leading-none text-muted-foreground transition-colors hover:bg-muted"
+        className="rounded border px-1.5 py-0.5 text-xs leading-none text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         aria-expanded={open}
         title={open ? "Hide quoted text" : "Show quoted text"}
       >
@@ -45,15 +46,15 @@ function QuotedToggle({ html }: { html: string }) {
  * the sanitized RichText + collapsible quoted history. */
 function EmailBody({ m }: { m: ThreadMessage }) {
   const [showText, setShowText] = useState(false);
-  const toggleCls = "mt-2 text-11 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline";
+  const toggleCls = "mt-2 h-auto px-0 text-muted-foreground hover:text-foreground";
 
   if (m.html && !showText) {
     return (
       <div>
         <EmailHtml html={m.html} />
-        <button type="button" onClick={() => setShowText(true)} className={toggleCls}>
+        <Button type="button" variant="link" size="xs" onClick={() => setShowText(true)} className={toggleCls}>
           View plain text
-        </button>
+        </Button>
       </div>
     );
   }
@@ -63,9 +64,9 @@ function EmailBody({ m }: { m: ThreadMessage }) {
       <RichText html={main} className="max-w-none text-sm leading-relaxed" />
       {quoted ? <QuotedToggle html={quoted} /> : null}
       {m.html ? (
-        <button type="button" onClick={() => setShowText(false)} className={toggleCls}>
+        <Button type="button" variant="link" size="xs" onClick={() => setShowText(false)} className={toggleCls}>
           View original email
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -98,11 +99,11 @@ export function MessageItem({
     // On inbound the sender IS the customer → link the name to their contact.
     const senderNode =
       contactHref && !outbound ? (
-        <Link href={contactHref} className="truncate font-bold text-foreground hover:underline">
+        <Link href={contactHref} className="truncate font-medium text-foreground hover:underline">
           {senderName}
         </Link>
       ) : (
-        <span className="truncate font-bold text-foreground">{senderName}</span>
+        <span className="truncate font-medium text-foreground">{senderName}</span>
       );
     return (
       <article className={cn("px-4 py-3 sm:px-5", outbound && "bg-primary/[0.03]")}>
@@ -114,17 +115,17 @@ export function MessageItem({
           {m.mailboxId != null ? (
             <span
               title={m.mailboxLabel ? `Personal mailbox · ${m.mailboxLabel}` : "Personal mailbox (only you can see it)"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-10 font-bold text-violet-700 dark:text-violet-400"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-2xs font-medium text-violet-700 dark:text-violet-400"
             >
-              <RiLockLine className="size-3" /> Personal
+              <LockIcon className="size-3" /> Personal
               {m.mailboxLabel ? <span className="hidden max-w-[10rem] truncate sm:inline">· {m.mailboxLabel}</span> : null}
             </span>
           ) : (
             <span
               title={ourAddr ? `Shared team mailbox · ${ourAddr}` : "Shared team mailbox"}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-10 font-bold text-muted-foreground"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground"
             >
-              <RiGroupLine className="size-3" /> Shared
+              <UsersIcon className="size-3" /> Shared
               {ourAddr ? <span className="hidden max-w-[12rem] truncate sm:inline">· {ourAddr}</span> : null}
             </span>
           )}
@@ -137,9 +138,9 @@ export function MessageItem({
             TO, so which account is which is never in doubt. The customer's address
             links to their contact. */}
         {m.fromAddr || m.toAddr ? (
-          <div className="mb-2 flex items-center gap-1 pl-[1.375rem] text-11 text-muted-foreground/80">
+          <div className="mb-2 flex items-center gap-1 pl-[1.375rem] text-xs text-muted-foreground/80">
             <span className="truncate">{m.fromAddr ?? "—"}</span>
-            <RiArrowRightLine className="size-3 shrink-0" />
+            <ArrowRightIcon className="size-3 shrink-0" />
             {contactHref && outbound ? (
               <Link href={contactHref} className="truncate hover:text-foreground hover:underline">
                 {m.toAddr ?? "—"}
@@ -152,7 +153,7 @@ export function MessageItem({
         {/* The thread header already carries the chain's subject, so repeating
             it on every email is noise. A message that CHANGED it is news. */}
         {m.subject && m.subject !== threadSubject ? (
-          <div className="mb-1.5 pl-[1.375rem] text-sm font-black text-foreground">{m.subject}</div>
+          <div className="mb-1.5 pl-[1.375rem] text-sm font-semibold text-foreground">{m.subject}</div>
         ) : null}
         <EmailBody m={m} />
       </article>
@@ -167,7 +168,7 @@ export function MessageItem({
     const duration = callDuration(m.callDurationSec);
     const summary = (m.callSummary ?? "").trim() || htmlToText(m.body) || (outbound ? "Phone call" : "Inbound call");
     const chip = (
-      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-11p5 text-muted-foreground">
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-xs text-muted-foreground">
         <span suppressHydrationWarning className="shrink-0">{dayLabel(m.createdAt)}</span>
         <span className="shrink-0">· logged call</span>
         {duration ? <span className="shrink-0 tabular-nums">· {duration}</span> : null}
@@ -201,11 +202,11 @@ export function MessageItem({
         <div
           suppressHydrationWarning
           className={cn(
-            "mb-1 flex items-center gap-1 px-1 text-10p5 text-muted-foreground",
+            "mb-1 flex items-center gap-1 px-1 text-2xs text-muted-foreground",
             outbound ? "justify-end" : "justify-start",
           )}
         >
-          <span className="truncate font-bold text-foreground/70">{sender}</span>
+          <span className="truncate font-medium text-foreground/70">{sender}</span>
           <span>· {meta.label} ·</span>
           <span className="shrink-0">{formatRelative(m.createdAt)}</span>
           {outbound ? <DeliveryStatus status={m.status} /> : null}

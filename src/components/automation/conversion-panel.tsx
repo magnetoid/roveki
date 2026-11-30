@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiFlaskLine, RiTargetLine, RiShieldCheckLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, LoaderCircleIcon, ShieldCheckIcon, TargetIcon } from "lucide-react";
 import { appCurrency, formatCurrency, formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ConditionEditor } from "./condition-editor";
 import { TestRunDialog } from "./test-run-dialog";
@@ -19,9 +21,9 @@ const EMPTY_EXIT: SegmentCriteria = { match: "all", conditions: [{ field: "hasTa
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl border bg-card px-3 py-2">
-      <div className="text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      {hint ? <div className="text-10 text-muted-foreground">{hint}</div> : null}
+      {hint ? <div className="text-2xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
@@ -127,28 +129,26 @@ export function ConversionPanel({
           ) : null}
         </div>
         <Button variant="outline" size="sm" onClick={() => setTestOpen(true)}>
-          <RiFlaskLine className="size-4" /> Test run
+          <FlaskConicalIcon className="size-4" /> Test run
         </Button>
       </div>
 
       {/* Goal editor */}
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <RiTargetLine className="size-4 text-muted-foreground" /> Conversion goal
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <TargetIcon className="size-4 text-muted-foreground" /> Conversion goal
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <Label className="cursor-pointer font-normal">
+            <Checkbox
               checked={goalOn}
-              onChange={(e) => {
-                setGoalOn(e.target.checked);
-                if (!e.target.checked) void saveGoal(null);
+              onCheckedChange={(c) => {
+                setGoalOn(c);
+                if (!c) void saveGoal(null);
               }}
-              className="size-4 accent-[var(--primary)]"
             />
             {goalOn ? "On" : "Off"}
-          </label>
+          </Label>
         </div>
         {goalOn ? (
           <div className="mt-3 space-y-2">
@@ -158,7 +158,7 @@ export function ConversionPanel({
             </p>
             <ConditionEditor value={goalCriteria} onChange={setGoalCriteria} />
             <Button size="sm" onClick={() => saveGoal({ criteria: goalCriteria })} disabled={savingGoal}>
-              {savingGoal ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save goal
+              {savingGoal ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save goal
             </Button>
           </div>
         ) : (
@@ -172,21 +172,19 @@ export function ConversionPanel({
       {/* Guardrails: exit rule (suppression) + frequency-cap exemption */}
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <RiShieldCheckLine className="size-4 text-muted-foreground" /> Exit rule
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <ShieldCheckIcon className="size-4 text-muted-foreground" /> Exit rule
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <Label className="cursor-pointer font-normal">
+            <Checkbox
               checked={exitOn}
-              onChange={(e) => {
-                setExitOn(e.target.checked);
-                if (!e.target.checked) void saveExitRule(null);
+              onCheckedChange={(c) => {
+                setExitOn(c);
+                if (!c) void saveExitRule(null);
               }}
-              className="size-4 accent-[var(--primary)]"
             />
             {exitOn ? "On" : "Off"}
-          </label>
+          </Label>
         </div>
         {exitOn ? (
           <div className="mt-3 space-y-2">
@@ -196,7 +194,7 @@ export function ConversionPanel({
             </p>
             <ConditionEditor value={exitCriteria} onChange={setExitCriteria} />
             <Button size="sm" onClick={() => saveExitRule({ criteria: exitCriteria })} disabled={savingExit}>
-              {savingExit ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save exit rule
+              {savingExit ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save exit rule
             </Button>
           </div>
         ) : (
@@ -208,7 +206,7 @@ export function ConversionPanel({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
           <div>
-            <div className="text-sm font-bold">Ignore frequency cap</div>
+            <div className="text-sm font-medium">Ignore frequency cap</div>
             <p className="text-xs text-muted-foreground">
               Let this automation send even when a contact has hit the project-wide message cap — for transactional flows
               that must always deliver.

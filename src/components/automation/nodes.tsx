@@ -14,7 +14,7 @@
  * module (ADR 0016) — nothing here decides what a number means.
  */
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { RiPulseLine, RiErrorWarningLine } from "@/lib/icons/remix-shim";
+import { ActivityIcon, CircleAlertIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT } from "@/components/briefing/tone";
 import { STEP_ICONS } from "./step-card";
@@ -163,7 +163,7 @@ function NodeShell({
   return (
     <div
       className={cn(
-        "group relative w-[336px] overflow-hidden rounded-[10px] border bg-card shadow-sm transition-all duration-150",
+        "group relative w-[336px] overflow-hidden rounded-xl border bg-card shadow-sm transition-all duration-150",
         "hover:border-foreground/25 hover:bg-accent/40",
         selected && "border-primary/50 ring-2 ring-primary/50",
         invalid && "border-destructive/60 ring-2 ring-destructive/60",
@@ -172,7 +172,7 @@ function NodeShell({
       <span className={cn("absolute inset-y-0 left-0 w-1.5", st.bar)} />
       {invalid && error ? (
         <span className="absolute right-1.5 top-1.5 text-destructive" title={error}>
-          <RiErrorWarningLine className="size-3.5" />
+          <CircleAlertIcon className="size-3.5" />
         </span>
       ) : null}
       {children}
@@ -201,17 +201,17 @@ function NodeHeader({
         <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md", kindStyle(kind).chip)}>
           <Icon className="size-3.5" />
         </span>
-        <span className="truncate text-12p5 font-black text-foreground">{label}</span>
+        <span className="truncate text-sm font-semibold text-foreground">{label}</span>
       </span>
       {pill ? (
         <span
           title={pill.title}
-          className="shrink-0 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-[1px] text-10p5 font-black tabular-nums text-amber-600 dark:text-amber-400"
+          className="shrink-0 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-[1px] text-2xs font-semibold tabular-nums text-amber-600 dark:text-amber-400"
         >
           {pill.value} {pill.label}
         </span>
       ) : config ? (
-        <span className="max-w-[46%] truncate text-11 text-muted-foreground" title={config}>
+        <span className="max-w-[46%] truncate text-xs text-muted-foreground" title={config}>
           {config}
         </span>
       ) : null}
@@ -226,10 +226,10 @@ function CounterRow({ stats, kind, approvalFirst }: { stats?: NodeStats; kind: S
   const counters = nodeCounters({ kind, counts: stats, approvalFirst });
   if (!counters.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t px-3.5 py-2 text-11p5 text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t px-3.5 py-2 text-xs text-muted-foreground">
       {counters.map((c) => (
         <span key={c.key} title={c.title}>
-          <span className={cn("font-black tabular-nums", c.tone === "neutral" ? "text-foreground" : TONE_TEXT[c.tone])}>
+          <span className={cn("font-semibold tabular-nums", c.tone === "neutral" ? "text-foreground" : TONE_TEXT[c.tone])}>
             {c.value}
           </span>{" "}
           {c.label}
@@ -248,15 +248,15 @@ export function TriggerNode({ data, selected }: NodeProps<FlowNode>) {
     <NodeShell kind="trigger" selected={selected} invalid={data.invalid} error={data.error}>
       {/* Reversed-out band: the trigger is not a step, and looking like one was
           the single most confusing thing about the old card. */}
-      <div className="flex items-center justify-between gap-2 bg-foreground py-2 pl-3.5 pr-3">
-        <span className="inline-flex items-center gap-1.5 text-10p5 font-black uppercase tracking-[0.08em] text-background">
-          <RiPulseLine className="size-3.5" /> Trigger
+      <div className="flex items-center justify-between gap-2 bg-heading py-2 pl-3.5 pr-3">
+        <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-background">
+          <ActivityIcon className="size-3.5" /> Trigger
         </span>
-        {data.triggerKind ? <span className="truncate text-11 text-background/70">{data.triggerKind}</span> : null}
+        {data.triggerKind ? <span className="truncate text-xs text-background/70">{data.triggerKind}</span> : null}
       </div>
       <div className="py-2.5 pl-3.5 pr-3">
-        <div className="truncate text-13 font-bold text-foreground">{data.triggerLabel ?? "Entry point"}</div>
-        {data.triggerSub ? <div className="mt-[3px] truncate text-11p5 text-muted-foreground">{data.triggerSub}</div> : null}
+        <div className="truncate text-sm font-medium text-foreground">{data.triggerLabel ?? "Entry point"}</div>
+        {data.triggerSub ? <div className="mt-[3px] truncate text-xs text-muted-foreground">{data.triggerSub}</div> : null}
       </div>
       <Handle type="source" position={Position.Bottom} className={cn(handleCls, "!bg-primary")} />
     </NodeShell>
@@ -282,7 +282,7 @@ export function StepNode({ data, selected, type }: NodeProps<FlowNode>) {
             : null
         }
       />
-      {body ? <div className="truncate pb-2.5 pl-3.5 pr-3 text-11p5 text-muted-foreground">{body}</div> : null}
+      {body ? <div className="truncate pb-2.5 pl-3.5 pr-3 text-xs text-muted-foreground">{body}</div> : null}
       <CounterRow stats={data.stats} kind={kind} approvalFirst={approvalFirst} />
       <Handle type="target" position={Position.Top} className={handleCls} />
       <Handle type="source" position={Position.Bottom} className={cn(handleCls, kindStyle(kind).handle)} />
@@ -321,29 +321,29 @@ function BranchNode({ data, selected, kind }: NodeProps<FlowNode> & { kind: "con
             : null
         }
       />
-      {body ? <div className="truncate pb-2.5 pl-3.5 pr-3 text-xs font-bold text-foreground">{body}</div> : null}
+      {body ? <div className="truncate pb-2.5 pl-3.5 pr-3 text-xs font-medium text-foreground">{body}</div> : null}
       <div className="border-t" title={footer.note}>
         <div className="grid grid-cols-2">
           <div className="border-r py-2 pl-3.5 pr-2">
-            <div className="truncate text-11 font-black text-delta-up" title={footer.yes.label}>
+            <div className="truncate text-xs font-semibold text-delta-up" title={footer.yes.label}>
               {footer.yes.label}
             </div>
             {footer.yes.value ? (
-              <div className="mt-[1px] text-xs font-black tabular-nums text-foreground">{footer.yes.value}</div>
+              <div className="mt-[1px] text-xs font-semibold tabular-nums text-foreground">{footer.yes.value}</div>
             ) : null}
           </div>
           <div className="py-2 pl-3 pr-3">
-            <div className="truncate text-11 font-black text-amber-600 dark:text-amber-400" title={footer.no.label}>
+            <div className="truncate text-xs font-semibold text-amber-600 dark:text-amber-400" title={footer.no.label}>
               {footer.no.label}
             </div>
             {footer.no.value ? (
-              <div className="mt-[1px] text-xs font-black tabular-nums text-foreground">{footer.no.value}</div>
+              <div className="mt-[1px] text-xs font-semibold tabular-nums text-foreground">{footer.no.value}</div>
             ) : null}
           </div>
         </div>
         {/* Said once, quietly, instead of an apology in each cell. */}
         {footer.shortNote ? (
-          <div className="px-3.5 pb-2 text-11 text-muted-foreground">{footer.shortNote}</div>
+          <div className="px-3.5 pb-2 text-xs text-muted-foreground">{footer.shortNote}</div>
         ) : null}
       </div>
       {/* No counter row: a branch produces no sends, and its only counter —

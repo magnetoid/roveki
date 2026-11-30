@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { RiBarChartLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { ChartColumnIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PredictionAccuracy } from "@/lib/analytics/predictions/accuracy";
 import type { BacktestResult } from "@/lib/analytics/predictions/backtest";
 import { appLocale } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface Payload {
   accuracy: PredictionAccuracy;
@@ -20,7 +21,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
       {hint ? <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
@@ -73,7 +74,7 @@ export function PredictionAccuracyPanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={run} disabled={loading}>
-          {loading ? <RiLoader4Line className="size-4 animate-spin" /> : <RiBarChartLine className="size-4" />}
+          {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ChartColumnIcon className="size-4" />}
           {loading ? "Scoring…" : "Score the forecasts"}
         </Button>
         {b ? (
@@ -89,7 +90,7 @@ export function PredictionAccuracyPanel() {
         <div className="space-y-5">
           {/* --- the backtest: today's answer --- */}
           <section className="space-y-2">
-            <h4 className="text-sm font-bold">Reorder dates, replayed over {int(b.ordersScanned)} past orders</h4>
+            <h4 className="text-sm font-medium">Reorder dates, replayed over {int(b.ordersScanned)} past orders</h4>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               <Stat
                 label="Predicted date was right"
@@ -130,28 +131,28 @@ export function PredictionAccuracyPanel() {
           {/* --- per band: the measured rate behind the label a customer carries --- */}
           {b.byConfidence.length > 0 ? (
             <section className="space-y-2">
-              <h4 className="text-sm font-bold">What each confidence label is actually worth</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-13">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                      <th className="py-1.5 pr-3">Confidence</th>
-                      <th className="py-1.5 pr-3">Predicted date was right</th>
-                      <th className="py-1.5 pr-3">Typical miss</th>
-                      <th className="py-1.5">Share of predictions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <h4 className="text-sm font-medium">What each confidence label is actually worth</h4>
+              <div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Confidence</TableHead>
+                      <TableHead>Predicted date was right</TableHead>
+                      <TableHead>Typical miss</TableHead>
+                      <TableHead>Share of predictions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {b.byConfidence.map((row) => (
-                      <tr key={row.confidence} className="border-b last:border-0">
-                        <td className="py-1.5 pr-3 capitalize">{row.confidence}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{pct(row.arm.onTimeRate)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{days(row.arm.medianAbsErrorDays)}</td>
-                        <td className="py-1.5 tabular-nums">{row.share.toFixed(1)}%</td>
-                      </tr>
+                      <TableRow key={row.confidence}>
+                        <TableCell className="capitalize">{row.confidence}</TableCell>
+                        <TableCell className="tabular-nums">{pct(row.arm.onTimeRate)}</TableCell>
+                        <TableCell className="tabular-nums">{days(row.arm.medianAbsErrorDays)}</TableCell>
+                        <TableCell className="tabular-nums">{row.share.toFixed(1)}%</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <p className="text-xs text-muted-foreground">
                 These rates are measured here, not written into the code — the same function that labels a customer
@@ -163,7 +164,7 @@ export function PredictionAccuracyPanel() {
 
           {/* --- the open tail: the part that is easy to hide --- */}
           <section className="space-y-2">
-            <h4 className="text-sm font-bold">Predictions that are live right now</h4>
+            <h4 className="text-sm font-medium">Predictions that are live right now</h4>
             <div className="grid gap-2 sm:grid-cols-3">
               <Stat label="Still plausible" value={int(b.openTail.pending)} hint="inside the grace period" />
               <Stat
@@ -186,7 +187,7 @@ export function PredictionAccuracyPanel() {
 
           {/* --- the forward log: honest about having no answer yet --- */}
           <section className="space-y-2">
-            <h4 className="text-sm font-bold">Forecasts logged since this started</h4>
+            <h4 className="text-sm font-medium">Forecasts logged since this started</h4>
             <div className="grid gap-2 sm:grid-cols-3">
               <Stat
                 label="Reorder dates"
@@ -237,28 +238,28 @@ export function PredictionAccuracyPanel() {
           {/* --- calibration, once there is anything to calibrate --- */}
           {a.churn.buckets.length > 0 ? (
             <section className="space-y-2">
-              <h4 className="text-sm font-bold">Is the churn risk believable?</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-13">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                      <th className="py-1.5 pr-3">Risk the app gave</th>
-                      <th className="py-1.5 pr-3">Customers</th>
-                      <th className="py-1.5 pr-3">Average score</th>
-                      <th className="py-1.5">Actually lapsed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <h4 className="text-sm font-medium">Is the churn risk believable?</h4>
+              <div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Risk the app gave</TableHead>
+                      <TableHead>Customers</TableHead>
+                      <TableHead>Average score</TableHead>
+                      <TableHead>Actually lapsed</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {a.churn.buckets.map((row) => (
-                      <tr key={row.label} className="border-b last:border-0">
-                        <td className="py-1.5 pr-3 tabular-nums">{row.label}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{int(row.n)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{row.meanPredicted.toFixed(0)}</td>
-                        <td className="py-1.5 tabular-nums">{row.observedLapseRate.toFixed(0)}%</td>
-                      </tr>
+                      <TableRow key={row.label}>
+                        <TableCell className="tabular-nums">{row.label}</TableCell>
+                        <TableCell className="tabular-nums">{int(row.n)}</TableCell>
+                        <TableCell className="tabular-nums">{row.meanPredicted.toFixed(0)}</TableCell>
+                        <TableCell className="tabular-nums">{row.observedLapseRate.toFixed(0)}%</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <p className="text-xs text-muted-foreground">
                 The last two columns should match. Where the score is higher than the lapse rate the app is crying

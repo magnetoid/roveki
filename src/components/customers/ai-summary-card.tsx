@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { RiRefreshLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 import { formatRelative } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 
 interface Summary {
   summary: string;
@@ -53,8 +54,8 @@ export function AiSummaryCard({
 
   if (!configured) {
     return (
-      <p className="text-12p5 leading-[1.55] text-muted-foreground">
-        AI summaries are off. Add a provider in <span className="font-bold text-foreground">Settings → AI APIs</span>{" "}
+      <p className="text-sm leading-[1.55] text-muted-foreground">
+        AI summaries are off. Add a provider in <span className="font-medium text-foreground">Settings → AI APIs</span>{" "}
         (Anthropic key or Vercel AI Gateway).
       </p>
     );
@@ -63,39 +64,29 @@ export function AiSummaryCard({
   if (!data) {
     return (
       <div className="flex flex-col gap-2.5">
-        <p className="text-12p5 leading-[1.55] text-muted-foreground">
+        <p className="text-sm leading-[1.55] text-muted-foreground">
           A plain-English read of this account, written from its own order history.
         </p>
-        <button
-          type="button"
-          onClick={generate}
-          disabled={pending}
-          className="inline-flex w-fit items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-xs font-bold transition-colors hover:bg-accent disabled:opacity-50"
-        >
-          <RiSparkling2Line className="size-3.5" /> {pending ? "Generating…" : "Generate"}
-        </button>
+        <Button type="button" variant="outline" size="xs" onClick={generate} disabled={pending} className="w-fit">
+          <SparklesIcon className="size-3.5" /> {pending ? "Generating…" : "Generate"}
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="text-pretty text-12p5 leading-[1.6] text-muted-foreground">{data.summary}</p>
+      <p className="text-pretty text-sm leading-[1.6] text-muted-foreground">{data.summary}</p>
       {data.nextAction ? (
-        <p className="text-12p5 leading-[1.55] text-muted-foreground">
-          <span className="font-bold text-foreground">It suggests:</span> {data.nextAction}
+        <p className="text-sm leading-[1.55] text-muted-foreground">
+          <span className="font-medium text-foreground">It suggests:</span> {data.nextAction}
         </p>
       ) : null}
-      <div className="flex items-center gap-3 text-11p5 text-muted-foreground">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
         {data.createdAt ? <span suppressHydrationWarning>Written {formatRelative(data.createdAt)}</span> : null}
-        <button
-          type="button"
-          onClick={generate}
-          disabled={pending}
-          className="inline-flex items-center gap-1 font-bold hover:text-foreground disabled:opacity-50"
-        >
-          <RiRefreshLine className={`size-3 ${pending ? "animate-spin" : ""}`} /> Regenerate
-        </button>
+        <Button type="button" variant="ghost" size="xs" onClick={generate} disabled={pending}>
+          <RefreshCwIcon className={`size-3 ${pending ? "animate-spin" : ""}`} /> Regenerate
+        </Button>
       </div>
     </div>
   );

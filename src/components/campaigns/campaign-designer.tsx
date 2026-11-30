@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { Block, Component, Editor } from "grapesjs";
-import { RiArrowLeftLine, RiEyeLine, RiFileCopyLine, RiLoader4Line, RiSaveLine, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CopyIcon, EyeIcon, LoaderCircleIcon, SaveIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { starterMjml, type EmailBrand } from "@/lib/campaigns/email-theme";
 import { productGridMjml, KIND_ATTR, type CampaignProduct, type CommerceOpts } from "@/lib/campaigns/commerce-mjml";
@@ -557,12 +558,12 @@ export function CampaignDesigner({
           href={exitTo}
           className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-4" /> {backLabel ?? "Back"}
+          <ArrowLeftIcon className="size-4" /> {backLabel ?? "Back"}
         </Link>
         <div className="h-4 w-px shrink-0 bg-border" />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold">{name}</span>
+            <span className="truncate text-sm font-medium">{name}</span>
             <Badge variant="secondary" className="shrink-0">
               {subLabel ?? "Email design"}
             </Badge>
@@ -586,22 +587,22 @@ export function CampaignDesigner({
               the canvas, while this resolves merge tags and offers the dark
               variant, which is the only place personalization is seen filled in. */}
           <Button variant="outline" size="sm" onClick={openPreview} disabled={!ready}>
-            <RiEyeLine className="size-4" /> Preview
+            <EyeIcon className="size-4" /> Preview
           </Button>
           {testPath ? (
             <Button variant="outline" size="sm" onClick={sendTest} disabled={!ready || testing || saving}>
-              {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+              {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
               Send test
             </Button>
           ) : null}
           {canSaveTemplate ? (
             <Button variant="outline" size="sm" onClick={openTemplateModal} disabled={!ready || savingTpl}>
-              {savingTpl ? <RiLoader4Line className="size-4 animate-spin" /> : <RiFileCopyLine className="size-4" />}
+              {savingTpl ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CopyIcon className="size-4" />}
               Save as template
             </Button>
           ) : null}
           <Button onClick={save} disabled={!ready || saving}>
-            {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />}
+            {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}
             Save
           </Button>
         </div>
@@ -620,7 +621,7 @@ export function CampaignDesigner({
           {!ready ? (
             <div className="absolute inset-0 z-10 grid place-items-center bg-background text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-2">
-                <RiLoader4Line className="size-4 animate-spin" /> Loading the editor…
+                <LoaderCircleIcon className="size-4 animate-spin" /> Loading the editor…
               </span>
             </div>
           ) : null}
@@ -659,9 +660,7 @@ export function CampaignDesigner({
             className="space-y-3"
           >
             <div className="space-y-1.5">
-              <label htmlFor="tpl-name" className="text-sm font-bold">
-                Template name
-              </label>
+              <Label htmlFor="tpl-name">Template name</Label>
               <Input
                 id="tpl-name"
                 value={tplName}
@@ -675,7 +674,7 @@ export function CampaignDesigner({
                 Cancel
               </Button>
               <Button type="submit" size="sm" disabled={savingTpl || !tplName.trim()}>
-                {savingTpl ? <RiLoader4Line className="size-4 animate-spin" /> : <RiFileCopyLine className="size-4" />}
+                {savingTpl ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CopyIcon className="size-4" />}
                 Save template
               </Button>
             </div>

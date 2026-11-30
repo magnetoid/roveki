@@ -23,8 +23,8 @@ export function StatusDot({ tone, className }: { tone: Tone; className?: string 
 /* ------------------------------------------------------------------- chip --- */
 
 /**
- * A static tonal pill: a badge that sits INSIDE a 12.5px table row without
- * outgrowing it. `ui/badge` is control-sized (h-5, rounded-4xl) and its
+ * A static tonal pill: a badge that sits INSIDE a table row without
+ * outgrowing it. `ui/badge` is control-sized (h-6, rounded-4xl) and its
  * variants are semantic-UI tones, not the data tones this language uses.
  *
  * `why` becomes the title attribute — a tonal marker that cannot explain itself
@@ -52,7 +52,7 @@ export function Chip({
     <span
       title={why}
       className={cn(
-        "inline-flex items-center gap-[6px] rounded-[6px] border px-2 py-[3px] text-11p5 font-bold",
+        "inline-flex items-center gap-[6px] rounded-full border px-2.5 py-[3px] text-xs font-medium",
         TONE_TINT[tone],
         TONE_TEXT[tone],
         className,
@@ -79,10 +79,10 @@ export function Chip({
  */
 export function chipClass(active: boolean, tone: Tone = "neutral"): string {
   return cn(
-    "inline-flex items-center gap-[7px] rounded-[7px] border px-3 py-[5px] text-12p5 font-bold transition-colors",
+    "inline-flex h-8.5 items-center gap-[7px] rounded-full border px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
     active
-      ? "border-foreground bg-foreground text-background"
-      : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
+      ? "border-heading bg-heading text-background"
+      : cn(tone === "neutral" ? "border-input bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
   );
 }
 
@@ -137,10 +137,10 @@ export function ChipRow({
       {shown.map((g, gi) => (
         <div key={g.label ?? gi} className="flex flex-wrap items-center gap-[6px]">
           {g.label ? (
-            <span className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{g.label}</span>
+            <span className="text-xs font-semibold text-muted-foreground">{g.label}</span>
           ) : null}
           {g.chips.length === 0 ? (
-            <span className="text-12p5 text-muted-foreground">{g.emptyLabel}</span>
+            <span className="text-sm text-muted-foreground">{g.emptyLabel}</span>
           ) : (
             g.chips.map((c) => {
               const tone = c.tone ?? "neutral";
@@ -193,9 +193,9 @@ export function TabBar({
             role="tab"
             aria-selected={on}
             className={cn(
-              "-mb-px border-b-2 pb-2 pt-1 text-13 font-bold transition-colors",
+              "-mb-px border-b-2 pb-2 pt-1 text-sm font-medium transition-colors",
               on
-                ? "border-foreground text-foreground"
+                ? "border-heading text-heading"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

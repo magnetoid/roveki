@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiMessage2Line, RiPriceTag3Line } from "@/lib/icons/remix-shim";
+import { MessageSquareIcon, TagIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { InputDialog } from "@/components/ui/confirm-dialog";
 import { CUSTOMER_TYPES, ACCOUNT_STATUSES } from "@/lib/crm/constants";
-
-const selectCls = "h-8 rounded-lg border bg-background px-2.5 text-sm capitalize";
 
 const ADD_TYPE = "__add_type__";
 
@@ -66,31 +66,32 @@ export function ProfileAttributes({
     <div className="flex flex-wrap items-center gap-3 text-sm">
       {/* Account status (§3): manual override badge, else computed lifecycle */}
       <span
-        className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold"
+        className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium"
         title={accountStatusOverride ? "Manual status override" : "Computed status"}
       >
         {accountStatusOverride || computedStatus || "Unknown"}
       </span>
       {canEdit ? (
-        <select
+        <NativeSelect
+          size="sm"
           value={status}
           disabled={pending}
           onChange={(e) => {
             setStatus(e.target.value);
             patch({ accountStatusOverride: e.target.value || null }, "Status updated");
           }}
-          className="h-8 rounded-lg border bg-background px-2.5 text-sm"
           title="Account status override (Auto = computed)"
         >
-          <option value="">Auto</option>
+          <NativeSelectOption value="">Auto</NativeSelectOption>
           {ACCOUNT_STATUSES.map((st) => (
-            <option key={st} value={st}>{st}</option>
+            <NativeSelectOption key={st} value={st}>{st}</NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
 
       {canEdit ? (
-        <select
+        <NativeSelect
+          size="sm"
           value={type}
           disabled={pending}
           onChange={(e) => {
@@ -102,29 +103,29 @@ export function ProfileAttributes({
             setType(v);
             patch({ customerType: v || null }, "Type updated");
           }}
-          className={selectCls}
+          className="capitalize"
           title="Customer type"
         >
-          <option value="">Type…</option>
+          <NativeSelectOption value="">Type…</NativeSelectOption>
           {typeOptions.map((t) => (
-            <option key={t} value={t}>{t}</option>
+            <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
           ))}
-          <option value={ADD_TYPE}>+ Add another…</option>
-        </select>
+          <NativeSelectOption value={ADD_TYPE}>+ Add another…</NativeSelectOption>
+        </NativeSelect>
       ) : customerType ? (
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold capitalize">
+        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium capitalize">
           {customerType}
         </span>
       ) : null}
 
       <span className="flex items-center gap-2 text-muted-foreground">
-        <RiMessage2Line className="size-4" />
+        <MessageSquareIcon className="size-4" />
         {whatsapp ? (
           <a
             href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
             target="_blank"
             rel="noreferrer"
-            className="text-foreground hover:underline font-bold"
+            className="text-foreground hover:underline font-medium"
           >
             {whatsapp}
           </a>
@@ -132,33 +133,39 @@ export function ProfileAttributes({
           <span>No WhatsApp</span>
         )}
         {canEdit ? (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => setEditingWhatsapp(true)}
             disabled={pending}
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground"
           >
             edit
-          </button>
+          </Button>
         ) : null}
       </span>
 
       {/* Agreed pricing / discount control (§23) */}
       {agreedPricing || canEdit ? (
         <span className="flex items-center gap-2 text-muted-foreground" title="Agreed pricing — keeps discounting consistent">
-          <RiPriceTag3Line className="size-4" />
+          <TagIcon className="size-4" />
           {agreedPricing ? (
-            <span className="font-bold text-foreground">{agreedPricing}</span>
+            <span className="font-medium text-foreground">{agreedPricing}</span>
           ) : (
             <span>No agreed pricing</span>
           )}
           {canEdit ? (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => setEditingPricing(true)}
               disabled={pending}
-              className="text-sm text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground"
             >
               edit
-            </button>
+            </Button>
           ) : null}
         </span>
       ) : null}

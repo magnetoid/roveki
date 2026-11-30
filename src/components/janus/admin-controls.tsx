@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { RiKey2Line, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { KeyRoundIcon, LoaderCircleIcon } from "lucide-react";
 
 async function post(url: string, body?: unknown, method = "POST"): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   try {
@@ -56,7 +56,7 @@ export function JanusKeyControl({ configured }: { configured: boolean }) {
     <div className="space-y-3">
       {key ? (
         <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-          <p className="text-sm font-bold">Copy this key now. It will not be shown again.</p>
+          <p className="text-sm font-medium">Copy this key now. It will not be shown again.</p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1.5 font-mono text-xs">{key}</code>
             <CopyButton text={key} />
@@ -66,7 +66,7 @@ export function JanusKeyControl({ configured }: { configured: boolean }) {
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={busy} onClick={() => (configured ? setConfirm("replace") : generate())}>
-          {busy ? <RiLoader4Line className="animate-spin" /> : <RiKey2Line />} {configured ? "Replace the key" : "Generate a key"}
+          {busy ? <LoaderCircleIcon className="animate-spin" /> : <KeyRoundIcon />} {configured ? "Replace the key" : "Generate a key"}
         </Button>
         {configured ? (
           <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirm("revoke")}>
@@ -134,7 +134,7 @@ export function JanusSwitch({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <div className="text-sm font-bold">{label}</div>
+        <div className="text-sm font-medium">{label}</div>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       <Switch
@@ -193,7 +193,7 @@ export function JanusConnectionForm({ url, apiKeySet }: { url: string | null; ap
         <p className="text-xs text-muted-foreground">Lets Roveki wake Janus. It is stored, never shown again.</p>
       </div>
       <Button size="sm" disabled={busy} onClick={save}>
-        {busy ? <RiLoader4Line className="animate-spin" /> : null} Save connection
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : null} Save connection
       </Button>
     </div>
   );

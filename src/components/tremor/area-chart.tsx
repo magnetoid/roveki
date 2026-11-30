@@ -33,7 +33,7 @@ function AreaTooltip({
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-      <div className="font-bold">{label}</div>
+      <div className="font-medium">{label}</div>
       {payload.map((p) => (
         <div key={String(p.dataKey)} className="text-muted-foreground">
           {payload.length > 1 && p.name ? `${p.name}: ` : ""}

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiShoppingBag3Line, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, ShoppingBagIcon } from "lucide-react";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass, orderStatusLabel, orderStatusRank } from "@/lib/crm/constants";
@@ -142,20 +143,20 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
-          <RiShoppingBag3Line className="size-4 text-muted-foreground" /> Orders
+          <ShoppingBagIcon className="size-4 text-muted-foreground" /> Orders
         </CardTitle>
-        <select
+        <NativeSelect
+          size="sm"
           value={preset}
           onChange={(e) => setPreset(e.target.value)}
           aria-label="Orders period"
-          className="h-8 rounded-lg border bg-background px-2 text-xs"
         >
           {PRESETS.map((p) => (
-            <option key={p.value} value={p.value}>
+            <NativeSelectOption key={p.value} value={p.value}>
               {p.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Status toggles */}
@@ -172,7 +173,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
                   aria-pressed={!off}
                   title={off ? "Show in totals" : "Hide from totals"}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold capitalize transition-colors",
+                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium capitalize transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     off
                       ? "border-dashed text-muted-foreground/60 line-through"
                       : orderStatusBadgeClass(s) || "border-border",
@@ -190,11 +191,11 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Orders</div>
-            <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatNumber(totals.count)}</div>
+            <div className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{formatNumber(totals.count)}</div>
           </div>
           <div className="rounded-xl border p-3">
             <div className="text-xs text-muted-foreground">Revenue</div>
-            <div className="text-21 leading-none font-black tracking-[-0.02em] tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
+            <div className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{formatCurrency(totals.revenue, currency, 0)}</div>
           </div>
         </div>
 
@@ -211,7 +212,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
               <li key={o.id} className="flex items-center gap-3 py-2 text-sm">
                 <Link
                   href={`/orders/${o.id}`}
-                  className="w-16 shrink-0 font-bold tabular-nums text-primary hover:underline"
+                  className="w-16 shrink-0 font-medium tabular-nums text-primary hover:underline"
                 >
                   #{o.number ?? o.id}
                 </Link>
@@ -227,7 +228,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
                 <span className="hidden w-24 shrink-0 text-right text-xs text-muted-foreground md:inline-block">
                   {formatDate(o.dateCreated)}
                 </span>
-                <span className="w-20 shrink-0 text-right font-bold tabular-nums">
+                <span className="w-20 shrink-0 text-right font-medium tabular-nums">
                   {formatCurrency(Number(o.total) || 0, currency)}
                 </span>
               </li>
@@ -237,7 +238,7 @@ export function StoreOrdersWidget({ currency: initialCurrency }: { currency: str
 
         <div className="flex justify-end">
           <Link href={allHref} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-            View all orders <RiArrowRightLine className="size-4" />
+            View all orders <ArrowRightIcon className="size-4" />
           </Link>
         </div>
       </CardContent>

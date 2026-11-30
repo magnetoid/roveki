@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { getGoogleCalendarConfig } from "@/lib/settings";
 import { getGcalAccount, hasTasksScope, hasCalendarScope } from "@/lib/gcal/accounts";
@@ -16,12 +16,12 @@ export default async function TasksSettingsPage() {
   return (
     <div>
       <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <RiArrowLeftLine className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Back
       </Link>
 
       <div className="max-w-2xl space-y-4">
         <div>
-          <h2 className="text-14p5 font-black">Personal tasks</h2>
+          <h2 className="text-base font-semibold">Personal tasks</h2>
           <p className="text-sm text-muted-foreground">
             Two-way sync the tasks assigned to you with <strong>Google Tasks</strong>, kept in a “Roveki CRM” list. Uses the same
             one-click Google connection as your calendar.

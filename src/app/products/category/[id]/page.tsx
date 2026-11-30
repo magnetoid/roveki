@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { getCategoryProfile } from "@/lib/analytics/category-profile";
 import { listProducts, storeCurrency } from "@/lib/analytics/queries";
 import { PageHeader } from "@/components/page-header";
@@ -46,7 +46,7 @@ export default async function CategoryProfilePage({ params }: { params: Promise<
           href="/products"
           className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-4" /> Products
+          <ArrowLeftIcon className="size-4" /> Products
         </Link>
         <PageHeader
           title={s.name ?? `Category #${s.categoryId}`}
@@ -85,7 +85,7 @@ export default async function CategoryProfilePage({ params }: { params: Promise<
                 {products.map((p) => (
                   <TableRow key={p.productId}>
                     <TableCell>
-                      <Link href={`/products/${p.productId}`} className="font-bold hover:underline">
+                      <Link href={`/products/${p.productId}`} className="font-medium hover:underline">
                         {p.name ?? `#${p.productId}`}
                       </Link>
                       <div className="text-xs text-muted-foreground">{p.sku}</div>
@@ -123,7 +123,7 @@ export default async function CategoryProfilePage({ params }: { params: Promise<
                 {topBuyers.map((b) => (
                   <TableRow key={b.customerKey}>
                     <TableCell>
-                      <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-bold hover:underline">
+                      <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-medium hover:underline">
                         {b.name}
                       </Link>
                     </TableCell>

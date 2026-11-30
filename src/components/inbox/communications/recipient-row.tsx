@@ -15,7 +15,7 @@
  * account is being messaged; the avatar takes its initials from whichever of the
  * two is being shown, so the letters match the words.
  */
-import { RiMailLine, RiMessage2Line, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { MailIcon, MessageSquareIcon, UserPlusIcon } from "lucide-react";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -56,23 +56,23 @@ export function RecipientRow({
     <>
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-full text-xs font-bold",
-          staged ? "size-[38px] text-13" : "size-[34px]",
+          "flex shrink-0 items-center justify-center rounded-full text-xs font-medium",
+          staged ? "size-[38px] text-sm" : "size-[34px]",
           variant === "create" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
         )}
       >
-        {variant === "create" ? <RiUserAddLine className="size-4" /> : initials(company || name)}
+        {variant === "create" ? <UserPlusIcon className="size-4" /> : initials(company || name)}
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block truncate", staged ? "text-13p5 font-black" : "font-bold")} title={title}>
+        <span className={cn("block truncate", staged ? "text-sm font-semibold" : "font-medium")} title={title}>
           {title}
         </span>
         {subLine ? <span className="block truncate text-xs text-muted-foreground">{subLine}</span> : null}
       </span>
       {email || phone ? (
         <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground/70">
-          {email ? <RiMailLine className="size-3.5" title="Email on file" /> : null}
-          {phone ? <RiMessage2Line className="size-3.5" title="Phone on file" /> : null}
+          {email ? <MailIcon className="size-3.5" role="img" aria-label="Email on file"><title>Email on file</title></MailIcon> : null}
+          {phone ? <MessageSquareIcon className="size-3.5" role="img" aria-label="Phone on file"><title>Phone on file</title></MessageSquareIcon> : null}
         </span>
       ) : null}
     </>
@@ -96,7 +96,7 @@ export function RecipientRow({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors",
+        "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         variant === "create" && "border border-dashed",
         disabled ? "cursor-default opacity-60" : "hover:bg-muted",
       )}

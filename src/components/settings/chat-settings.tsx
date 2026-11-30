@@ -7,20 +7,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiLoader4Line,
-  RiSaveLine,
-  RiRefreshLine,
-  RiChat1Line,
-  RiFlaskLine,
-  RiInboxLine,
-} from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, InboxIcon, LoaderCircleIcon, MessageCircleIcon, RefreshCwIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { PluginToggle } from "@/components/admin/plugin-toggle";
 import type { ChatWidgetConfig } from "@/lib/settings";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 function genKey(): string {
   const bytes = new Uint8Array(12);
@@ -77,8 +72,6 @@ export function ChatSettings({
     }
   }
 
-  const inputCls =
-    "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-6">
@@ -102,10 +95,10 @@ export function ChatSettings({
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" render={<Link href="/chat/playground" />}>
-            <RiFlaskLine className="size-4" /> Open chat playground
+            <FlaskConicalIcon className="size-4" /> Open chat playground
           </Button>
           <Button variant="outline" size="sm" render={<Link href="/inbox?channel=chat" />}>
-            <RiInboxLine className="size-4" /> View chats in Conversations
+            <InboxIcon className="size-4" /> View chats in Conversations
           </Button>
         </CardContent>
       </Card>
@@ -121,15 +114,14 @@ export function ChatSettings({
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex gap-2">
-            <input
+            <Input
               value={siteKey}
               onChange={(e) => setSiteKey(e.target.value)}
               placeholder="e.g. 9f3c1a…"
-              className={inputCls}
               spellCheck={false}
             />
             <Button type="button" variant="outline" size="sm" onClick={() => setSiteKey(genKey())}>
-              <RiRefreshLine className="size-4" /> Generate
+              <RefreshCwIcon className="size-4" /> Generate
             </Button>
           </div>
         </CardContent>
@@ -144,25 +136,23 @@ export function ChatSettings({
         <CardContent className="space-y-5">
           <div className="grid gap-1.5">
             <Label htmlFor="chat-greeting">Header greeting</Label>
-            <input
+            <Input
               id="chat-greeting"
               value={greeting}
               onChange={(e) => setGreeting(e.target.value)}
               placeholder="Chat with us"
               maxLength={60}
-              className={inputCls}
             />
           </div>
 
           <div className="grid gap-1.5">
             <Label htmlFor="chat-launcher">Launcher label (optional)</Label>
-            <input
+            <Input
               id="chat-launcher"
               value={launcher}
               onChange={(e) => setLauncher(e.target.value)}
               placeholder="e.g. Questions? — leave blank for just the bubble"
               maxLength={40}
-              className={inputCls}
             />
           </div>
 
@@ -184,44 +174,42 @@ export function ChatSettings({
                   className="flex size-9 items-center justify-center rounded-full text-white shadow"
                   style={{ backgroundColor: accent }}
                 >
-                  <RiChat1Line className="size-4" />
+                  <MessageCircleIcon className="size-4" />
                 </span>
               </span>
             </div>
           </div>
 
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
+          <Label className="items-start gap-3 font-normal leading-normal">
+            <Checkbox
               checked={requireEmail}
-              onChange={(e) => setRequireEmail(e.target.checked)}
+              onCheckedChange={(c) => setRequireEmail(c)}
               className="mt-0.5"
             />
             <span>
-              <span className="text-sm font-bold">Require an email before chatting</span>
+              <span className="text-sm font-medium">Require an email before chatting</span>
               <span className="block text-xs text-muted-foreground">
                 Visitors must enter an email in the pre-chat form — better for linking chats to contacts.
               </span>
             </span>
-          </label>
+          </Label>
 
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
+          <Label className="items-start gap-3 font-normal leading-normal">
+            <Checkbox
               checked={showOnMobile}
-              onChange={(e) => setShowOnMobile(e.target.checked)}
+              onCheckedChange={(c) => setShowOnMobile(c)}
               className="mt-0.5"
             />
             <span>
-              <span className="text-sm font-bold">Show on mobile screens</span>
+              <span className="text-sm font-medium">Show on mobile screens</span>
               <span className="block text-xs text-muted-foreground">
                 Uncheck to hide the widget on small screens (under 640px wide).
               </span>
             </span>
-          </label>
+          </Label>
 
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save chat settings
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save chat settings
           </Button>
         </CardContent>
       </Card>

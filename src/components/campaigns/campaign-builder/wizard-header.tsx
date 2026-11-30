@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/briefing/chips";
-import { RiCheckLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, LoaderCircleIcon, SendIcon } from "lucide-react";
 import { CAMPAIGN_STATUS_LABEL, type CampaignStatus } from "@/lib/campaigns/types";
 import { BuilderMenu } from "./builder-menu";
 
@@ -49,12 +49,12 @@ export function WizardHeader({
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-[10px] sm:px-4">
       <Link
         href={`/campaigns/${id}`}
-        className="shrink-0 text-12p5 text-muted-foreground transition-colors hover:text-foreground"
+        className="shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         ← Exit
       </Link>
       <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
-      <span className="min-w-0 truncate text-sm font-black">{name.trim() || "Untitled campaign"}</span>
+      <span className="min-w-0 truncate text-sm font-semibold">{name.trim() || "Untitled campaign"}</span>
       {/* Always "Draft" here — the page redirects any other status away — but
           read from the label map rather than typed, so it stays true if that
           ever changes. */}
@@ -63,9 +63,9 @@ export function WizardHeader({
         {savedLabel ? (
           <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
             {saving ? (
-              <RiLoader4Line className="size-3.5 animate-spin" />
+              <LoaderCircleIcon className="size-3.5 animate-spin" />
             ) : (
-              <RiCheckLine className="size-3.5 text-delta-up" />
+              <CheckIcon className="size-3.5 text-delta-up" />
             )}
             {savedLabel}
           </span>
@@ -77,7 +77,7 @@ export function WizardHeader({
           // be shown — and the tooltip is the half that names the step.
           <span title={sendTitle} className="inline-flex">
             <Button onClick={onSend} disabled={sendDisabled}>
-              {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+              {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
               {sendLabel}
             </Button>
           </span>

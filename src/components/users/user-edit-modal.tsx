@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiKey2Line, RiLoader4Line, RiSendPlaneLine, RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { KeyRoundIcon, LoaderCircleIcon, SendIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
@@ -12,8 +12,9 @@ import { ConfirmDialog, InputDialog } from "@/components/ui/confirm-dialog";
 import { formatRelative } from "@/lib/format";
 import { ROLES, ROLE_META } from "@/lib/roles";
 import type { ManagedUser } from "./users-manager";
-
-const fieldCls = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 /** One labelled row in the Security section: title + hint on the left, action on the right. */
 function SecurityRow({
@@ -28,7 +29,7 @@ function SecurityRow({
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
-        <div className="text-sm font-bold">{title}</div>
+        <div className="text-sm font-medium">{title}</div>
         <div className="text-xs text-muted-foreground">{hint}</div>
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
@@ -61,6 +62,8 @@ export function UserEditModal({
   const [acting, setActing] = useState(false);
   const [settingPassword, setSettingPassword] = useState(false);
   const [confirming, setConfirming] = useState<"mfa" | "sessions" | "mcp" | "deactivate" | null>(null);
+  const [discarding, setDiscarding] = useState(false);
+  const uid = useId();
 
   const profileDirty =
     name.trim() !== (user.name ?? "") || email.trim() !== user.email || role !== user.role;
@@ -123,7 +126,10 @@ export function UserEditModal({
   // Don't silently drop unsaved profile edits on a stray backdrop click / Escape;
   // require a confirm when the form is dirty.
   const guardedClose = () => {
-    if (profileDirty && !window.confirm("Discard unsaved changes?")) return;
+    if (profileDirty) {
+      setDiscarding(true);
+      return;
+    }
     onClose();
   };
 
@@ -134,29 +140,29 @@ export function UserEditModal({
         {/* ------------------------------ Profile ------------------------------ */}
         <section className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-muted-foreground">Name</span>
-              <input className={fieldCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
-            </label>
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-muted-foreground">Email (used to sign in)</span>
-              <input className={fieldCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
+            <div className="grid gap-1">
+              <Label htmlFor={`${uid}-name`} className="text-xs text-muted-foreground">Name</Label>
+              <Input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor={`${uid}-email`} className="text-xs text-muted-foreground">Email (used to sign in)</Label>
+              <Input id={`${uid}-email`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
           </div>
-          <label className="block space-y-1">
-            <span className="text-xs font-bold text-muted-foreground">Role</span>
-            <select className={fieldCls} value={role} disabled={isSelf} onChange={(e) => setRole(e.target.value)}>
+          <div className="grid gap-1">
+            <Label htmlFor={`${uid}-role`} className="text-xs text-muted-foreground">Role</Label>
+            <NativeSelect id={`${uid}-role`} className="w-full" value={role} disabled={isSelf} onChange={(e) => setRole(e.target.value)}>
               {ROLES.map((r) => (
-                <option key={r} value={r}>{ROLE_META[r].label}</option>
+                <NativeSelectOption key={r} value={r}>{ROLE_META[r].label}</NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <span className="block text-xs text-muted-foreground">
               {isSelf ? "You can't change your own role." : ROLE_META[role as (typeof ROLES)[number]]?.description}
             </span>
-          </label>
+          </div>
           <div className="flex justify-end">
             <Button size="sm" onClick={saveProfile} disabled={pending || !profileDirty}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save changes
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save changes
             </Button>
           </div>
         </section>
@@ -174,11 +180,11 @@ export function UserEditModal({
               {emailConfigured ? (
                 <Button variant="outline" size="sm" className="gap-1" disabled={!user.active || acting}
                   onClick={() => void action("sendResetLink", `Reset link emailed to ${user.email}`)}>
-                  <RiSendPlaneLine className="size-3.5" /> Email reset link
+                  <SendIcon className="size-3.5" /> Email reset link
                 </Button>
               ) : null}
               <Button variant="outline" size="sm" className="gap-1" onClick={() => setSettingPassword(true)}>
-                <RiKey2Line className="size-3.5" /> Set password
+                <KeyRoundIcon className="size-3.5" /> Set password
               </Button>
             </SecurityRow>
           )}
@@ -191,7 +197,7 @@ export function UserEditModal({
               <Badge variant={user.mfaEnabled ? "default" : "outline"}>{user.mfaEnabled ? "On" : "Off"}</Badge>
               {user.mfaEnabled ? (
                 <Button variant="outline" size="sm" className="gap-1" disabled={acting} onClick={() => setConfirming("mfa")}>
-                  <RiShieldCheckLine className="size-3.5" /> Reset
+                  <ShieldCheckIcon className="size-3.5" /> Reset
                 </Button>
               ) : null}
             </SecurityRow>
@@ -254,6 +260,14 @@ export function UserEditModal({
         onClose={() => setSettingPassword(false)}
       />
 
+      <ConfirmDialog
+        open={discarding}
+        title="Discard unsaved changes?"
+        confirmLabel="Discard"
+        destructive
+        onConfirm={() => onClose()}
+        onClose={() => setDiscarding(false)}
+      />
       <ConfirmDialog
         open={confirming === "mfa"}
         title="Reset two-factor?"

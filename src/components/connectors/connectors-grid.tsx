@@ -46,7 +46,7 @@ export function ConnectorsGrid({ initial }: { initial: ConnectorView[] }) {
     <div className="space-y-6">
       {groups.map(([category, items]) => (
         <section key={category}>
-          <h2 className="mb-2 text-sm font-bold text-muted-foreground">{category}</h2>
+          <h2 className="mb-2 text-sm font-medium text-muted-foreground">{category}</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((c) => (
               <ConnectorCard key={c.id} connector={c} onOpen={() => setOpenId(c.id)} />
@@ -75,7 +75,7 @@ function ConnectorCard({ connector: c, onOpen }: { connector: ConnectorView; onO
       className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-bold">{c.name}</span>
+        <span className="font-medium">{c.name}</span>
         <StatusDot light={c.light} />
       </div>
       <p className="line-clamp-2 text-xs text-muted-foreground">{c.description}</p>
@@ -85,7 +85,7 @@ function ConnectorCard({ connector: c, onOpen }: { connector: ConnectorView; onO
             {c.stats.map((s) => (
               <div key={s.label} className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="text-muted-foreground">{s.label}</span>
-                <span className="font-bold tabular-nums">{s.value}</span>
+                <span className="font-medium tabular-nums">{s.value}</span>
               </div>
             ))}
           </div>
@@ -94,7 +94,7 @@ function ConnectorCard({ connector: c, onOpen }: { connector: ConnectorView; onO
         <p className="text-xs text-muted-foreground">Not connected</p>
       )}
       {c.lastTest?.checkedAt ? (
-        <p className="mt-auto text-10 text-muted-foreground" suppressHydrationWarning>
+        <p className="mt-auto text-2xs text-muted-foreground" suppressHydrationWarning>
           Checked {formatChecked(c.lastTest.checkedAt)}
         </p>
       ) : null}

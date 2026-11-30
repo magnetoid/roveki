@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiClipboardLine } from "@/lib/icons/remix-shim";
+import { ClipboardListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AUTH_CTA,
@@ -73,7 +73,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
       {recovery ? (
         <div className="space-y-3">
           <div className={cn("space-y-2 rounded-xl border p-3", TONE_TINT.warn)}>
-            <div className="grid grid-cols-2 gap-1.5 font-mono text-13">
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-sm">
               {recovery.map((c) => (
                 <span key={c} className="rounded bg-background px-2 py-1 tabular-nums">
                   {c}
@@ -90,7 +90,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
                 )
               }
             >
-              <RiClipboardLine className="size-3.5" /> Copy codes
+              <ClipboardListIcon className="size-3.5" /> Copy codes
             </Button>
           </div>
           <Button className={AUTH_CTA} onClick={() => router.refresh()}>
@@ -100,7 +100,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
       ) : setup ? (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <code className="flex-1 break-all rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-13 tracking-wider">
+            <code className="flex-1 break-all rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-sm tracking-wider">
               {setup.secret}
             </code>
             <Button
@@ -113,7 +113,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
                 )
               }
             >
-              <RiClipboardLine className="size-3.5" /> Copy
+              <ClipboardListIcon className="size-3.5" /> Copy
             </Button>
           </div>
           <a href={setup.uri} className="block text-xs text-primary hover:underline">
@@ -145,7 +145,7 @@ export function MfaRequiredGate({ brand = null }: { brand?: BrandIdentity | null
           workspace-wide, so the only exit is enrolment. Dropped once the codes
           are on screen: at that point setup has succeeded. */}
       {step === "recovery" ? null : (
-        <p className={cn("mt-3 text-11p5", TONE_TEXT.neutral)}>
+        <p className={cn("mt-3 text-xs", TONE_TEXT.neutral)}>
           Ask an admin if you cannot use an authenticator app.
         </p>
       )}

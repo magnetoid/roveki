@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDeleteBinLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -41,7 +41,7 @@ export function DeleteAutomationButton({ id, name }: { id: number; name: string 
         title="Delete automation"
         aria-label={`Delete automation ${name}`}
       >
-        {busy ? <RiLoader4Line className="animate-spin" /> : <RiDeleteBinLine />}
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : <Trash2Icon />}
       </Button>
       <ConfirmDialog
         open={confirming}

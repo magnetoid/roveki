@@ -32,8 +32,8 @@ export function PageIntro({ headingOnly = false }: { headingOnly?: boolean }) {
   if (headingOnly) return <h1 className="sr-only">{help.title}</h1>;
   return (
     <div className="mb-5">
-      <h1 className="font-heading text-19 font-black tracking-[-0.02em]">{help.title}</h1>
-      <p className="mt-1.5 max-w-[66ch] text-13p5 leading-[1.55] text-pretty text-label">{help.summary}</p>
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-heading">{help.title}</h1>
+      <p className="mt-1.5 max-w-[66ch] text-sm leading-[1.55] text-pretty text-muted-foreground">{help.summary}</p>
     </div>
   );
 

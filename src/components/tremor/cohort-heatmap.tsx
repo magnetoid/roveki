@@ -46,15 +46,15 @@ export function CohortHeatmap({
   /** Rendered instead of the grid when there are no rows at all. */
   empty?: React.ReactNode;
 }) {
-  if (rows.length === 0) return <p className="text-12p5 text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-separate border-spacing-[3px] text-11">
+      <table className="w-full border-separate border-spacing-[3px] text-xs">
         <thead>
           <tr>
-            <th className="w-[62px] text-left font-bold text-muted-foreground"> </th>
+            <th className="w-[62px] text-left font-medium text-muted-foreground"> </th>
             {colLabels.map((c) => (
-              <th key={c} className="px-1 text-center font-bold text-muted-foreground">
+              <th key={c} className="px-1 text-center font-medium text-muted-foreground">
                 {c}
               </th>
             ))}
@@ -63,9 +63,9 @@ export function CohortHeatmap({
         <tbody>
           {rows.map((row) => (
             <tr key={row.label}>
-              <td className="whitespace-nowrap pr-2 text-11p5 text-label">
+              <td className="whitespace-nowrap pr-2 text-xs text-label">
                 {row.label}
-                {row.baseCount != null ? <span className="ml-1 text-10 text-muted-foreground">({row.baseCount})</span> : null}
+                {row.baseCount != null ? <span className="ml-1 text-2xs text-muted-foreground">({row.baseCount})</span> : null}
               </td>
               {row.cells.map((cell, i) => {
                 const strength = row.intensity?.[i] ?? cell;
@@ -85,7 +85,7 @@ export function CohortHeatmap({
                 return (
                   <td
                     key={i}
-                    className="h-[26px] rounded-[3px] text-center font-bold tabular-nums"
+                    className="h-[26px] rounded-xs text-center font-medium tabular-nums"
                     style={fill}
                   >
                     {cell == null ? <span className="font-normal text-muted-foreground">{emptyCell}</span> : valueFormatter(cell)}

@@ -1,7 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { RiLoader4Line, RiRefreshLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { SegmentStrategy } from "@/lib/segments/strategy";
@@ -67,39 +68,41 @@ export function AiStrategyCard({
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2 text-base">
           <span className="flex min-w-0 items-center gap-2">
-            <RiSparkling2Line className="size-4 shrink-0 text-violet-600" />
+            <SparklesIcon className="size-4 shrink-0 text-violet-600" />
             <span className="truncate">Strategy: {strategy.name}</span>
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => load(true)}
             disabled={loading || refreshing}
             title="Regenerate from this segment's current data"
-            className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground hover:text-foreground disabled:opacity-50"
+            className="font-normal text-muted-foreground hover:text-foreground"
           >
-            {refreshing ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiRefreshLine className="size-3.5" />}
+            {refreshing ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <RefreshCwIcon className="size-3.5" />}
             Regenerate
-          </button>
+          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {loading ? (
           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <RiLoader4Line className="size-3.5 animate-spin" /> Reading this segment&rsquo;s data…
+            <LoaderCircleIcon className="size-3.5 animate-spin" /> Reading this segment&rsquo;s data…
           </p>
         ) : null}
         <p className="text-muted-foreground">{strategy.whatItIs}</p>
         <p>
-          <span className="font-bold">Why: </span>
+          <span className="font-medium">Why: </span>
           <span className="text-muted-foreground">{strategy.whyItMatters}</span>
         </p>
         <p>
-          <span className="font-bold">How to target: </span>
+          <span className="font-medium">How to target: </span>
           <span className="text-muted-foreground">{strategy.howToTarget}</span>
         </p>
         {strategy.actions.length > 0 ? (
           <div>
-            <div className="font-bold">Do next:</div>
+            <div className="font-medium">Do next:</div>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
               {strategy.actions.map((a) => (
                 <li key={a}>{a}</li>

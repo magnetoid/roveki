@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiDeleteBinLine, RiGraduationCapLine } from "@/lib/icons/remix-shim";
+import { GraduationCapIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/format";
 
@@ -15,8 +16,6 @@ export interface TrainingItem {
   allowedProducts: string | null;
   note: string | null;
 }
-
-const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function TrainingPanel({
   customerKey,
@@ -63,20 +62,20 @@ export function TrainingPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-base font-bold">
-          <RiGraduationCapLine className="size-4 text-sky-500" /> Training
+        <h3 className="flex items-center gap-1.5 text-base font-medium">
+          <GraduationCapIcon className="size-4 text-sky-500" /> Training
         </h3>
         {canEdit ? (
           <Button size="sm" variant="outline" className="gap-1" onClick={() => setOpen((v) => !v)}>
-            <RiAddLine className="size-4" /> Record training
+            <PlusIcon className="size-4" /> Record training
           </Button>
         ) : null}
       </div>
 
       {open ? (
         <div className="flex flex-wrap items-end gap-2 rounded-xl border p-3">
-          <input value={course} onChange={(e) => setCourse(e.target.value)} placeholder="Course / product" className={`${fieldCls} flex-1`} autoFocus />
-          <input value={allowed} onChange={(e) => setAllowed(e.target.value)} placeholder="Allowed products (optional)" className={`${fieldCls} flex-1`} />
+          <Input value={course} onChange={(e) => setCourse(e.target.value)} placeholder="Course / product" className="flex-1" autoFocus />
+          <Input value={allowed} onChange={(e) => setAllowed(e.target.value)} placeholder="Allowed products (optional)" className="flex-1" />
           <Button size="sm" onClick={add} disabled={pending || !course.trim()}>Save</Button>
         </div>
       ) : null}
@@ -88,16 +87,16 @@ export function TrainingPanel({
           {training.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
               <div className="min-w-0">
-                <span className="font-bold">{t.course}</span>
+                <span className="font-medium">{t.course}</span>
                 <div className="text-xs text-muted-foreground">
                   {t.completedAt ? `Completed ${formatDate(t.completedAt)}` : "Completed —"}
                   {t.allowedProducts ? ` · cleared for ${t.allowedProducts}` : ""}
                 </div>
               </div>
               {canEdit ? (
-                <button onClick={() => setDeleting(t.id)} disabled={pending} className="shrink-0 text-muted-foreground hover:text-destructive">
-                  <RiDeleteBinLine className="size-3.5" />
-                </button>
+                <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(t.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
+                  <Trash2Icon className="size-3.5" />
+                </Button>
               ) : null}
             </li>
           ))}

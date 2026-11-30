@@ -1,6 +1,6 @@
 "use client";
 
-import { RiCheckLine } from "@/lib/icons/remix-shim";
+import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT } from "@/components/briefing/tone";
 import type { StepKey } from "@/lib/campaigns/builder-state";
@@ -61,7 +61,7 @@ export function BuilderStepper({
               // Below sm the five cells are ~70px wide, where a label truncates
               // to "Revi…" — worse than no label. The numbered circles carry
               // the progression on their own at that size.
-              "flex min-w-0 flex-1 items-start justify-center gap-2 border-r px-2.5 py-[9px] text-left transition-colors last:border-r-0 sm:justify-start sm:px-3",
+              "flex min-w-0 flex-1 items-start justify-center gap-2 border-r px-2.5 py-[9px] text-left outline-none transition-colors last:border-r-0 focus-visible:ring-3 focus-visible:ring-ring/50 sm:justify-start sm:px-3",
               isActive
                 ? "border-b-2 border-b-chart-4 bg-card"
                 : reachable
@@ -71,7 +71,7 @@ export function BuilderStepper({
           >
             <span
               className={cn(
-                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-10 font-black",
+                "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full text-2xs font-semibold",
                 s.done
                   ? "bg-delta-up text-white"
                   : isActive
@@ -79,21 +79,21 @@ export function BuilderStepper({
                     : "border text-muted-foreground",
               )}
             >
-              {s.done ? <RiCheckLine className="size-3" /> : i + 1}
+              {s.done ? <CheckIcon className="size-3" /> : i + 1}
             </span>
             <span className="hidden min-w-0 flex-1 sm:block">
               <span
                 className={cn(
-                  "block truncate text-12p5 leading-[1.3]",
-                  isActive ? "font-black text-foreground" : reachable ? "font-bold text-foreground" : "font-bold text-muted-foreground/60",
+                  "block truncate text-sm leading-[1.3]",
+                  isActive ? "font-semibold text-foreground" : reachable ? "font-medium text-foreground" : "font-medium text-muted-foreground/60",
                 )}
               >
                 {s.label}
               </span>
               <span
                 className={cn(
-                  "mt-[2px] block truncate text-11p5 leading-[1.3]",
-                  !reachable ? "text-muted-foreground/60" : s.blocker ? cn("font-bold", TONE_TEXT.warn) : "text-muted-foreground",
+                  "mt-[2px] block truncate text-xs leading-[1.3]",
+                  !reachable ? "text-muted-foreground/60" : s.blocker ? cn("font-medium", TONE_TEXT.warn) : "text-muted-foreground",
                 )}
               >
                 {line}

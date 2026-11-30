@@ -10,7 +10,7 @@ import { test, expect, type Page } from "@playwright/test";
  *            fails here, not in tsc;
  *   heading  there is an h1 with words in it — a page that rendered its shell
  *            and lost its content passes every other check;
- *   face     the heading's computed font is Lato — the app spent three days in
+ *   face     the heading's computed font is Figtree — the app spent three days in
  *            Times because a stylesheet defined a variable as itself, and no
  *            test looked at a pixel;
  *   console  no console error the page does not have a reason for.
@@ -103,13 +103,13 @@ async function visit(page: Page, path: string) {
   }
 }
 
-async function expectLatoHeading(page: Page, path: string) {
+async function expectFigtreeHeading(page: Page, path: string) {
   await expect
     .poll(async () => page.locator("h1").first().evaluate((el) => getComputedStyle(el).fontFamily).catch(() => ""), {
       message: `${path} heading typeface`,
       timeout: 15_000,
     })
-    .toMatch(/Lato/);
+    .toMatch(/Figtree/);
 }
 
 test.describe.configure({ mode: "serial" });
@@ -132,7 +132,7 @@ test("signs in and lands somewhere that is not the login page", async () => {
 });
 
 for (const [path, heading] of SCREENS) {
-  test(`${path} renders, in Lato, without errors`, async () => {
+  test(`${path} renders, in Figtree, without errors`, async () => {
     watched.serverErrors.length = 0;
     watched.consoleErrors.length = 0;
 
@@ -144,9 +144,9 @@ for (const [path, heading] of SCREENS) {
     await expect(h1, `${path} has a heading`).toBeVisible();
     await expect(h1).toContainText(heading);
 
-    // "Lato Fallback" is next/font's metric-matched stand-in while the real
+    // "Figtree Fallback" is next/font's metric-matched stand-in while the real
     // file loads; either name means the variable resolved. Times means it did not.
-    await expectLatoHeading(page, path);
+    await expectFigtreeHeading(page, path);
 
     expect(watched.serverErrors, `${path} made a request that returned 5xx`).toEqual([]);
     expect(watched.consoleErrors, `${path} logged a console error`).toEqual([]);
@@ -210,6 +210,27 @@ test("the draft order editor renders all four of its sections and takes input", 
   await expect(page.getByPlaceholder("Item name").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /create draft/i })).toBeEnabled();
 
+  expect(watched.serverErrors).toEqual([]);
+});
+
+test("a dialog opened from a menu leaves the page scrollable after it closes", async () => {
+  // A menu and a Modal each hold the page still while open. "Send feedback"
+  // opens a Modal from inside the user menu, so both locks run at once; a
+  // Modal that snapshotted <body>'s inline style used to capture the menu's
+  // "hidden" and restore it on close, freezing scroll on every screen after.
+  await page.goto("/contacts");
+  const overflow = () =>
+    page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.body).overflowY]);
+  await expect.poll(overflow, { message: "the page scrolls before the menu opens" }).not.toContain("hidden");
+
+  await page.locator('[data-slot="dropdown-menu-trigger"]').filter({ hasText: /admin/i }).first().click();
+  await page.getByRole("menuitem", { name: "Send feedback" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(overflow, { message: "the page scrolls again once the dialog has closed" }).not.toContain("hidden");
   expect(watched.serverErrors).toEqual([]);
 });
 

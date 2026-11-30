@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { RiLogoutBoxRLine } from "@/lib/icons/remix-shim";
+import { LogOutIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AUTH_CONTROL, AUTH_CTA, AuthCard, type BrandIdentity } from "@/components/auth/auth-card";
 
@@ -33,7 +33,7 @@ export function MfaMisconfigured({ brand = null }: { brand?: BrandIdentity | nul
           Try again
         </Button>
         <Button variant="outline" className={AUTH_CONTROL} onClick={signOut}>
-          <RiLogoutBoxRLine className="size-4" /> Sign out
+          <LogOutIcon className="size-4" /> Sign out
         </Button>
       </div>
     </AuthCard>

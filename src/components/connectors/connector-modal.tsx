@@ -3,15 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiExternalLinkLine,
-  RiFileCopyLine,
-  RiLoader4Line,
-  RiPlugLine,
-  RiPulseLine,
-  RiSendPlaneLine,
-  RiDownloadLine,
-} from "@/lib/icons/remix-shim";
+import { ActivityIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, LoaderCircleIcon, PlugIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -19,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { SharedGoogleMailbox } from "@/components/connectors/shared-google-mailbox";
 // Type-only import — erased at compile time, no server code reaches the client bundle.
 import type { ConnectorView } from "@/lib/connectors/registry";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const LIGHT_LABEL: Record<ConnectorView["light"], string> = {
   green: "Connected",
@@ -39,14 +33,12 @@ interface TestResult {
   message?: string;
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** One copy-paste resource row (webhook URL / embed snippet). */
 function ResourceRow({ label, value, multiline }: { label: string; value: string; multiline?: boolean }) {
   return (
     <div>
-      <p className="text-xs font-bold text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-start gap-1.5">
         <code
           className={`min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 px-2 py-1.5 text-xs ${
@@ -64,7 +56,7 @@ function ResourceRow({ label, value, multiline }: { label: string; value: string
             toast.success("Copied");
           }}
         >
-          <RiFileCopyLine className="size-3.5" />
+          <CopyIcon className="size-3.5" />
           <span className="sr-only">Copy</span>
         </Button>
       </div>
@@ -238,7 +230,7 @@ export function ConnectorModal({
 
         <ModalBody className="space-y-4">
           <section>
-            <h3 className="text-sm font-bold">How to connect</h3>
+            <h3 className="text-sm font-medium">How to connect</h3>
             <p className="mt-1 text-sm text-muted-foreground">{connector.guide.intro}</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
               {connector.guide.steps.map((step, i) => (
@@ -253,7 +245,7 @@ export function ConnectorModal({
                 className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
               >
                 {connector.guide.docsLabel ?? "Documentation"}
-                <RiExternalLinkLine className="size-3.5" />
+                <ExternalLinkIcon className="size-3.5" />
               </a>
             ) : null}
           </section>
@@ -273,29 +265,31 @@ export function ConnectorModal({
                 const saved = connector.masked[field.key];
                 return (
                   <div key={field.key}>
-                    <label className="flex items-center justify-between text-xs font-bold text-muted-foreground">
+                    <Label className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>
                         {field.label}
                         {field.required ? " *" : ""}
                       </span>
                       {saved ? (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="xs"
                           onClick={() => clearField(field.key)}
-                          className="text-11 font-normal text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                          className="text-muted-foreground hover:text-destructive"
                           title="Remove the saved value"
                         >
                           Clear saved
-                        </button>
+                        </Button>
                       ) : null}
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       type={field.type === "password" ? "password" : "text"}
                       autoComplete="off"
                       value={values[field.key] ?? ""}
                       onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
                       placeholder={saved ? `Saved: ${saved}` : field.placeholder}
-                      className={inputCls + " mt-1"}
+                      className="mt-1"
                     />
                     {field.help ? <p className="mt-1 text-xs text-muted-foreground">{field.help}</p> : null}
                   </div>
@@ -306,7 +300,7 @@ export function ConnectorModal({
 
           {connector.resources.length ? (
             <section className="space-y-3">
-              <h3 className="text-sm font-bold">Paste these on the provider side</h3>
+              <h3 className="text-sm font-medium">Paste these on the provider side</h3>
               {connector.resources.map((r) => (
                 <ResourceRow key={r.label} label={r.label} value={r.value} multiline={r.multiline} />
               ))}
@@ -316,7 +310,7 @@ export function ConnectorModal({
           {connector.writeEnabled !== null ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-bold">Enable write</div>
+                <div className="text-sm font-medium">Enable write</div>
                 <div className="text-xs text-muted-foreground">
                   {connector.id === "wordpress"
                     ? writeEnabled
@@ -338,7 +332,7 @@ export function ConnectorModal({
           {connector.id === "wordpress" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-bold">Download plugin</div>
+                <div className="text-sm font-medium">Download plugin</div>
                 <div className="text-xs text-muted-foreground">
                   {connector.configured
                     ? "Ready-to-install .zip, wired to your site key."
@@ -358,7 +352,7 @@ export function ConnectorModal({
                   a.remove();
                 }}
               >
-                <RiDownloadLine className="size-4" /> Download
+                <DownloadIcon className="size-4" /> Download
               </Button>
             </section>
           ) : null}
@@ -366,7 +360,7 @@ export function ConnectorModal({
           {connector.id === "wordpress" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-bold">Pair / re-pair plugin</div>
+                <div className="text-sm font-medium">Pair / re-pair plugin</div>
                 <div className="text-xs text-muted-foreground">
                   Opens a 10-minute window to hand the plugin a fresh signing secret — do this once after install, or to
                   rotate. The window closes the moment the secret is claimed. Required before the plugin can push signed
@@ -375,7 +369,7 @@ export function ConnectorModal({
                 {connector.pairing?.pairedAt ? (
                   <div className="mt-1 text-xs text-muted-foreground">
                     Secret claimed{connector.pairing.pairedIp ? " from IP " : " "}
-                    <span className="font-bold text-foreground">{connector.pairing.pairedIp ?? "an unrecorded address"}</span>
+                    <span className="font-medium text-foreground">{connector.pairing.pairedIp ?? "an unrecorded address"}</span>
                     {` on ${new Date(connector.pairing.pairedAt).toLocaleString()}`}
                     {connector.pairing.pairedFrom ? `, claiming to be ${connector.pairing.pairedFrom}` : ""}. The site name is
                     self-reported and can be faked — check the IP is your store&apos;s, and re-pair if it isn&apos;t.
@@ -391,7 +385,7 @@ export function ConnectorModal({
           {connector.id === "smtp" ? (
             <section className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
               <div className="min-w-0">
-                <div className="text-sm font-bold">Send test email</div>
+                <div className="text-sm font-medium">Send test email</div>
                 <div className="text-xs text-muted-foreground">Sends a real message to your own address.</div>
               </div>
               <Button
@@ -401,7 +395,7 @@ export function ConnectorModal({
                 onClick={sendTestEmail}
                 disabled={emailTesting || !connector.configured}
               >
-                {emailTesting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                {emailTesting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                 Send
               </Button>
             </section>
@@ -411,11 +405,11 @@ export function ConnectorModal({
         <div className="space-y-2 border-t p-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={runTest} disabled={busy}>
-              {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPulseLine className="size-4" />}
+              {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ActivityIcon className="size-4" />}
               Test connection
             </Button>
             <Button size="sm" onClick={() => setConfirmSave(true)} disabled={busy || (!hasInput && !connector.configured)}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPlugLine className="size-4" />}
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlugIcon className="size-4" />}
               Connect
             </Button>
           </div>

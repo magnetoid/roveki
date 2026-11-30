@@ -8,7 +8,7 @@ import { GateBadges } from "@/components/help/gate-badge";
 import { PageHeader } from "@/components/page-header";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,7 @@ export default async function HelpSectionPage({ params }: { params: Promise<{ se
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <SetBreadcrumb label={section.title} />
       <Link href="/help" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <RiArrowLeftLine className="size-3.5" /> All guides
+        <ArrowLeftIcon className="size-3.5" /> All guides
       </Link>
 
       <PageHeader title={section.title} description={section.summary} />

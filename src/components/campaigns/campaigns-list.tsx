@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { RiAddLine, RiMegaphoneLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { MegaphoneIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { NewCampaignDialog } from "@/components/campaigns/new-campaign-dialog";
 import { DeleteCampaignButton } from "@/components/campaigns/delete-campaign-button";
 import type { CampaignStarter } from "@/lib/campaigns/starters";
@@ -47,16 +47,17 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <RiSearchLine className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search campaigns…" className="w-56 pl-8" />
         </div>
         <div className="flex gap-1">
           {FILTERS.map((f) => (
             <button
               key={f.key}
+              type="button"
               onClick={() => setFilter(f.key)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-bold transition-colors",
+                "rounded-md border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                 filter === f.key ? "border-primary bg-primary/5" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
@@ -65,7 +66,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
           ))}
         </div>
         <Button size="sm" className="ml-auto" onClick={() => setNewOpen(true)}>
-          <RiAddLine className="size-4" /> New campaign
+          <PlusIcon className="size-4" /> New campaign
         </Button>
       </div>
 
@@ -73,7 +74,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
 
       {visible.length === 0 ? (
         <EmptyState
-          icon={RiMegaphoneLine}
+          icon={MegaphoneIcon}
           title={campaigns.length === 0 ? "No campaigns yet" : "Nothing matches"}
           description={
             campaigns.length === 0
@@ -83,7 +84,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
           action={
             campaigns.length === 0 ? (
               <Button size="sm" onClick={() => setNewOpen(true)}>
-                <RiAddLine className="size-4" /> Create your first campaign
+                <PlusIcon className="size-4" /> Create your first campaign
               </Button>
             ) : undefined
           }
@@ -105,11 +106,11 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
                 >
                 <div className="flex flex-wrap items-center gap-2">
                   <meta.Icon className={cn("size-4", meta.accent)} />
-                  <span className="font-bold group-hover:underline">{c.name}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold", STATUS_BADGE[c.status])}>
+                  <span className="font-medium group-hover:underline">{c.name}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_BADGE[c.status])}>
                     {CAMPAIGN_STATUS_LABEL[c.status]}
                   </span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold", meta.badge)}>{meta.label}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", meta.badge)}>{meta.label}</span>
                   <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                     {c.status === "scheduled" && c.scheduledAt
                       ? `sends ${formatDateTime(c.scheduledAt)}`
@@ -135,7 +136,7 @@ export function CampaignsList({ campaigns, starters, revenueByCampaign }: { camp
                         </span>
                       ) : null}
                       {revenueByCampaign?.[c.id] ? (
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
                           {formatCurrency(revenueByCampaign[c.id].revenue)} · {formatNumber(revenueByCampaign[c.id].orders)}{" "}
                           {revenueByCampaign[c.id].orders === 1 ? "order" : "orders"}
                         </span>

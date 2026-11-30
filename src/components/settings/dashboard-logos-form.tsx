@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUploadLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { downscaleImage } from "@/lib/image/downscale";
+import { Label } from "@/components/ui/label";
 
 /**
  * The dashboard logo (light + dark) on the project Brand page. A focused twin of
@@ -67,25 +68,25 @@ export function DashboardLogosForm({
     dark: boolean,
   ) => (
     <div>
-      <div className="text-sm font-bold">{label}</div>
+      <div className="text-sm font-medium">{label}</div>
       <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
       <div className="mt-2 flex items-center gap-3">
         <span
-          className={`grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border ${dark ? "bg-slate-900" : "bg-muted/40"}`}
+          className={`grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border ${dark ? "bg-sidebar" : "bg-muted/40"}`}
         >
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element -- data-URL preview
             <img src={value} alt={`${label} preview`} className="max-h-full max-w-full object-contain" />
           ) : (
-            <span className={`text-xs ${dark ? "text-slate-400" : "text-muted-foreground"}`}>None</span>
+            <span className={`text-xs ${dark ? "text-sidebar-foreground/70" : "text-muted-foreground"}`}>None</span>
           )}
         </span>
-        <label className="cursor-pointer">
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
-            <RiUploadLine className="size-3.5" /> Upload
+        <Label className="cursor-pointer">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <UploadIcon className="size-3.5" /> Upload
           </span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0], set)} />
-        </label>
+        </Label>
         {value ? (
           <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => set(null)}>
             Remove
@@ -100,15 +101,15 @@ export function DashboardLogosForm({
       <CardHeader>
         <CardTitle className="text-base">Dashboard logo</CardTitle>
         <CardDescription>
-          Shown in the sidebar and on the login screen. Add a dark-mode variant so the logo stays legible in either theme.
+          Shown in the sidebar and on the login screen. The sidebar is dark in both themes, so add a light-coloured dark-mode logo for it.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {slot(logo, setLogo, "Light mode", "Used in both themes unless a dark-mode logo is set.", false)}
-        {slot(logoDark, setLogoDark, "Dark mode", "Optional — a light-coloured logo for dark theme. Falls back to the light logo.", true)}
+        {slot(logo, setLogo, "Light mode", "Used on the login screen, and in the sidebar on a white tile when no dark-mode logo is set.", false)}
+        {slot(logoDark, setLogoDark, "Dark mode", "Recommended — a light-coloured logo for the dark sidebar and for dark theme. Falls back to the light logo.", true)}
         <div>
           <Button size="sm" onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="size-3.5 animate-spin" /> : null}
+            {saving ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : null}
             Save logo
           </Button>
         </div>

@@ -15,7 +15,6 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 
-import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -41,20 +40,20 @@ import { readableTextColor } from "@/lib/color";
  * format drift would prompt every open tab to "update" forever. */
 const APP_VERSION = buildVersion();
 
-// Lato is the default app typeface (base --font-sans). Lato ships 400/700 on
-// Google Fonts (no 500/600), which the UI's medium/semibold weights map onto.
-const fontSans = Lato({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-});
+// Figtree is the app typeface (base --font-sans): look C, "Clinic", which the
+// owner chose. globals.css sets its font-medium / font-semibold to 600 / 700 under
+// [data-font="figtree"], the one-step-heavier emphasis C is drawn with.
+const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+// Inter (look A's face) stays selectable at its own weights (data-font="inter").
+const fontInter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
+// Lato was the base until 2026-11; it stays selectable. It ships 400/700 only, so
+// globals.css maps medium/semibold to 700 under [data-font="lato"].
+const fontLato = Lato({ variable: "--font-lato", subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
 // Montserrat stays a selectable option (data-font="montserrat") — no longer the base.
 const fontMontserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], display: "swap", preload: false });
 // A curated set of Google fonts the user can pick in Settings → Account →
 // Appearance. All self-hosted by next/font (no runtime Google request, no layout
 // shift); the browser only downloads the one the active [data-font] selects.
-const fontInter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
 const fontPoppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", preload: false });
 const fontRoboto = Roboto({ variable: "--font-roboto", subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", preload: false });
 const fontOpenSans = Open_Sans({ variable: "--font-open-sans", subsets: ["latin"], display: "swap", preload: false });
@@ -63,7 +62,6 @@ const fontWorkSans = Work_Sans({ variable: "--font-work-sans", subsets: ["latin"
 const fontManrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], display: "swap", preload: false });
 const fontDmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap", preload: false });
 const fontJakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap", preload: false });
-const fontFigtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap", preload: false });
 const fontMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -74,7 +72,7 @@ const fontMono = JetBrains_Mono({
 const fontVars = [
   fontSans,
   fontMontserrat,
-  fontInter,
+  fontLato,
   fontPoppins,
   fontRoboto,
   fontOpenSans,
@@ -83,7 +81,7 @@ const fontVars = [
   fontManrope,
   fontDmSans,
   fontJakarta,
-  fontFigtree,
+  fontInter,
   fontMono,
 ]
   .map((f) => f.variable)
@@ -163,7 +161,7 @@ export default async function RootLayout({
   // preference; Settings → Account → Appearance updates them live. Theme is
   // handled by next-themes' script.
   const density = userPrefs?.density === "compact" ? "compact" : "comfortable";
-  const fontChoice = userPrefs?.fontChoice ?? "lato";
+  const fontChoice = userPrefs?.fontChoice ?? "figtree";
   const textSize = userPrefs?.textSize ?? "md";
   return (
     <html
@@ -179,8 +177,9 @@ export default async function RootLayout({
           <style
             dangerouslySetInnerHTML={{
               // Override the primary foreground too, or a light brand colour washes
-              // out everything on bg-primary (buttons, the user avatar initials).
-              __html: `:root,.dark{--primary:${branding.brandColor};--primary-foreground:${readableTextColor(branding.brandColor)};--sidebar-primary:${branding.brandColor};--sidebar-primary-foreground:${readableTextColor(branding.brandColor)}}`,
+              // out everything on bg-primary (buttons, the user avatar initials). The
+              // focus rings follow it, or they stay look C's teal around brand buttons.
+              __html: `:root,.dark{--primary:${branding.brandColor};--primary-foreground:${readableTextColor(branding.brandColor)};--ring:${branding.brandColor};--sidebar-primary:${branding.brandColor};--sidebar-primary-foreground:${readableTextColor(branding.brandColor)};--sidebar-ring:${branding.brandColor}}`,
             }}
           />
         ) : null}

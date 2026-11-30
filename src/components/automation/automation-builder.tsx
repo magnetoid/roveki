@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiSaveLine, RiDeleteBinLine, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, SaveIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TriggerPicker } from "./trigger-picker";
 import { StepCard } from "./step-card";
@@ -12,8 +14,6 @@ import { stepSummary } from "./nodes";
 import { STEP_PICKER, newStep } from "./defaults";
 import type { Automation, MessageTemplateRow } from "@/db/schema";
 import type { AutomationTrigger, AutomationStep, StepKind } from "@/lib/automation/types";
-
-const inputCls = "h-9 rounded-lg border bg-background px-2.5 text-sm";
 
 export function AutomationBuilder({
   automation,
@@ -29,7 +29,6 @@ export function AutomationBuilder({
   const [description, setDescription] = useState(automation.description ?? "");
   const [trigger, setTrigger] = useState<AutomationTrigger>(automation.trigger as AutomationTrigger);
   const [steps, setSteps] = useState<AutomationStep[]>((automation.steps as AutomationStep[]) ?? []);
-  const [picking, setPicking] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [saving, startSave] = useTransition();
   const [enrolling, startEnroll] = useTransition();
@@ -41,7 +40,6 @@ export function AutomationBuilder({
 
   function addStep(kind: StepKind) {
     setSteps((s) => [...s, newStep(kind)]);
-    setPicking(false);
   }
   function updateStep(i: number, s: AutomationStep) {
     setSteps((prev) => prev.map((p, idx) => (idx === i ? s : p)));
@@ -108,27 +106,27 @@ export function AutomationBuilder({
     <div className="space-y-5">
       {/* Name + description */}
       <div className="space-y-2 rounded-xl border bg-card p-4">
-        <input className={`${inputCls} w-full text-base font-bold`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Automation name" />
-        <input className={`${inputCls} w-full`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
+        <Input className="text-base font-medium" value={name} onChange={(e) => setName(e.target.value)} placeholder="Automation name" />
+        <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
       </div>
 
       {/* Trigger */}
       <div className="rounded-xl border bg-card p-4">
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Trigger</h3>
+        <h3 className="mb-3 text-sm font-medium text-muted-foreground">Trigger</h3>
         <TriggerPicker value={trigger} onChange={setTrigger} segments={segments} />
         {trigger.type === "segment" ? (
           <Button variant="outline" size="sm" className="mt-3 gap-1" onClick={enrollFromTrigger} disabled={enrolling || !trigger.segmentId}>
-            <RiUserAddLine className="size-4" /> Enroll matching now
+            <UserPlusIcon className="size-4" /> Enroll matching now
           </Button>
         ) : null}
       </div>
 
       {/* Steps */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Sequence</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">Sequence</h3>
         {canvasOwned ? (
           <p className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
-            This flow is edited on the <span className="font-bold text-foreground">Canvas</span> tab — the sequence
+            This flow is edited on the <span className="font-medium text-foreground">Canvas</span> tab — the sequence
             below is read-only. (Name, description and trigger still save from here.)
           </p>
         ) : null}
@@ -138,7 +136,7 @@ export function AutomationBuilder({
           <ol className="space-y-1.5">
             {steps.map((s, i) => (
               <li key={i} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-bold">{i + 1}</span>
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">{i + 1}</span>
                 <span className="truncate">{stepSummary(s)}</span>
               </li>
             ))}
@@ -158,33 +156,31 @@ export function AutomationBuilder({
           ))
         )}
 
-        {/* Add-step picker (plain-React dropdown) */}
+        {/* Add-step picker */}
         {canvasOwned ? null : (
-          <div className="relative">
-            <Button variant="outline" className="gap-1" onClick={() => setPicking((p) => !p)}>
-              <RiAddLine className="size-4" /> Add step
-            </Button>
-            {picking ? (
-              <div className="absolute z-20 mt-1 w-64 rounded-xl border bg-popover p-1 shadow-lg">
-                {STEP_PICKER.map((s) => (
-                  <button key={s.kind} onClick={() => addStep(s.kind)} className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-accent">
-                    <span className="text-sm font-bold">{s.label}</span>
-                    <span className="text-xs text-muted-foreground">{s.hint}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" className="gap-1" />}>
+              <PlusIcon className="size-4" /> Add step
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              {STEP_PICKER.map((s) => (
+                <DropdownMenuItem key={s.kind} onClick={() => addStep(s.kind)} className="flex-col items-start gap-0">
+                  <span className="text-sm font-medium">{s.label}</span>
+                  <span className="text-xs text-muted-foreground">{s.hint}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
       {/* Actions */}
       <div className="flex items-center justify-between border-t pt-4">
         <Button variant="ghost" className="gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
-          <RiDeleteBinLine className="size-4" /> Delete
+          <Trash2Icon className="size-4" /> Delete
         </Button>
         <Button className="gap-1" onClick={save} disabled={saving}>
-          <RiSaveLine className="size-4" /> Save
+          <SaveIcon className="size-4" /> Save
         </Button>
       </div>
 

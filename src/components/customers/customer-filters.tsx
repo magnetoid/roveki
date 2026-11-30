@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RiArrowDownSLine, RiCloseLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -69,7 +69,6 @@ export function CustomerFilters({
     return (
       <Select value={current ?? ALL} onValueChange={(v) => setParam(key, v)}>
         <SelectTrigger
-          size="sm"
           className={cn(
             "w-auto gap-1 transition-colors",
             active ? "border-foreground/40 bg-accent text-foreground" : "text-label",
@@ -79,7 +78,7 @@ export function CustomerFilters({
             {() => (
               <span className="inline-flex items-center gap-1">
                 {label}
-                {active ? <span className="font-bold">{currentLabel ?? current}</span> : null}
+                {active ? <span className="font-medium">{currentLabel ?? current}</span> : null}
               </span>
             )}
           </SelectValue>
@@ -109,12 +108,12 @@ export function CustomerFilters({
           className="flex w-full items-center gap-2 sm:w-auto"
         >
           <div className="relative">
-            <RiSearchLine className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email or company…"
-              className="h-8 w-full pl-8 sm:w-[230px]"
+              className="w-full pl-8 sm:w-[230px]"
             />
           </div>
         </form>
@@ -134,22 +133,20 @@ export function CustomerFilters({
             )
           : null}
 
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
-          className={cn(
-            "inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-12p5 transition-colors hover:bg-accent",
-            foldedActive ? "border-foreground/40 text-foreground" : "text-label",
-          )}
+          className={cn(foldedActive ? "border-foreground/40 text-foreground" : "text-label")}
         >
           More filters
-          <RiArrowDownSLine className={cn("size-3.5 transition-transform", more && "rotate-180")} />
-        </button>
+          <ChevronDownIcon className={cn("size-3.5 transition-transform", more && "rotate-180")} />
+        </Button>
 
         {hasFilters ? (
-          <Button variant="ghost" size="sm" onClick={() => router.push(pathname)}>
-            <RiCloseLine /> Clear
+          <Button variant="ghost" onClick={() => router.push(pathname)}>
+            <XIcon /> Clear
           </Button>
         ) : null}
       </div>

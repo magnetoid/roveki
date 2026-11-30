@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowRightLine, RiLoopLeftLine, RiPauseCircleLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, CirclePauseIcon, RotateCcwIcon, SparklesIcon } from "lucide-react";
 import { formatCurrency, formatRelative } from "@/lib/format";
 import type { ProfileProduct, CrossSellItem } from "@/lib/crm/customer-profile";
 
@@ -11,7 +11,7 @@ function MiniList({
   items,
 }: {
   title: string;
-  icon: typeof RiSparkling2Line;
+  icon: typeof SparklesIcon;
   fg: string;
   hint: string;
   items: { id: number; name: string | null; note?: string }[];
@@ -19,7 +19,7 @@ function MiniList({
   if (!items.length) return null;
   return (
     <div>
-      <div className={`mb-1 flex items-center gap-1 text-xs font-bold ${fg}`}>
+      <div className={`mb-1 flex items-center gap-1 text-xs font-medium ${fg}`}>
         <Icon className="size-3.5" /> {title}
       </div>
       <ul className="space-y-0.5 text-sm">
@@ -32,7 +32,7 @@ function MiniList({
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-11 text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -82,14 +82,14 @@ export function ProductIntelligencePanel({
       <div className="space-y-4">
         <MiniList
           title={`Stopped buying${more(stopped.length, stoppedAll.length)}`}
-          icon={RiPauseCircleLine}
+          icon={CirclePauseIcon}
           fg="text-rose-600"
           hint="Was a regular line, now overdue — worth a win-back nudge."
           items={stopped}
         />
         <MiniList
           title={`Bought once${more(boughtOnce.length, onceAll.length)}`}
-          icon={RiLoopLeftLine}
+          icon={RotateCcwIcon}
           fg="text-amber-600"
           hint="Tried once, never reordered — a follow-up could convert."
           items={boughtOnce}
@@ -101,8 +101,8 @@ export function ProductIntelligencePanel({
 
       {/* cross-sell */}
       <div>
-        <div className="mb-1 flex items-center gap-1 text-xs font-bold text-violet-600">
-          <RiSparkling2Line className="size-3.5" /> Cross-sell opportunities
+        <div className="mb-1 flex items-center gap-1 text-xs font-medium text-violet-600">
+          <SparklesIcon className="size-3.5" /> Cross-sell opportunities
         </div>
         {crossSell.length === 0 ? (
           <p className="text-sm text-muted-foreground">No cross-sell signal from their buying pattern yet.</p>
@@ -111,7 +111,7 @@ export function ProductIntelligencePanel({
             {crossSell.map((c) => (
               <li key={c.productId} className="rounded-md border bg-muted/30 px-2.5 py-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <Link href={`/products/${c.productId}`} className="truncate text-sm font-bold hover:underline">
+                  <Link href={`/products/${c.productId}`} className="truncate text-sm font-medium hover:underline">
                     {c.name ?? `#${c.productId}`}
                   </Link>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -119,7 +119,7 @@ export function ProductIntelligencePanel({
                     {c.confidence != null ? (
                       <span
                         title={c.lift != null ? `${Number(c.lift).toFixed(1)}× more likely than chance` : "Bought together"}
-                        className="rounded bg-violet-100 px-1.5 py-0.5 text-11 font-bold text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+                        className="rounded bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
                       >
                         {(Number(c.confidence) * 100).toFixed(0)}% attach
                       </span>
@@ -128,8 +128,8 @@ export function ProductIntelligencePanel({
                 </div>
                 {c.anchorName ? (
                   <div className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    <RiArrowRightLine className="size-3 shrink-0" /> with{" "}
-                    <Link href={`/products/${c.anchorId}`} className="truncate font-bold hover:underline">
+                    <ArrowRightIcon className="size-3 shrink-0" /> with{" "}
+                    <Link href={`/products/${c.anchorId}`} className="truncate font-medium hover:underline">
                       {c.anchorName}
                     </Link>
                   </div>

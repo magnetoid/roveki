@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCheckLine, RiLoader4Line, RiCheckboxCircleLine, RiCloseCircleLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { DEAL_STAGES, dealWinProbability, isDealTerminal } from "@/lib/crm/constants";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -64,33 +65,33 @@ export function StageStepper({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">Win probability</span>
-          <span className="font-bold tabular-nums">{Math.round(prob * 100)}%</span>
+          <span className="font-medium tabular-nums">{Math.round(prob * 100)}%</span>
           {num > 0 ? (
             <span className="text-muted-foreground">
-              · weighted <span className="font-bold tabular-nums text-foreground">{formatCurrency(weighted, currency)}</span>
+              · weighted <span className="font-medium tabular-nums text-foreground">{formatCurrency(weighted, currency)}</span>
             </span>
           ) : null}
         </div>
         {!terminal ? (
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={() => setStage("converted")} disabled={!!saving}>
-              {saving === "converted" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCheckboxCircleLine className="size-4" />}
+              {saving === "converted" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CircleCheckIcon className="size-4" />}
               Mark won
             </Button>
             <Button size="sm" variant="outline" onClick={() => setLostOpen((v) => !v)} disabled={!!saving}>
-              <RiCloseCircleLine className="size-4" /> Mark lost
+              <CircleXIcon className="size-4" /> Mark lost
             </Button>
           </div>
         ) : (
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
               stage === "converted"
                 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                 : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
             )}
           >
-            {stage === "converted" ? <RiCheckboxCircleLine className="size-3.5" /> : <RiCloseCircleLine className="size-3.5" />}
+            {stage === "converted" ? <CircleCheckIcon className="size-3.5" /> : <CircleXIcon className="size-3.5" />}
             {stage === "converted" ? "Won" : "Lost"}
           </span>
         )}
@@ -109,13 +110,13 @@ export function StageStepper({
                 disabled={!!saving || active}
                 title={s.label}
                 className={cn(
-                  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md px-1.5 py-1.5 text-center transition-colors",
+                  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-md px-1.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   active ? "bg-primary/10" : "hover:bg-muted",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full text-11 font-bold",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium",
                     active
                       ? "bg-primary text-primary-foreground"
                       : done
@@ -123,9 +124,9 @@ export function StageStepper({
                         : "border bg-background text-muted-foreground",
                   )}
                 >
-                  {saving === s.value ? <RiLoader4Line className="size-3 animate-spin" /> : done ? <RiCheckLine className="size-3.5" /> : i + 1}
+                  {saving === s.value ? <LoaderCircleIcon className="size-3 animate-spin" /> : done ? <CheckIcon className="size-3.5" /> : i + 1}
                 </span>
-                <span className={cn("truncate text-11 leading-tight", active ? "font-bold text-foreground" : "text-muted-foreground")}>
+                <span className={cn("truncate text-xs leading-tight", active ? "font-medium text-foreground" : "text-muted-foreground")}>
                   {s.label}
                 </span>
               </button>
@@ -137,11 +138,11 @@ export function StageStepper({
 
       {lostOpen ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
-          <input
+          <Input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason lost (optional)…"
-            className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex-1"
           />
           <Button
             size="sm"
@@ -149,7 +150,7 @@ export function StageStepper({
             onClick={() => setStage("lost", { reasonLost: reason.trim() || null })}
             disabled={!!saving}
           >
-            {saving === "lost" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCloseCircleLine className="size-4" />}
+            {saving === "lost" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CircleXIcon className="size-4" />}
             Confirm lost
           </Button>
         </div>

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RiArrowLeftLine, RiUser3Line, RiCheckLine, RiArrowDownSLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Chip } from "@/components/briefing/chips";
 import { initials, dayKey, dayLabel } from "@/lib/format";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
@@ -15,7 +16,7 @@ import type { Selection } from "./types";
 import { MessageItem } from "./message-item";
 import { ThreadComposer } from "./thread-composer";
 
-/** Plain custom assign dropdown (base-ui Menu is banned here). Lazily fetches
+/** Assign dropdown. Lazily fetches
  * the active teammate list on first open. */
 function AssignMenu({
   assigneeId,
@@ -28,100 +29,50 @@ function AssignMenu({
   me: { id: number; name: string };
   onAssign: (id: number | null, name: string | null) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [users, setUsers] = useState<{ id: number; name: string | null; email: string }[] | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    if (users === null) {
-      fetch("/api/users/mentionable", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((d: { users?: { id: number; name: string | null; email: string }[] }) => setUsers(d.users ?? []))
-        .catch(() => setUsers([]));
-    }
-    const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, users]);
+  function loadUsers() {
+    if (users !== null) return;
+    fetch("/api/users/mentionable", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { users?: { id: number; name: string | null; email: string }[] }) => setUsers(d.users ?? []))
+      .catch(() => setUsers([]));
+  }
 
   return (
-    <div ref={rootRef} className="relative">
-      <Button variant="outline" size="xs" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+    <DropdownMenu onOpenChange={(open) => open && loadUsers()}>
+      <DropdownMenuTrigger render={<Button variant="outline" size="xs" />}>
         {assigneeName ? (
-          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-9 font-bold text-primary">
+          <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-2xs font-medium text-primary">
             {initials(assigneeName)}
           </span>
         ) : null}
         {assigneeName ? `Assigned: ${assigneeName}` : "Assign"}
-        <RiArrowDownSLine className="size-3.5" />
-      </Button>
-      {open ? (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-md border bg-popover py-1 shadow-md">
-          {assigneeId !== me.id ? (
-            <MenuItem
-              label="Assign to me"
-              strong
-              onClick={() => {
-                onAssign(me.id, me.name);
-                setOpen(false);
-              }}
-            />
-          ) : null}
-          {assigneeId != null ? (
-            <MenuItem
-              label="Unassign"
-              onClick={() => {
-                onAssign(null, null);
-                setOpen(false);
-              }}
-            />
-          ) : null}
-          <div className="my-1 h-px bg-border" />
-          {users === null ? (
-            <div className="px-3 py-1.5 text-xs text-muted-foreground">Loading…</div>
-          ) : (
-            users
-              .filter((u) => u.id !== assigneeId)
-              .map((u) => (
-                <MenuItem
-                  key={u.id}
-                  label={u.name || u.email}
-                  onClick={() => {
-                    onAssign(u.id, u.name || u.email);
-                    setOpen(false);
-                  }}
-                />
-              ))
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function MenuItem({ label, strong, onClick }: { label: string; strong?: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      className={cn(
-        "block w-full truncate px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted",
-        strong && "font-bold",
-      )}
-    >
-      {label}
-    </button>
+        <ChevronDownIcon className="size-3.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        {assigneeId !== me.id ? (
+          <DropdownMenuItem className="font-medium" onClick={() => onAssign(me.id, me.name)}>
+            Assign to me
+          </DropdownMenuItem>
+        ) : null}
+        {assigneeId != null ? (
+          <DropdownMenuItem onClick={() => onAssign(null, null)}>Unassign</DropdownMenuItem>
+        ) : null}
+        <DropdownMenuSeparator />
+        {users === null ? (
+          <div className="px-3 py-1.5 text-xs text-muted-foreground">Loading…</div>
+        ) : (
+          users
+            .filter((u) => u.id !== assigneeId)
+            .map((u) => (
+              <DropdownMenuItem key={u.id} className="truncate" onClick={() => onAssign(u.id, u.name || u.email)}>
+                {u.name || u.email}
+              </DropdownMenuItem>
+            ))
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -258,21 +209,21 @@ export function ThreadPane({
   return (
     <>
       <div className="flex items-center gap-2.5 border-b bg-card px-4 py-2.5">
-        <button type="button" onClick={onBack} className="rounded-md p-1 hover:bg-muted md:hidden" aria-label="Back">
-          <RiArrowLeftLine className="size-4" />
-        </button>
+        <Button type="button" variant="ghost" size="icon-xs" onClick={onBack} className="md:hidden" aria-label="Back">
+          <ArrowLeftIcon className="size-4" />
+        </Button>
         {/* No channel dot on the avatar any more — every message line in the
             timeline now names its own channel, and a single badge here was only
             ever true of the LATEST message. */}
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-muted text-11 font-black text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
           {initials(title)}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-black">{title}</span>
+            <span className="truncate text-sm font-semibold">{title}</span>
             {vip ? (
               <Chip
-                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-10p5 text-background"
+                className="shrink-0 border-heading bg-heading px-1.5 py-0 text-2xs text-background"
                 why="Top-band account by order frequency and spend"
               >
                 VIP
@@ -281,7 +232,7 @@ export function ThreadPane({
             {reorderPill ? (
               <Chip
                 tone="warn"
-                className="shrink-0 px-1.5 py-0 text-10p5"
+                className="shrink-0 px-1.5 py-0 text-2xs"
                 why="From their own reorder cadence, not a calendar rule"
               >
                 {reorderPill}
@@ -305,7 +256,7 @@ export function ThreadPane({
               title={selection.conv.convStatus === "done" ? "Reopen this conversation" : "Mark this conversation done"}
               className={cn(selection.conv.convStatus === "done" ? undefined : "text-delta-up")}
             >
-              <RiCheckLine className="size-3.5" />
+              <CheckIcon className="size-3.5" />
               {selection.conv.convStatus === "done" ? "Reopen" : "Mark done"}
             </Button>
           </>
@@ -320,14 +271,14 @@ export function ThreadPane({
             className={cn(railOpen && "xl:hidden")}
             render={<Link href={`/contacts/${encodeURIComponent(customerKey)}`} />}
           >
-            <RiUser3Line className="size-3.5" /> Profile
+            <UserIcon className="size-3.5" /> Profile
           </Button>
         ) : null}
       </div>
 
       {threadSubject ? (
         <div className="flex items-center gap-2 border-b bg-card px-4 py-1.5">
-          <span className="truncate text-sm font-bold" title={threadSubject}>{threadSubject}</span>
+          <span className="truncate text-sm font-medium" title={threadSubject}>{threadSubject}</span>
         </div>
       ) : null}
 
@@ -356,12 +307,12 @@ export function ThreadPane({
                 <div key={m.id}>
                   {showDay ? (
                     <div className="flex items-center justify-center py-2.5">
-                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-11 font-bold text-muted-foreground">{dayLabel(m.createdAt)}</span>
+                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">{dayLabel(m.createdAt)}</span>
                     </div>
                   ) : null}
                   {showChannelDivider && !showDay ? (
                     <div className="flex items-center justify-center py-1.5">
-                      <span className="text-11 text-muted-foreground">— switched to {chan(m.channel).label} —</span>
+                      <span className="text-xs text-muted-foreground">— switched to {chan(m.channel).label} —</span>
                     </div>
                   ) : null}
                   <MessageItem m={m} customerKey={customerKey} callsHref={callsHref} threadSubject={threadSubject} />

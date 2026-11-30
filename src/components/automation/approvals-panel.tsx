@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { RichText } from "@/components/ui/rich-text";
@@ -141,8 +142,7 @@ export function ApprovalsPanel({
       <ModalHeader title="Edit message" onClose={() => setEditing(null)} />
       <ModalBody className="space-y-3">
         {editing?.channel === "email" ? (
-          <input
-            className="h-9 w-full rounded-lg border bg-background px-2.5 text-sm"
+          <Input
             placeholder="Subject"
             value={editSubject}
             onChange={(e) => setEditSubject(e.target.value)}
@@ -165,10 +165,10 @@ export function ApprovalsPanel({
     if (variant === "rail") return <p className="text-xs leading-[1.5] text-muted-foreground">{APPROVAL_RAIL_EMPTY}</p>;
     if (emptyVariant === "panel") return <p className="py-10 text-center text-sm text-muted-foreground">{APPROVALS_EMPTY_TITLE}</p>;
     return (
-      <div className="flex flex-col items-center gap-2 rounded-[10px] border bg-card px-6 py-10 text-center">
-        <p className="text-sm font-bold text-foreground">{APPROVALS_EMPTY_TITLE}</p>
-        <p className="max-w-md text-12p5 leading-[1.6] text-muted-foreground">{APPROVALS_EMPTY_BODY}</p>
-        <Link href="/automation" className="mt-1 text-12p5 font-bold text-foreground hover:underline">
+      <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-10 text-center">
+        <p className="text-sm font-medium text-foreground">{APPROVALS_EMPTY_TITLE}</p>
+        <p className="max-w-md text-sm leading-[1.6] text-muted-foreground">{APPROVALS_EMPTY_BODY}</p>
+        <Link href="/automation" className="mt-1 text-sm font-medium text-foreground hover:underline">
           Open Automations &rarr;
         </Link>
       </div>
@@ -181,9 +181,9 @@ export function ApprovalsPanel({
     return (
       <div className="flex flex-col gap-2.5">
         {shown.map((a) => (
-          <div key={a.id} className="rounded-[7px] border p-2.5">
-            <div className="truncate text-xs font-bold text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
-            <div className="mt-[2px] text-11p5 leading-[1.5] text-muted-foreground">
+          <div key={a.id} className="rounded-lg border p-2.5">
+            <div className="truncate text-xs font-medium text-foreground">To {a.company ?? a.name ?? a.customerKey}</div>
+            <div className="mt-[2px] text-xs leading-[1.5] text-muted-foreground">
               {a.payload.subject ? <span className="text-foreground">{a.payload.subject} — </span> : null}
               {approvalPreview(a.payload.body)}
             </div>
@@ -192,7 +192,7 @@ export function ApprovalsPanel({
                 <>
                   <Button
                     size="sm"
-                    className="h-6 px-2 text-11"
+                    className="h-6 px-2 text-xs"
                     onClick={() => {
                       setConfirming(null);
                       op(a.id, { op: "approve" }, "Sent");
@@ -201,7 +201,7 @@ export function ApprovalsPanel({
                   >
                     Send it
                   </Button>
-                  <Button size="sm" variant="ghost" className="h-6 px-2 text-11" onClick={() => setConfirming(null)} disabled={pending}>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setConfirming(null)} disabled={pending}>
                     Cancel
                   </Button>
                 </>
@@ -209,20 +209,20 @@ export function ApprovalsPanel({
                 <>
                   <Button
                     size="sm"
-                    className="h-6 px-2 text-11"
+                    className="h-6 px-2 text-xs"
                     title="Send this message now"
                     onClick={() => setConfirming(a.id)}
                     disabled={pending}
                   >
                     Approve
                   </Button>
-                  <Button size="sm" variant="outline" className="h-6 px-2 text-11" onClick={() => openEdit(a)} disabled={pending}>
+                  <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => openEdit(a)} disabled={pending}>
                     Edit
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-6 px-2 text-11 text-muted-foreground"
+                    className="h-6 px-2 text-xs text-muted-foreground"
                     title="Don't send this one; the contact carries on through the flow"
                     onClick={() => op(a.id, { op: "skip" }, "Skipped")}
                     disabled={pending}
@@ -235,9 +235,9 @@ export function ApprovalsPanel({
           </div>
         ))}
         {hidden > 0 && onSeeAll ? (
-          <button type="button" onClick={onSeeAll} className="self-start text-xs font-bold text-foreground hover:underline">
+          <Button type="button" variant="link" size="xs" onClick={onSeeAll} className="self-start px-0">
             See all {actions.length} &rarr;
-          </button>
+          </Button>
         ) : null}
         {editModal}
       </div>
@@ -276,7 +276,7 @@ export function ApprovalsPanel({
                   {a.paidOrders > 0 ? (
                     <>
                       {" · "}
-                      <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="font-bold text-foreground hover:underline">
+                      <Link href={`/contacts/${encodeURIComponent(a.customerKey)}`} className="font-medium text-foreground hover:underline">
                         See history
                       </Link>
                     </>
@@ -290,7 +290,6 @@ export function ApprovalsPanel({
                     for — Edit and Skip are the exceptions to that. */}
                 <Button
                   size="sm"
-                  className="bg-foreground text-background hover:bg-foreground/85"
                   onClick={() => op(a.id, { op: "approve" }, "Sent")}
                   disabled={pending}
                 >
@@ -314,12 +313,12 @@ export function ApprovalsPanel({
           >
             {a.channel === "email" && a.payload.subject ? (
               <div className="text-xs text-muted-foreground">
-                Subject: <span className="font-bold text-foreground">{a.payload.subject}</span>
+                Subject: <span className="font-medium text-foreground">{a.payload.subject}</span>
               </div>
             ) : null}
             {/* The body is a merge-field template the operator wrote, expanded by
                 renderTemplate() — not model output, and never described as such. */}
-            <RichText html={a.payload.body ?? ""} className="mt-1.5 text-12p5 leading-[1.6] text-muted-foreground" />
+            <RichText html={a.payload.body ?? ""} className="mt-1.5 text-sm leading-[1.6] text-muted-foreground" />
           </DraftCard>
         );
       })}

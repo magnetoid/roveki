@@ -66,7 +66,7 @@ export function CalendarMonth({
 
   return (
     <div className="overflow-hidden rounded-lg border">
-      <div className="grid grid-cols-7 border-b bg-muted/40 text-center text-xs font-bold text-muted-foreground">
+      <div className="grid grid-cols-7 border-b bg-muted/40 text-center text-xs font-medium text-muted-foreground">
         {weekdays.map((d) => (
           <div key={d} className="py-1.5">
             {compact ? d[0] : d}
@@ -94,7 +94,7 @@ export function CalendarMonth({
                 <span
                   className={cn(
                     "inline-flex size-5 items-center justify-center rounded-full text-xs tabular-nums",
-                    isToday && "bg-primary font-bold text-primary-foreground",
+                    isToday && "bg-primary font-medium text-primary-foreground",
                   )}
                 >
                   {format(day, "d")}
@@ -118,7 +118,7 @@ export function CalendarMonth({
                         onClick={() => onSelect(e)}
                         title={e.title}
                         className={cn(
-                          "block w-full truncate rounded px-1.5 py-0.5 text-left text-11 leading-tight hover:underline",
+                          "block w-full truncate rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50 px-1.5 py-0.5 text-left text-xs leading-tight hover:underline",
                           CALENDAR_KIND_META[e.kind].chip,
                         )}
                       >
@@ -130,7 +130,7 @@ export function CalendarMonth({
                         href={e.href}
                         title={e.title}
                         className={cn(
-                          "block truncate rounded px-1.5 py-0.5 text-11 leading-tight hover:underline",
+                          "block truncate rounded px-1.5 py-0.5 text-xs leading-tight hover:underline",
                           CALENDAR_KIND_META[e.kind].chip,
                         )}
                       >
@@ -139,7 +139,7 @@ export function CalendarMonth({
                     ),
                   )}
                   {dayEvents.length > maxChips ? (
-                    <div className="px-1.5 text-11 text-muted-foreground">+{dayEvents.length - maxChips} more</div>
+                    <div className="px-1.5 text-xs text-muted-foreground">+{dayEvents.length - maxChips} more</div>
                   ) : null}
                 </div>
               ) : null}

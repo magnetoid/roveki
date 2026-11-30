@@ -36,7 +36,7 @@ export function TrackSignatureToggle({ initial, paired }: { initial: boolean; pa
   return (
     <div className="flex items-start justify-between gap-4 rounded-xl border bg-card p-4">
       <div className="min-w-0">
-        <div className="text-sm font-bold">Require signed events</div>
+        <div className="text-sm font-medium">Require signed events</div>
         <p className="mt-0.5 text-sm text-muted-foreground">
           {on
             ? "Only events carrying the store’s hourly-signed token are accepted. This stops anyone reusing a leaked or copied site key from elsewhere — a determined attacker would have to re-fetch your live store every hour, which is detectable and rate-limited. It is not a per-visitor signature."

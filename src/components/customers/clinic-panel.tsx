@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiBuilding2Line } from "@/lib/icons/remix-shim";
+import { Building2Icon } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import type { ClinicMate } from "@/lib/crm/customer-profile";
 
@@ -17,7 +17,7 @@ export function ClinicPanel({
   return (
     <div>
       <div className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <RiBuilding2Line className="size-3.5" /> Other contacts at {company ?? "this clinic"}
+        <Building2Icon className="size-3.5" /> Other contacts at {company ?? "this clinic"}
       </div>
       <ul className="space-y-1">
         {mates.map((mt) => (

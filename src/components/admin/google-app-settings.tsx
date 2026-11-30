@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiFileCopyLine, RiCheckboxCircleLine, RiErrorWarningLine, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { CircleAlertIcon, CircleCheckIcon, CopyIcon, LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatRelative } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /**
  * Platform-wide Google OAuth app credentials (one per deployment). Saved here by a
@@ -84,17 +86,17 @@ export function GoogleAppSettings({
     <div className="max-w-2xl space-y-6">
       {verified ? (
         <div className="inline-flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-700 dark:text-emerald-400">
-          <RiCheckboxCircleLine className="size-4" /> Verified &amp; working — users can connect
+          <CircleCheckIcon className="size-4" /> Verified &amp; working — users can connect
           {verifiedAt ? <span suppressHydrationWarning className="text-emerald-700/70 dark:text-emerald-400/70">· checked {formatRelative(verifiedAt)}</span> : null}
         </div>
       ) : configured ? (
         <div className="inline-flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm text-amber-700 dark:text-amber-400">
-          <RiErrorWarningLine className="size-4" /> Credentials saved but not verified — run “Test connection”. Users can’t connect until it passes.
+          <CircleAlertIcon className="size-4" /> Credentials saved but not verified — run “Test connection”. Users can’t connect until it passes.
         </div>
       ) : null}
 
       <section className="rounded-xl border bg-card p-5">
-        <h2 className="mb-1 font-bold">OAuth app credentials</h2>
+        <h2 className="mb-1 font-medium">OAuth app credentials</h2>
         <p className="mb-3 text-sm text-muted-foreground">
           In the Google Cloud Console, create an OAuth 2.0 Client (type &ldquo;Web application&rdquo;) with the{" "}
           <strong>Google Calendar API</strong> and <strong>Google Tasks API</strong> enabled, then paste its credentials here.
@@ -114,43 +116,43 @@ export function GoogleAppSettings({
                   );
                 }}
               >
-                <RiFileCopyLine className="size-4" />
+                <CopyIcon className="size-4" />
               </Button>
             </div>
           ))}
         </div>
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Client ID {clientIdSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
-            </label>
-            <input
+            </Label>
+            <Input
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
               placeholder="…apps.googleusercontent.com"
-              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Client secret {clientSecretSet ? <span className="text-emerald-600 dark:text-emerald-400">· set</span> : null}
-            </label>
-            <input
+            </Label>
+            <Input
               type="password"
               value={clientSecret}
               onChange={(e) => setClientSecret(e.target.value)}
               placeholder={clientSecretSet ? "•••••••• (leave blank to keep)" : "GOCSPX-…"}
-              className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 w-full"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={save} disabled={saving || testing}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
               Save &amp; verify
             </Button>
             {configured ? (
               <Button size="sm" variant="outline" onClick={test} disabled={saving || testing}>
-                {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />}
+                {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
                 Test connection
               </Button>
             ) : null}

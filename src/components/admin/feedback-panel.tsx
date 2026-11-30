@@ -3,11 +3,15 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAlertLine, RiBugLine, RiErrorWarningLine, RiLightbulbLine, RiLoader4Line, RiUser3Line } from "@/lib/icons/remix-shim";
+import { BugIcon, CircleAlertIcon, LightbulbIcon, LoaderCircleIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import type { FeedbackContext } from "@/lib/feedback/types";
 import { cn } from "@/lib/utils";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export interface FeedbackItem {
   id: number;
@@ -26,10 +30,10 @@ export interface FeedbackItem {
   reporterEmail: string | null;
 }
 
-const TYPE_META: Record<string, { label: string; Icon: typeof RiBugLine; cls: string }> = {
-  bug: { label: "Bug", Icon: RiBugLine, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
-  issue: { label: "Issue", Icon: RiErrorWarningLine, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
-  recommendation: { label: "Recommendation", Icon: RiLightbulbLine, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
+const TYPE_META: Record<string, { label: string; Icon: typeof BugIcon; cls: string }> = {
+  bug: { label: "Bug", Icon: BugIcon, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
+  issue: { label: "Issue", Icon: CircleAlertIcon, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+  recommendation: { label: "Recommendation", Icon: LightbulbIcon, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
 };
 
 // Only high/urgent get a visible pill — normal/low stay uncluttered.
@@ -72,7 +76,7 @@ function FeedbackContextView({ context, userAgent }: { context: FeedbackContext;
   if (userAgent) rows.push({ label: "Agent", value: <span className="break-all text-muted-foreground">{userAgent}</span> });
 
   return (
-    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-11">
+    <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-2.5 text-xs">
       {rows.map((r) => (
         <div key={r.label} className="contents">
           <dt className="text-muted-foreground">{r.label}</dt>
@@ -147,7 +151,6 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
     if (needle && !`${f.body} ${f.reporter ?? ""} ${f.reporterEmail ?? ""} ${f.page ?? ""}`.toLowerCase().includes(needle)) return false;
     return true;
   });
-  const selectCls = "rounded-lg border bg-background px-2 py-1 text-xs";
 
   return (
     <div className="space-y-3">
@@ -155,27 +158,27 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
         <span className="text-xs text-muted-foreground">
           <strong className="text-foreground">{counts.open}</strong> open · {counts.in_progress} in progress · {counts.done} done · {counts.dismissed} dismissed
         </span>
-        <input
+        <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search text, reporter, page…"
-          className="ml-auto w-48 rounded-lg border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-auto h-8.5 w-48"
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectCls} aria-label="Filter by status">
-          <option value="active">Open + in progress</option>
-          <option value="">All statuses</option>
+        <NativeSelect size="sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
+          <NativeSelectOption value="active">Open + in progress</NativeSelectOption>
+          <NativeSelectOption value="">All statuses</NativeSelectOption>
           {STATUSES.map((s) => (
-            <option key={s.value} value={s.value}>
+            <NativeSelectOption key={s.value} value={s.value}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={selectCls} aria-label="Filter by type">
-          <option value="">All types</option>
-          <option value="bug">Bug</option>
-          <option value="issue">Issue</option>
-          <option value="recommendation">Recommendation</option>
-        </select>
+        </NativeSelect>
+        <NativeSelect size="sm" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter by type">
+          <NativeSelectOption value="">All types</NativeSelectOption>
+          <NativeSelectOption value="bug">Bug</NativeSelectOption>
+          <NativeSelectOption value="issue">Issue</NativeSelectOption>
+          <NativeSelectOption value="recommendation">Recommendation</NativeSelectOption>
+        </NativeSelect>
       </div>
       {visible.length === 0 ? (
         <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No feedback matches these filters.</p>
@@ -187,38 +190,39 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
         return (
           <div key={f.id} className={cn("rounded-xl border bg-card p-4", f.status === "done" && "opacity-70")}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", meta.cls)}>
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", meta.cls)}>
                 <meta.Icon className="size-3" /> {meta.label}
               </span>
               {prio ? (
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", prio.cls)}>
-                  <RiAlertLine className="size-3" /> {prio.label}
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", prio.cls)}>
+                  <TriangleAlertIcon className="size-3" /> {prio.label}
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <RiUser3Line className="size-3" /> {f.reporter || f.reporterEmail || "Unknown"}
+                <UserIcon className="size-3" /> {f.reporter || f.reporterEmail || "Unknown"}
               </span>
-              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-11 text-muted-foreground">{f.page}</span> : null}
+              {f.page ? <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{f.page}</span> : null}
               <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatDateTime(f.createdAt)}</span>
-              <select
+              <NativeSelect
+                size="sm"
                 value={f.status}
                 disabled={busy === f.id}
                 onChange={(e) => setStatus(f.id, e.target.value)}
-                className="ml-auto rounded-lg border bg-background px-2 py-1 text-xs"
+                className="ml-auto"
               >
                 {STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>
+                  <NativeSelectOption key={s.value} value={s.value}>
                     {s.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-sm">{f.body}</p>
             {(f.logs || f.screenshot || f.userAgent || f.context) && (
               <button
                 type="button"
                 onClick={() => setExpanded(isOpen ? null : f.id)}
-                className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="mt-2 rounded-sm text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {isOpen
                   ? "Hide details"
@@ -233,23 +237,24 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
                   <img src={f.screenshot} alt="Reporter's screenshot" className="max-h-[28rem] w-auto rounded-md border" />
                 ) : null}
                 {f.logs ? (
-                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">{f.logs}</pre>
+                  <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-2 text-xs leading-relaxed">{f.logs}</pre>
                 ) : null}
-                {!f.context && f.userAgent ? <p className="text-11 text-muted-foreground">{f.userAgent}</p> : null}
+                {!f.context && f.userAgent ? <p className="text-xs text-muted-foreground">{f.userAgent}</p> : null}
               </div>
             ) : null}
             <div className="mt-3 border-t pt-3">
-              <label className="text-xs font-bold text-muted-foreground">Admin note</label>
-              <textarea
+              <Label htmlFor={`admin-note-${f.id}`} className="text-xs text-muted-foreground">Admin note</Label>
+              <Textarea
+                id={`admin-note-${f.id}`}
                 value={notes[f.id] ?? f.adminNote ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [f.id]: e.target.value }))}
                 rows={2}
                 placeholder="What did you do or decide? Sent to the reporter when you mark it Done or Dismissed."
-                className="mt-1 w-full resize-y rounded-lg border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 min-h-16 resize-y"
               />
               <div className="mt-1.5">
                 <Button size="xs" variant="outline" onClick={() => saveNote(f.id)} disabled={savingNote === f.id}>
-                  {savingNote === f.id ? <RiLoader4Line className="size-3 animate-spin" /> : null} Save note
+                  {savingNote === f.id ? <LoaderCircleIcon className="size-3 animate-spin" /> : null} Save note
                 </Button>
               </div>
             </div>

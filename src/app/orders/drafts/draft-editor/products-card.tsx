@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { RiCloseLine, RiSearchLine, RiAddLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import type { Line, Product } from "./types";
 import type { ProductSearch } from "./use-product-search";
@@ -68,10 +68,11 @@ export function ProductsCard({
   <CardContent className="space-y-3">
     {/* product search */}
     <div className="relative">
-      <div className="flex items-center gap-2 rounded-md border px-2">
-        <RiSearchLine className="size-4 text-muted-foreground" />
-        <input
-          className="h-9 flex-1 bg-transparent text-sm outline-none"
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-8"
           placeholder="Search products, or click to browse…"
           value={query}
           onFocus={() => setPickerOpen(true)}
@@ -80,9 +81,10 @@ export function ProductsCard({
           // the list is a sibling, so mousedown-then-blur would unmount it
           // out from under the click.
           onBlur={() => setTimeout(() => setPickerOpen(false), 150)}
-        />
+          />
+        </div>
         <Button type="button" variant="ghost" size="sm" onClick={addBlank}>
-          <RiAddLine className="size-4" /> Custom line
+          <PlusIcon className="size-4" /> Custom line
         </Button>
       </div>
       {pickerOpen && results.length > 0 && (
@@ -97,7 +99,7 @@ export function ProductsCard({
               key={p.id}
               type="button"
               onClick={() => addProduct(p)}
-              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
+              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="truncate">
                 {p.name}
@@ -117,8 +119,8 @@ export function ProductsCard({
       <div className="space-y-2">
         {lines.map((l) => (
           <div key={l.key} className="flex items-center gap-2">
-            <input
-              className="h-9 flex-1 rounded-md border bg-transparent px-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+            <Input
+              className="flex-1"
               placeholder="Item name"
               value={l.name}
               onChange={(e) => patchLine(l.key, { name: e.target.value })}
@@ -157,7 +159,7 @@ export function ProductsCard({
             )}
             <span className="w-20 text-right text-sm tabular-nums">{formatCurrency(l.unitAmount * l.quantity, currency)}</span>
             <Button type="button" variant="ghost" size="icon" onClick={() => removeLine(l.key)} aria-label="Remove line">
-              <RiCloseLine className="size-4" />
+              <XIcon className="size-4" />
             </Button>
           </div>
         ))}
@@ -201,7 +203,7 @@ export function ProductsCard({
                 <span className="tabular-nums">{formatCurrency(price.tax, price.currency || currency)}</span>
               </div>
             ) : null}
-            <div className="flex justify-between border-t pt-2 text-base font-bold">
+            <div className="flex justify-between border-t pt-2 text-base font-medium">
               <span>Total</span>
               <span className="tabular-nums">{formatCurrency(price.total, price.currency || currency)}</span>
             </div>
@@ -229,7 +231,7 @@ export function ProductsCard({
           </>
         ) : (
           <>
-            <div className="flex justify-between border-t pt-2 text-base font-bold">
+            <div className="flex justify-between border-t pt-2 text-base font-medium">
               <span>Estimated total</span>
               <span className="tabular-nums">{formatCurrency(total, currency)}</span>
             </div>

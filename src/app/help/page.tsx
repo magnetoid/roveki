@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/session";
 import { enabledPluginIds } from "@/lib/plugins";
@@ -5,7 +6,7 @@ import { HELP_SECTIONS, allArticles, searchHelp, helpHref } from "@/lib/help";
 import { HelpIcon } from "@/components/help/help-icon";
 import { GateBadges } from "@/components/help/gate-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RiSearchLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, SearchIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -30,27 +31,27 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
       <div>
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em] sm:text-23">Help &amp; guides</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-heading">Help &amp; guides</h1>
         <p className="mt-1.5 max-w-2xl text-muted-foreground">
           How to use this app — the daily work, what the numbers mean, and the things that surprise people.
         </p>
       </div>
 
       <form action="/help" className="relative max-w-xl">
-        <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
+        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
           type="search"
           name="q"
           defaultValue={q}
           placeholder={`Search ${total} guides…`}
           aria-label="Search the guides"
-          className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 pl-9"
         />
       </form>
 
       {q ? (
         <section className="space-y-3">
-          <h2 className="font-heading text-base font-bold">
+          <h2 className="font-heading text-base font-medium">
             {results.length ? `${results.length} result${results.length === 1 ? "" : "s"} for “${q}”` : `Nothing found for “${q}”`}
           </h2>
           {results.length ? (
@@ -58,8 +59,8 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
               {results.map((r) => (
                 <li key={r.href}>
                   <Link href={r.href} className="block rounded-xl border p-3 transition-colors hover:bg-accent/50">
-                    <span className="text-11 font-black uppercase tracking-[0.07em] text-primary">{r.section}</span>
-                    <span className="mt-0.5 block font-bold">{r.title}</span>
+                    <span className="text-xs font-semibold text-primary">{r.section}</span>
+                    <span className="mt-0.5 block font-medium">{r.title}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{r.summary}</span>
                   </Link>
                 </li>
@@ -100,7 +101,7 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
                         href={helpHref(section.id, a.slug)}
                         className="group flex items-start gap-1.5 text-sm text-muted-foreground hover:text-foreground"
                       >
-                        <RiArrowRightLine className="mt-1 size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+                        <ArrowRightIcon className="mt-1 size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                         <span className="-ml-4.5 group-hover:ml-0">{a.title}</span>
                       </Link>
                     </li>

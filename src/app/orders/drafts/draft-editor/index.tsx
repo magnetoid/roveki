@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { appCurrency } from "@/lib/format";
 import { AccountBanner } from "./account-banner";
 import { CustomerCard } from "./customer-card";
@@ -89,6 +90,7 @@ export function DraftEditor({
   const setAddrField = (k: string, v: string) => setAddr((prev) => ({ ...prev, [k]: v }));
 
   const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   /* ---- every rate the store HAS; the subset that applies comes from pricing ---- */
@@ -206,7 +208,7 @@ export function DraftEditor({
   }
 
   async function del() {
-    if (!editing || !confirm("Delete this draft?")) return;
+    if (!editing) return;
     setSaving(true);
     try {
       const res = await fetch(`/api/orders/drafts/${initial!.id}`, { method: "DELETE" });
@@ -276,7 +278,15 @@ export function DraftEditor({
         saving={saving}
         canSave={lines.length > 0}
         onSave={save}
-        onDelete={del}
+        onDelete={() => setConfirmingDelete(true)}
+      />
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Delete this draft?"
+        confirmLabel="Delete"
+        destructive
+        onConfirm={del}
+        onClose={() => setConfirmingDelete(false)}
       />
     </div>
   );

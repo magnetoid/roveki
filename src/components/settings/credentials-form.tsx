@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiLoader4Line, RiSaveLine, RiShieldCheckLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -99,7 +99,7 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <div className="text-sm font-bold">WooCommerce</div>
+          <div className="text-sm font-medium">WooCommerce</div>
           <Field
             id="woo-url"
             label="Store URL"
@@ -132,7 +132,7 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
         </div>
 
         <div className="space-y-3">
-          <div className="text-sm font-bold">Omnisend</div>
+          <div className="text-sm font-medium">Omnisend</div>
           <Field
             id="om-key"
             label="API key"
@@ -147,10 +147,10 @@ export function CredentialsForm({ initial }: { initial: CredentialsStatus }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save credentials
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save credentials
           </Button>
           <Button variant="outline" render={<Link href="/settings/connectors" />}>
-            <RiShieldCheckLine /> Validate on Connections
+            <ShieldCheckIcon /> Validate on Connections
           </Button>
         </div>
       </CardContent>

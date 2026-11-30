@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -65,9 +65,9 @@ export default async function OrderDraftPage({ params }: { params: Promise<{ id:
       <SetBreadcrumb label={`Draft #${draft.id}`} />
       <div>
         <Link href="/orders?status=drafts" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-          <RiArrowLeftLine className="size-4" /> All drafts
+          <ArrowLeftIcon className="size-4" /> All drafts
         </Link>
-        <h1 className="font-heading text-19 font-black tracking-[-0.02em]">Draft #{draft.id}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-heading">Draft #{draft.id}</h1>
       </div>
       <DraftWorkspace
         storeQuotes={storeQuotes}

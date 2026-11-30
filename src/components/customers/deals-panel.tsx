@@ -4,15 +4,15 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiDeleteBinLine } from "@/lib/icons/remix-shim";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ConfirmDialog, InputDialog } from "@/components/ui/confirm-dialog";
 import { DEAL_STAGES, dealStageLabel } from "@/lib/crm/constants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { DealView } from "@/lib/crm/deals";
-
-const fieldCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 export function dealStageClass(stage: string): string {
   if (stage === "converted")
@@ -101,43 +101,39 @@ export function DealsPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold">Opportunities</h3>
+        <h3 className="text-base font-medium">Opportunities</h3>
         <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} className="gap-1">
-          <RiAddLine className="size-4" /> Add deal
+          <PlusIcon className="size-4" /> Add deal
         </Button>
       </div>
 
       {open ? (
         <div className="space-y-2 rounded-xl border p-3">
-          <input
-            className="w-full rounded-lg border bg-background px-2 py-2 text-sm"
+          <Input
             placeholder="Deal title (e.g. Roveki trial order)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
           />
-          <input
-            className="w-full rounded-lg border bg-background px-2 py-2 text-sm"
+          <Input
             placeholder="Products of interest (e.g. Roveki, Pro Eye)"
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
+            <Input
               type="number"
-              className={fieldCls}
               placeholder="Value"
               value={value}
               onChange={(e) => setValue(e.target.value)}
             />
-            <select value={stage} onChange={(e) => setStage(e.target.value)} className={fieldCls}>
+            <NativeSelect value={stage} onChange={(e) => setStage(e.target.value)} className="w-full">
               {DEAL_STAGES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
+                <NativeSelectOption key={s.value} value={s.value}>{s.label}</NativeSelectOption>
               ))}
-            </select>
-            <input
+            </NativeSelect>
+            <Input
               type="date"
-              className={fieldCls}
               value={expectedCloseAt}
               onChange={(e) => setExpectedCloseAt(e.target.value)}
             />
@@ -158,7 +154,7 @@ export function DealsPanel({
             <li key={d.id} className="rounded-xl border p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link href={`/deals/${d.id}`} className="text-sm font-bold hover:underline">
+                  <Link href={`/deals/${d.id}`} className="text-sm font-medium hover:underline">
                     {d.title}
                   </Link>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -173,21 +169,22 @@ export function DealsPanel({
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <Badge className={dealStageClass(d.stage)}>{dealStageLabel(d.stage)}</Badge>
-                  <button onClick={() => setDeleting(d.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
-                    <RiDeleteBinLine className="size-3.5" />
-                  </button>
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(d.id)} disabled={pending} className="text-muted-foreground hover:text-destructive">
+                    <Trash2Icon className="size-3.5" />
+                  </Button>
                 </div>
               </div>
-              <select
+              <NativeSelect
+                size="sm"
                 value={d.stage}
                 disabled={pending}
                 onChange={(e) => changeStage(d, e.target.value)}
-                className="mt-2 h-8 rounded-lg border bg-background px-2 text-xs"
+                className="mt-2"
               >
                 {DEAL_STAGES.map((s) => (
-                  <option key={s.value} value={s.value}>Move to: {s.label}</option>
+                  <NativeSelectOption key={s.value} value={s.value}>Move to: {s.label}</NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </li>
           ))}
         </ul>

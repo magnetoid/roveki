@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCalculatorLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CalculatorIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RecomputeResult } from "@/lib/analytics/recompute";
 
@@ -32,7 +32,7 @@ export function RecomputeButton({ variant = "outline" }: { variant?: "default" |
 
   return (
     <Button onClick={run} disabled={busy} size="sm" variant={variant}>
-      {busy ? <RiLoader4Line className="animate-spin" /> : <RiCalculatorLine />}
+      {busy ? <LoaderCircleIcon className="animate-spin" /> : <CalculatorIcon />}
       Recompute
     </Button>
   );

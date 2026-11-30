@@ -2,7 +2,7 @@
  * Section icon name → rendered icon.
  *
  * The registry stores icons as strings so it stays React-free, which is what
- * lets every test import it without pulling in FontAwesome.
+ * lets every test import it without pulling in the icon library.
  *
  * Exposed as a COMPONENT rather than a lookup returning one: assigning the
  * result to a capitalised local and rendering it is indistinguishable, to the
@@ -12,35 +12,23 @@
  * Falls back rather than throwing — a section with the wrong icon is a cosmetic
  * bug; an unrenderable guides page is not.
  */
-import {
-  RiBookOpenLine,
-  RiFlagLine,
-  RiCompass3Line,
-  RiBookmarkLine,
-  RiPlugLine,
-  RiSunLine,
-  RiShakeHandsLine,
-  RiMegaphoneLine,
-  RiBarChartLine,
-  RiShieldCheckLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { BookOpenIcon, BookmarkIcon, ChartColumnIcon, CompassIcon, FlagIcon, HandshakeIcon, MegaphoneIcon, PlugIcon, ShieldCheckIcon, SunIcon, type LucideIcon } from "lucide-react";
 
-const ICONS: Record<string, RemixiconComponentType> = {
-  RiFlagLine,
-  RiPlugLine,
-  RiSunLine,
-  RiShakeHandsLine,
-  RiMegaphoneLine,
-  RiCompass3Line,
-  RiBarChartLine,
-  RiShieldCheckLine,
-  RiBookmarkLine,
-  RiBookOpenLine,
+const ICONS: Record<string, LucideIcon> = {
+  FlagIcon,
+  PlugIcon,
+  SunIcon,
+  HandshakeIcon,
+  MegaphoneIcon,
+  CompassIcon,
+  ChartColumnIcon,
+  ShieldCheckIcon,
+  BookmarkIcon,
+  BookOpenIcon,
 };
 
 export function HelpIcon({ name, className }: { name: string; className?: string }) {
-  const Glyph = ICONS[name] ?? RiBookOpenLine;
+  const Glyph = ICONS[name] ?? BookOpenIcon;
   return <Glyph className={className} />;
 }
 

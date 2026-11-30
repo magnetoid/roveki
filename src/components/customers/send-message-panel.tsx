@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiChat1Line, RiLoader4Line, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MessageCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { MESSAGE_TEMPLATES, renderTemplate } from "@/lib/messaging/templates";
 import { productUrl, reorderUrl } from "@/lib/crm/store-links";
@@ -101,14 +102,14 @@ export function SendMessagePanel({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <RiChat1Line className="size-4 text-primary" />
-        <h3 className="text-base font-bold">Send message</h3>
+        <MessageCircleIcon className="size-4 text-primary" />
+        <h3 className="text-base font-medium">Send message</h3>
       </div>
       <div className="space-y-3 p-4">
         {!anyConfigured ? (
           <p className="text-sm text-muted-foreground">
             No channels configured. Add Twilio (SMS/WhatsApp) in{" "}
-            <span className="font-bold text-foreground">Settings → Connectors</span>, or set Resend env for email.
+            <span className="font-medium text-foreground">Settings → Connectors</span>, or set Resend env for email.
           </p>
         ) : (
           <>
@@ -119,9 +120,9 @@ export function SendMessagePanel({
                   type="button"
                   onClick={() => setChannel(ch)}
                   className={cn(
-                    "rounded-md border px-3 py-1.5 text-sm transition-colors",
+                    "rounded-md border px-3 py-1.5 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     channel === ch
-                      ? "border-primary bg-primary/5 font-bold"
+                      ? "border-primary bg-primary/5 font-medium"
                       : "border-border text-muted-foreground hover:bg-muted/50",
                   )}
                 >
@@ -155,7 +156,7 @@ export function SendMessagePanel({
                   onClick={() =>
                     setBody(renderTemplate(t.body, { name: firstName, clinic: clinic ?? "your clinic" }))
                   }
-                  className="rounded border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted/50"
+                  className="rounded border px-2 py-0.5 text-xs text-muted-foreground outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {t.label}
                 </button>
@@ -169,7 +170,7 @@ export function SendMessagePanel({
                   <button
                     type="button"
                     onClick={() => setBody((b) => `${b}${b && !b.endsWith(" ") ? " " : ""}${prodLink}`)}
-                    className="rounded border px-2 py-0.5 hover:bg-muted/50"
+                    className="rounded border px-2 py-0.5 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Product link
                   </button>
@@ -178,7 +179,7 @@ export function SendMessagePanel({
                   <button
                     type="button"
                     onClick={() => setBody((b) => `${b}${b && !b.endsWith(" ") ? " " : ""}${cartLink}`)}
-                    className="rounded border px-2 py-0.5 hover:bg-muted/50"
+                    className="rounded border px-2 py-0.5 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Reorder link
                   </button>
@@ -186,24 +187,24 @@ export function SendMessagePanel({
               </div>
             ) : null}
 
-            <textarea
+            <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={3}
               placeholder="Type a message…"
-              className="w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-20"
             />
 
             <div className="flex items-center justify-between gap-2">
               {aiConfigured ? (
                 <Button size="sm" variant="outline" className="gap-1" onClick={draft} disabled={drafting || sending}>
-                  {drafting ? <RiLoader4Line className="animate-spin" /> : <RiSparkling2Line className="size-4" />} Draft with AI
+                  {drafting ? <LoaderCircleIcon className="animate-spin" /> : <SparklesIcon className="size-4" />} Draft with AI
                 </Button>
               ) : (
                 <span className="text-xs text-muted-foreground">{body.length} chars</span>
               )}
               <Button size="sm" onClick={send} disabled={sending || drafting || !body.trim() || !channelReady || !target}>
-                {sending ? <RiLoader4Line className="animate-spin" /> : <RiSendPlaneLine />} Send {labelOf(channel)}
+                {sending ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} Send {labelOf(channel)}
               </Button>
             </div>
           </>

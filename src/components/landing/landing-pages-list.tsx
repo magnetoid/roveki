@@ -4,15 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiAddLine,
-  RiGlobalLine,
-  RiFileCopyLine,
-  RiPaletteLine,
-  RiDeleteBinLine,
-  RiExternalLinkLine,
-  RiLoader4Line,
-} from "@/lib/icons/remix-shim";
+import { CopyIcon, ExternalLinkIcon, GlobeIcon, LoaderCircleIcon, PaletteIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -103,12 +95,12 @@ export function LandingPagesList({
   if (initial.length === 0) {
     return (
       <EmptyState
-        icon={RiGlobalLine}
+        icon={GlobeIcon}
         title="No landing pages yet"
         description="Create a page, design it, and publish it to a public URL to start capturing leads."
         action={
           <Button onClick={create} disabled={busy !== null}>
-            {busy === "new" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />} New page
+            {busy === "new" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />} New page
           </Button>
         }
       />
@@ -119,7 +111,7 @@ export function LandingPagesList({
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button onClick={create} disabled={busy !== null}>
-          {busy === "new" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />} New page
+          {busy === "new" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />} New page
         </Button>
       </div>
       <div className="grid gap-3">
@@ -129,11 +121,11 @@ export function LandingPagesList({
           return (
             <div key={p.id} className="rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <RiGlobalLine className="size-4 text-muted-foreground" />
-                <Link href={p.status === "published" ? `/landing-pages/${p.id}` : `/landing-pages/${p.id}/build`} className="font-bold hover:underline">
+                <GlobeIcon className="size-4 text-muted-foreground" />
+                <Link href={p.status === "published" ? `/landing-pages/${p.id}` : `/landing-pages/${p.id}/build`} className="font-medium hover:underline">
                   {p.name}
                 </Link>
-                <span className={cn("rounded-full px-2 py-0.5 text-11 font-bold capitalize", STATUS_BADGE[p.status])}>{p.status}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium capitalize", STATUS_BADGE[p.status])}>{p.status}</span>
                 <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                   {p.updatedAt ? `edited ${formatRelative(p.updatedAt)}` : null}
                 </span>
@@ -141,7 +133,7 @@ export function LandingPagesList({
               <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 {p.status === "published" ? (
                   <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono hover:text-foreground">
-                    /p/{p.slug} <RiExternalLinkLine className="size-3" />
+                    /p/{p.slug} <ExternalLinkIcon className="size-3" />
                   </a>
                 ) : (
                   <span className="font-mono">/p/{p.slug}</span>
@@ -152,15 +144,17 @@ export function LandingPagesList({
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="outline" render={<Link href={p.status === "published" ? `/landing-pages/${p.id}/design` : `/landing-pages/${p.id}/build`} />}>
-                  <RiPaletteLine className="size-3.5" /> {p.status === "published" ? "Design" : "Open builder"}
+                  <PaletteIcon className="size-3.5" /> {p.status === "published" ? "Design" : "Open builder"}
                 </Button>
                 {p.status === "published" ? (
-                  <button
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
                     onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Public URL copied"))}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border bg-background px-2.5 text-xs font-bold hover:bg-muted"
                   >
-                    <RiFileCopyLine className="size-3.5" /> Copy URL
-                  </button>
+                    <CopyIcon className="size-3.5" /> Copy URL
+                  </Button>
                 ) : null}
                 {canManage && p.status !== "published" ? (
                   <Button size="sm" onClick={() => act(p.id, `/api/landing-pages/${p.id}/publish`, "Published")} disabled={busy !== null || !p.hasDesign}>
@@ -173,11 +167,11 @@ export function LandingPagesList({
                   </Button>
                 ) : null}
                 <Button size="sm" variant="ghost" onClick={() => act(p.id, `/api/landing-pages/${p.id}/duplicate`, "Duplicated")} disabled={busy !== null}>
-                  <RiFileCopyLine className="size-3.5" /> Duplicate
+                  <CopyIcon className="size-3.5" /> Duplicate
                 </Button>
                 {canManage ? (
                   <Button size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10" onClick={() => setDeleting(p)} disabled={busy !== null}>
-                    <RiDeleteBinLine className="size-3.5" /> Delete
+                    <Trash2Icon className="size-3.5" /> Delete
                   </Button>
                 ) : null}
               </div>

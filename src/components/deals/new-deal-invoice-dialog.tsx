@@ -3,17 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiAddLine,
-  RiDeleteBinLine,
-  RiFileList3Line,
-  RiLoader4Line,
-  RiSearchLine,
-} from "@/lib/icons/remix-shim";
+import { FileTextIcon, LoaderCircleIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { lineSubtotal, type InvoiceLineItem } from "@/lib/stripe/types";
 import { formatCurrency } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 interface Recipient {
   customerKey?: string | null;
@@ -125,13 +122,11 @@ export function NewDealInvoiceDialog({
     }
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiFileList3Line className="size-4" /> New invoice
+        <FileTextIcon className="size-4" /> New invoice
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="4xl">
@@ -147,7 +142,7 @@ export function NewDealInvoiceDialog({
 
               {/* Bill to */}
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Bill to</label>
+                <Label className="text-xs font-medium text-muted-foreground">Bill to</Label>
                 {hasPrefilledCustomer ? (
                   <p className="mt-1 text-xs text-muted-foreground">
                     Billing the deal&rsquo;s customer{name ? ` — ${name}` : ""}. You can still override the billing
@@ -155,22 +150,23 @@ export function NewDealInvoiceDialog({
                   </p>
                 ) : (
                   <div className="relative mt-1">
-                    <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-                    <input
+                    <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                    <Input
                       value={query}
                       onChange={(e) => search(e.target.value)}
                       placeholder="Search a customer, or fill the email below…"
-                      className={inputCls + " pl-8"}
+                      className="pl-8"
                     />
                     {results.length ? (
                       <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover shadow-lg">
                         {results.map((r) => (
                           <button
+                            type="button"
                             key={r.customerKey ?? r.email ?? r.name}
                             onClick={() => pickCustomer(r)}
-                            className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
+                            className="block w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                           >
-                            <div className="font-bold">{r.name}</div>
+                            <div className="font-medium">{r.name}</div>
                             <div className="text-xs text-muted-foreground">{r.email}</div>
                           </button>
                         ))}
@@ -179,17 +175,15 @@ export function NewDealInvoiceDialog({
                   </div>
                 )}
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
+                  <Input
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Billing email *"
-                    className={inputCls}
                   />
-                  <input
+                  <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Name / clinic"
-                    className={inputCls}
                   />
                 </div>
                 {customerKey ? (
@@ -199,84 +193,84 @@ export function NewDealInvoiceDialog({
 
               {/* Line items */}
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Items</label>
+                <Label className="text-xs font-medium text-muted-foreground">Items</Label>
                 <div className="mt-1 space-y-2">
                   {lines.map((l, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <input
+                      <Input
                         value={l.description}
                         onChange={(e) => setLine(i, { description: e.target.value })}
                         placeholder="Description"
-                        className={inputCls + " flex-1"}
+                        className="flex-1"
                       />
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         value={l.quantity}
                         onChange={(e) => setLine(i, { quantity: Number(e.target.value) })}
-                        className={inputCls + " w-16 text-right"}
+                        className="w-16 text-right"
                         title="Quantity"
                       />
-                      <input
+                      <Input
                         type="number"
                         min={0}
                         step="0.01"
                         value={l.unitAmount}
                         onChange={(e) => setLine(i, { unitAmount: Number(e.target.value) })}
-                        className={inputCls + " w-24 text-right"}
+                        className="w-24 text-right"
                         title="Unit price"
                       />
                       <Button variant="ghost" size="icon-sm" onClick={() => removeLine(i)} title="Remove line">
-                        <RiDeleteBinLine className="size-4" />
+                        <Trash2Icon className="size-4" />
                       </Button>
                     </div>
                   ))}
                 </div>
                 <Button variant="ghost" size="sm" onClick={addLine} className="mt-2 gap-1 text-xs">
-                  <RiAddLine className="size-4" /> Add line
+                  <PlusIcon className="size-4" /> Add line
                 </Button>
               </div>
 
               {/* Options */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Currency</label>
-                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls + " mt-1"}>
+                  <Label className="text-xs font-medium text-muted-foreground">Currency</Label>
+                  <NativeSelect value={currency} onChange={(e) => setCurrency(e.target.value)} className="mt-1 w-full">
                     {CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
+                      <NativeSelectOption key={c} value={c}>
                         {c.toUpperCase()}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Due in (days)</label>
-                  <input
+                  <Label className="text-xs font-medium text-muted-foreground">Due in (days)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={dueDays}
                     onChange={(e) => setDueDays(Number(e.target.value))}
-                    className={inputCls + " mt-1"}
+                    className="mt-1"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Memo (shown on the invoice)</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Memo (shown on the invoice)</Label>
+                <Input
                   value={memo}
                   onChange={(e) => setMemo(e.target.value)}
                   placeholder="Optional note"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                 />
               </div>
             </ModalBody>
 
             <ModalFooter className="justify-between">
               <span className="text-sm">
-                Subtotal <span className="font-bold tabular-nums">{fmt(subtotal, currency)}</span>
+                Subtotal <span className="font-medium tabular-nums">{fmt(subtotal, currency)}</span>
               </span>
               <Button onClick={submit} disabled={saving}>
-                {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiFileList3Line className="size-4" />}
+                {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <FileTextIcon className="size-4" />}
                 {stripeConfigured ? "Create Stripe draft" : "Create draft"}
               </Button>
             </ModalFooter>

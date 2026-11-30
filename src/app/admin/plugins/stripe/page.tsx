@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { ExternalLinkIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -31,9 +31,9 @@ export default async function StripePluginPage() {
           <span className="flex items-center gap-2">
             Stripe
             {enabled ? (
-              <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
+              <Badge variant="outline" className="border-emerald-500 text-2xs text-emerald-600">on</Badge>
             ) : (
-              <Badge variant="outline" className="text-10">off</Badge>
+              <Badge variant="outline" className="text-2xs">off</Badge>
             )}
           </span>
         }
@@ -47,11 +47,11 @@ export default async function StripePluginPage() {
       <div className="rounded-xl border bg-card p-4 text-sm">
         <span className="text-muted-foreground">Payments · </span>
         {status.stripeConfigured ? (
-          <span className="font-bold text-emerald-600">
+          <span className="font-medium text-emerald-600">
             Key saved{status.stripeMode ? ` · ${status.stripeMode} mode` : ""}
           </span>
         ) : (
-          <span className="font-bold text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
+          <span className="font-medium text-amber-600">No key yet — invoices save as local drafts until you add one.</span>
         )}
         {!enabled ? (
           <span className="text-muted-foreground"> · plugin is off (Invoices hidden from the sidebar)</span>
@@ -59,12 +59,12 @@ export default async function StripePluginPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4">
-        <h2 className="mb-3 text-sm font-bold">API keys</h2>
+        <h2 className="mb-3 text-sm font-medium">API keys</h2>
         <StripePluginForm secretKeyMask={status.stripeSecretKey} webhookMask={status.stripeWebhookSecret} />
       </div>
 
       <div className="rounded-xl border bg-card p-4 text-sm">
-        <h2 className="mb-2 text-sm font-bold">Webhook endpoint</h2>
+        <h2 className="mb-2 text-sm font-medium">Webhook endpoint</h2>
         <p className="text-muted-foreground">
           In Stripe → Developers → Webhooks, add an endpoint pointing at this URL (events: <code>invoice.*</code>), then
           paste its signing secret above so payment status reconciles automatically.
@@ -75,7 +75,7 @@ export default async function StripePluginPage() {
       <div className="text-sm">
         {enabled ? (
           <Link href="/invoices" className="inline-flex items-center gap-1 text-primary hover:underline">
-            Open Invoices <RiExternalLinkLine className="size-4" />
+            Open Invoices <ExternalLinkIcon className="size-4" />
           </Link>
         ) : (
           <span className="text-muted-foreground">Turn the plugin on to show Invoices in the sidebar.</span>

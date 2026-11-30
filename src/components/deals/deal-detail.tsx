@@ -5,20 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { companyHref } from "@/lib/crm/company-links";
-import {
-  RiBuilding2Line,
-  RiCloseLine,
-  RiLoader4Line,
-  RiPencilLine,
-  RiSaveLine,
-  RiSearchLine,
-  RiUser3Line,
-} from "@/lib/icons/remix-shim";
+import { Building2Icon, LoaderCircleIcon, PencilLineIcon, SaveIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEAL_STAGES } from "@/lib/crm/constants";
 import { InvoicesCard, PaymentLinksCard } from "@/components/deals/deal-detail-finance";
 import type { BoardDeal } from "@/lib/crm/deals";
 import type { Invoice, PaymentLink } from "@/db/schema";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 interface OwnerOption {
   id: number;
@@ -26,8 +21,6 @@ interface OwnerOption {
   email: string;
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 export function DealDetail({
   deal,
@@ -121,82 +114,82 @@ function DetailsCard({ deal, users }: { deal: BoardDeal; users: OwnerOption[] })
   return (
     <div className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold">Details</h2>
+        <h2 className="text-sm font-medium">Details</h2>
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSaveLine className="size-4" />}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}
           Save
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="text-xs font-bold text-muted-foreground">Stage</label>
-          <select value={stage} onChange={(e) => setStage(e.target.value)} className={inputCls + " mt-1"}>
+          <Label className="text-xs font-medium text-muted-foreground">Stage</Label>
+          <NativeSelect value={stage} onChange={(e) => setStage(e.target.value)} className="mt-1 w-full">
             {DEAL_STAGES.map((s) => (
-              <option key={s.value} value={s.value}>
+              <NativeSelectOption key={s.value} value={s.value}>
                 {s.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div>
-          <label className="text-xs font-bold text-muted-foreground">Value (ex-VAT)</label>
-          <input
+          <Label className="text-xs font-medium text-muted-foreground">Value (ex-VAT)</Label>
+          <Input
             type="number"
             min={0}
             step="0.01"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="0.00"
-            className={inputCls + " mt-1"}
+            className="mt-1"
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-muted-foreground">Expected close</label>
-          <input
+          <Label className="text-xs font-medium text-muted-foreground">Expected close</Label>
+          <Input
             type="date"
             value={expectedCloseAt}
             onChange={(e) => setExpectedCloseAt(e.target.value)}
-            className={inputCls + " mt-1"}
+            className="mt-1"
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-muted-foreground">Owner</label>
-          <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputCls + " mt-1"}>
-            <option value="">Unassigned</option>
+          <Label className="text-xs font-medium text-muted-foreground">Owner</Label>
+          <NativeSelect value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className="mt-1 w-full">
+            <NativeSelectOption value="">Unassigned</NativeSelectOption>
             {users.map((u) => (
-              <option key={u.id} value={String(u.id)}>
+              <NativeSelectOption key={u.id} value={String(u.id)}>
                 {u.name?.trim() || u.email}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-muted-foreground">Products of interest</label>
-          <input
+          <Label className="text-xs font-medium text-muted-foreground">Products of interest</Label>
+          <Input
             value={productsInterest}
             onChange={(e) => setProductsInterest(e.target.value)}
             placeholder="e.g. Roveki, Lumi Eyes"
-            className={inputCls + " mt-1"}
+            className="mt-1"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-muted-foreground">Competitor</label>
-          <input
+          <Label className="text-xs font-medium text-muted-foreground">Competitor</Label>
+          <Input
             value={competitor}
             onChange={(e) => setCompetitor(e.target.value)}
             placeholder="Optional"
-            className={inputCls + " mt-1"}
+            className="mt-1"
           />
         </div>
         {isLost ? (
           <div className="sm:col-span-2">
-            <label className="text-xs font-bold text-muted-foreground">Reason lost</label>
-            <input
+            <Label className="text-xs font-medium text-muted-foreground">Reason lost</Label>
+            <Input
               value={reasonLost}
               onChange={(e) => setReasonLost(e.target.value)}
               placeholder="Why was this deal lost?"
-              className={inputCls + " mt-1"}
+              className="mt-1"
             />
           </div>
         ) : null}
@@ -248,7 +241,7 @@ function AttachCard({
 
   return (
     <div className="rounded-xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-bold">Attached to</h2>
+      <h2 className="mb-3 text-sm font-medium">Attached to</h2>
       <CustomerAttach deal={deal} busy={busy} onPatch={patch} />
       <div className="my-4 h-px bg-border" />
       <CompanyAttach
@@ -296,14 +289,14 @@ function CustomerAttach({
 
   return (
     <div>
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-        <RiUser3Line className="size-3.5" /> Customer
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <UserIcon className="size-3.5" /> Customer
       </div>
       {deal.customerKey ? (
         <div className="flex items-center justify-between gap-2">
           <Link
             href={`/contacts/${encodeURIComponent(deal.customerKey)}`}
-            className="min-w-0 truncate text-sm font-bold text-primary hover:underline"
+            className="min-w-0 truncate text-sm font-medium text-primary hover:underline"
           >
             {deal.customerName ?? deal.customerKey}
           </Link>
@@ -333,23 +326,24 @@ function CustomerAttach({
 
       {picking ? (
         <div className="relative mt-2">
-          <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <input
+          <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input
             autoFocus
             value={query}
             onChange={(e) => search(e.target.value)}
             placeholder="Search a customer…"
-            className={inputCls + " pl-8"}
+            className="pl-8"
           />
           {results.length ? (
             <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover shadow-lg">
               {results.map((r) => (
                 <button
+                  type="button"
                   key={r.customerKey ?? r.email ?? r.name}
                   onClick={() => pick(r)}
-                  className="block w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
+                  className="block w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <div className="font-bold">{r.name}</div>
+                  <div className="font-medium">{r.name}</div>
                   <div className="text-xs text-muted-foreground">{r.email}</div>
                 </button>
               ))}
@@ -387,18 +381,17 @@ function CompanyAttach({
 
   return (
     <div>
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-        <RiBuilding2Line className="size-3.5" /> Company
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Building2Icon className="size-3.5" /> Company
       </div>
       {editing ? (
         <div className="flex items-center gap-2">
-          <input
+          <Input
             autoFocus
             list="deal-company-names"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="Company / clinic name"
-            className={inputCls}
           />
           <datalist id="deal-company-names">
             {companyNames.map((n) => (
@@ -406,7 +399,7 @@ function CompanyAttach({
             ))}
           </datalist>
           <Button size="sm" disabled={busy} onClick={save}>
-            <RiSaveLine className="size-4" />
+            <SaveIcon className="size-4" />
           </Button>
           <Button
             size="sm"
@@ -416,24 +409,24 @@ function CompanyAttach({
               setEditing(false);
             }}
           >
-            <RiCloseLine className="size-4" />
+            <XIcon className="size-4" />
           </Button>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
           {deal.companyName ? (
             companyLink ? (
-              <Link href={companyLink} className="min-w-0 truncate text-sm font-bold text-primary hover:underline">
+              <Link href={companyLink} className="min-w-0 truncate text-sm font-medium text-primary hover:underline">
                 {deal.companyName}
               </Link>
             ) : (
-              <span className="min-w-0 truncate text-sm font-bold">{deal.companyName}</span>
+              <span className="min-w-0 truncate text-sm font-medium">{deal.companyName}</span>
             )
           ) : (
             <span className="text-sm text-muted-foreground">No company set</span>
           )}
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(true)}>
-            <RiPencilLine className="size-4" /> {deal.companyName ? "Edit" : "Set"}
+            <PencilLineIcon className="size-4" /> {deal.companyName ? "Edit" : "Set"}
           </Button>
         </div>
       )}

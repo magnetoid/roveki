@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiFlowChart, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, WorkflowIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PipelineResult } from "@/lib/pipeline";
 
@@ -38,7 +38,7 @@ export function PipelineButton() {
 
   return (
     <Button onClick={run} disabled={busy} size="sm">
-      {busy ? <RiLoader4Line className="animate-spin" /> : <RiFlowChart />}
+      {busy ? <LoaderCircleIcon className="animate-spin" /> : <WorkflowIcon />}
       Run full pipeline
     </Button>
   );

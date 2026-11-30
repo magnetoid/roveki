@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiAddLine, RiCheckboxCircleLine, RiRouteLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, PlusIcon, RouteIcon, SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabGroup } from "@/components/tremor/tab-group";
@@ -60,12 +61,12 @@ export function AutomationsList({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search automations…"
-            className="h-8 w-56 pl-8"
+            className="h-8.5 w-56 pl-8"
             aria-label="Search automations"
           />
         </div>
@@ -73,13 +74,13 @@ export function AutomationsList({
         {pendingCount > 0 ? (
           <Link href="/automation/approvals">
             <Badge variant="secondary" className="gap-1">
-              <RiCheckboxCircleLine className="size-3.5" /> {pendingCount} awaiting approval
+              <CircleCheckIcon className="size-3.5" /> {pendingCount} awaiting approval
             </Badge>
           </Link>
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           <Button onClick={() => setNewOpen(true)} className="gap-1">
-            <RiAddLine className="size-4" /> New automation
+            <PlusIcon className="size-4" /> New automation
           </Button>
         </div>
       </div>
@@ -88,12 +89,12 @@ export function AutomationsList({
 
       {automations.length === 0 ? (
         <EmptyState
-          icon={RiRouteLine}
+          icon={RouteIcon}
           title="No automations yet"
           description="Create one to start enrolling customers into a sequence."
           action={
             <Button onClick={() => setNewOpen(true)} variant="outline" className="gap-1">
-              <RiAddLine className="size-4" /> New automation
+              <PlusIcon className="size-4" /> New automation
             </Button>
           }
         />
@@ -138,7 +139,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
           enrollments / goal live one click away on the builder's "Overview". */}
       <Link href={`/automation/${a.id}/build`} className="min-w-0 flex-1 hover:underline">
         <div className="flex items-center gap-2">
-          <span className="truncate font-bold">{a.name}</span>
+          <span className="truncate font-medium">{a.name}</span>
           {steps.length > 0 ? <Badge variant="outline">{steps.length} step{steps.length === 1 ? "" : "s"}</Badge> : null}
         </div>
         <div className="mt-0.5 text-sm text-muted-foreground">{triggerSummary(a.trigger as AutomationTrigger)}</div>
@@ -154,16 +155,16 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
         ) : null}
         {a.goal ? (
           <div className="text-center" title={`${a.exitedCount} of ${a.enrolledCount} enrolled met the goal`}>
-            <div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
               {a.enrolledCount > 0 ? `${Math.round((a.exitedCount / a.enrolledCount) * 100)}%` : "—"}
             </div>
-            <div className="text-11 text-muted-foreground">Converted</div>
+            <div className="text-xs text-muted-foreground">Converted</div>
           </div>
         ) : null}
       </div>
 
       <div className="flex items-center gap-4">
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Enable this automation">
+        <Label className="gap-1.5 text-xs text-muted-foreground" title="Enable this automation">
           <Switch
             checked={enabled}
             onCheckedChange={(v) => {
@@ -172,8 +173,8 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
             }}
           />
           Enabled
-        </label>
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Send automatically (off = draft for approval)">
+        </Label>
+        <Label className="gap-1.5 text-xs text-muted-foreground" title="Send automatically (off = draft for approval)">
           <Switch
             checked={autoSend}
             onCheckedChange={(v) => {
@@ -182,7 +183,7 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
             }}
           />
           Auto-send
-        </label>
+        </Label>
         <DeleteAutomationButton id={a.id} name={a.name} />
       </div>
     </div>
@@ -192,8 +193,8 @@ function AutomationRow({ automation: a, sends }: { automation: Automation; sends
 function Stat({ label, value, valueClass }: { label: string; value: number; valueClass?: string }) {
   return (
     <div className="text-center">
-      <div className={cn("font-bold tabular-nums", valueClass)}>{value}</div>
-      <div className="text-11 text-muted-foreground">{label}</div>
+      <div className={cn("font-medium tabular-nums", valueClass)}>{value}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCloudLine, RiLoader4Line, RiSaveLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { CloudIcon, LoaderCircleIcon, SaveIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,11 +37,11 @@ function ProviderButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex flex-col items-start gap-0.5 rounded-md border p-3 text-left transition-colors",
+        "flex flex-col items-start gap-0.5 rounded-md border p-3 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
         active ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
       )}
     >
-      <span className="flex items-center gap-1.5 text-sm font-bold">
+      <span className="flex items-center gap-1.5 text-sm font-medium">
         {icon}
         {title}
       </span>
@@ -98,14 +98,14 @@ export function AiKeysForm({ initial }: { initial: AiKeysStatus }) {
           <ProviderButton
             active={provider === "anthropic"}
             onClick={() => setProvider("anthropic")}
-            icon={<RiSparkling2Line className="size-4 text-primary" />}
+            icon={<SparklesIcon className="size-4 text-primary" />}
             title="Anthropic"
             subtitle="Direct API key"
           />
           <ProviderButton
             active={provider === "vercel"}
             onClick={() => setProvider("vercel")}
-            icon={<RiCloudLine className="size-4 text-primary" />}
+            icon={<CloudIcon className="size-4 text-primary" />}
             title="Vercel AI Gateway"
             subtitle="OIDC / gateway key"
           />
@@ -157,7 +157,7 @@ export function AiKeysForm({ initial }: { initial: AiKeysStatus }) {
         )}
 
         <Button onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save AI settings
+          {saving ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save AI settings
         </Button>
       </CardContent>
     </Card>

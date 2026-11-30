@@ -13,7 +13,8 @@
  * `StepFields` is the real editor, shared with the linear Sequence view, and a
  * second set of read-only rows describing settings would be decoration.
  */
-import { RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowRightIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Eyebrow, Panel } from "@/components/briefing/primitives";
 import { FactRows } from "@/components/briefing/rows";
 import { ApprovalsPanel } from "./approvals-panel";
@@ -69,7 +70,7 @@ export function BuilderInspector({
         className={waiting > 0 ? "border-amber-500/40 p-3.5" : "p-3.5"}
         action={
           waiting > 0 ? (
-            <span className="text-11p5 font-bold tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-medium tabular-nums text-amber-600 dark:text-amber-400">
               {waiting.toLocaleString(appLocale())} waiting
             </span>
           ) : null
@@ -93,13 +94,9 @@ export function BuilderInspector({
         )}
         {/* This link is the only door to the enrollment list, the conversion
             goal, the exit rule and the frequency-cap exemption. */}
-        <button
-          type="button"
-          onClick={onOpenEnrollments}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-foreground hover:underline"
-        >
-          Enrollments &amp; goal <RiArrowRightLine className="size-3.5" />
-        </button>
+        <Button type="button" variant="link" size="xs" onClick={onOpenEnrollments} className="mt-3 px-0">
+          Enrollments &amp; goal <ArrowRightIcon className="size-3.5" />
+        </Button>
       </Panel>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { RiArrowLeftLine, RiArrowRightLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 
 /**
  * Back and Next.
@@ -34,7 +34,7 @@ export function WizardFooter({
   return (
     <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t bg-background/95 px-4 py-3">
       <Button variant="outline" onClick={onBack} className={stepIdx === 0 ? "invisible" : ""}>
-        <RiArrowLeftLine className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Back
       </Button>
       <span className="text-xs text-muted-foreground">
         Step {stepIdx + 1} of {stepCount}
@@ -43,7 +43,7 @@ export function WizardFooter({
       <div className="ml-auto flex items-center gap-2">
         {nextLabel ? (
           <Button onClick={onNext} disabled={!currentDone}>
-            Next: {nextLabel} <RiArrowRightLine className="size-4" />
+            Next: {nextLabel} <ArrowRightIcon className="size-4" />
           </Button>
         ) : null}
       </div>

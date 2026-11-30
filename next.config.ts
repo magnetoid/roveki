@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
   // disk (local / self-hosted) and is graceful-off in a serverless bundle — see
   // isCodeBackupAvailable() in src/lib/backup/code.ts.
   experimental: {
-    // Tree-shake barrel imports (date-fns helpers + the FontAwesome icon set
-    // the Ri* shim pulls from) so only what's used ships in each bundle.
-    optimizePackageImports: ["date-fns", "@fortawesome/free-solid-svg-icons"],
+    // Tree-shake barrel imports (date-fns helpers + the lucide icon set
+    // the app imports from) so only what's used ships in each bundle.
+    optimizePackageImports: ["date-fns", "lucide-react"],
   },
   async redirects() {
     return [

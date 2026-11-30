@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCalendarEventLine, RiLoader4Line, RiTeamLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { CalendarIcon, LoaderCircleIcon, LockIcon, PlusIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 
@@ -27,9 +31,6 @@ const DURATIONS = [
   { value: "480", label: "All day (8h)" },
 ];
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
-
 function defaultDate(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -38,6 +39,7 @@ function defaultDate(): string {
 /** Plain-React modal (no base-ui) that creates a real calendar event via POST /api/events. */
 export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
   const router = useRouter();
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [title, setTitle] = useState("");
@@ -102,7 +104,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiAddLine className="size-4" /> New event
+        <PlusIcon className="size-4" /> New event
       </Button>
 
       <Modal
@@ -116,7 +118,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
             <ModalHeader
               title={
                 <span className="flex items-center gap-2">
-                  <RiCalendarEventLine className="size-4" /> New event
+                  <CalendarIcon className="size-4" /> New event
                 </span>
               }
               onClose={() => setOpen(false)}
@@ -129,100 +131,101 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
               }}
             >
             <ModalBody className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Title *</label>
-                <input
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-title`} className="text-xs text-muted-foreground">Title *</Label>
+                <Input
+                  id={`${uid}-title`}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Intro call — Skin Clinic London"
-                  className={inputCls + " mt-1"}
                   autoFocus
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="text-xs font-bold text-muted-foreground">Type</label>
-                  <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputCls + " mt-1"}>
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-kind`} className="text-xs text-muted-foreground">Type</Label>
+                  <NativeSelect id={`${uid}-kind`} value={kind} onChange={(e) => setKind(e.target.value)} className="w-full">
                     {EVENT_KINDS.map((k) => (
-                      <option key={k.value} value={k.value}>
+                      <NativeSelectOption key={k.value} value={k.value}>
                         {k.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
-                <div>
-                  <label className="text-xs font-bold text-muted-foreground">Date *</label>
-                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-date`} className="text-xs text-muted-foreground">Date *</Label>
+                  <Input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                 </div>
-                <div>
-                  <label className="text-xs font-bold text-muted-foreground">Time *</label>
-                  <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-time`} className="text-xs text-muted-foreground">Time *</Label>
+                  <Input id={`${uid}-time`} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Duration</label>
-                <select value={duration} onChange={(e) => setDuration(e.target.value)} className={inputCls + " mt-1"}>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-duration`} className="text-xs text-muted-foreground">Duration</Label>
+                <NativeSelect id={`${uid}-duration`} value={duration} onChange={(e) => setDuration(e.target.value)} className="w-full">
                   {DURATIONS.map((d) => (
-                    <option key={d.value} value={d.value}>
+                    <NativeSelectOption key={d.value} value={d.value}>
                       {d.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
-                <input
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-customer`} className="text-xs text-muted-foreground">Customer email / key</Label>
+                <Input
+                  id={`${uid}-customer`}
                   value={customerKey}
                   onChange={(e) => setCustomerKey(e.target.value)}
                   placeholder="Optional — links the event to a customer profile"
-                  className={inputCls + " mt-1"}
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Location</label>
-                <input
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-location`} className="text-xs text-muted-foreground">Location</Label>
+                <Input
+                  id={`${uid}-location`}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Optional — e.g. Zoom, office, clinic address"
-                  className={inputCls + " mt-1"}
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Notes</label>
-                <textarea
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-notes`} className="text-xs text-muted-foreground">Notes</Label>
+                <Textarea
+                  id={`${uid}-notes`}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
                   placeholder="Optional agenda / context"
-                  className={inputCls + " mt-1 resize-y"}
+                  className="min-h-20"
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Calendar</label>
-                <div className="mt-1 grid grid-cols-2 gap-2">
+              <div className="grid gap-1.5">
+                <Label className="text-xs text-muted-foreground">Calendar</Label>
+                <div className="grid grid-cols-2 gap-2">
                   {([
-                    { v: "shared", Icon: RiTeamLine, label: "Company", hint: "On the company calendar — the whole team sees it" },
-                    { v: "private", Icon: RiLockLine, label: "Private", hint: "Only you (and admins)" },
+                    { v: "shared", Icon: UsersIcon, label: "Company", hint: "On the company calendar — the whole team sees it" },
+                    { v: "private", Icon: LockIcon, label: "Private", hint: "Only you (and admins)" },
                   ] as const).map(({ v, Icon, label, hint }) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => setVisibility(v)}
                       className={cn(
-                        "flex items-start gap-2 rounded-md border px-3 py-2 text-left transition-colors",
+                        "flex items-start gap-2 rounded-md border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                         visibility === v ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                       )}
                     >
                       <Icon className={cn("mt-0.5 size-4 shrink-0", visibility === v ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold">{label}</span>
-                        <span className="block text-11 text-muted-foreground">{hint}</span>
+                        <span className="block text-sm font-medium">{label}</span>
+                        <span className="block text-xs text-muted-foreground">{hint}</span>
                       </span>
                     </button>
                   ))}
@@ -235,7 +238,7 @@ export function NewEventDialog({ onCreated }: { onCreated?: () => void }) {
                 Cancel
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+                {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
                 Create event
               </Button>
             </ModalFooter>

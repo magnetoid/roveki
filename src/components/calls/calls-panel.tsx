@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RiLoader4Line, RiPhoneLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { CallView } from "@/lib/calls/calls";
 import { CallInsights } from "./call-insights";
 import { NewCallDialog } from "./new-call-dialog";
@@ -72,16 +73,16 @@ export function CallsPanel({ initial }: { initial: CallView[] }) {
     <div>
       <div className="mb-3 flex items-center gap-2">
         <div className="relative flex-1">
-          <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <input
+          <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search transcripts, names, numbers…"
-            className="w-full rounded-lg border bg-background py-2 pl-8 pr-3 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            className="pl-8"
           />
         </div>
         <Button size="sm" onClick={() => setDialogOpen(true)}>
-          <RiPhoneLine className="size-4" /> New call
+          <PhoneIcon className="size-4" /> New call
         </Button>
       </div>
 
@@ -141,12 +142,12 @@ function CallRowView({
         {name && c.customerKey ? (
           <Link
             href={`/contacts/${encodeURIComponent(c.customerKey)}`}
-            className="text-sm font-bold hover:underline"
+            className="text-sm font-medium hover:underline"
           >
             {name}
           </Link>
         ) : (
-          <span className="text-sm font-bold">{name ?? c.clientNumber}</span>
+          <span className="text-sm font-medium">{name ?? c.clientNumber}</span>
         )}
         {name ? <span className="text-xs text-muted-foreground">{c.clientNumber}</span> : null}
         <CallStatusBadge status={c.status} />
@@ -164,7 +165,7 @@ function CallRowView({
 
       {c.transcriptStatus === "pending" ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <RiLoader4Line className="size-3.5 animate-spin" /> Transcribing…
+          <LoaderCircleIcon className="size-3.5 animate-spin" /> Transcribing…
         </p>
       ) : c.transcriptStatus === "failed" ? (
         <p className="mt-2 text-xs text-muted-foreground">Transcript unavailable</p>
@@ -179,7 +180,11 @@ function CallRowView({
             </p>
           )}
           {needsToggle || expanded ? (
-            <button onClick={onToggle} className="mt-1 text-xs font-bold text-primary hover:underline">
+            <button
+              type="button"
+              onClick={onToggle}
+              className="mt-1 rounded-sm text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
               {expanded ? "Hide transcript" : "Show transcript"}
             </button>
           ) : null}

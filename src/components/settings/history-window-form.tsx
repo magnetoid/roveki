@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCalendar2Line, RiDownloadCloud2Line, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, CloudDownloadIcon, LoaderCircleIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Admin control for the order-history window (months the full sync pulls; 0 = all).
  *  Saves the setting, and optionally kicks off a full re-import (progress shows in
@@ -62,9 +63,9 @@ export function HistoryWindowForm({ current }: { current: number }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
-        <label htmlFor="history-window" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-          <RiCalendar2Line className="size-3.5" /> History window (months)
-        </label>
+        <Label htmlFor="history-window" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CalendarDaysIcon className="size-3.5" /> History window (months)
+        </Label>
         <Input
           id="history-window"
           type="number"
@@ -72,17 +73,17 @@ export function HistoryWindowForm({ current }: { current: number }) {
           max={600}
           value={months}
           onChange={(e) => setMonths(e.target.value)}
-          className="h-9 w-full sm:w-40"
+          className="h-9.5 w-full sm:w-40"
           disabled={busy !== null}
         />
         <p className="text-xs text-muted-foreground">0 = all history · default 24</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => run(false)} disabled={busy !== null}>
-          {busy === "save" ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save
+          {busy === "save" ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save
         </Button>
         <Button size="sm" onClick={() => run(true)} disabled={busy !== null}>
-          {busy === "reimport" ? <RiLoader4Line className="animate-spin" /> : <RiDownloadCloud2Line />} Save &amp; re-import full history
+          {busy === "reimport" ? <LoaderCircleIcon className="animate-spin" /> : <CloudDownloadIcon />} Save &amp; re-import full history
         </Button>
       </div>
     </div>

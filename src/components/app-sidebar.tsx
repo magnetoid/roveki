@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RiBarChartLine, RiBookOpenLine, RiBox3Line, RiBuilding2Line, RiCalendar2Line, RiCalendarEventLine, RiClipboardLine, RiCursorLine, RiDashboardLine, RiFileCopyLine, RiFileTextLine, RiGlobalLine, RiInboxLine, RiLoopLeftLine, RiMapPinLine, RiMegaphoneLine, RiRouteLine, RiSettings3Line, RiShoppingBag3Line, RiSparkling2Line, RiStackLine, RiStickyNoteLine, RiTargetLine, RiPulseLine, RiTeamLine, type RemixiconComponentType } from "@/lib/icons/remix-shim";
+import { ActivityIcon, BookOpenIcon, BoxIcon, Building2Icon, CalendarDaysIcon, CalendarIcon, ChartColumnIcon, ClipboardListIcon, CopyIcon, FileTextIcon, GaugeIcon, GlobeIcon, InboxIcon, LayersIcon, MapPinIcon, MegaphoneIcon, MousePointer2Icon, RotateCcwIcon, RouteIcon, SettingsIcon, ShoppingBagIcon, SparklesIcon, StickyNoteIcon, TargetIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { atLeastRole, type NavSection, type Role } from "@/lib/roles";
 import { useBranding } from "@/components/branding-provider";
 import {
@@ -22,63 +22,63 @@ import {
 interface NavItem {
   title: string;
   href: string;
-  icon: RemixiconComponentType;
+  icon: LucideIcon;
   min?: Role; // minimum user level to see this item
   plugin?: string; // plugin id — item is hidden unless that plugin is enabled
   commerce?: boolean; // hidden for commerce-blind roles (canSeeCommerce is false)
 }
 
 const crm: NavItem[] = [
-  { title: "My Day", href: "/dashboard", icon: RiClipboardLine },
+  { title: "My Day", href: "/dashboard", icon: ClipboardListIcon },
   // Janus is Roveki's inside brain — core, not a plugin. This is where a
   // manager approves what it asks for and sees what it has been doing.
-  { title: "Janus", href: "/janus", icon: RiSparkling2Line, min: "manager" },
-  { title: "Calendar & tasks", href: "/calendar", icon: RiCalendarEventLine },
-  { title: "Conversations", href: "/inbox", icon: RiInboxLine },
-  { title: "Contacts", href: "/contacts", icon: RiTeamLine },
-  { title: "Companies", href: "/companies", icon: RiBuilding2Line, plugin: "companies" },
-  { title: "Orders", href: "/orders", icon: RiShoppingBag3Line },
+  { title: "Janus", href: "/janus", icon: SparklesIcon, min: "manager" },
+  { title: "Calendar & tasks", href: "/calendar", icon: CalendarIcon },
+  { title: "Conversations", href: "/inbox", icon: InboxIcon },
+  { title: "Contacts", href: "/contacts", icon: UsersIcon },
+  { title: "Companies", href: "/companies", icon: Building2Icon, plugin: "companies" },
+  { title: "Orders", href: "/orders", icon: ShoppingBagIcon },
   // commerce-gated: a draft's whole purpose is to become a store order, and the
   // drafts APIs deny commerce-blind roles — advertising the page to them would
   // just lead to a redirect and a 403 on every button.
-  { title: "Notes", href: "/notes", icon: RiStickyNoteLine, plugin: "notes" },
-  { title: "Lead Finder", href: "/leads", icon: RiMapPinLine, min: "sales", plugin: "leadfinder" },
-  { title: "Pipeline", href: "/pipeline", icon: RiTargetLine, min: "sales", plugin: "deals" },
-  { title: "Invoices", href: "/invoices", icon: RiFileTextLine, min: "sales", plugin: "stripe" },
-  { title: "Win-back", href: "/winback", icon: RiLoopLeftLine, min: "sales", plugin: "winback" },
+  { title: "Notes", href: "/notes", icon: StickyNoteIcon, plugin: "notes" },
+  { title: "Lead Finder", href: "/leads", icon: MapPinIcon, min: "sales", plugin: "leadfinder" },
+  { title: "Pipeline", href: "/pipeline", icon: TargetIcon, min: "sales", plugin: "deals" },
+  { title: "Invoices", href: "/invoices", icon: FileTextIcon, min: "sales", plugin: "stripe" },
+  { title: "Win-back", href: "/winback", icon: RotateCcwIcon, min: "sales", plugin: "winback" },
 ];
 
 const marketing: NavItem[] = [
-  { title: "Automation", href: "/automation", icon: RiRouteLine, min: "sales", plugin: "automation" },
-  { title: "Campaigns", href: "/campaigns", icon: RiMegaphoneLine, min: "sales", plugin: "campaigns" },
-  { title: "Landing pages", href: "/landing-pages", icon: RiGlobalLine, min: "sales", plugin: "landing-pages" },
+  { title: "Automation", href: "/automation", icon: RouteIcon, min: "sales", plugin: "automation" },
+  { title: "Campaigns", href: "/campaigns", icon: MegaphoneIcon, min: "sales", plugin: "campaigns" },
+  { title: "Landing pages", href: "/landing-pages", icon: GlobeIcon, min: "sales", plugin: "landing-pages" },
   // Customer segmentation is a CRM/marketing tool (feeds campaigns), so a CRM role
   // keeps it even though it's commerce-blind.
-  { title: "Segments & lists", href: "/segments", icon: RiStackLine, min: "sales" },
+  { title: "Segments & lists", href: "/segments", icon: LayersIcon, min: "sales" },
 ];
 
 const analytics: NavItem[] = [
   // AI Insights — an AI-written overview of the store (reads revenue/AOV, so
   // it's commerce-gated).
-  { title: "AI Insights", href: "/insights", icon: RiSparkling2Line, commerce: true, plugin: "ai-insights" },
-  { title: "Store Pulse", href: "/", icon: RiDashboardLine },
-  { title: "Analytics", href: "/analytics", icon: RiBarChartLine },
-  { title: "Sales analytics", href: "/analytics/sales", icon: RiPulseLine, min: "manager", plugin: "deals" },
-  { title: "Website", href: "/analytics/website", icon: RiCursorLine, plugin: "tracking" },
-  { title: "Live", href: "/live", icon: RiPulseLine, plugin: "tracking" },
-  { title: "Products", href: "/products", icon: RiBox3Line, plugin: "commerce" },
-  { title: "Cohorts", href: "/cohorts", icon: RiCalendar2Line, min: "manager", plugin: "commerce" },
+  { title: "AI Insights", href: "/insights", icon: SparklesIcon, commerce: true, plugin: "ai-insights" },
+  { title: "Store Pulse", href: "/", icon: GaugeIcon },
+  { title: "Analytics", href: "/analytics", icon: ChartColumnIcon },
+  { title: "Sales analytics", href: "/analytics/sales", icon: ActivityIcon, min: "manager", plugin: "deals" },
+  { title: "Website", href: "/analytics/website", icon: MousePointer2Icon, plugin: "tracking" },
+  { title: "Live", href: "/live", icon: ActivityIcon, plugin: "tracking" },
+  { title: "Products", href: "/products", icon: BoxIcon, plugin: "commerce" },
+  { title: "Cohorts", href: "/cohorts", icon: CalendarDaysIcon, min: "manager", plugin: "commerce" },
 ];
 
 const system: NavItem[] = [
   // Connectors, "Email & calendar", Web Push and Tracking & popups live only
   // under Settings (as tabs), not the left nav.
-  { title: "Deduplication", href: "/contacts/duplicates", icon: RiFileCopyLine, min: "manager", plugin: "dedup" },
-  { title: "Templates", href: "/settings/templates", icon: RiFileTextLine, min: "manager" },
+  { title: "Deduplication", href: "/contacts/duplicates", icon: CopyIcon, min: "manager", plugin: "dedup" },
+  { title: "Templates", href: "/settings/templates", icon: FileTextIcon, min: "manager" },
   // Product costs moved into the Settings tabs (project config, admin-only).
   // Personal settings live in the avatar dropdown (My account); the left-nav gear is
   // the project-level settings surface, so it's manager+.
-  { title: "Project settings", href: "/settings", icon: RiSettings3Line, min: "manager" },
+  { title: "Project settings", href: "/settings", icon: SettingsIcon, min: "manager" },
 ];
 
 export function AppSidebar({
@@ -162,28 +162,32 @@ export function AppSidebar({
         {brandLogo ? (
           // Full-width white-label logo, with an optional tagline underneath.
           <div className="px-2 py-1.5 group-data-[collapsible=icon]:hidden">
-            {/* Light logo in light theme; dark-mode variant (or the same logo) in dark
-                theme. Both render; CSS toggles by the html.dark class so there's no flash. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-            <img src={brandLogo} alt={displayName} className="h-12 w-full rounded-md object-contain dark:hidden" />
-            {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-            <img src={brandLogoDark ?? brandLogo} alt={displayName} className="hidden h-12 w-full rounded-md object-contain dark:block" />
+            {/* The sidebar is dark teal in both themes (look C), so it shows the
+                logo made for dark grounds. Without one, the light-theme logo sits
+                on a white tile, because dark ink on dark teal cannot be read. */}
+            {brandLogoDark ? (
+              // eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo
+              <img src={brandLogoDark} alt={displayName} className="h-12 w-full rounded-md object-contain" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo
+              <img src={brandLogo} alt={displayName} className="h-12 w-full rounded-md bg-white object-contain p-1" />
+            )}
             {brandTagline ? (
-              <div className="mt-1 text-center text-xs text-muted-foreground">{brandTagline}</div>
+              <div className="mt-1 text-center text-xs text-sidebar-foreground/80">{brandTagline}</div>
             ) : null}
           </div>
         ) : (
           <div className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:px-0">
             <div
-              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-bold text-primary-foreground"
+              className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
               title={displayName}
             >
               {(displayName[0] ?? "D").toUpperCase()}
             </div>
             {/* The mark survives the rail; the name and strapline beside it do not. */}
             <div className="leading-tight group-data-[collapsible=icon]:hidden">
-              <div className="text-sm font-black">{displayName}</div>
-              <div className="text-xs text-muted-foreground">Customer 360 CRM</div>
+              <div className="text-sm font-semibold text-sidebar-accent-foreground">{displayName}</div>
+              <div className="text-xs text-sidebar-foreground/80">Customer 360 CRM</div>
             </div>
           </div>
         )}
@@ -206,7 +210,7 @@ export function AppSidebar({
               isActive={pathname === "/help" || pathname.startsWith("/help/")}
               tooltip="Help & guides"
             >
-              <RiBookOpenLine />
+              <BookOpenIcon />
               <span>Help &amp; guides</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

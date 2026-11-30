@@ -37,7 +37,7 @@ export function GranularityPicker() {
           onClick={() => set(o.value)}
           aria-pressed={current === o.value}
           className={cn(
-            "rounded px-2.5 py-1 text-xs font-bold transition-colors",
+            "rounded px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
             current === o.value
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground",

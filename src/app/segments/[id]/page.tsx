@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine, RiDownloadLine, RiTeamLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, DownloadIcon, UsersIcon } from "lucide-react";
 import { getSegment } from "@/lib/segments/service";
 import { describeCriteria } from "@/lib/segments/describe";
 import { listCustomers, storeCurrency, type CustomerFilter } from "@/lib/analytics/queries";
@@ -95,18 +95,18 @@ export default async function SegmentDetailPage({
     <ContactsColumnsProvider initialColumns={prefs.contactColumns}>
       <SetBreadcrumb label={seg.name} />
       <Button variant="ghost" size="sm" className="mb-3" render={<Link href="/segments" />}>
-        <RiArrowLeftLine /> All segments
+        <ArrowLeftIcon /> All segments
       </Button>
 
       <PageHeader title={seg.name} description={seg.description ?? undefined}>
         {seg.mode === "manual" ? <AddContactsButton segmentId={id} /> : null}
         {canExport ? (
           <Button variant="outline" size="sm" render={<a href={`/api/segments/${id}/export`} />}>
-            <RiDownloadLine /> Export CSV
+            <DownloadIcon /> Export CSV
           </Button>
         ) : null}
         <Button variant="secondary" size="sm" render={<Link href={`/contacts?segmentId=${id}`} />}>
-          <RiTeamLine /> Open in Customers
+          <UsersIcon /> Open in Customers
         </Button>
         <ColumnsButton />
         {!seg.isPrebuilt ? <DeleteSegmentButton id={id} name={seg.name} /> : null}
@@ -115,7 +115,7 @@ export default async function SegmentDetailPage({
 
       <div className="mb-6 space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className={cn("flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold", segmentColor(seg.color, seg.category).chip)}>
+          <span className={cn("flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", segmentColor(seg.color, seg.category).chip)}>
             <span className={cn("size-2 rounded-full", segmentColor(seg.color, seg.category).dot)} />
             {CATEGORY_LABELS[seg.category ?? "custom"] ?? seg.category}
           </span>
@@ -136,15 +136,15 @@ export default async function SegmentDetailPage({
         <p className="max-w-3xl text-sm text-muted-foreground">
           {seg.mode === "manual" ? (
             <>
-              <span className="font-bold text-foreground">Manual segment:</span> a hand-picked list — its members are
-              exactly the contacts you add with <span className="font-bold text-foreground">Add contacts</span>, and
+              <span className="font-medium text-foreground">Manual segment:</span> a hand-picked list — its members are
+              exactly the contacts you add with <span className="font-medium text-foreground">Add contacts</span>, and
               are never changed by rules. They&rsquo;re tagged{" "}
               <code className="rounded bg-muted px-1">{seg.omnisendTag ?? `seg:${seg.slug}`}</code> in Omnisend so your
               automations can target them.
             </>
           ) : (
             <>
-              <span className="font-bold text-foreground">Defined as:</span> {describeCriteria(seg.criteria)}.{" "}
+              <span className="font-medium text-foreground">Defined as:</span> {describeCriteria(seg.criteria)}.{" "}
               Membership is re-evaluated automatically on every sync — the customers who match right now are tagged{" "}
               <code className="rounded bg-muted px-1">{seg.omnisendTag ?? `seg:${seg.slug}`}</code> in Omnisend so your
               automations can target them.

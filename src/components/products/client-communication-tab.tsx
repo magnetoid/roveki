@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { toast } from "sonner";
-import { RiChat1Line, RiLoader4Line, RiMailLine, RiPhoneLine, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, MailIcon, MessageCircleIcon, PhoneIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MESSAGE_TEMPLATES, renderTemplate, templateMatchesChannel } from "@/lib/messaging/templates";
@@ -104,6 +107,7 @@ export function ClientCommunicationTab({
   const [selectedCustomerKey, setSelectedCustomerKey] = useState<string>(initialThread?.customer.customerKey ?? buyers[0]?.customerKey ?? "");
   const [thread, setThread] = useState(initialThread);
   const [channel, setChannel] = useState<Channel>("sms");
+  const uid = useId();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [loading, startLoading] = useTransition();
@@ -246,12 +250,12 @@ export function ClientCommunicationTab({
                   type="button"
                   onClick={() => setSelectedCustomerKey(buyer.customerKey)}
                   className={cn(
-                    "w-full rounded-lg border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "w-full rounded-lg border px-3 py-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     active ? "border-primary bg-primary/5" : "hover:bg-muted/40",
                   )}
                   aria-pressed={active}
                 >
-                  <div className="font-bold text-foreground">{buyer.name}</div>
+                  <div className="font-medium text-foreground">{buyer.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {buyer.lastPurchasedAt ? <span suppressHydrationWarning>Last order {formatRelative(buyer.lastPurchasedAt)}</span> : null}
                     {dueLabel(buyer.dueStatus) ? <Badge variant="outline">{dueLabel(buyer.dueStatus)}</Badge> : null}
@@ -268,7 +272,7 @@ export function ClientCommunicationTab({
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <RiChat1Line className="size-4 text-primary" /> Customer communication
+                <MessageCircleIcon className="size-4 text-primary" /> Customer communication
               </CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">
                 View message history and contact the selected customer about {productName}.
@@ -278,12 +282,12 @@ export function ClientCommunicationTab({
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 {activeCustomer.email ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1">
-                    <RiMailLine className="size-3.5" /> {activeCustomer.email}
+                    <MailIcon className="size-3.5" /> {activeCustomer.email}
                   </span>
                 ) : null}
                 {activeCustomer.phone ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1">
-                    <RiPhoneLine className="size-3.5" /> {activeCustomer.whatsapp ?? activeCustomer.phone}
+                    <PhoneIcon className="size-3.5" /> {activeCustomer.whatsapp ?? activeCustomer.phone}
                   </span>
                 ) : null}
                 {activeCustomer.customerKey ? (
@@ -300,7 +304,7 @@ export function ClientCommunicationTab({
           <CardContent>
             {loading ? (
               <div className="flex min-h-52 items-center justify-center text-sm text-muted-foreground">
-                <RiLoader4Line className="mr-2 size-4 animate-spin" /> Loading communication history…
+                <LoaderCircleIcon className="mr-2 size-4 animate-spin" /> Loading communication history…
               </div>
             ) : !thread ? (
               <p className="text-sm text-muted-foreground">Select an associated customer to view communication history.</p>
@@ -334,7 +338,7 @@ export function ClientCommunicationTab({
                                 {outbound ? "Sent" : "Received"}
                               </Badge>
                               <Badge variant="outline">{message.channel === "whatsapp" ? "WhatsApp" : message.channel}</Badge>
-                              <span className="text-sm font-bold text-foreground">
+                              <span className="text-sm font-medium text-foreground">
                                 {outbound ? message.userName ?? "Team member" : thread.customer.name}
                               </span>
                             </div>
@@ -353,7 +357,7 @@ export function ClientCommunicationTab({
                             {status}
                           </Badge>
                         </div>
-                        {message.subject ? <p className="mt-3 text-sm font-bold">{message.subject}</p> : null}
+                        {message.subject ? <p className="mt-3 text-sm font-medium">{message.subject}</p> : null}
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground">{message.body}</p>
                       </article>
                     );
@@ -393,16 +397,16 @@ export function ClientCommunicationTab({
                     </p>
 
                     {channel === "email" ? (
-                      <label className="block">
-                        <span className="mb-1.5 block text-sm font-bold">Subject</span>
-                        <input
+                      <div className="grid gap-1.5">
+                        <Label htmlFor={`${uid}-subject`}>Subject</Label>
+                        <Input
+                          id={`${uid}-subject`}
                           value={subject}
                           onChange={(event) => setSubject(event.target.value)}
-                          className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           placeholder={`Regarding ${productName}`}
                           aria-label="Email subject"
                         />
-                      </label>
+                      </div>
                     ) : null}
 
                     <div className="flex flex-wrap gap-2">
@@ -419,24 +423,25 @@ export function ClientCommunicationTab({
                               }),
                             )
                           }
-                          className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           {template.label}
                         </button>
                       ))}
                     </div>
 
-                    <label className="block">
-                      <span className="mb-1.5 block text-sm font-bold">Message</span>
-                      <textarea
+                    <div className="grid gap-1.5">
+                      <Label htmlFor={`${uid}-message`}>Message</Label>
+                      <Textarea
+                        id={`${uid}-message`}
                         value={body}
                         onChange={(event) => setBody(event.target.value)}
                         rows={5}
-                        className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="min-h-28"
                         placeholder={`Write a message to ${activeCustomer.name}…`}
                         aria-label="Message body"
                       />
-                    </label>
+                    </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       {aiConfigured ? (
@@ -447,7 +452,7 @@ export function ClientCommunicationTab({
                           disabled={drafting || loading || sending}
                           className="gap-2"
                         >
-                          {drafting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSparkling2Line className="size-4" />}
+                          {drafting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SparklesIcon className="size-4" />}
                           Draft with AI
                         </Button>
                       ) : (
@@ -460,7 +465,7 @@ export function ClientCommunicationTab({
                         disabled={!channelConfigured || !availableTarget || drafting || loading || sending}
                         className="gap-2"
                       >
-                        {sending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+                        {sending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
                         Send {channelLabel(channel)}
                       </Button>
                     </div>

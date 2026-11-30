@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { companyHref } from "@/lib/crm/company-links";
 import { isPluginEnabled } from "@/lib/plugins";
-import { RiSearchLine } from "@/lib/icons/remix-shim";
+import { SearchIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { CreateOrderButton } from "./create-order-button";
 import { DateRangePicker } from "@/components/date-range-picker";
@@ -23,6 +23,7 @@ import { draftsAnswer, ordersAnswer } from "@/lib/analytics/orders-copy";
 import { formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
 import { orderStatusBadgeClass, orderStatusLabel } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +57,7 @@ const DRAFT_STATUS_STYLE: Record<string, string> = {
 const prettySlug = (s: string) => s.replace(/[-_]+/g, " ");
 
 /** Column gutters that line up with the card's own 18px padding. */
-const TH = "px-4 py-2.5 font-black first:pl-[18px] last:pr-[18px]";
-const TD = "px-4 py-2.5 align-top first:pl-[18px] last:pr-[18px]";
+const TD = "align-top whitespace-normal";
 
 export default async function OrdersPage({
   searchParams,
@@ -211,8 +211,8 @@ export default async function OrdersPage({
       aria-current={showDrafts ? "page" : undefined}
       title="Orders assembled in the CRM. They exist only here until you create them in the store."
       className={cn(
-        "inline-flex items-center gap-[7px] rounded-[7px] border border-dashed px-3 py-[5px] text-12p5 font-bold transition-colors",
-        showDrafts ? "border-foreground bg-foreground text-background" : "text-foreground hover:bg-accent",
+        "inline-flex items-center gap-[7px] rounded-lg border border-dashed px-3 py-[5px] text-sm font-medium transition-colors",
+        showDrafts ? "border-heading bg-heading text-background" : "text-foreground hover:bg-accent",
       )}
     >
       In progress
@@ -238,7 +238,7 @@ export default async function OrdersPage({
         ) : null}
         <DateRangePicker label="Order date" />
         <form className="relative">
-          <RiSearchLine className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input name="q" defaultValue={q} placeholder="Search orders…" className="w-56 pl-8" />
           {from ? <input type="hidden" name="from" value={from} /> : null}
           {to ? <input type="hidden" name="to" value={to} /> : null}
@@ -259,7 +259,7 @@ export default async function OrdersPage({
           {answer.clearable ? (
             <>
               {" "}
-              <Link href="/orders" className="font-bold text-primary hover:underline">
+              <Link href="/orders" className="font-medium text-primary hover:underline">
                 Clear filters
               </Link>
             </>
@@ -268,7 +268,7 @@ export default async function OrdersPage({
       )}
 
       {/* One card: filters, rows and the page footer read as a single object. */}
-      <section className="overflow-hidden rounded-[10px] border bg-card">
+      <section className="overflow-hidden rounded-xl border bg-card">
         {showChipBar ? (
           <div className="border-b px-[18px] py-3">
             <ChipRow groups={groups} trailing={draftChip} />
@@ -281,66 +281,64 @@ export default async function OrdersPage({
               Use <strong>Create new order</strong> above to start one.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-13">
-                <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                  <tr>
-                    <th className={cn(TH, "min-w-[120px]")}>Draft</th>
-                    <th className={TH}>Customer</th>
-                    <th className={cn(TH, "min-w-[64px] text-right")}>Items</th>
-                    <th className={cn(TH, "min-w-[110px] text-right")}>Total</th>
-                    <th className={cn(TH, "min-w-[120px]")}>Status</th>
-                    <th className={cn(TH, "min-w-[110px]")}>Updated</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-[120px]">Draft</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead className="min-w-[64px] text-right">Items</TableHead>
+                    <TableHead className="min-w-[110px] text-right">Total</TableHead>
+                    <TableHead className="min-w-[120px]">Status</TableHead>
+                    <TableHead className="min-w-[110px]">Updated</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {drafts.map((d) => (
-                    <tr key={d.id} className="transition-colors hover:bg-muted/40">
-                      <td className={TD}>
-                        <Link href={`/orders/drafts/${d.id}`} className="font-bold text-primary hover:underline">
+                    <TableRow key={d.id}>
+                      <TableCell className={TD}>
+                        <Link href={`/orders/drafts/${d.id}`} className="font-medium text-primary hover:underline">
                           Draft #{d.id}
                         </Link>
                         {d.wooOrderId ? (
                           <Link
                             href={`/orders/${d.wooOrderId}`}
-                            className="block text-11p5 text-muted-foreground hover:underline"
+                            className="block text-xs text-muted-foreground hover:underline"
                           >
                             Order #{d.wooOrderId}
                           </Link>
                         ) : null}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         {d.customerName ?? d.customerKey ?? <span className="text-muted-foreground">—</span>}
-                      </td>
-                      <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(d.itemCount)}</td>
-                      <td className={cn(TD, "text-right font-bold tabular-nums")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "text-right tabular-nums")}>{formatNumber(d.itemCount)}</TableCell>
+                      <TableCell className={cn(TD, "text-right font-medium tabular-nums")}>
                         {formatCurrency(d.total, d.currency || currency)}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Badge className={cn("capitalize", DRAFT_STATUS_STYLE[d.status] ?? "")}>{d.status}</Badge>
                         {/* What the store says, when it differs — the draft's own
                             status can lag a missed push, and "sent" next to an
                             order the customer already paid is the kind of thing
                             that gets chased twice. */}
                         {d.storeStatus && d.storeStatus !== d.status ? (
-                          <span className="ml-1.5 text-11p5 text-muted-foreground">
+                          <span className="ml-1.5 text-xs text-muted-foreground">
                             store: {orderStatusLabel(d.storeStatus)}
                           </span>
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "whitespace-nowrap text-muted-foreground")}>{formatDate(d.updatedAt)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className={cn(TD, "whitespace-nowrap text-muted-foreground")}>{formatDate(d.updatedAt)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )
         ) : orders.length === 0 ? (
           <div className="px-[18px] py-8 text-sm text-muted-foreground">
             {filtered ? (
               <>
                 Nothing here. Widen the filters above, or{" "}
-                <Link href="/orders" className="font-bold text-primary hover:underline">
+                <Link href="/orders" className="font-medium text-primary hover:underline">
                   clear them
                 </Link>
                 .
@@ -356,70 +354,68 @@ export default async function OrdersPage({
           // overflow-x-auto (not hidden) + no per-breakpoint column hiding: on a
           // narrow screen every column — including Date — stays reachable by
           // scrolling, matching the contacts-table decision.
-          <div className="overflow-x-auto">
-            <table className="w-full text-13">
-              <thead className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <tr>
-                  <th className={cn(TH, "min-w-[104px]")}>Order</th>
-                  <th className={cn(TH, "min-w-[112px]")}>Date</th>
-                  <th className={TH}>Customer</th>
-                  <th className={cn(TH, "min-w-[64px] text-right")}>Items</th>
-                  <th className={cn(TH, "min-w-[112px] text-right")}>Total</th>
-                  <th className={cn(TH, "min-w-[110px]")}>Status</th>
-                  <th className={cn(TH, "min-w-[104px]")}>Payment</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-[104px]">Order</TableHead>
+                  <TableHead className="min-w-[112px]">Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="min-w-[64px] text-right">Items</TableHead>
+                  <TableHead className="min-w-[112px] text-right">Total</TableHead>
+                  <TableHead className="min-w-[110px]">Status</TableHead>
+                  <TableHead className="min-w-[104px]">Payment</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {orders.map((o) => {
                   const refunded = Number(o.refundedTotal) > 0;
                   const fromDraft = draftOrigin.has(o.id);
                   const origin = fromDraft ? "crm draft" : o.createdVia ? prettySlug(o.createdVia) : null;
                   return (
-                    <tr
+                    <TableRow
                       key={o.id}
                       className={cn(
-                        "transition-colors hover:bg-muted/40",
                         // The row itself carries the flag, so an order that needs
                         // somebody is visible while scanning rather than only
                         // after reading its status pill.
                         ATTENTION_SET.has(o.status ?? "") && "bg-destructive/[0.04]",
                       )}
                     >
-                      <td className={TD}>
+                      <TableCell className={TD}>
                         <Link
                           href={`/orders/${o.id}`}
-                          className="block font-bold tabular-nums text-primary hover:underline"
+                          className="block font-medium tabular-nums text-primary hover:underline"
                         >
                           #{o.number ?? o.id}
                         </Link>
                         {origin ? (
                           <span
                             title={fromDraft ? "Created from a CRM draft" : "Where this order was placed"}
-                            className="block lowercase text-11p5 text-muted-foreground"
+                            className="block lowercase text-xs text-muted-foreground"
                           >
                             {origin}
                           </span>
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "whitespace-nowrap")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "whitespace-nowrap")}>
                         <span className="block">{formatDate(o.dateCreated)}</span>
-                        <span className="block text-11p5 text-muted-foreground">
+                        <span className="block text-xs text-muted-foreground">
                           {formatRelative(o.dateCreated)}
                         </span>
-                      </td>
-                      <td className={cn(TD, "max-w-[260px]")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "max-w-[260px]")}>
                         {o.customerKey ? (
                           <Link
                             href={`/contacts/${encodeURIComponent(o.customerKey)}`}
-                            className="block truncate font-bold hover:underline"
+                            className="block truncate font-medium hover:underline"
                           >
                             {o.customerName ?? o.customerKey}
                           </Link>
                         ) : (
-                          <span className="block truncate font-bold">{o.customerName ?? "Guest"}</span>
+                          <span className="block truncate font-medium">{o.customerName ?? "Guest"}</span>
                         )}
                         {o.customerKey && o.customerName !== o.customerKey ? (
-                          <span className="block truncate text-11p5 text-muted-foreground">{o.customerKey}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{o.customerKey}</span>
                         ) : null}
                         {/* The account the order belongs to. Kept even though a
                             row is tight: it is the only path from an order to its
@@ -428,39 +424,38 @@ export default async function OrdersPage({
                           companiesPluginOn ? (
                             <Link
                               href={companyHref(o.company, true) ?? "#"}
-                              className="block truncate text-11p5 text-muted-foreground hover:underline"
+                              className="block truncate text-xs text-muted-foreground hover:underline"
                             >
                               {o.company}
                             </Link>
                           ) : (
-                            <span className="block truncate text-11p5 text-muted-foreground">{o.company}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{o.company}</span>
                           )
                         ) : null}
-                      </td>
-                      <td className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</td>
-                      <td className={cn(TD, "text-right")}>
-                        <span className="block font-black tabular-nums">{formatCurrency(o.total, currency)}</span>
+                      </TableCell>
+                      <TableCell className={cn(TD, "text-right tabular-nums")}>{formatNumber(o.itemsCount)}</TableCell>
+                      <TableCell className={cn(TD, "text-right")}>
+                        <span className="block font-semibold tabular-nums">{formatCurrency(o.total, currency)}</span>
                         {refunded ? (
                           <span
                             title="Refunded back to the customer, recorded in the store"
-                            className={cn("block text-11p5 tabular-nums", TONE_TEXT.risk)}
+                            className={cn("block text-xs tabular-nums", TONE_TEXT.risk)}
                           >
                             −{formatCurrency(o.refundedTotal, currency)} refunded
                           </span>
                         ) : null}
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Badge className={orderStatusBadgeClass(o.status)}>{orderStatusLabel(o.status)}</Badge>
-                      </td>
-                      <td className={cn(TD, "max-w-[160px] truncate text-xs capitalize text-muted-foreground")}>
+                      </TableCell>
+                      <TableCell className={cn(TD, "max-w-[160px] truncate whitespace-nowrap text-xs capitalize text-muted-foreground")}>
                         {o.paymentMethod ? prettySlug(o.paymentMethod) : "—"}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         )}
 
         {!showDrafts && total > 0 ? (

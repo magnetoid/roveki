@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { listMyMailboxes } from "@/lib/email/accounts";
 import { MyMailboxes } from "@/components/email/my-mailboxes";
@@ -17,14 +17,14 @@ export default async function MailSettingsPage() {
   return (
     <div>
       <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <RiArrowLeftLine className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Back
       </Link>
 
       <div className="max-w-2xl space-y-10">
         {/* Personal email */}
         <section className="space-y-3">
           <div>
-            <h2 className="text-14p5 font-black">Personal email</h2>
+            <h2 className="text-base font-semibold">Personal email</h2>
             <p className="text-sm text-muted-foreground">
               Connect your own Gmail / Google Workspace (or other) mailbox to send and receive email from inside the CRM. Your
               personal mailbox is fully isolated in Conversations — only you see it, not other operators or admins. The shared

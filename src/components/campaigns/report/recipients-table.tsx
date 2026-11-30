@@ -13,6 +13,7 @@
  * names which kind it is showing.
  */
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Chip, ChipRow, type ChipGroup, type ChipLink } from "@/components/briefing/chips";
 import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { SKIP_REASON_LABEL, type CampaignSendStatus } from "@/lib/campaigns/types";
@@ -127,96 +128,95 @@ export function RecipientsTable({
   return (
     <section className="border-t pt-5">
       <div className="flex flex-col gap-3">
-        <h3 className="text-14p5 font-black text-foreground">Recipients</h3>
+        <h3 className="text-base font-semibold text-foreground">Recipients</h3>
         <ChipRow groups={groups} />
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-12p5 leading-[1.5] text-muted-foreground">
+        <p className="mt-4 text-sm leading-[1.5] text-muted-foreground">
           {recipientCount === 0
             ? "The audience materializes when the campaign is scheduled or sent."
             : "No rows match this filter."}
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-12p5">
-            <thead>
-              <tr className="text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <th className="border-b pb-[7px] pr-3 text-left">Contact</th>
-                <th className="hidden border-b pb-[7px] pr-3 text-left sm:table-cell" style={{ width: 190 }}>
+        <div className="mt-3">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Contact</TableHead>
+                <TableHead className="hidden sm:table-cell" style={{ width: 190 }}>
                   To
-                </th>
-                <th className="border-b pb-[7px] pr-3 text-left" style={{ width: 90 }}>
+                </TableHead>
+                <TableHead style={{ width: 90 }}>
                   Status
-                </th>
-                <th className="hidden border-b pb-[7px] pr-3 text-left md:table-cell" style={{ width: 150 }}>
+                </TableHead>
+                <TableHead className="hidden md:table-cell" style={{ width: 150 }}>
                   {showEngagement ? "Engagement" : "Detail"}
-                </th>
-                <th className="hidden border-b pb-[7px] text-right lg:table-cell" style={{ width: 110 }}>
+                </TableHead>
+                <TableHead className="hidden text-right lg:table-cell" style={{ width: 110 }}>
                   When
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((s) => {
                 const st = (s.status ?? "pending") as CampaignSendStatus;
                 return (
-                  <tr
+                  <TableRow
                     key={s.id}
                     className={cn(
-                      "border-b last:border-b-0",
                       // The lightest member of the risk tint family: enough to
                       // find a failed row while scanning, not enough to make the
                       // table look broken when three of fifty failed.
                       st === "failed" && "bg-rose-500/5",
                     )}
                   >
-                    <td className="max-w-[220px] py-[9px] pr-3 align-top">
+                    <TableCell className="max-w-[220px] align-top whitespace-normal">
                       <Link
                         href={`/contacts/${encodeURIComponent(s.customerKey)}`}
-                        className="font-bold text-foreground hover:underline"
+                        className="font-medium text-foreground hover:underline"
                       >
                         {s.customerName ?? s.customerKey}
                       </Link>
                       {s.variant ? (
-                        <span className="ml-1.5 rounded-[4px] border px-1 text-10 font-bold uppercase text-muted-foreground">
+                        <span className="ml-1.5 rounded-sm border px-1 text-2xs font-medium uppercase text-muted-foreground">
                           {s.variant}
                         </span>
                       ) : null}
-                    </td>
-                    <td className="hidden max-w-[190px] truncate py-[9px] pr-3 align-top text-muted-foreground sm:table-cell">
+                    </TableCell>
+                    <TableCell className="hidden max-w-[190px] truncate align-top text-muted-foreground sm:table-cell">
                       {s.toAddr ?? "—"}
-                    </td>
-                    <td className="py-[9px] pr-3 align-top">
+                    </TableCell>
+                    <TableCell className="align-top">
                       <Chip tone={STATUS_TONE[st]} why={STATUS_WHY[st]}>
                         {STATUS_LABEL[st]}
                       </Chip>
-                    </td>
-                    <td className="hidden max-w-[220px] py-[9px] pr-3 align-top md:table-cell">
+                    </TableCell>
+                    <TableCell className="hidden max-w-[220px] align-top whitespace-normal md:table-cell">
                       <Outcome row={s} showEngagement={showEngagement} ordered={buyerKeys.has(s.customerKey)} />
-                    </td>
-                    <td className="hidden py-[9px] text-right align-top tabular-nums text-muted-foreground lg:table-cell">
+                    </TableCell>
+                    <TableCell className="hidden text-right align-top tabular-nums text-muted-foreground lg:table-cell">
                       {s.sentAt ? formatRelative(s.sentAt) : "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
 
           {total > pageSize ? (
-            <div className="flex items-center justify-between border-t pt-2.5 text-11p5 text-muted-foreground">
+            <div className="flex items-center justify-between border-t pt-2.5 text-xs text-muted-foreground">
               <span className="tabular-nums">
                 {offset + 1}–{Math.min(offset + pageSize, total)} of {formatNumber(total)}
               </span>
               <span className="flex gap-3">
                 {offset > 0 ? (
-                  <Link className="font-bold hover:text-foreground" href={href({ offset: Math.max(offset - pageSize, 0) })}>
+                  <Link className="font-medium hover:text-foreground" href={href({ offset: Math.max(offset - pageSize, 0) })}>
                     ← Newer
                   </Link>
                 ) : null}
                 {offset + pageSize < total ? (
-                  <Link className="font-bold hover:text-foreground" href={href({ offset: offset + pageSize })}>
+                  <Link className="font-medium hover:text-foreground" href={href({ offset: offset + pageSize })}>
                     Older →
                   </Link>
                 ) : null}
@@ -254,11 +254,11 @@ function Outcome({
   }
   if (!showEngagement) return <span className="text-muted-foreground">—</span>;
   if (row.unsubscribedAt) {
-    return <span className={cn("font-bold", TONE_TEXT.warn)}>unsubscribed</span>;
+    return <span className={cn("font-medium", TONE_TEXT.warn)}>unsubscribed</span>;
   }
   if (row.clickedAt) {
     return (
-      <span className={cn("font-bold", TONE_TEXT.ok)}>
+      <span className={cn("font-medium", TONE_TEXT.ok)}>
         clicked {formatRelative(row.clickedAt)}
         {/* "ordered" is the last-touch attribution verdict, not a second event:
             this customer's order is one of the orders in the Money row. */}

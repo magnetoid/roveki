@@ -22,7 +22,7 @@ function DonutTooltip({
   const p = payload[0];
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-      <span className="font-bold">{p.name}</span>{" "}
+      <span className="font-medium">{p.name}</span>{" "}
       <span className="text-muted-foreground">{valueFormatter(p.value ?? 0)}</span>
     </div>
   );
@@ -64,7 +64,7 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{valueFormatter(total)}</span>
+          <span className="text-xl leading-none font-semibold tracking-tight tabular-nums">{valueFormatter(total)}</span>
           <span className="text-xs text-muted-foreground">{centerLabel}</span>
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { channelMeta } from "@/lib/channels";
 import type { CampaignChannel } from "@/lib/campaigns/types";
 import { Section, IssueList } from "../section";
@@ -27,43 +29,43 @@ export function AudienceStep({
     <Section title="Who receives this" hint="Pick the segment this broadcast goes to. We only count people reachable on this channel who haven't opted out.">
       {isResend ? (
         <div className="rounded-xl border bg-muted/30 p-4 text-sm">
-          <div className="font-bold">Non-openers of a previous campaign</div>
+          <div className="font-medium">Non-openers of a previous campaign</div>
           <p className="mt-1 text-muted-foreground">
             This resend targets everyone who didn&rsquo;t open the source campaign. The audience is locked.
           </p>
         </div>
       ) : (
         <>
-          <label className="block text-sm font-bold">Audience</label>
-          <select
+          <Label>Audience</Label>
+          <NativeSelect
             value={segmentId ?? ""}
             onChange={(e) => {
               const v = e.target.value ? Number(e.target.value) : null;
               onPick(v, segments.find((s) => s.id === v)?.name ?? null);
             }}
-            className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full"
           >
-            <option value="">Choose a list or segment…</option>
+            <NativeSelectOption value="">Choose a list or segment…</NativeSelectOption>
             {segments.some((s) => s.mode === "manual") ? (
-              <optgroup label="Lists (hand-picked)">
+              <NativeSelectOptGroup label="Lists (hand-picked)">
                 {segments.filter((s) => s.mode === "manual").map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <NativeSelectOption key={s.id} value={s.id}>
                     {s.name} ({s.memberCount})
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </optgroup>
+              </NativeSelectOptGroup>
             ) : null}
-            <optgroup label="Smart segments">
+            <NativeSelectOptGroup label="Smart segments">
               {segments.filter((s) => s.mode !== "manual").map((s) => (
-                <option key={s.id} value={s.id}>
+                <NativeSelectOption key={s.id} value={s.id}>
                   {s.name} ({s.memberCount})
-                </option>
+                </NativeSelectOption>
               ))}
-            </optgroup>
-          </select>
+            </NativeSelectOptGroup>
+          </NativeSelect>
           {estimate ? (
             <div className="rounded-xl border bg-muted/30 p-3 text-sm">
-              <span className="font-bold tabular-nums">{estimate.reachable}</span> reachable on {channelMeta(channel).label}
+              <span className="font-medium tabular-nums">{estimate.reachable}</span> reachable on {channelMeta(channel).label}
               <span className="text-muted-foreground"> of {estimate.total} in the segment</span>
             </div>
           ) : segmentId ? (

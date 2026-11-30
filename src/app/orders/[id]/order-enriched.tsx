@@ -22,7 +22,7 @@ export function VariationChips({ variations }: { variations: { label: string; va
   return (
     <div className="mt-1 flex flex-wrap gap-1">
       {variations.map((v, i) => (
-        <span key={i} className="rounded bg-muted px-1.5 py-0.5 text-11 text-muted-foreground">
+        <span key={i} className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
           <span className="text-muted-foreground/70">{v.label}:</span> {v.value}
         </span>
       ))}
@@ -147,7 +147,7 @@ export function OrderTimeline({ entries }: { entries: OrderTimelineEntry[] }) {
                     {e.date ? formatDateTime(e.date) : "—"}
                   </span>
                 </div>
-                <Badge variant="outline" className="mt-0.5 text-10 capitalize">
+                <Badge variant="outline" className="mt-0.5 text-2xs capitalize">
                   {KIND_LABEL[e.kind]}
                 </Badge>
               </div>

@@ -1,4 +1,4 @@
-import { RiCalendarCheckLine, RiMailLine, RiPriceTag3Line, RiTeamLine } from "@/lib/icons/remix-shim";
+import { CalendarCheckIcon, MailIcon, TagIcon, UsersIcon } from "lucide-react";
 import { formatRelative, formatDate } from "@/lib/format";
 import type { OmnisendStatus } from "@/lib/omnisend/enrich";
 import { ENGAGEMENT_LABELS, engagementBadgeClass, type EngagementBand } from "@/lib/crm/engagement";
@@ -23,34 +23,34 @@ export function OmnisendPanel({ omnisend, band }: { omnisend: OmnisendStatus | n
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${st.cls}`}>{st.label}</span>
+        <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
         {band ? (
-          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${engagementBadgeClass(band)}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${engagementBadgeClass(band)}`}>
             {ENGAGEMENT_LABELS[band]}
           </span>
         ) : null}
         {omnisend.emailStatus && omnisend.emailStatus !== omnisend.status ? (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <RiMailLine className="size-3" /> {omnisend.emailStatus}
+            <MailIcon className="size-3" /> {omnisend.emailStatus}
           </span>
         ) : null}
         {omnisend.consentAt ? (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <RiCalendarCheckLine className="size-3" /> consent {formatDate(omnisend.consentAt)}
+            <CalendarCheckIcon className="size-3" /> consent {formatDate(omnisend.consentAt)}
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <RiTeamLine className="size-3.5" /> {omnisend.segmentsCount ?? 0} segment{omnisend.segmentsCount === 1 ? "" : "s"}
+          <UsersIcon className="size-3.5" /> {omnisend.segmentsCount ?? 0} segment{omnisend.segmentsCount === 1 ? "" : "s"}
         </span>
         {omnisend.syncedAt ? <span>Synced {formatRelative(omnisend.syncedAt)}</span> : null}
       </div>
 
       {tags.length ? (
         <div className="flex flex-wrap items-center gap-1.5">
-          <RiPriceTag3Line className="size-3.5 shrink-0 text-muted-foreground" />
+          <TagIcon className="size-3.5 shrink-0 text-muted-foreground" />
           {tags.slice(0, 12).map((t) => (
             <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-xs">
               {t}

@@ -1,27 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiLoader4Line,
-  RiMapPinLine,
-  RiUser3Line,
-  RiTeamLine,
-  RiLockLine,
-  RiPencilLine,
-  RiDeleteBinLine,
-  RiExternalLinkLine,
-  RiTimeLine,
-} from "@/lib/icons/remix-shim";
+import { CheckIcon, ClockIcon, ExternalLinkIcon, LoaderCircleIcon, LockIcon, MapPinIcon, PencilLineIcon, Trash2Icon, UserIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { CALENDAR_KIND_META, type CalendarEvent } from "@/lib/calendar/calendar-meta";
 import { TASK_PRIORITIES } from "@/lib/crm/constants";
-import { RiCheckLine } from "@/lib/icons/remix-shim";
 import { appLocale } from "@/lib/format";
 
 const EVENT_KINDS = [
@@ -30,9 +23,6 @@ const EVENT_KINDS = [
   { value: "visit", label: "Visit" },
   { value: "other", label: "Other" },
 ];
-
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDateInput = (iso: string) => {
@@ -73,6 +63,7 @@ export function EventDetailModal({
   onChanged?: () => void;
 }) {
   const router = useRouter();
+  const uid = useId();
   const isEvent = event?.kind === "event";
   const isTask = event?.kind === "task";
   const dbId = event && isEvent ? Number(event.id.replace(/^event-/, "")) : null;
@@ -225,27 +216,27 @@ export function EventDetailModal({
         {!editing ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold", meta.chip)}>{meta.label}</span>
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium", meta.chip)}>{meta.label}</span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
-                {event.isPrivate ? <RiLockLine className="size-3.5" /> : <RiTeamLine className="size-3.5" />}
+                {event.isPrivate ? <LockIcon className="size-3.5" /> : <UsersIcon className="size-3.5" />}
                 {event.isPrivate ? "Private" : "Company"}
               </span>
             </div>
 
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-muted-foreground">
-                <RiTimeLine className="size-4 shrink-0" />
+                <ClockIcon className="size-4 shrink-0" />
                 <span className="text-foreground">{fmtRange(event.date, event.endsAt)}</span>
               </div>
               {event.location ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <RiMapPinLine className="size-4 shrink-0" />
+                  <MapPinIcon className="size-4 shrink-0" />
                   <span className="text-foreground">{event.location}</span>
                 </div>
               ) : null}
               {event.customerName || event.customerKey ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <RiUser3Line className="size-4 shrink-0" />
+                  <UserIcon className="size-4 shrink-0" />
                   {event.customerKey ? (
                     <Link href={`/contacts/${encodeURIComponent(event.customerKey)}`} className="text-foreground hover:underline">
                       {event.customerName || event.customerKey}
@@ -265,88 +256,88 @@ export function EventDetailModal({
           </>
         ) : isTask ? (
           <>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-title`} className="text-xs text-muted-foreground">Title *</Label>
+              <Input id={`${uid}-title`} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Due date *</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-date`} className="text-xs text-muted-foreground">Due date *</Label>
+                <Input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Time</label>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-time`} className="text-xs text-muted-foreground">Time</Label>
+                <Input id={`${uid}-time`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
               </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Priority</label>
-                <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls + " mt-1"}>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-priority`} className="text-xs text-muted-foreground">Priority</Label>
+                <NativeSelect id={`${uid}-priority`} value={priority} onChange={(e) => setPriority(e.target.value)} className="w-full">
                   {TASK_PRIORITIES.map((p) => (
-                    <option key={p.value} value={p.value}>
+                    <NativeSelectOption key={p.value} value={p.value}>
                       {p.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
           </>
         ) : (
           <>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls + " mt-1"} autoFocus />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-title`} className="text-xs text-muted-foreground">Title *</Label>
+              <Input id={`${uid}-title`} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Type</label>
-                <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputCls + " mt-1"}>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-kind`} className="text-xs text-muted-foreground">Type</Label>
+                <NativeSelect id={`${uid}-kind`} value={kind} onChange={(e) => setKind(e.target.value)} className="w-full">
                   {EVENT_KINDS.map((k) => (
-                    <option key={k.value} value={k.value}>
+                    <NativeSelectOption key={k.value} value={k.value}>
                       {k.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground">Date *</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${uid}-date`} className="text-xs text-muted-foreground">Date *</Label>
+                <Input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-xs font-bold text-muted-foreground">Start *</label>
-                  <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-start`} className="text-xs text-muted-foreground">Start *</Label>
+                  <Input id={`${uid}-start`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                 </div>
-                <div>
-                  <label className="text-xs font-bold text-muted-foreground">End</label>
-                  <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls + " mt-1"} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${uid}-end`} className="text-xs text-muted-foreground">End</Label>
+                  <Input id={`${uid}-end`} type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                 </div>
               </div>
             </div>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
-              <input value={customerKey} onChange={(e) => setCustomerKey(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-customer`} className="text-xs text-muted-foreground">Customer email / key</Label>
+              <Input id={`${uid}-customer`} value={customerKey} onChange={(e) => setCustomerKey(e.target.value)} placeholder="Optional" />
             </div>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Location</label>
-              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Optional" className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-location`} className="text-xs text-muted-foreground">Location</Label>
+              <Input id={`${uid}-location`} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Optional" />
             </div>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Notes</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Optional" className={inputCls + " mt-1 resize-y"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${uid}-notes`} className="text-xs text-muted-foreground">Notes</Label>
+              <Textarea id={`${uid}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Optional" className="min-h-20" />
             </div>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground">Calendar</label>
-              <div className="mt-1 grid grid-cols-2 gap-2">
+            <div className="grid gap-1.5">
+              <Label className="text-xs text-muted-foreground">Calendar</Label>
+              <div className="grid grid-cols-2 gap-2">
                 {([
-                  { v: "shared", Icon: RiTeamLine, label: "Company" },
-                  { v: "private", Icon: RiLockLine, label: "Private" },
+                  { v: "shared", Icon: UsersIcon, label: "Company" },
+                  { v: "private", Icon: LockIcon, label: "Private" },
                 ] as const).map(({ v, Icon, label }) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => setVisibility(v)}
                     className={cn(
-                      "flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                      "flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                       visibility === v ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                     )}
                   >
@@ -361,14 +352,14 @@ export function EventDetailModal({
       </ModalBody>
 
       {/* Footer actions */}
-      <ModalFooter className="justify-between bg-muted/40">
+      <ModalFooter className="justify-between">
         {editing ? (
           <>
             <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>
               Cancel
             </Button>
             <Button onClick={isTask ? saveTask : save} disabled={saving}>
-              {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null} Save changes
+              {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Save changes
             </Button>
           </>
         ) : isTask ? (
@@ -379,16 +370,16 @@ export function EventDetailModal({
               onClick={completeTask}
               disabled={completing}
             >
-              {completing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCheckLine className="size-4" />} Mark done
+              {completing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CheckIcon className="size-4" />} Mark done
             </Button>
             <div className="flex items-center gap-2">
               {event.href && event.href !== "#" ? (
                 <Button render={<Link href={event.href} />} variant="outline">
-                  <RiExternalLinkLine className="size-4" /> Open
+                  <ExternalLinkIcon className="size-4" /> Open
                 </Button>
               ) : null}
               <Button onClick={() => setEditing(true)}>
-                <RiPencilLine className="size-4" /> Edit
+                <PencilLineIcon className="size-4" /> Edit
               </Button>
             </div>
           </>
@@ -400,17 +391,17 @@ export function EventDetailModal({
               onClick={() => setConfirmingDelete(true)}
               disabled={deleting}
             >
-              {deleting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDeleteBinLine className="size-4" />} Delete
+              {deleting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <Trash2Icon className="size-4" />} Delete
             </Button>
             <Button onClick={() => setEditing(true)}>
-              <RiPencilLine className="size-4" /> Edit
+              <PencilLineIcon className="size-4" /> Edit
             </Button>
           </>
         ) : (
           <>
             <span />
             <Button render={<Link href={event.href} />} variant="outline">
-              <RiExternalLinkLine className="size-4" /> Open
+              <ExternalLinkIcon className="size-4" /> Open
             </Button>
           </>
         )}

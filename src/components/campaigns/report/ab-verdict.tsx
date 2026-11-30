@@ -54,26 +54,26 @@ export function AbTestPanel({
           // is coloured, because colouring the loser's would read as approval of
           // the subject that lost.
           const decided = (metric: "opens" | "clicks") =>
-            cn(metric === winnerMetric && "font-black", metric === winnerMetric && b.winner && TONE_TEXT.ok);
+            cn(metric === winnerMetric && "font-semibold", metric === winnerMetric && b.winner && TONE_TEXT.ok);
           return (
             <div
               key={b.variant}
-              className={cn("rounded-[7px] border p-3", b.winner ? TONE_TINT.ok : "bg-muted/20")}
+              className={cn("rounded-lg border p-3", b.winner ? TONE_TINT.ok : "bg-muted/20")}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <Eyebrow className={b.winner ? TONE_TEXT.ok : undefined}>{b.eyebrow}</Eyebrow>
                 {s ? (
-                  <span className="text-11p5 tabular-nums text-muted-foreground">
+                  <span className="text-xs tabular-nums text-muted-foreground">
                     {formatNumber(s.sent)} sent · <span className={decided("opens")}>{pct(s.opens, s.sent)}</span>{" "}
                     opened · <span className={decided("clicks")}>{pct(s.clicks, s.sent)}</span> clicked
                   </span>
                 ) : (
-                  <span className="text-11p5 text-muted-foreground">not sent yet</span>
+                  <span className="text-xs text-muted-foreground">not sent yet</span>
                 )}
               </div>
               <p
                 className={cn(
-                  "mt-1.5 text-13 font-bold leading-[1.45]",
+                  "mt-1.5 text-sm font-medium leading-[1.45]",
                   b.winner ? "text-foreground" : "text-muted-foreground",
                 )}
               >

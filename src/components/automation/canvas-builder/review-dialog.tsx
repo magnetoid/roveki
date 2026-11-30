@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
-import { RiCheckboxCircleLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
 import { triggerHeadline } from "@/lib/automation/builder-copy";
 import type { AutomationTrigger } from "@/lib/automation/types";
 
@@ -51,27 +51,27 @@ export function ReviewDialog({
         <ul className="space-y-1.5">
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Trigger</span>
-            <span className="text-right font-bold">{triggerHeadline(trigger, segmentName)}</span>
+            <span className="text-right font-medium">{triggerHeadline(trigger, segmentName)}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Steps</span>
-            <span className="font-bold">{stepCount}</span>
+            <span className="font-medium">{stepCount}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Conversion goal</span>
-            <span className="font-bold">{goal ? "Set" : "None"}</span>
+            <span className="font-medium">{goal ? "Set" : "None"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Exit rule</span>
-            <span className="font-bold">{exitRule ? "Set" : "None"}</span>
+            <span className="font-medium">{exitRule ? "Set" : "None"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Frequency cap</span>
-            <span className="font-bold">{capExempt ? "Ignored" : "Standard"}</span>
+            <span className="font-medium">{capExempt ? "Ignored" : "Standard"}</span>
           </li>
           <li className="flex justify-between gap-3">
             <span className="text-muted-foreground">Sending</span>
-            <span className="font-bold">{autoSend ? "Automatic" : "Approval-first"}</span>
+            <span className="font-medium">{autoSend ? "Automatic" : "Approval-first"}</span>
           </li>
         </ul>
         {unreachableCount > 0 ? (
@@ -85,7 +85,7 @@ export function ReviewDialog({
           Cancel
         </Button>
         <Button onClick={onConfirm} disabled={toggling}>
-          {toggling ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCheckboxCircleLine className="size-4" />}
+          {toggling ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CircleCheckIcon className="size-4" />}
           Activate
         </Button>
       </ModalFooter>

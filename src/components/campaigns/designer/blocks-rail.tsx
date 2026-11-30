@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type RefObject } from "react";
-import { RiArrowDownSLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon } from "lucide-react";
 import { Eyebrow } from "@/components/briefing/primitives";
 import { MERGE_FIELDS, MERGE_FIELD_CAPTION } from "@/lib/campaigns/merge-fields";
 import { cn } from "@/lib/utils";
@@ -46,10 +46,10 @@ export function BlocksRail({
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
-          className="flex w-full items-center justify-between gap-2 text-11p5 font-black uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-full items-center justify-between gap-2 rounded-sm text-xs font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           More blocks
-          <RiArrowDownSLine className={cn("size-4 transition-transform", moreOpen && "rotate-180")} />
+          <ChevronDownIcon className={cn("size-4 transition-transform", moreOpen && "rotate-180")} />
         </button>
         <div ref={moreRef} className={cn("mt-2", !moreOpen && "hidden")} />
       </div>
@@ -64,13 +64,13 @@ export function BlocksRail({
               disabled={disabled}
               onClick={() => onInsertField(`{${f.token}}`)}
               title={`${f.label} — e.g. “${f.sample}”`}
-              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11 font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+              className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
             >
               {`{${f.token}}`}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-11p5 leading-[1.45] text-muted-foreground">{MERGE_FIELD_CAPTION}</p>
+        <p className="mt-2 text-xs leading-[1.45] text-muted-foreground">{MERGE_FIELD_CAPTION}</p>
       </div>
     </div>
   );

@@ -26,8 +26,8 @@ export function SegmentChip({
 }) {
   const c = segmentColor(segment.color, segment.category);
   const base = cn(
-    "inline-flex items-center gap-1.5 rounded-full border font-bold transition-colors",
-    size === "sm" ? "px-2 py-0.5 text-11" : "px-2.5 py-0.5 text-xs",
+    "inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors",
+    size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-xs",
     c.chip,
     asLink && "hover:brightness-95 dark:hover:brightness-110",
     className,

@@ -51,8 +51,8 @@ function heartbeatState(ageMs: number, ttlSeconds: number): HealthRow["state"] {
 
 function actionClass(primary: boolean): string {
   return cn(
-    "inline-flex items-center rounded-[7px] px-3 py-1.5 text-12p5 font-bold transition-colors",
-    primary ? "bg-foreground text-background hover:bg-foreground/85" : "border text-foreground hover:bg-accent",
+    "inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+    primary ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border text-foreground hover:bg-accent",
   );
 }
 
@@ -76,7 +76,7 @@ function VisitorDetail({ v, ageMs }: { v: LiveVisitorView; ageMs: number }) {
     <span title={`Last heartbeat ${agoLabel(ageMs)}`}>
       {v.page ? (
         <>
-          on <code className="rounded bg-muted px-1 py-px font-mono text-11">{v.page}</code>
+          on <code className="rounded bg-muted px-1 py-px font-mono text-xs">{v.page}</code>
         </>
       ) : (
         <>page not reported</>
@@ -181,12 +181,12 @@ export function LivePresence({ initial }: { initial: LiveSnapshot }) {
 
       <Panel title="On the store now" caption={ORDER_CAPTION}>
         {snap.counts.total === 0 ? (
-          <div className="text-12p5 leading-[1.6] text-muted-foreground">
+          <div className="text-sm leading-[1.6] text-muted-foreground">
             {emptyBoard(snap.health.snippetActive)}
             {snap.health.snippetActive ? null : (
               <>
                 {" "}
-                <Link href="/settings/tracking" className="font-bold text-foreground underline underline-offset-2">
+                <Link href="/settings/tracking" className="font-medium text-foreground underline underline-offset-2">
                   Install the tracking snippet
                 </Link>
                 .
@@ -223,7 +223,7 @@ export function LivePresence({ initial }: { initial: LiveSnapshot }) {
                       <ul className="mt-1 flex flex-col gap-[3px]">
                         {snap.anonymous.pages.map((p) => (
                           <li key={p.path} className="text-xs text-muted-foreground">
-                            <code className="rounded bg-muted px-1 py-px font-mono text-11">{p.path}</code>
+                            <code className="rounded bg-muted px-1 py-px font-mono text-xs">{p.path}</code>
                             {p.count > 1 ? <span className="ml-1.5 tabular-nums">×{p.count}</span> : null}
                           </li>
                         ))}

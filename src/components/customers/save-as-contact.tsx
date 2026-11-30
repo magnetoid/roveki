@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Chat-visitor → lead: saves the visitor's email/name as a manual contact and
@@ -53,7 +53,7 @@ export function SaveAsContact({
 
   return (
     <Button variant="outline" size="sm" onClick={save} disabled={pending}>
-      {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiUserAddLine className="size-4" />}
+      {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <UserPlusIcon className="size-4" />}
       Save as contact
     </Button>
   );

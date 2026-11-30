@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiFlaskLine, RiLoader4Line, RiSearchLine } from "@/lib/icons/remix-shim";
+import { FlaskConicalIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { RichText } from "@/components/ui/rich-text";
@@ -93,17 +93,18 @@ export function TestRunDialog({ automationId, open, onClose }: { automationId: n
         </p>
 
         <div className="relative">
-          <RiSearchLine className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => search(e.target.value)} placeholder="Search a contact by name or email…" className="pl-8" />
           {hits.length > 0 ? (
             <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
               {hits.map((h) => (
                 <button
                   key={h.key}
+                  type="button"
                   onClick={() => run(h)}
-                  className="flex w-full flex-col items-start px-3 py-1.5 text-left text-sm hover:bg-muted"
+                  className="flex w-full flex-col items-start px-3 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <span className="font-bold">{h.label}</span>
+                  <span className="font-medium">{h.label}</span>
                   {h.sub ? <span className="text-xs text-muted-foreground">{h.sub}</span> : null}
                 </button>
               ))}
@@ -113,14 +114,14 @@ export function TestRunDialog({ automationId, open, onClose }: { automationId: n
 
         {chosen ? (
           <div className="text-sm">
-            Testing with <span className="font-bold">{chosen.label}</span>
+            Testing with <span className="font-medium">{chosen.label}</span>
             {chosen.sub ? <span className="text-muted-foreground"> ({chosen.sub})</span> : null}
           </div>
         ) : null}
 
         {running ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <RiLoader4Line className="size-4 animate-spin" /> Running…
+            <LoaderCircleIcon className="size-4 animate-spin" /> Running…
           </div>
         ) : null}
 
@@ -130,13 +131,13 @@ export function TestRunDialog({ automationId, open, onClose }: { automationId: n
               const style = OUTCOME_STYLE[t.outcome];
               return (
                 <li key={i} className="relative">
-                  <span className={cn("absolute -left-[23px] top-1.5 size-2.5 rounded-full ring-4 ring-background", style.dot)} />
+                  <span className={cn("absolute -left-[23px] top-1.5 size-2.5 rounded-full ring-4 ring-card", style.dot)} />
                   <div className="rounded-xl border bg-card p-2.5">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <RiFlaskLine className="size-3.5 text-muted-foreground" />
-                      <span className="font-bold">{t.label}</span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-11 font-bold text-muted-foreground">{style.label}</span>
-                      {t.branch ? <span className="text-11 font-black uppercase tracking-[0.07em] text-primary">branch {t.branch}</span> : null}
+                      <FlaskConicalIcon className="size-3.5 text-muted-foreground" />
+                      <span className="font-medium">{t.label}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{style.label}</span>
+                      {t.branch ? <span className="text-xs font-semibold text-primary">branch {t.branch}</span> : null}
                     </div>
                     {t.detail ? <p className="mt-1 text-xs text-muted-foreground">{t.detail}</p> : null}
                     {t.renderedSubject ? <p className="mt-1 text-xs"><span className="text-muted-foreground">Subject: </span>{t.renderedSubject}</p> : null}

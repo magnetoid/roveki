@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiRefreshLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, LoaderCircleIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatBytes, formatDateTime } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface BlobBackupRunView {
   id: string;
@@ -82,7 +83,7 @@ export function BlobBackupsPanel({
           </CardDescription>
         </div>
         <Button size="sm" onClick={runNow} disabled={!configured || !filesConfigured || running} className="shrink-0">
-          {running ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
+          {running ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CloudDownloadIcon className="size-4" />}
           Back up files now
         </Button>
       </CardHeader>
@@ -96,44 +97,42 @@ export function BlobBackupsPanel({
         ) : runs.filter((r) => r.status !== "skipped").length === 0 ? (
           <p className="text-sm text-muted-foreground">No document-file backups yet — use “Back up files now”.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-13">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                  <th className="p-2.5">When</th>
-                  <th className="p-2.5">File</th>
-                  <th className="p-2.5 text-right">Files</th>
-                  <th className="p-2.5 text-right">Size</th>
-                  <th className="p-2.5">Status</th>
-                  <th className="p-2.5" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>When</TableHead>
+                  <TableHead>File</TableHead>
+                  <TableHead className="text-right">Files</TableHead>
+                  <TableHead className="text-right">Size</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {runs.filter((r) => r.status !== "skipped").map((r) => (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap p-2.5">{formatDateTime(r.createdAt)}</td>
-                    <td className="max-w-52 truncate p-2.5 font-mono text-xs text-muted-foreground" title={r.checksum ? `sha256 ${r.checksum}` : undefined}>
+                  <TableRow key={r.id}>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(r.createdAt)}</TableCell>
+                    <TableCell className="max-w-52 truncate font-mono text-xs text-muted-foreground" title={r.checksum ? `sha256 ${r.checksum}` : undefined}>
                       {r.filename}
-                    </td>
-                    <td className="p-2.5 text-right tabular-nums">{r.fileCount}</td>
-                    <td className="whitespace-nowrap p-2.5 text-right tabular-nums">{formatBytes(r.sizeBytes)}</td>
-                    <td className="p-2.5">
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{r.fileCount}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right tabular-nums">{formatBytes(r.sizeBytes)}</TableCell>
+                    <TableCell>
                       <span className={r.status === "done" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}>
                         {r.status}
                       </span>
-                    </td>
-                    <td className="whitespace-nowrap p-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
                       {r.status === "done" ? (
                         <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setConfirmId(r.id)} disabled={restoring === r.id}>
-                          {restoring === r.id ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />} Restore
+                          {restoring === r.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />} Restore
                         </Button>
                       ) : null}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         )}
       </CardContent>
       <ConfirmDialog

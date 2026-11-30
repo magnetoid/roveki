@@ -3,8 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { CUSTOMER_TYPES } from "@/lib/crm/constants";
 import { capitalize as typeLabel } from "@/lib/format";
@@ -68,8 +71,6 @@ export function AddCustomerDialog() {
     });
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
   // A mis-click on the backdrop (or stray Escape) must not wipe typed input —
   // once anything is filled in, closing requires the explicit × or Cancel.
   const dirty = Boolean(email || firstName || lastName || phone || company || customerType);
@@ -77,7 +78,7 @@ export function AddCustomerDialog() {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiUserAddLine /> Add customer
+        <UserPlusIcon /> Add customer
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="lg" closeOnBackdrop={!dirty} closeOnEscape={!dirty}>
@@ -90,51 +91,50 @@ export function AddCustomerDialog() {
           }}
         >
           <ModalBody className="space-y-3">
-            <div>
-              <label htmlFor="add-cust-email" className="text-xs font-bold text-muted-foreground">Email *</label>
-              <input
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-cust-email" className="text-xs text-muted-foreground">Email *</Label>
+              <Input
                 id="add-cust-email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@clinic.co.uk"
                 type="email"
-                className={inputCls + " mt-1"}
                 autoFocus
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="add-cust-first" className="text-xs font-bold text-muted-foreground">First name</label>
-                <input id="add-cust-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor="add-cust-first" className="text-xs text-muted-foreground">First name</Label>
+                <Input id="add-cust-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
               </div>
-              <div>
-                <label htmlFor="add-cust-last" className="text-xs font-bold text-muted-foreground">Last name</label>
-                <input id="add-cust-last" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputCls + " mt-1"} />
+              <div className="grid gap-1.5">
+                <Label htmlFor="add-cust-last" className="text-xs text-muted-foreground">Last name</Label>
+                <Input id="add-cust-last" value={lastName} onChange={(e) => setLastName(e.target.value)} />
               </div>
             </div>
-            <div>
-              <label htmlFor="add-cust-phone" className="text-xs font-bold text-muted-foreground">Phone</label>
-              <input id="add-cust-phone" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-cust-phone" className="text-xs text-muted-foreground">Phone</Label>
+              <Input id="add-cust-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
-            <div>
-              <label htmlFor="add-cust-company" className="text-xs font-bold text-muted-foreground">Company / clinic</label>
-              <input id="add-cust-company" value={company} onChange={(e) => setCompany(e.target.value)} className={inputCls + " mt-1"} />
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-cust-company" className="text-xs text-muted-foreground">Company / clinic</Label>
+              <Input id="add-cust-company" value={company} onChange={(e) => setCompany(e.target.value)} />
             </div>
-            <div>
-              <label htmlFor="add-cust-type" className="text-xs font-bold text-muted-foreground">Customer type</label>
-              <select
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-cust-type" className="text-xs text-muted-foreground">Customer type</Label>
+              <NativeSelect
                 id="add-cust-type"
                 value={customerType}
                 onChange={(e) => setCustomerType(e.target.value)}
-                className={inputCls + " mt-1"}
+                className="w-full"
               >
-                <option value="">—</option>
+                <NativeSelectOption value="">—</NativeSelectOption>
                 {CUSTOMER_TYPES.map((t) => (
-                  <option key={t} value={t}>
+                  <NativeSelectOption key={t} value={t}>
                     {typeLabel(t)}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           </ModalBody>
 
@@ -143,7 +143,7 @@ export function AddCustomerDialog() {
               Cancel
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiUserAddLine className="size-4" />}
+              {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <UserPlusIcon className="size-4" />}
               Create customer
             </Button>
           </ModalFooter>

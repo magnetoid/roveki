@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine, RiBox3Line, RiChat1Line, RiInformationLine, RiMoneyDollarCircleLine, RiPriceTag3Line, RiRefreshLine, RiStackLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, BoxIcon, CircleDollarSignIcon, InfoIcon, LayersIcon, MessageCircleIcon, RefreshCwIcon, TagIcon } from "lucide-react";
 import { getProductProfile } from "@/lib/analytics/product-profile";
 import { productPriceSpread } from "@/lib/analytics/pricing";
 import { getProductCommunicationThread } from "@/lib/analytics/product-communication";
@@ -71,7 +71,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
           href="/products"
           className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          <RiArrowLeftLine className="size-4" /> Products
+          <ArrowLeftIcon className="size-4" /> Products
         </Link>
         <div className="flex items-start gap-4">
           {basics.imageUrl ? (
@@ -96,16 +96,16 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <RiInformationLine className="size-4 text-muted-foreground" /> Basic product info
+            <InfoIcon className="size-4 text-muted-foreground" /> Basic product info
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-xl border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <RiMoneyDollarCircleLine className="size-3.5" /> Price
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <CircleDollarSignIcon className="size-3.5" /> Price
               </div>
-              <div className="mt-2 text-sm font-bold">
+              <div className="mt-2 text-sm font-medium">
                 {basics.price != null ? formatCurrency(basics.price, currency) : "—"}
               </div>
               {basics.regularPrice != null && basics.regularPrice !== basics.price ? (
@@ -116,10 +116,10 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <RiStackLine className="size-3.5" /> Stock left
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <LayersIcon className="size-3.5" /> Stock left
               </div>
-              <div className="mt-2 text-sm font-bold">
+              <div className="mt-2 text-sm font-medium">
                 {basics.stockQuantity != null ? `${formatNumber(basics.stockQuantity)} units` : "Not available"}
               </div>
               <div className="mt-1 text-xs text-muted-foreground">
@@ -128,8 +128,8 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <RiPriceTag3Line className="size-3.5" /> Categories
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <TagIcon className="size-3.5" /> Categories
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {basics.categories.length > 0 ? (
@@ -147,10 +147,10 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <div className="flex items-center gap-2 text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <RiRefreshLine className="size-3.5" /> Woo sync
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <RefreshCwIcon className="size-3.5" /> Woo sync
               </div>
-              <div className="mt-2 text-sm font-bold">{basics.status ?? "Unknown status"}</div>
+              <div className="mt-2 text-sm font-medium">{basics.status ?? "Unknown status"}</div>
               <div className="mt-1 text-xs text-muted-foreground">
                 {basics.syncedAt ? `Last synced ${formatDate(basics.syncedAt)}` : "Sync time unavailable"}
               </div>
@@ -159,13 +159,13 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
             <div className="space-y-2">
-              <h3 className="text-sm font-bold">Short description</h3>
+              <h3 className="text-sm font-medium">Short description</h3>
               <p className="text-sm leading-6 text-muted-foreground">
                 {basics.shortDescription ?? basics.description ?? "No short WooCommerce product description is available yet."}
               </p>
             </div>
             <div className="rounded-xl border border-dashed p-4">
-              <div className="text-sm font-bold">Inventory note</div>
+              <div className="text-sm font-medium">Inventory note</div>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {basics.manageStock === true
                   ? basics.stockQuantity != null
@@ -205,7 +205,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
         <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="client-communication" className="gap-2">
-            <RiChat1Line className="size-4" />
+            <MessageCircleIcon className="size-4" />
             Customer communication
           </TabsTrigger>
         </TabsList>
@@ -227,7 +227,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <RiBox3Line className="size-4 text-muted-foreground" /> Top buyers
+                  <BoxIcon className="size-4 text-muted-foreground" /> Top buyers
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -249,7 +249,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
                       {topBuyers.map((b) => (
                         <TableRow key={b.customerKey}>
                           <TableCell>
-                            <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-bold hover:underline">
+                            <Link href={`/contacts/${encodeURIComponent(b.customerKey)}`} className="font-medium hover:underline">
                               {b.name}
                             </Link>
                           </TableCell>
@@ -329,7 +329,7 @@ export default async function ProductProfilePage({ params }: { params: Promise<{
                   <TableBody>
                     {recentOrders.map((o) => (
                       <TableRow key={o.orderId}>
-                        <TableCell className="font-bold">#{o.number ?? o.orderId}</TableCell>
+                        <TableCell className="font-medium">#{o.number ?? o.orderId}</TableCell>
                         <TableCell className="text-muted-foreground">{formatRelative(o.date)}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{o.status ?? "—"}</Badge>

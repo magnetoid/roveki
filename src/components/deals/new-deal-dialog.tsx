@@ -3,10 +3,13 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { DEAL_STAGES } from "@/lib/crm/constants";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 /** Safe subset of a staff user passed from the server (never the full row). */
 export interface OwnerOption {
@@ -15,8 +18,6 @@ export interface OwnerOption {
   email: string;
 }
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 export function NewDealDialog({
   users,
@@ -81,7 +82,7 @@ export function NewDealDialog({
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiAddLine className="size-4" /> New deal
+        <PlusIcon className="size-4" /> New deal
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} size="xl" closeOnBackdrop={!dirty} closeOnEscape={!dirty}>
@@ -95,48 +96,48 @@ export function NewDealDialog({
             >
             <ModalBody className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Title *</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Title *</Label>
+                <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. First Roveki order — Skin Clinic London"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                   autoFocus
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Value (ex-VAT)</label>
-                  <input
+                  <Label className="text-xs font-medium text-muted-foreground">Value (ex-VAT)</Label>
+                  <Input
                     type="number"
                     min={0}
                     step="0.01"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0.00"
-                    className={inputCls + " mt-1"}
+                    className="mt-1"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Stage</label>
-                  <select value={stage} onChange={(e) => setStage(e.target.value)} className={inputCls + " mt-1"}>
+                  <Label className="text-xs font-medium text-muted-foreground">Stage</Label>
+                  <NativeSelect value={stage} onChange={(e) => setStage(e.target.value)} className="mt-1 w-full">
                     {DEAL_STAGES.map((s) => (
-                      <option key={s.value} value={s.value}>
+                      <NativeSelectOption key={s.value} value={s.value}>
                         {s.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Customer email / key</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Customer email / key</Label>
+                <Input
                   value={customerKey}
                   onChange={(e) => setCustomerKey(e.target.value)}
                   placeholder="Optional — leave empty for a standalone deal"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
                   When set, the deal shows on that customer&rsquo;s profile.
@@ -144,34 +145,34 @@ export function NewDealDialog({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-muted-foreground">Products of interest</label>
-                <input
+                <Label className="text-xs font-medium text-muted-foreground">Products of interest</Label>
+                <Input
                   value={productsInterest}
                   onChange={(e) => setProductsInterest(e.target.value)}
                   placeholder="e.g. Roveki, Lumi Eyes"
-                  className={inputCls + " mt-1"}
+                  className="mt-1"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Expected close</label>
-                  <input
+                  <Label className="text-xs font-medium text-muted-foreground">Expected close</Label>
+                  <Input
                     type="date"
                     value={expectedCloseAt}
                     onChange={(e) => setExpectedCloseAt(e.target.value)}
-                    className={inputCls + " mt-1"}
+                    className="mt-1"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground">Owner</label>
-                  <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputCls + " mt-1"}>
+                  <Label className="text-xs font-medium text-muted-foreground">Owner</Label>
+                  <NativeSelect value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className="mt-1 w-full">
                     {users.map((u) => (
-                      <option key={u.id} value={String(u.id)}>
+                      <NativeSelectOption key={u.id} value={String(u.id)}>
                         {u.name?.trim() || u.email}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
             </ModalBody>
@@ -181,7 +182,7 @@ export function NewDealDialog({
                 Cancel
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />}
+                {pending ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
                 Create deal
               </Button>
             </ModalFooter>

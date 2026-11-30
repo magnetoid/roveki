@@ -1,0 +1,289 @@
+{
+  "rawButtons": {
+    "src/app/global-error.tsx": {
+      "count": 2,
+      "why": "the last-resort boundary renders with no app components or styles, so nothing in it can itself fail"
+    },
+    "src/app/orders/create-order-button.tsx": {
+      "count": 2,
+      "why": "customer search results are list-item click targets with their own shape"
+    },
+    "src/app/orders/drafts/draft-editor/products-card.tsx": {
+      "count": 1,
+      "why": "product picker results are list-item click targets"
+    },
+    "src/components/admin/error-log-panel.tsx": {
+      "count": 1,
+      "why": "message toggle is a full-width disclosure row"
+    },
+    "src/components/admin/feedback-panel.tsx": {
+      "count": 1,
+      "why": "Details/Hide details is an inline disclosure toggle"
+    },
+    "src/components/admin/mfa-policy-control.tsx": {
+      "count": 1,
+      "why": "policy choice cards are click targets with their own shape"
+    },
+    "src/components/analytics/granularity-picker.tsx": {
+      "count": 1,
+      "why": "segments of a segmented control"
+    },
+    "src/components/analytics/store-orders-widget.tsx": {
+      "count": 1,
+      "why": "status chip toggles"
+    },
+    "src/components/automation/new-automation-dialog.tsx": {
+      "count": 1,
+      "why": "mode tiles are card-shaped click targets"
+    },
+    "src/components/automation/test-run-dialog.tsx": {
+      "count": 1,
+      "why": "contact search results are list-item click targets"
+    },
+    "src/components/calendar/agenda-list.tsx": {
+      "count": 1,
+      "why": "agenda event title row is a click target with its own shape"
+    },
+    "src/components/calendar/calendar-month.tsx": {
+      "count": 1,
+      "why": "month-grid event chips are click targets with their own shape"
+    },
+    "src/components/calendar/calendar-view.tsx": {
+      "count": 3,
+      "why": "view filter and Month/Agenda switch are segments of segmented controls"
+    },
+    "src/components/calendar/event-detail-modal.tsx": {
+      "count": 1,
+      "why": "Company/Private choice cards are option tiles"
+    },
+    "src/components/calendar/new-event-dialog.tsx": {
+      "count": 1,
+      "why": "Company/Private choice cards are option tiles"
+    },
+    "src/components/calendar/tasks-panel.tsx": {
+      "count": 1,
+      "why": "circular complete-task checkbox target"
+    },
+    "src/components/calls/call-insights.tsx": {
+      "count": 1,
+      "why": "follow-up draft expand/collapse is a disclosure row"
+    },
+    "src/components/calls/calls-panel.tsx": {
+      "count": 1,
+      "why": "transcript show/hide is a disclosure toggle"
+    },
+    "src/components/calls/new-call-dialog.tsx": {
+      "count": 2,
+      "why": "selected-customer chip remove target and customer search result rows are click targets with their own shape"
+    },
+    "src/components/campaigns/builder/ai-assist.tsx": {
+      "count": 1,
+      "why": "subject idea pills are chip click targets"
+    },
+    "src/components/campaigns/builder/message-preview.tsx": {
+      "count": 3,
+      "why": "segmented Desktop/Mobile and Light/Dark toggles, and search-result list items"
+    },
+    "src/components/campaigns/builder/send-plan-rail.tsx": {
+      "count": 1,
+      "why": "disclosure row that expands the send options"
+    },
+    "src/components/campaigns/builder/stepper.tsx": {
+      "count": 1,
+      "why": "wizard step tabs with their own shape"
+    },
+    "src/components/campaigns/builder/steps/channel-step.tsx": {
+      "count": 1,
+      "why": "channel cards are click targets"
+    },
+    "src/components/campaigns/builder/steps/content-step.tsx": {
+      "count": 1,
+      "why": "merge-token pills"
+    },
+    "src/components/campaigns/campaigns-list.tsx": {
+      "count": 1,
+      "why": "filter pill toggles"
+    },
+    "src/components/campaigns/designer/blocks-rail.tsx": {
+      "count": 2,
+      "why": "disclosure row and merge-field pills"
+    },
+    "src/components/campaigns/designer/product-picker.tsx": {
+      "count": 1,
+      "why": "product result rows are list-item click targets"
+    },
+    "src/components/campaigns/designer/settings-rail.tsx": {
+      "count": 1,
+      "why": "segment of a segmented control"
+    },
+    "src/components/campaigns/new-campaign-dialog.tsx": {
+      "count": 1,
+      "why": "mode tiles are card-shaped click targets"
+    },
+    "src/components/connectors/connectors-grid.tsx": {
+      "count": 1,
+      "why": "connector card is a click target with its own shape"
+    },
+    "src/components/customers/action-history.tsx": {
+      "count": 1,
+      "why": "category filter chips are toggle pills with their own shape"
+    },
+    "src/components/customers/contacts-table/index.tsx": {
+      "count": 1,
+      "why": "column sort headers are click targets inside the table head"
+    },
+    "src/components/customers/log-call-button.tsx": {
+      "count": 1,
+      "why": "call outcome pills are a single-choice chip set with per-outcome colours"
+    },
+    "src/components/customers/quick-actions.tsx": {
+      "count": 3,
+      "why": "menu rows inside the native details disclosure (details left alone per brief); full-width list items"
+    },
+    "src/components/customers/save-view-button.tsx": {
+      "count": 5,
+      "why": "dashed chips that are the trailing slot of the saved-views chip row"
+    },
+    "src/components/customers/send-message-panel.tsx": {
+      "count": 4,
+      "why": "channel toggle, template and insert-link chips"
+    },
+    "src/components/customers/suggested-reorder.tsx": {
+      "count": 1,
+      "why": "small chip paired with a sibling link chip"
+    },
+    "src/components/customers/tags-panel.tsx": {
+      "count": 1,
+      "why": "dashed '+ Tag' chip in a tag chip row"
+    },
+    "src/components/customers/tasks-panel.tsx": {
+      "count": 1,
+      "why": "watcher toggle chips"
+    },
+    "src/components/dashboard/collapsible-section.tsx": {
+      "count": 1,
+      "why": "disclosure row"
+    },
+    "src/components/deals/deal-detail.tsx": {
+      "count": 1,
+      "why": "customer search-result list items"
+    },
+    "src/components/deals/new-deal-invoice-dialog.tsx": {
+      "count": 1,
+      "why": "customer search-result list items"
+    },
+    "src/components/deals/stage-stepper.tsx": {
+      "count": 1,
+      "why": "stepper stage segments with their own shape"
+    },
+    "src/components/global-search.tsx": {
+      "count": 1,
+      "why": "command-palette result rows"
+    },
+    "src/components/inbox/communications/channel-chips.tsx": {
+      "count": 1,
+      "why": "channel chips are pill toggles"
+    },
+    "src/components/inbox/communications/conversation-list.tsx": {
+      "count": 1,
+      "why": "conversation row is a list-item click target"
+    },
+    "src/components/inbox/communications/index.tsx": {
+      "count": 4,
+      "why": "view tabs, status segments and the collapsed-copilot icon tile are segment/tab click targets"
+    },
+    "src/components/inbox/communications/message-item.tsx": {
+      "count": 1,
+      "why": "quoted-text disclosure toggle"
+    },
+    "src/components/inbox/communications/recipient-row.tsx": {
+      "count": 1,
+      "why": "recipient row is a list-item click target"
+    },
+    "src/components/landing/landing-builder.tsx": {
+      "count": 2,
+      "why": "inline rename trigger and section nav items"
+    },
+    "src/components/landing/landing-designer.tsx": {
+      "count": 1,
+      "why": "template cards are click targets"
+    },
+    "src/components/leadfinder/lead-finder.tsx": {
+      "count": 1,
+      "why": "tabs of a segmented tab bar"
+    },
+    "src/components/leadfinder/prospects-panel.tsx": {
+      "count": 2,
+      "why": "filter chip toggles and click-to-copy email chips"
+    },
+    "src/components/leadfinder/searches-panel.tsx": {
+      "count": 1,
+      "why": "disclosure row for a search thread"
+    },
+    "src/components/notes/mention-textarea.tsx": {
+      "count": 1,
+      "why": "@-mention popup list items (mousedown-driven)"
+    },
+    "src/components/notes/notes-board.tsx": {
+      "count": 2,
+      "why": "contact and deal search-result list items"
+    },
+    "src/components/notifications-bell.tsx": {
+      "count": 3,
+      "why": "section disclosure headers and notification row are click targets with their own shape"
+    },
+    "src/components/page-help-button.tsx": {
+      "count": 3,
+      "why": "tabs inside the help modal"
+    },
+    "src/components/pipeline/pipeline-board.tsx": {
+      "count": 1,
+      "why": "kanban deal cards are click targets with their own shape"
+    },
+    "src/components/products/client-communication-tab.tsx": {
+      "count": 2,
+      "why": "buyer list cards and template chips"
+    },
+    "src/components/segments/ai-segment-generator.tsx": {
+      "count": 1,
+      "why": "example prompt pills"
+    },
+    "src/components/segments/color-picker.tsx": {
+      "count": 1,
+      "why": "colour swatches"
+    },
+    "src/components/segments/manual-members.tsx": {
+      "count": 1,
+      "why": "contact result rows are list-item click targets"
+    },
+    "src/components/segments/segment-toolbar.tsx": {
+      "count": 1,
+      "why": "segment type cards are click targets"
+    },
+    "src/components/settings/ai-keys-form.tsx": {
+      "count": 1,
+      "why": "provider choice card is a click target with its own shape"
+    },
+    "src/components/settings/contact-data-tool.tsx": {
+      "count": 1,
+      "why": "search result list item"
+    },
+    "src/components/settings/notifications-settings.tsx": {
+      "count": 1,
+      "why": "segment of a segmented control (online/away)"
+    },
+    "src/components/settings/project-preferences-form.tsx": {
+      "count": 1,
+      "why": "working-day chip toggles"
+    },
+    "src/components/settings/push-manager.tsx": {
+      "count": 2,
+      "why": "audience chip toggle and customer search result items"
+    },
+    "src/components/settings/templates-manager.tsx": {
+      "count": 3,
+      "why": "tab chips, channel chips and variable-insert chips"
+    }
+  },
+  "pending": {}
+}

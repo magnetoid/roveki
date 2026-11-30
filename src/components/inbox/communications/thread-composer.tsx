@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { RiInformationLine, RiLoader4Line, RiSendPlaneLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
+import { InfoIcon, LoaderCircleIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
 import { channelMeta as chan, OUTBOUND_CHANNELS } from "@/lib/channels";
 import type { ChannelReach } from "@/lib/messaging/reachability";
 import { textToHtml, htmlToText } from "@/lib/html";
@@ -126,12 +128,12 @@ export function ThreadComposer({
       {sourceChannel && !OUTBOUND_CHANNELS.includes(sourceChannel as (typeof OUTBOUND_CHANNELS)[number]) ? (
         <div
           className={cn(
-            "mb-2 flex items-start gap-1.5 rounded-[7px] border px-2 py-1.5 text-11 leading-snug",
+            "mb-2 flex items-start gap-1.5 rounded-lg border px-2 py-1.5 text-xs leading-snug",
             TONE_TINT.warn,
             TONE_TEXT.warn,
           )}
         >
-          <RiInformationLine className="mt-px size-3.5 shrink-0" />
+          <InfoIcon className="mt-px size-3.5 shrink-0" />
           <span>
             {chan(sourceChannel).label} messages can’t be sent from here — your reply will go out by {chan(channel).label}.
           </span>
@@ -148,7 +150,7 @@ export function ThreadComposer({
         <div className="ml-auto flex items-center gap-1">
           {customerKey ? (
             <Button variant="ghost" size="xs" onClick={draft} disabled={drafting}>
-              {drafting ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSparkling2Line className="size-3.5" />}
+              {drafting ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SparklesIcon className="size-3.5" />}
               Draft with AI
             </Button>
           ) : null}
@@ -157,11 +159,11 @@ export function ThreadComposer({
       </div>
 
       {isEmail ? (
-        <input
+        <Input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Subject"
-          className="mb-2 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mb-2"
         />
       ) : null}
 
@@ -174,12 +176,12 @@ export function ThreadComposer({
           onSubmitShortcut={send}
         />
       ) : (
-        <textarea
+        <Textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={`Write a ${chan(channel).label} message…`}
           rows={3}
-          className="w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-20 resize-none"
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter") send();
           }}
@@ -187,12 +189,12 @@ export function ThreadComposer({
       )}
 
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-11 text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {chan(channel).label}
           {customerKey ? "" : " · ad-hoc recipient"} · ⌘⏎ to send
         </span>
         <Button size="sm" onClick={send} disabled={sending || blocked}>
-          {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
+          {sending ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SendIcon className="size-3.5" />}
           Send
         </Button>
       </div>

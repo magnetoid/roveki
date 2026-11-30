@@ -1,38 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  RiCalendarEventLine,
-  RiChat1Line,
-  RiCheckboxCircleLine,
-  RiCursorLine,
-  RiErrorWarningLine,
-  RiGiftLine,
-  RiListCheck2,
-  RiNotification3Line,
-  RiShakeHandsLine,
-  RiShoppingBagLine,
-  RiStickyNoteLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { BellIcon, CalendarIcon, CircleAlertIcon, CircleCheckIcon, GiftIcon, HandshakeIcon, ListChecksIcon, MessageCircleIcon, MousePointer2Icon, ShoppingBagIcon, StickyNoteIcon, type LucideIcon } from "lucide-react";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ActionEvent, ActionKind } from "@/lib/crm/action-history";
 
-const STYLE: Record<ActionKind, { icon: RemixiconComponentType; ring: string; fg: string }> = {
-  order: { icon: RiShoppingBagLine, ring: "bg-blue-100 dark:bg-blue-500/15", fg: "text-blue-600 dark:text-blue-400" },
-  issue: { icon: RiErrorWarningLine, ring: "bg-rose-100 dark:bg-rose-500/15", fg: "text-rose-600 dark:text-rose-400" },
-  complaint: { icon: RiErrorWarningLine, ring: "bg-orange-100 dark:bg-orange-500/15", fg: "text-orange-600 dark:text-orange-400" },
-  note: { icon: RiStickyNoteLine, ring: "bg-amber-100 dark:bg-amber-500/15", fg: "text-amber-600 dark:text-amber-400" },
-  task: { icon: RiListCheck2, ring: "bg-violet-100 dark:bg-violet-500/15", fg: "text-violet-600 dark:text-violet-400" },
-  task_done: { icon: RiCheckboxCircleLine, ring: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-400" },
-  meeting: { icon: RiCalendarEventLine, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
-  sample: { icon: RiGiftLine, ring: "bg-pink-100 dark:bg-pink-500/15", fg: "text-pink-600 dark:text-pink-400" },
-  message: { icon: RiChat1Line, ring: "bg-sky-100 dark:bg-sky-500/15", fg: "text-sky-600 dark:text-sky-400" },
-  message_in: { icon: RiChat1Line, ring: "bg-teal-100 dark:bg-teal-500/15", fg: "text-teal-600 dark:text-teal-400" },
-  deal: { icon: RiShakeHandsLine, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
-  web: { icon: RiCursorLine, ring: "bg-cyan-100 dark:bg-cyan-500/15", fg: "text-cyan-600 dark:text-cyan-400" },
-  push: { icon: RiNotification3Line, ring: "bg-fuchsia-100 dark:bg-fuchsia-500/15", fg: "text-fuchsia-600 dark:text-fuchsia-400" },
+const STYLE: Record<ActionKind, { icon: LucideIcon; ring: string; fg: string }> = {
+  order: { icon: ShoppingBagIcon, ring: "bg-blue-100 dark:bg-blue-500/15", fg: "text-blue-600 dark:text-blue-400" },
+  issue: { icon: CircleAlertIcon, ring: "bg-rose-100 dark:bg-rose-500/15", fg: "text-rose-600 dark:text-rose-400" },
+  complaint: { icon: CircleAlertIcon, ring: "bg-orange-100 dark:bg-orange-500/15", fg: "text-orange-600 dark:text-orange-400" },
+  note: { icon: StickyNoteIcon, ring: "bg-amber-100 dark:bg-amber-500/15", fg: "text-amber-600 dark:text-amber-400" },
+  task: { icon: ListChecksIcon, ring: "bg-violet-100 dark:bg-violet-500/15", fg: "text-violet-600 dark:text-violet-400" },
+  task_done: { icon: CircleCheckIcon, ring: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-400" },
+  meeting: { icon: CalendarIcon, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
+  sample: { icon: GiftIcon, ring: "bg-pink-100 dark:bg-pink-500/15", fg: "text-pink-600 dark:text-pink-400" },
+  message: { icon: MessageCircleIcon, ring: "bg-sky-100 dark:bg-sky-500/15", fg: "text-sky-600 dark:text-sky-400" },
+  message_in: { icon: MessageCircleIcon, ring: "bg-teal-100 dark:bg-teal-500/15", fg: "text-teal-600 dark:text-teal-400" },
+  deal: { icon: HandshakeIcon, ring: "bg-indigo-100 dark:bg-indigo-500/15", fg: "text-indigo-600 dark:text-indigo-400" },
+  web: { icon: MousePointer2Icon, ring: "bg-cyan-100 dark:bg-cyan-500/15", fg: "text-cyan-600 dark:text-cyan-400" },
+  push: { icon: BellIcon, ring: "bg-fuchsia-100 dark:bg-fuchsia-500/15", fg: "text-fuchsia-600 dark:text-fuchsia-400" },
 };
 
 // Filter categories → the underlying event kinds they include.
@@ -87,13 +76,14 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
           {CATEGORIES.map((c) => (
             <button
               key={c.key}
+              type="button"
               onClick={() => {
                 setCat(c.key);
                 setLimit(PAGE);
               }}
               className={cn(
-                "rounded-md border px-2 py-0.5 text-xs transition-colors",
-                cat === c.key ? "border-primary bg-primary/5 font-bold" : "border-border text-muted-foreground hover:bg-muted/50",
+                "rounded-md border px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                cat === c.key ? "border-primary bg-primary/5 font-medium" : "border-border text-muted-foreground hover:bg-muted/50",
               )}
             >
               {c.label}
@@ -102,39 +92,39 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           {actors.length > 0 ? (
-            <select
+            <NativeSelect
+              size="sm"
               value={actor}
               onChange={(e) => {
                 setActor(e.target.value);
                 setLimit(PAGE);
               }}
-              className="h-7 rounded-lg border bg-background px-2 text-xs"
               aria-label="Filter by person"
             >
-              <option value="all">Anyone</option>
+              <NativeSelectOption value="all">Anyone</NativeSelectOption>
               {actors.map((a) => (
-                <option key={a} value={a}>
+                <NativeSelectOption key={a} value={a}>
                   {a}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           ) : null}
-          <select
+          <NativeSelect
+            size="sm"
             value={range}
             onChange={(e) => {
               setRange(e.target.value);
               setRangeNow(Date.now());
               setLimit(PAGE);
             }}
-            className="h-7 rounded-lg border bg-background px-2 text-xs"
             aria-label="Filter by date"
           >
             {RANGES.map((r) => (
-              <option key={r.key} value={r.key}>
+              <NativeSelectOption key={r.key} value={r.key}>
                 {r.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
@@ -151,7 +141,7 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
                   <Icon className={`size-3.5 ${s.fg}`} />
                 </span>
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-sm font-bold">{e.title}</span>
+                  <span className="text-sm font-medium">{e.title}</span>
                   <span suppressHydrationWarning className="text-xs text-muted-foreground">{formatRelative(new Date(e.ts))}</span>
                   {e.actor ? <span className="text-xs text-muted-foreground">· {e.actor}</span> : null}
                 </div>
@@ -169,9 +159,9 @@ export function ActionHistory({ events, actors }: { events: ActionEvent[]; actor
             : `${filtered.length} of ${events.length} events`}
         </span>
         {shown.length < filtered.length ? (
-          <button onClick={() => setLimit((n) => n + PAGE)} className="font-bold text-primary hover:underline">
+          <Button type="button" variant="link" size="xs" onClick={() => setLimit((n) => n + PAGE)}>
             Show more
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>

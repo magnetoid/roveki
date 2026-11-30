@@ -43,7 +43,7 @@ export function SpendByQuarter({ quarters, currency }: { quarters: QuarterSpend[
     >
       <ColumnBars bars={bars} height={104} format={(n) => formatCurrency(n, currency)} />
       {caption ? (
-        <p className="mt-3 text-11p5 text-muted-foreground">
+        <p className="mt-3 text-xs text-muted-foreground">
           Ex-VAT and net of refunds, folded across any merged duplicates — the same basis as lifetime spend above.
         </p>
       ) : null}

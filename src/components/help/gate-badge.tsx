@@ -16,7 +16,7 @@
  */
 import { gateLabel, gateTone, type HelpGate } from "@/lib/help";
 import { Badge } from "@/components/ui/badge";
-import { RiLockLine, RiPuzzleLine, RiPlugLine } from "@/lib/icons/remix-shim";
+import { LockIcon, PlugIcon, PuzzleIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TONE = {
@@ -25,7 +25,7 @@ const TONE = {
   needs: "border-amber-500/40 text-amber-700 dark:text-amber-300",
 } as const;
 
-const ICON = { role: RiLockLine, plugin: RiPuzzleLine, needs: RiPlugLine } as const;
+const ICON = { role: LockIcon, plugin: PuzzleIcon, needs: PlugIcon } as const;
 
 export function GateBadge({ gate, enabled }: { gate: HelpGate; enabled?: boolean }) {
   const tone = gateTone(gate);

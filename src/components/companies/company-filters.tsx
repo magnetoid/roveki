@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RiCloseLine, RiSearchLine } from "@/lib/icons/remix-shim";
+import { SearchIcon, XIcon } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -75,12 +75,12 @@ export function CompanyFilters({ countries = [] }: { countries?: string[] }) {
         className="flex w-full items-center gap-2 sm:w-auto"
       >
         <div className="relative">
-          <RiSearchLine className="absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search companies…"
-            className="h-8 w-full pl-8 sm:w-56"
+            className="h-8.5 w-full pl-8 sm:w-56"
           />
         </div>
       </form>
@@ -103,7 +103,7 @@ export function CompanyFilters({ countries = [] }: { countries?: string[] }) {
 
       {hasFilters ? (
         <Button variant="ghost" size="sm" className="sm:ml-auto" onClick={() => router.push(pathname)}>
-          <RiCloseLine /> Clear
+          <XIcon /> Clear
         </Button>
       ) : null}
     </div>

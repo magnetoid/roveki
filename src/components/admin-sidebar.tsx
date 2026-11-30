@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  RiArrowLeftLine,
-  RiShieldCheckLine,
-  type RemixiconComponentType,
-} from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
 import { ADMIN_AREAS } from "@/lib/admin/areas";
 import {
   Sidebar,
@@ -25,10 +21,10 @@ import {
 interface AdminNavItem {
   title: string;
   href: string;
-  icon: RemixiconComponentType;
+  icon: LucideIcon;
 }
 
-const overview: AdminNavItem[] = [{ title: "Overview", href: "/admin", icon: RiShieldCheckLine }];
+const overview: AdminNavItem[] = [{ title: "Overview", href: "/admin", icon: ShieldCheckIcon }];
 
 /**
  * The sidebar and the /admin directory read the SAME registry. They used to keep
@@ -67,12 +63,12 @@ export function AdminSidebar() {
     <Sidebar className="print:hidden">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary font-bold text-primary-foreground">
-            <RiShieldCheckLine className="size-4" />
+          <div className="flex size-8.5 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
+            <ShieldCheckIcon className="size-4" />
           </div>
           <div className="leading-tight">
-            <div className="text-sm font-black">Super Admin</div>
-            <div className="text-xs text-muted-foreground">Roveki CRM</div>
+            <div className="text-sm font-semibold text-sidebar-accent-foreground">Super Admin</div>
+            <div className="text-xs text-sidebar-foreground/80">Roveki CRM</div>
           </div>
         </div>
       </SidebarHeader>
@@ -92,8 +88,8 @@ export function AdminSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/" />} className="text-muted-foreground hover:text-foreground">
-              <RiArrowLeftLine />
+            <SidebarMenuButton render={<Link href="/" />}>
+              <ArrowLeftIcon />
               <span>Back to app</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

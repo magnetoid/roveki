@@ -7,7 +7,7 @@ import { storeCurrency } from "@/lib/analytics/queries";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { RiUserFollowLine } from "@/lib/icons/remix-shim";
+import { UserCheckIcon } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { WinbackDraft } from "@/components/customers/winback-draft";
@@ -35,7 +35,7 @@ export default async function WinbackPage() {
 
       {rows.length === 0 ? (
         <EmptyState
-          icon={RiUserFollowLine}
+          icon={UserCheckIcon}
           title="No lapsed customers right now — nice."
           description="Accounts that stop reordering will appear here, ranked by how likely they are to come back."
         />
@@ -56,7 +56,7 @@ export default async function WinbackPage() {
               {rows.map((r) => (
                 <TableRow key={r.customerKey}>
                   <TableCell>
-                    <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="font-bold hover:underline">
+                    <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="font-medium hover:underline">
                       {r.name}
                     </Link>
                   </TableCell>
@@ -74,7 +74,7 @@ export default async function WinbackPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <span
-                      className={`tabular-nums font-bold ${
+                      className={`tabular-nums font-medium ${
                         r.reactivationScore >= 60
                           ? "text-emerald-600 dark:text-emerald-400"
                           : r.reactivationScore >= 35

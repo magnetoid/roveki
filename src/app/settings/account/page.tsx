@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +30,7 @@ export default async function AccountPage() {
         href="/"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <RiArrowLeftLine className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Back
       </Link>
       <PageHeader title="Your account" description={`Your profile, password and two-factor security — signed in as ${user.email}.`} />
 

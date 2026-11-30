@@ -1,4 +1,4 @@
-import { RiArrowDownCircleLine, RiArrowUpCircleLine } from "@/lib/icons/remix-shim";
+import { CircleArrowDownIcon, CircleArrowUpIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import type { ProductMargin } from "@/lib/crm/customer-profile";
 
@@ -28,8 +28,8 @@ export function ProductMarginsPanel({
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-600">
-          <RiArrowUpCircleLine className="size-3.5" /> Most profitable
+        <div className="mb-1 flex items-center gap-1 text-xs font-medium text-emerald-600">
+          <CircleArrowUpIcon className="size-3.5" /> Most profitable
         </div>
         <ul className="space-y-1">
           {top.map((m) => (
@@ -39,8 +39,8 @@ export function ProductMarginsPanel({
       </div>
       {bottom.length ? (
         <div>
-          <div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600">
-            <RiArrowDownCircleLine className="size-3.5" /> Least profitable
+          <div className="mb-1 flex items-center gap-1 text-xs font-medium text-rose-600">
+            <CircleArrowDownIcon className="size-3.5" /> Least profitable
           </div>
           <ul className="space-y-1">
             {bottom.map((m) => (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignInWithGoogle } from "@/components/sign-in-with-google";
 
@@ -54,7 +54,7 @@ export function SharedGoogleMailbox({ onChanged }: { onChanged: () => Promise<vo
     <section className="rounded-md border bg-muted/30 px-3 py-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-bold">Connect with Google (one-click)</div>
+          <div className="text-sm font-medium">Connect with Google (one-click)</div>
           <div className="text-xs text-muted-foreground">
             {loading
               ? "Checking…"
@@ -64,10 +64,10 @@ export function SharedGoogleMailbox({ onChanged }: { onChanged: () => Promise<vo
           </div>
         </div>
         {loading ? (
-          <RiLoader4Line className="size-4 shrink-0 animate-spin text-muted-foreground" />
+          <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-muted-foreground" />
         ) : connected ? (
           <Button type="button" variant="outline" size="sm" onClick={disconnect} disabled={busy}>
-            {busy ? <RiLoader4Line className="size-4 animate-spin" /> : null} Disconnect
+            {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : null} Disconnect
           </Button>
         ) : (
           <SignInWithGoogle href="/api/connectors/gmail-shared/oauth/start" label="Sign in with Google" size="sm" />

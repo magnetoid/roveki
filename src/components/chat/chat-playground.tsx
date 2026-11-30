@@ -12,16 +12,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiChat1Line,
-  RiSendPlaneLine,
-  RiRefreshLine,
-  RiUser3Line,
-  RiLoader4Line,
-  RiInboxLine,
-  RiCustomerService2Line,
-} from "@/lib/icons/remix-shim";
+import { HeadsetIcon, InboxIcon, LoaderCircleIcon, MessageCircleIcon, RefreshCwIcon, SendIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface Msg {
@@ -169,22 +162,22 @@ export function ChatPlayground({
       <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3">
         {!active ? (
           <Button onClick={start} disabled={starting}>
-            {starting ? <RiLoader4Line className="size-4 animate-spin" /> : <RiChat1Line className="size-4" />}
+            {starting ? <LoaderCircleIcon className="size-4 animate-spin" /> : <MessageCircleIcon className="size-4" />}
             Start a test chat
           </Button>
         ) : (
           <>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               <span className="size-1.5 rounded-full bg-emerald-500" /> Session #{sessionId} live
             </span>
             <Button variant="outline" size="sm" onClick={reset}>
-              <RiRefreshLine className="size-4" /> New session
+              <RefreshCwIcon className="size-4" /> New session
             </Button>
             <Button variant="outline" size="sm" render={<Link href={`/chat/${sessionId}`} />}>
               Open session view
             </Button>
             <Button variant="outline" size="sm" render={<Link href="/inbox?channel=chat" />}>
-              <RiInboxLine className="size-4" /> Conversations
+              <InboxIcon className="size-4" /> Conversations
             </Button>
           </>
         )}
@@ -197,9 +190,9 @@ export function ChatPlayground({
         {/* Visitor pane */}
         <div className="flex h-[28rem] flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
           <div className="flex items-center gap-2 px-4 py-2.5 text-white" style={{ backgroundColor: accent }}>
-            <RiChat1Line className="size-4" />
-            <span className="text-sm font-bold">{greeting}</span>
-            <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-10 font-bold">Visitor</span>
+            <MessageCircleIcon className="size-4" />
+            <span className="text-sm font-medium">{greeting}</span>
+            <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-2xs font-medium">Visitor</span>
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-muted/20 p-3">
             {!active ? (
@@ -224,7 +217,7 @@ export function ChatPlayground({
             <div ref={visitorEnd} />
           </div>
           <div className="flex gap-2 border-t p-2">
-            <input
+            <Input
               value={visitorText}
               onChange={(e) => setVisitorText(e.target.value)}
               onKeyDown={(e) => {
@@ -232,10 +225,10 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Type as the visitor…" : "Start a session first"}
-              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="flex-1"
             />
             <Button size="sm" onClick={sendVisitor} disabled={!active || busyVisitor}>
-              <RiSendPlaneLine className="size-4" />
+              <SendIcon className="size-4" />
             </Button>
           </div>
         </div>
@@ -243,9 +236,9 @@ export function ChatPlayground({
         {/* CRM / staff pane */}
         <div className="flex h-[28rem] flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
           <div className="flex items-center gap-2 border-b px-4 py-2.5">
-            <RiCustomerService2Line className="size-4 text-muted-foreground" />
-            <span className="text-sm font-bold">In the CRM</span>
-            <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-10 font-bold text-muted-foreground">
+            <HeadsetIcon className="size-4 text-muted-foreground" />
+            <span className="text-sm font-medium">In the CRM</span>
+            <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
               You (staff)
             </span>
           </div>
@@ -270,8 +263,8 @@ export function ChatPlayground({
                     >
                       <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     </div>
-                    <div className={cn("mt-0.5 flex items-center gap-1 text-10 text-muted-foreground", m.direction === "out" ? "justify-end" : "justify-start")}>
-                      {m.direction === "out" ? <RiCustomerService2Line className="size-2.5" /> : <RiUser3Line className="size-2.5" />}
+                    <div className={cn("mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground", m.direction === "out" ? "justify-end" : "justify-start")}>
+                      {m.direction === "out" ? <HeadsetIcon className="size-2.5" /> : <UserIcon className="size-2.5" />}
                       {m.direction === "out" ? "Staff reply" : "Visitor"}
                     </div>
                   </div>
@@ -281,7 +274,7 @@ export function ChatPlayground({
             <div ref={crmEnd} />
           </div>
           <div className="flex gap-2 border-t p-2">
-            <input
+            <Input
               value={staffText}
               onChange={(e) => setStaffText(e.target.value)}
               onKeyDown={(e) => {
@@ -289,10 +282,10 @@ export function ChatPlayground({
               }}
               disabled={!active}
               placeholder={active ? "Reply as staff…" : "Start a session first"}
-              className="h-9 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="flex-1"
             />
             <Button size="sm" onClick={sendStaff} disabled={!active || busyStaff}>
-              <RiSendPlaneLine className="size-4" />
+              <SendIcon className="size-4" />
             </Button>
           </div>
         </div>

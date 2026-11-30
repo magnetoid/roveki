@@ -4,19 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  RiPlugLine,
-  RiCalendar2Line,
-  RiListCheck2,
-  RiLoader4Line,
-  RiRefreshLine,
-  RiCheckboxCircleLine,
-  RiErrorWarningLine,
-} from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, CircleAlertIcon, CircleCheckIcon, ListChecksIcon, LoaderCircleIcon, PlugIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignInWithGoogle } from "@/components/sign-in-with-google";
-import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface Connected {
   email: string | null;
@@ -142,8 +135,8 @@ export function CalendarSettings({
   return (
     <section className="rounded-xl border bg-card p-5">
       <div className="mb-3 flex items-center gap-2">
-        <RiPlugLine className="size-5" />
-        <h2 className="font-bold">Google account</h2>
+        <PlugIcon className="size-5" />
+        <h2 className="font-medium">Google account</h2>
       </div>
 
       {!appReady ? (
@@ -152,7 +145,7 @@ export function CalendarSettings({
           {isAdmin ? (
             <>
               First set up and verify the Google app in{" "}
-              <Link href="/admin/google" className="font-bold text-foreground underline">
+              <Link href="/admin/google" className="font-medium text-foreground underline">
                 Super Admin → Google
               </Link>
               .
@@ -173,8 +166,8 @@ export function CalendarSettings({
         <div className="space-y-5">
           {/* Connection header */}
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <RiCheckboxCircleLine className="size-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="font-bold">Connected</span>
+            <CircleCheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="font-medium">Connected</span>
             {connected.email ? <span className="text-muted-foreground">· {connected.email}</span> : null}
             <Button size="xs" variant="ghost" className="ml-auto text-destructive hover:bg-destructive/10" onClick={disconnect} disabled={busy}>
               Disconnect
@@ -185,8 +178,8 @@ export function CalendarSettings({
           {show.includes("calendar") ? (
           <div className="rounded-xl border p-3">
             <div className="mb-1.5 flex items-center gap-2">
-              <RiCalendar2Line className="size-4 text-muted-foreground" />
-              <span className="text-sm font-bold">Calendar</span>
+              <CalendarDaysIcon className="size-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Calendar</span>
               <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                 {connected.lastSyncedAt ? `Synced ${formatRelative(connected.lastSyncedAt)}` : "Not synced yet"}
               </span>
@@ -194,22 +187,22 @@ export function CalendarSettings({
             {!connected.calendarScopeGranted ? (
               <div className="space-y-2">
                 <p className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                  <RiErrorWarningLine className="size-3.5" /> This Google connection is authorized for Mail only. Reconnect to grant
+                  <CircleAlertIcon className="size-3.5" /> This Google connection is authorized for Mail only. Reconnect to grant
                   Calendar access and enable sync.
                 </p>
                 <Button size="sm" variant="outline" onClick={connect}>
-                  <RiPlugLine className="size-4" /> Reconnect Google
+                  <PlugIcon className="size-4" /> Reconnect Google
                 </Button>
               </div>
             ) : (
               <>
                 {connected.lastError ? (
                   <p className="mb-2 inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400">
-                    <RiErrorWarningLine className="size-3.5" /> {connected.lastError}
+                    <CircleAlertIcon className="size-3.5" /> {connected.lastError}
                   </p>
                 ) : null}
                 <Button size="sm" variant="outline" onClick={syncNow} disabled={syncing}>
-                  {syncing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />}
+                  {syncing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
                   Sync calendar now
                 </Button>
               </>
@@ -221,8 +214,8 @@ export function CalendarSettings({
           {show.includes("tasks") ? (
           <div className="rounded-xl border p-3">
             <div className="mb-1.5 flex items-center gap-2">
-              <RiListCheck2 className="size-4 text-muted-foreground" />
-              <span className="text-sm font-bold">Tasks</span>
+              <ListChecksIcon className="size-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Tasks</span>
               {tasks?.sync ? (
                 <span suppressHydrationWarning className="ml-auto text-xs text-muted-foreground">
                   {tasks.syncedAt ? `Synced ${formatRelative(tasks.syncedAt)}` : "Not synced yet"}
@@ -236,47 +229,33 @@ export function CalendarSettings({
                   Your connection was made before Tasks was available. Reconnect to enable Google Tasks sync.
                 </p>
                 <Button size="sm" variant="outline" onClick={connect}>
-                  <RiPlugLine className="size-4" /> Reconnect Google
+                  <PlugIcon className="size-4" /> Reconnect Google
                 </Button>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="flex items-center justify-between gap-3">
+                <Label className="justify-between gap-3 font-normal">
                   <span className="text-sm">
                     Sync my tasks with Google Tasks
                     <span className="block text-xs text-muted-foreground">
                       Two-way sync of the tasks assigned to you, in a &ldquo;Roveki CRM&rdquo; list.
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={!!tasks?.sync}
+                  <Switch
+                    checked={!!tasks?.sync}
                     disabled={tasksBusy}
-                    onClick={() => toggleTasks(!tasks?.sync)}
-                    className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-                      tasks?.sync ? "bg-primary" : "bg-input",
-                      tasksBusy && "opacity-50",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "inline-block size-4 rounded-full bg-background shadow transition-transform",
-                        tasks?.sync ? "translate-x-4" : "translate-x-0.5",
-                      )}
-                    />
-                  </button>
-                </label>
+                    onCheckedChange={() => toggleTasks(!tasks?.sync)}
+                  />
+                </Label>
                 {tasks?.sync ? (
                   <>
                     {tasks.error ? (
                       <p className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400">
-                        <RiErrorWarningLine className="size-3.5" /> {tasks.error}
+                        <CircleAlertIcon className="size-3.5" /> {tasks.error}
                       </p>
                     ) : null}
                     <Button size="sm" variant="outline" onClick={syncTasksNow} disabled={tasksSyncing}>
-                      {tasksSyncing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiRefreshLine className="size-4" />}
+                      {tasksSyncing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
                       Sync tasks now
                     </Button>
                   </>

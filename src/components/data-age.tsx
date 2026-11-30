@@ -57,7 +57,7 @@ export async function DataAge({ className }: { className?: string }) {
     <p
       className={[
         "text-xs",
-        stale ? "font-bold text-amber-700 dark:text-amber-400" : "text-muted-foreground",
+        stale ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground",
         className ?? "",
       ]
         .filter(Boolean)

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiSendPlaneLine, RiLoader4Line, RiCalendarScheduleLine } from "@/lib/icons/remix-shim";
+import { CalendarClockIcon, LoaderCircleIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { appLocale } from "@/lib/format";
 
@@ -93,16 +93,16 @@ export function ResendCta({
     return (
       <>
         <Button size="sm" onClick={openInWizard} disabled={busy !== null} title={WHY}>
-          {busy === "open" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+          {busy === "open" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
           Resend to non-openers
           <span className="tabular-nums opacity-70">· {nonOpeners.toLocaleString(appLocale())}</span>
         </Button>
         {canSend ? (
           <Button size="sm" variant="outline" onClick={createAndSchedule} disabled={busy !== null} title={WHY}>
             {busy === "schedule" ? (
-              <RiLoader4Line className="size-4 animate-spin" />
+              <LoaderCircleIcon className="size-4 animate-spin" />
             ) : (
-              <RiCalendarScheduleLine className="size-4" />
+              <CalendarClockIcon className="size-4" />
             )}
             Schedule +3 days
           </Button>
@@ -113,21 +113,21 @@ export function ResendCta({
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
-      <RiSendPlaneLine className="size-5 shrink-0 text-primary" />
+      <SendIcon className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-bold">
+        <div className="text-sm font-medium">
           Resend to {nonOpeners.toLocaleString(appLocale())} non-opener{nonOpeners === 1 ? "" : "s"}
         </div>
         <p className="text-xs text-muted-foreground">{WHY}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={openInWizard} disabled={busy !== null}>
-          {busy === "open" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />}
+          {busy === "open" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
           Set up resend
         </Button>
         {canSend ? (
           <Button size="sm" variant="outline" onClick={createAndSchedule} disabled={busy !== null}>
-            {busy === "schedule" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCalendarScheduleLine className="size-4" />}
+            {busy === "schedule" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CalendarClockIcon className="size-4" />}
             Schedule +3 days
           </Button>
         ) : null}

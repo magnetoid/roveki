@@ -3,13 +3,17 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { RiCameraLine, RiInformationLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { CameraIcon, InfoIcon, LoaderCircleIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { snapshotLogs } from "@/lib/feedback/console-buffer";
 import { collectFeedbackContext } from "@/lib/feedback/collect-context";
 import type { FeedbackContext } from "@/lib/feedback/types";
 import { beginCapture, readCapture, readCaptureServer, subscribeCapture } from "@/lib/feedback/capture-store";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const TYPES = [
   { value: "bug", label: "Bug — something is broken" },
@@ -24,8 +28,6 @@ const PRIORITIES = [
   { value: "urgent", label: "Urgent — blocking / broken for everyone" },
 ] as const;
 
-const inputCls =
-  "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The screenshot is taken AUTOMATICALLY: the avatar menu's "Send feedback"
  * click calls beginCapture() before opening this modal, and we read the result
@@ -103,58 +105,58 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
       <ModalBody className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-bold text-muted-foreground">What kind of feedback?</label>
-            <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls + " mt-1"}>
+            <Label className="text-xs text-muted-foreground">What kind of feedback?</Label>
+            <NativeSelect value={type} onChange={(e) => setType(e.target.value)} className="mt-1 w-full">
               {TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
+                <NativeSelectOption key={t.value} value={t.value}>
                   {t.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground">Priority</label>
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls + " mt-1"}>
+            <Label className="text-xs text-muted-foreground">Priority</Label>
+            <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value)} className="mt-1 w-full">
               {PRIORITIES.map((p) => (
-                <option key={p.value} value={p.value}>
+                <NativeSelectOption key={p.value} value={p.value}>
                   {p.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
 
         <div>
-          <label className="text-xs font-bold text-muted-foreground">What happened? *</label>
-          <textarea
+          <Label className="text-xs text-muted-foreground">What happened? *</Label>
+          <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Describe it — what you did, what you expected, what you got…"
             rows={5}
-            className={inputCls + " mt-1 resize-y"}
+            className="mt-1 min-h-28"
             autoFocus
           />
         </div>
 
         <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-            <RiInformationLine className="size-3.5" /> Attached automatically to help us reproduce it
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <InfoIcon className="size-3.5" /> Attached automatically to help us reproduce it
           </div>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
             <dt className="text-muted-foreground">Page</dt>
-            <dd className="truncate font-mono text-11" title={ctx?.url ?? pathname}>
+            <dd className="truncate font-mono text-xs" title={ctx?.url ?? pathname}>
               {ctx?.url ?? pathname}
             </dd>
             <dt className="text-muted-foreground">Screen</dt>
             <dd className="text-muted-foreground">{screenLine ?? "measuring…"}</dd>
             <dt className="text-muted-foreground">Build</dt>
-            <dd className="font-mono text-11 text-muted-foreground">{ctx?.appVersion ?? appVersion ?? "—"}</dd>
+            <dd className="font-mono text-xs text-muted-foreground">{ctx?.appVersion ?? appVersion ?? "—"}</dd>
           </dl>
 
           <div className="flex items-center gap-2 border-t pt-2.5">
             <Button variant="outline" size="xs" onClick={retake} disabled={capturing}>
-              {capturing ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiCameraLine className="size-3.5" />}
+              {capturing ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <CameraIcon className="size-3.5" />}
               Retake
             </Button>
             {capturing ? (
@@ -164,29 +166,25 @@ export function FeedbackModal({ open, onClose, appVersion }: { open: boolean; on
                 {/* eslint-disable-next-line @next/next/no-img-element -- data-URL preview */}
                 <img src={shot} alt="Screenshot preview" className="h-10 rounded border" />
                 <span className="text-xs text-muted-foreground">Screenshot attached</span>
-                <button
-                  type="button"
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                  onClick={() => setRemoved(true)}
-                >
+                <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => setRemoved(true)}>
                   Remove
-                </button>
+                </Button>
               </span>
             ) : (
               <span className="text-xs text-muted-foreground">No screenshot attached.</span>
             )}
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={includeLogs} onChange={(e) => setIncludeLogs(e.target.checked)} />
+          <Label className="font-normal">
+            <Checkbox checked={includeLogs} onCheckedChange={(c) => setIncludeLogs(c)} />
             Attach recent console logs <span className="text-xs text-muted-foreground">(errors/warnings from this session)</span>
-          </label>
+          </Label>
         </div>
       </ModalBody>
 
       <div className="flex shrink-0 items-center justify-end border-t bg-muted/20 px-4 py-3">
         <Button size="sm" onClick={submit} disabled={sending}>
-          {sending ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiSendPlaneLine className="size-3.5" />}
+          {sending ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <SendIcon className="size-3.5" />}
           Send feedback
         </Button>
       </div>

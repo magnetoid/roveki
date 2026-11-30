@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiTimerLine, RiLoader4Line, RiSaveLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, SaveIcon, TimerIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Admin control for the revenue-attribution window — orders placed within N
  * days of an email click count toward that email's campaign/automation. */
@@ -43,9 +44,9 @@ export function AttributionWindowForm({ current }: { current: number }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="space-y-1.5">
-        <label htmlFor="attribution-window" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-          <RiTimerLine className="size-3.5" /> Attribution window (days)
-        </label>
+        <Label htmlFor="attribution-window" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <TimerIcon className="size-3.5" /> Attribution window (days)
+        </Label>
         <Input
           id="attribution-window"
           type="number"
@@ -53,7 +54,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
           max={30}
           value={daysValue}
           onChange={(e) => setDaysValue(e.target.value)}
-          className="h-9 w-full sm:w-40"
+          className="h-9.5 w-full sm:w-40"
           disabled={busy}
         />
         <p className="text-xs text-muted-foreground">
@@ -61,7 +62,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
         </p>
       </div>
       <Button size="sm" variant="outline" onClick={saveDays} disabled={busy}>
-        {busy ? <RiLoader4Line className="animate-spin" /> : <RiSaveLine />} Save
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : <SaveIcon />} Save
       </Button>
     </div>
   );

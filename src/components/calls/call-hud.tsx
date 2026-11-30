@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiPhoneLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PhoneIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { CallView } from "@/lib/calls/calls";
 
 const LIVE = ["initiated", "ringing", "in-progress"];
@@ -86,18 +87,18 @@ export function CallHud() {
     <div className="fixed bottom-4 right-4 z-50 w-72 animate-rise overflow-hidden rounded-xl border bg-card shadow-lg print:hidden">
       <div className="flex items-center gap-2 border-b px-3 py-2">
         <span className={`inline-block size-2 rounded-full ${ringing ? "animate-pulse bg-amber-500" : "bg-emerald-500"}`} />
-        <span className="text-sm font-bold">{ringing ? "Ringing your phone…" : "On call"}</span>
+        <span className="text-sm font-medium">{ringing ? "Ringing your phone…" : "On call"}</span>
         {!ringing ? (
           <span className="ml-auto text-xs tabular-nums text-muted-foreground">{elapsed(c.startedAt, now)}</span>
         ) : null}
       </div>
       <div className="space-y-0.5 px-3 py-2">
         {c.customerName && c.customerKey ? (
-          <Link href={`/contacts/${encodeURIComponent(c.customerKey)}`} className="text-sm font-bold hover:underline">
+          <Link href={`/contacts/${encodeURIComponent(c.customerKey)}`} className="text-sm font-medium hover:underline">
             {c.customerName}
           </Link>
         ) : (
-          <div className="text-sm font-bold">{c.customerName ?? c.clientNumber}</div>
+          <div className="text-sm font-medium">{c.customerName ?? c.clientNumber}</div>
         )}
         <div className="text-xs text-muted-foreground">{c.clientNumber}</div>
         {!ringing ? (
@@ -107,17 +108,19 @@ export function CallHud() {
         ) : null}
       </div>
       <div className="border-t px-3 py-2">
-        <button
+        <Button
+          variant="destructive"
+          size="sm"
           onClick={() => hangUp(c.id)}
           disabled={ending === c.id}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-sm font-bold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+          className="w-full"
         >
-          {ending === c.id ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPhoneLine className="size-4 rotate-[135deg]" />}
+          {ending === c.id ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PhoneIcon className="size-4 rotate-[135deg]" />}
           Hang up
-        </button>
+        </Button>
       </div>
       {calls.length > 1 ? (
-        <div className="border-t px-3 py-1 text-center text-11 text-muted-foreground">+{calls.length - 1} more active</div>
+        <div className="border-t px-3 py-1 text-center text-xs text-muted-foreground">+{calls.length - 1} more active</div>
       ) : null}
     </div>
   );

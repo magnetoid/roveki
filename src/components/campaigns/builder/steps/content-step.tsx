@@ -2,9 +2,10 @@
 
 import { useRef, type RefObject } from "react";
 import Link from "next/link";
-import { RiPaletteLine, RiSendPlaneLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PaletteIcon, SendIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { RichTextEditor, type RichTextHandle } from "@/components/ui/rich-text-editor";
 import { Notice } from "@/components/briefing/notices";
 import { SMS_MAX_LEN } from "@/lib/campaigns/types";
@@ -55,12 +56,12 @@ function MergeTokenChips({
           type="button"
           onClick={() => onInsert(t)}
           title={`Insert ${t}`}
-          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-11p5 font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded-full bg-muted px-[9px] py-[3px] font-mono text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {t}
         </button>
       ))}
-      <span className="self-center text-11p5 leading-[1.4] text-muted-foreground">{caption}</span>
+      <span className="self-center text-xs leading-[1.4] text-muted-foreground">{caption}</span>
     </div>
   );
 }
@@ -113,7 +114,7 @@ export function ContentStep({
       action={
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={sendTest} disabled={testing || !body.trim()}>
-            {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send
+            {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />} Send
             test to me
           </Button>
           {emailChannel ? (
@@ -121,7 +122,7 @@ export function ContentStep({
             // designer's Exit went to the campaign detail page and the wizard
             // was simply abandoned mid-flow.
             <Button size="sm" render={<Link href={`/campaigns/${campaignId}/design?from=build`} />}>
-              <RiPaletteLine className="size-4" /> {body.trim() ? "Edit in designer" : "Open designer"}
+              <PaletteIcon className="size-4" /> {body.trim() ? "Edit in designer" : "Open designer"}
             </Button>
           ) : null}
         </div>
@@ -173,7 +174,7 @@ export function ContentStep({
                 onChange={setBody}
                 minHeight="210px"
                 placeholder="Hi {first_name}, …"
-                className="rounded-[10px] [&_.rich-content]:px-4 [&_.rich-content]:py-[18px] [&_.rich-content]:text-13 [&_.rich-content]:leading-[1.7]"
+                className="rounded-xl [&_.rich-content]:px-4 [&_.rich-content]:py-[18px] [&_.rich-content]:text-sm [&_.rich-content]:leading-[1.7]"
                 onReady={(h) => {
                   rich.current = h;
                 }}
@@ -193,7 +194,7 @@ export function ContentStep({
       ) : (
         <div className="space-y-2.5">
           <MergeTokenChips tokens={MERGE_TOKENS} onInsert={insertMerge} caption={TOKEN_CAPTION} />
-          <textarea
+          <Textarea
             ref={bodyRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -201,9 +202,9 @@ export function ContentStep({
             rows={9}
             maxLength={SMS_MAX_LEN}
             placeholder={`Hi {first_name}, …`}
-            className="w-full resize-y rounded-[10px] border bg-background px-4 py-[18px] text-13 leading-[1.7] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-52 resize-y leading-[1.7]"
           />
-          <div className="flex justify-end text-11p5 text-muted-foreground">
+          <div className="flex justify-end text-xs text-muted-foreground">
             <span className={cn("tabular-nums", body.length > SMS_MAX_LEN ? "text-delta-down" : "")}>
               {body.length}/{SMS_MAX_LEN}
             </span>

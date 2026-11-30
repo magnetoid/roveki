@@ -1,8 +1,11 @@
 "use client";
 
+import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -57,6 +60,7 @@ export function DeliveryCard({
   setShippingAmount: (v: number) => void;
   currency: string;
 }) {
+  const uid = useId();
   const { storeRates, ratesStale } = pricing;
   const suggestion = advice.advice;
   return (
@@ -122,7 +126,7 @@ export function DeliveryCard({
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={cn("font-bold", advice.stale && "text-muted-foreground line-through")}>
+          <span className={cn("font-medium", advice.stale && "text-muted-foreground line-through")}>
             {suggestion.uncertain
               ? "Your rules don't settle this one"
               : `${suggestion.label} — ${formatCurrency(suggestion.amount ?? 0, currency)}`}
@@ -150,7 +154,7 @@ export function DeliveryCard({
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{suggestion.reasoning}</p>
         {advice.stale ? (
-          <p className="mt-1 text-xs font-bold text-amber-600">
+          <p className="mt-1 text-xs font-medium text-amber-600">
             The order changed after this was worked out — ask again.
           </p>
         ) : !suggestion.uncertain ? (
@@ -161,10 +165,11 @@ export function DeliveryCard({
       </div>
     ) : null}
     <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
-        Delivery
-        <select
-          className="h-9 min-w-56 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${uid}-rate`} className="text-xs text-muted-foreground">Delivery</Label>
+        <NativeSelect
+          id={`${uid}-rate`}
+          className="w-full min-w-56"
           // Keyed on the rate's own key (zone:instance), NOT its label.
           // WooCommerce's default title is "Flat rate" and the same title
           // routinely appears in several zones — matching by label would
@@ -204,36 +209,37 @@ export function DeliveryCard({
             setShippingAmount(rate.amount ?? 0);
           }}
         >
-          <option value="">No delivery charge</option>
+          <NativeSelectOption value="">No delivery charge</NativeSelectOption>
           {storeRates && storeRates.length > 0 && !ratesStale ? (
-            <optgroup label="For this address (worked out by your store)">
+            <NativeSelectOptGroup label="For this address (worked out by your store)">
               {storeRates.map((r) => (
-                <option key={`store:${r.id}`} value={`store:${r.id}`}>
+                <NativeSelectOption key={`store:${r.id}`} value={`store:${r.id}`}>
                   {r.label} — {formatCurrency(r.cost, currency)}
-                </option>
+                </NativeSelectOption>
               ))}
-            </optgroup>
+            </NativeSelectOptGroup>
           ) : null}
           {rates.map((r) => (
-            <option key={r.key} value={r.key}>
+            <NativeSelectOption key={r.key} value={r.key}>
               {r.label}
               {r.free ? " — free" : r.amount != null ? ` — ${formatCurrency(r.amount, currency)}` : " — price varies"}
               {r.zone ? ` (${r.zone})` : ""}
               {r.condition ? ` · ${r.condition}` : ""}
-            </option>
+            </NativeSelectOption>
           ))}
-          <option value="__custom">Something else…</option>
-        </select>
-      </label>
+          <NativeSelectOption value="__custom">Something else…</NativeSelectOption>
+        </NativeSelect>
+      </div>
       {shippingLabel.trim() ? (
         <>
-          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
-            Shown to customer as
-            <Input className="w-48" value={shippingLabel} onChange={(e) => setShippingLabel(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">
-            Cost
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${uid}-label`} className="text-xs text-muted-foreground">Shown to customer as</Label>
+            <Input id={`${uid}-label`} className="w-48" value={shippingLabel} onChange={(e) => setShippingLabel(e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${uid}-cost`} className="text-xs text-muted-foreground">Cost</Label>
             <Input
+              id={`${uid}-cost`}
               type="number"
               min={0}
               step="0.01"
@@ -241,7 +247,7 @@ export function DeliveryCard({
               value={shippingAmount}
               onChange={(e) => setShippingAmount(Number(e.target.value) || 0)}
             />
-          </label>
+          </div>
         </>
       ) : null}
     </div>

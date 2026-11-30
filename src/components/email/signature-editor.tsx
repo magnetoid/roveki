@@ -5,10 +5,11 @@
  * signature. Saved to the user row; appended to outgoing email on send. */
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { RiCodeSSlashLine, RiEyeLine } from "@/lib/icons/remix-shim";
+import { CodeIcon, EyeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
 
 export function SignatureEditor({
   initialHtml,
@@ -46,17 +47,17 @@ export function SignatureEditor({
             onClick={() => setSource((s) => !s)}
             title={source ? "Visual editor" : "Edit HTML source"}
           >
-            {source ? <RiEyeLine /> : <RiCodeSSlashLine />}
+            {source ? <EyeIcon /> : <CodeIcon />}
             {source ? "Visual editor" : "Edit HTML"}
           </Button>
         </div>
         {source ? (
-          <textarea
+          <Textarea
             value={html}
             onChange={(e) => setHtml(e.target.value)}
             spellCheck={false}
             placeholder="<p>Jane Doe<br>Roveki CRM</p>"
-            className="min-h-[8rem] w-full rounded-lg border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+            className="min-h-32 font-mono text-xs"
           />
         ) : (
           <RichTextEditor
@@ -68,17 +69,17 @@ export function SignatureEditor({
         )}
         <p className="text-xs text-muted-foreground">
           The visual editor keeps standard formatting and links. For images, tables or custom
-          styling, use <span className="font-bold">Edit HTML</span>.
+          styling, use <span className="font-medium">Edit HTML</span>.
         </p>
       </div>
 
       <div className="space-y-1.5">
         <Label>Plain-text signature</Label>
-        <textarea
+        <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={"Jane Doe\nRoveki CRM\n0800 000 0000"}
-          className="min-h-[5rem] w-full rounded-lg border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="min-h-20"
         />
         <p className="text-xs text-muted-foreground">
           Used when an email is sent as plain text (no formatting).

@@ -1,6 +1,6 @@
 "use client";
 
-import { RiPencilLine, RiSendPlaneLine, RiLoader4Line, RiAlertLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PencilLineIcon, SendIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { channelMeta } from "@/lib/channels";
 import type { CampaignChannel } from "@/lib/campaigns/types";
@@ -23,16 +23,18 @@ function ReviewCard({
   return (
     <div className="group rounded-xl border p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{label}</div>
+        <div className="text-xs font-semibold text-muted-foreground">{label}</div>
         {stepKey ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onJump(stepKey)}
-            className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+            className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
             aria-label={`Edit ${label}`}
           >
-            <RiPencilLine className="size-3.5" />
-          </button>
+            <PencilLineIcon className="size-3.5" />
+          </Button>
         ) : null}
       </div>
       <div className="mt-1 text-sm">{children}</div>
@@ -80,20 +82,20 @@ export function ReviewStep({
     <Section title="Review & send" hint="One last look — check the audience, message and timing, then send.">
       <div className="grid gap-3 sm:grid-cols-2">
         <ReviewCard label="Audience" stepKey={isResend ? null : "audience"} onJump={onJump}>
-          <span className="font-bold">{audienceLabel}</span>
+          <span className="font-medium">{audienceLabel}</span>
           {estimate ? <span className="text-muted-foreground"> · {estimate.reachable} reachable</span> : null}
         </ReviewCard>
         <ReviewCard label="Channel" stepKey="channel" onJump={onJump}>
-          <span className="font-bold">{channelMeta(channel).label}</span>
+          <span className="font-medium">{channelMeta(channel).label}</span>
         </ReviewCard>
         {emailChannel ? (
           <ReviewCard label="Subject" stepKey="subject" onJump={onJump}>
-            <span className="font-bold">{subject || "—"}</span>
+            <span className="font-medium">{subject || "—"}</span>
             {abSummary ? <div className="mt-1 text-xs text-muted-foreground">{abSummary}</div> : null}
           </ReviewCard>
         ) : null}
         <ReviewCard label="When it goes out" stepKey={null} onJump={onJump}>
-          <span className="font-bold">{scheduleLabel}</span>
+          <span className="font-medium">{scheduleLabel}</span>
           <div className="mt-1 text-xs text-muted-foreground">Change it in the Send plan.</div>
         </ReviewCard>
       </div>
@@ -102,7 +104,7 @@ export function ReviewStep({
           lives in the Send plan caption, which says it WITH the count. */}
       {warnings.map((w) => (
         <div key={w} className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
-          <RiAlertLine className="mt-0.5 size-4 shrink-0" />
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
           <span>{w}</span>
         </div>
       ))}
@@ -110,10 +112,10 @@ export function ReviewStep({
       {body.trim() ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-bold">Final preview</div>
+            <div className="text-sm font-medium">Final preview</div>
             {emailChannel ? (
               <Button size="sm" variant="outline" onClick={sendTest} disabled={testing}>
-                {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiSendPlaneLine className="size-4" />} Send test to me
+                {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SendIcon className="size-4" />} Send test to me
               </Button>
             ) : null}
           </div>

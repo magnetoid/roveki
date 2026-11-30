@@ -4,23 +4,15 @@ import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiBugLine,
-  RiCheckLine,
-  RiCloseLine,
-  RiUser3Line,
-  RiDeleteBinLine,
-  RiErrorWarningLine,
-  RiGlobalLine,
-  RiSearchLine,
-  RiTimeLine,
-} from "@/lib/icons/remix-shim";
+import { BugIcon, CheckIcon, CircleAlertIcon, ClockIcon, GlobeIcon, SearchIcon, Trash2Icon, UserIcon, XIcon } from "lucide-react";
 import { appLocale, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AreaChart } from "@/components/tremor/area-chart";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { chipClass } from "@/components/briefing/chips";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export interface ErrorBreadcrumb {
   t: number;
@@ -49,11 +41,11 @@ export interface ErrorLogItem {
   reporter: string | null;
 }
 
-const SOURCE_META: Record<string, { label: string; Icon: typeof RiBugLine; cls: string }> = {
-  server: { label: "Server", Icon: RiErrorWarningLine, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
-  console: { label: "Console", Icon: RiBugLine, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
-  cron: { label: "Cron", Icon: RiTimeLine, cls: "bg-violet-500/10 text-violet-700 dark:text-violet-400" },
-  client: { label: "Browser", Icon: RiGlobalLine, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
+const SOURCE_META: Record<string, { label: string; Icon: typeof BugIcon; cls: string }> = {
+  server: { label: "Server", Icon: CircleAlertIcon, cls: "bg-rose-500/10 text-rose-700 dark:text-rose-400" },
+  console: { label: "Console", Icon: BugIcon, cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+  cron: { label: "Cron", Icon: ClockIcon, cls: "bg-violet-500/10 text-violet-700 dark:text-violet-400" },
+  client: { label: "Browser", Icon: GlobeIcon, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
 };
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
@@ -191,7 +183,7 @@ export function ErrorLogPanel({
       {trend.length > 1 ? (
         <div className="rounded-xl border bg-card p-4">
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-xs font-bold">Errors active per day</span>
+            <span className="text-xs font-medium">Errors active per day</span>
             <span className="text-xs text-muted-foreground">last 30 days</span>
           </div>
           <AreaChart data={trend} height={120} color="var(--destructive)" />
@@ -201,17 +193,17 @@ export function ErrorLogPanel({
       {/* Search + filter + bulk-action bar */}
       <form onSubmit={submitSearch} className="flex items-center gap-2">
         <div className="relative flex-1">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
             name="q"
             defaultValue={activeQ ?? ""}
             placeholder="Search error messages…"
-            className="h-9 w-full rounded-lg border bg-background pl-8 pr-3 text-sm outline-none transition-colors focus:border-ring"
+            className="pl-8"
           />
         </div>
-        <button type="submit" className="h-9 rounded-md border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted">
+        <Button type="submit" variant="outline" className="text-muted-foreground">
           Search
-        </button>
+        </Button>
       </form>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -234,22 +226,24 @@ export function ErrorLogPanel({
           Fatal <span className="tabular-nums text-muted-foreground">{fatalCount}</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="xs"
             onClick={() => bulk("seen_all")}
             disabled={bulkBusy || statusN("new") === 0}
-            className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
           >
             Mark all seen
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="xs"
             onClick={() => setConfirmPurge(true)}
             disabled={bulkBusy || statusN("resolved") === 0}
-            className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
           >
             Clear resolved
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -271,69 +265,75 @@ export function ErrorLogPanel({
                 className={cn("rounded-xl border bg-card p-3.5", e.status === "resolved" && "opacity-70")}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", src.cls)}>
+                  <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", src.cls)}>
                     <src.Icon className="size-3" /> {src.label}
                   </span>
                   {e.level === "fatal" ? (
-                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-400">
+                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-700 dark:text-red-400">
                       Fatal
                     </span>
                   ) : null}
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", st.cls)}>{st.label}</span>
                   {e.count > 1 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">
                       ×{e.count}
                     </span>
                   ) : null}
                   {e.page ? (
-                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-11 text-muted-foreground">
+                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                       {e.method ? `${e.method} ` : ""}
                       {e.page}
                     </span>
                   ) : null}
                   <span suppressHydrationWarning className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <RiTimeLine className="size-3" /> {formatDateTime(e.lastSeenAt)}
+                    <ClockIcon className="size-3" /> {formatDateTime(e.lastSeenAt)}
                   </span>
                   <div className="ml-auto flex items-center gap-1">
                     {e.status !== "resolved" ? (
-                      <button
+                      <Button
                         type="button"
                         title="Mark resolved"
                         disabled={busy === e.id}
                         onClick={() => setStatus(e.id, "resolved")}
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-emerald-600 disabled:opacity-40"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground hover:text-emerald-600"
                       >
-                        <RiCheckLine className="size-4" />
-                      </button>
+                        <CheckIcon className="size-4" />
+                      </Button>
                     ) : (
-                      <button
+                      <Button
                         type="button"
                         title="Reopen"
                         disabled={busy === e.id}
                         onClick={() => setStatus(e.id, "new")}
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground"
                       >
-                        <RiCloseLine className="size-4" />
-                      </button>
+                        <XIcon className="size-4" />
+                      </Button>
                     )}
-                    <button
+                    <Button
                       type="button"
                       title="Delete"
                       disabled={busy === e.id}
                       onClick={() => setConfirmDelete(e.id)}
-                      className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 disabled:opacity-40"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="text-muted-foreground hover:text-rose-600"
                     >
-                      <RiDeleteBinLine className="size-4" />
-                    </button>
+                      <Trash2Icon className="size-4" />
+                    </Button>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : e.id)}
-                  className="mt-2 block w-full text-left"
+                  className="mt-2 block w-full rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <p className={cn("break-words font-mono text-13 leading-relaxed", !isOpen && "line-clamp-2")}>
+                  <p className={cn("break-words font-mono text-sm leading-relaxed", !isOpen && "line-clamp-2")}>
                     {e.message}
                   </p>
                 </button>
@@ -352,7 +352,7 @@ export function ErrorLogPanel({
                       ) : null}
                       {e.reporter ? (
                         <span className="inline-flex items-center gap-1">
-                          <RiUser3Line className="size-3" /> {e.reporter}
+                          <UserIcon className="size-3" /> {e.reporter}
                         </span>
                       ) : null}
                       {e.requestId ? (
@@ -365,16 +365,16 @@ export function ErrorLogPanel({
 
                     {e.breadcrumbs && e.breadcrumbs.length > 0 ? (
                       <div className="rounded-md border bg-muted/40 p-2">
-                        <div className="mb-1.5 text-11 font-bold text-muted-foreground">
+                        <div className="mb-1.5 text-xs font-medium text-muted-foreground">
                           What led up to it — last {e.breadcrumbs.length} events
                         </div>
                         <ol className="space-y-1">
                           {e.breadcrumbs.map((c, i) => (
-                            <li key={i} className="flex items-baseline gap-2 font-mono text-11 leading-relaxed">
+                            <li key={i} className="flex items-baseline gap-2 font-mono text-xs leading-relaxed">
                               <span className="shrink-0 tabular-nums text-muted-foreground">{crumbTime(c.t)}</span>
                               <span
                                 className={cn(
-                                  "shrink-0 rounded px-1 py-px text-10 font-bold",
+                                  "shrink-0 rounded px-1 py-px text-2xs font-medium",
                                   CRUMB_META[c.type] ?? "bg-muted text-muted-foreground",
                                 )}
                               >
@@ -388,16 +388,16 @@ export function ErrorLogPanel({
                     ) : null}
 
                     {e.stack ? (
-                      <pre className="max-h-72 overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">
+                      <pre className="max-h-72 overflow-auto rounded-md border bg-muted/40 p-2 text-xs leading-relaxed">
                         {e.stack}
                       </pre>
                     ) : null}
                     {e.meta && Object.keys(e.meta as object).length > 0 ? (
-                      <pre className="overflow-auto rounded-md border bg-muted/40 p-2 text-11 leading-relaxed">
+                      <pre className="overflow-auto rounded-md border bg-muted/40 p-2 text-xs leading-relaxed">
                         {JSON.stringify(e.meta, null, 2)}
                       </pre>
                     ) : null}
-                    {e.userAgent ? <p className="text-11 text-muted-foreground">{e.userAgent}</p> : null}
+                    {e.userAgent ? <p className="text-xs text-muted-foreground">{e.userAgent}</p> : null}
                   </div>
                 ) : null}
               </div>

@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ClinicProductPrice } from "@/lib/analytics/pricing";
 
 /**
@@ -26,51 +27,49 @@ export function PricingCard({ rows, currency }: { rows: ClinicProductPrice[]; cu
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full text-13">
-            <thead>
-              <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <th className="py-2 pr-3">Product</th>
-                <th className="py-2 pr-3 text-right">They pay</th>
-                <th className="py-2 pr-3 text-right">Usual</th>
-                <th className="py-2 pr-3 text-right">Difference</th>
-                <th className="py-2 text-right">Units</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const cheaper = r.variancePct < 0;
-                const notable = Math.abs(r.variancePct) >= 5;
-                return (
-                  <tr key={r.productId} className="border-b last:border-0">
-                    <td className="py-2 pr-3">{r.name}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{formatCurrency(r.avgPaid, currency, 2)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">
-                      {formatCurrency(r.marketAvg, currency, 2)}
-                    </td>
-                    <td
-                      className={cn(
-                        "py-2 pr-3 text-right tabular-nums",
-                        !notable
-                          ? "text-muted-foreground"
-                          : cheaper
-                            ? "text-amber-600 dark:text-amber-500"
-                            : "text-emerald-600 dark:text-emerald-500",
-                      )}
-                    >
-                      {/* Sign spelled out: "-11%" alone reads as a discount to
-                          one person and a shortfall to another. */}
-                      {notable
-                        ? `${cheaper ? "−" : "+"}${Math.abs(r.variancePct).toFixed(0)}% ${cheaper ? "below" : "above"}`
-                        : "about usual"}
-                    </td>
-                    <td className="py-2 text-right tabular-nums text-muted-foreground">{r.units}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead className="text-right">They pay</TableHead>
+              <TableHead className="text-right">Usual</TableHead>
+              <TableHead className="text-right">Difference</TableHead>
+              <TableHead className="text-right">Units</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => {
+              const cheaper = r.variancePct < 0;
+              const notable = Math.abs(r.variancePct) >= 5;
+              return (
+                <TableRow key={r.productId}>
+                  <TableCell className="whitespace-normal">{r.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatCurrency(r.avgPaid, currency, 2)}</TableCell>
+                  <TableCell className="text-right tabular-nums text-muted-foreground">
+                    {formatCurrency(r.marketAvg, currency, 2)}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "text-right tabular-nums",
+                      !notable
+                        ? "text-muted-foreground"
+                        : cheaper
+                          ? "text-amber-600 dark:text-amber-500"
+                          : "text-emerald-600 dark:text-emerald-500",
+                    )}
+                  >
+                    {/* Sign spelled out: "-11%" alone reads as a discount to
+                        one person and a shortfall to another. */}
+                    {notable
+                      ? `${cheaper ? "−" : "+"}${Math.abs(r.variancePct).toFixed(0)}% ${cheaper ? "below" : "above"}`
+                      : "about usual"}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-muted-foreground">{r.units}</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );

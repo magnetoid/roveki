@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { RiCloseLine } from "@/lib/icons/remix-shim";
+import { XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -56,14 +56,14 @@ export function SettingsDrawer({
         )}
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b px-4">
-          <span className="text-14p5 font-black">{title}</span>
+          <span className="text-base font-semibold">{title}</span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
             className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <RiCloseLine className="size-4" />
+            <XIcon className="size-4" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
@@ -92,7 +92,7 @@ export function DrawerCheckRow({
       disabled={disabled}
       role="menuitemcheckbox"
       aria-checked={checked}
-      className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-13 hover:bg-muted disabled:opacity-50"
+      className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50"
     >
       <span
         className={cn(
@@ -100,7 +100,7 @@ export function DrawerCheckRow({
           checked ? "border-primary bg-primary text-primary-foreground" : "border-input",
         )}
       >
-        {checked ? <span className="text-10 leading-none">✓</span> : null}
+        {checked ? <span className="text-2xs leading-none">✓</span> : null}
       </span>
       {label}
     </button>

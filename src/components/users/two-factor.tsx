@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiShieldCheckLine, RiClipboardLine } from "@/lib/icons/remix-shim";
+import { ClipboardListIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type Policy = "off" | "optional" | "required";
 
@@ -18,7 +19,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
   }
   return (
     <div className="space-y-2 rounded-xl border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-500/10">
-      <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Save your recovery codes</p>
+      <p className="text-sm font-medium text-amber-800 dark:text-amber-300">Save your recovery codes</p>
       <p className="text-xs text-amber-700 dark:text-amber-400/90">
         Each works once if you lose your authenticator. They won&apos;t be shown again.
       </p>
@@ -28,7 +29,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
         ))}
       </div>
       <Button size="xs" variant="outline" onClick={copy}>
-        <RiClipboardLine className="size-3.5" /> Copy codes
+        <ClipboardListIcon className="size-3.5" /> Copy codes
       </Button>
     </div>
   );
@@ -123,13 +124,13 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
   if (enabled) {
     return (
       <div className="space-y-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
-          <RiShieldCheckLine className="size-4" /> Two-factor authentication is on
-          {policy === "required" ? <span className="rounded-full bg-muted px-2 py-0.5 text-11 text-muted-foreground">required by workspace</span> : null}.
+        <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+          <ShieldCheckIcon className="size-4" /> Two-factor authentication is on
+          {policy === "required" ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">required by workspace</span> : null}.
         </p>
 
         <div className="grid max-w-sm gap-2">
-          <label className="text-xs text-muted-foreground">Regenerate recovery codes (enter a current code)</label>
+          <Label className="text-xs text-muted-foreground">Regenerate recovery codes (enter a current code)</Label>
           <div className="flex gap-2">
             <Input value={regenCode} onChange={(e) => setRegenCode(e.target.value)} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" />
             <Button variant="outline" disabled={busy || regenCode.length < 6} onClick={regenerate}>Regenerate</Button>
@@ -138,7 +139,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
 
         {policy !== "required" ? (
           <div className="grid max-w-sm gap-2">
-            <label className="text-xs text-muted-foreground">Turn it off (enter a current code)</label>
+            <Label className="text-xs text-muted-foreground">Turn it off (enter a current code)</Label>
             <div className="flex gap-2">
               <Input value={disableCode} onChange={(e) => setDisableCode(e.target.value)} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" />
               <Button variant="outline" disabled={busy || disableCode.length < 6} onClick={disable}>Turn off</Button>
@@ -156,7 +157,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
           Add this key to your authenticator app (Google Authenticator, 1Password, Authy…), then enter the 6-digit code it shows.
         </p>
         <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">Setup key</label>
+          <Label className="text-xs text-muted-foreground">Setup key</Label>
           <div className="flex items-center gap-2">
             <code className="flex-1 break-all rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-sm tracking-wider">{setup.secret}</code>
             <Button
@@ -164,7 +165,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
               variant="outline"
               onClick={() => navigator.clipboard.writeText(setup.secret).then(() => toast.success("Key copied"), () => {})}
             >
-              <RiClipboardLine className="size-3.5" /> Copy
+              <ClipboardListIcon className="size-3.5" /> Copy
             </Button>
           </div>
           <a href={setup.uri} className="text-xs text-primary hover:underline">Open in an authenticator app</a>
@@ -185,7 +186,7 @@ export function TwoFactor({ enabled, policy = "optional" }: { enabled: boolean; 
           : "Add a second step at sign-in with an authenticator app. Strongly recommended for admin and manager accounts."}
       </p>
       <Button disabled={busy} onClick={begin}>
-        <RiShieldCheckLine className="size-4" /> Set up two-factor
+        <ShieldCheckIcon className="size-4" /> Set up two-factor
       </Button>
     </div>
   );

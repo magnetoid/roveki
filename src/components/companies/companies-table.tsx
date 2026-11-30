@@ -3,7 +3,9 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RiBuilding2Line, RiListCheck2, RiRefreshLine } from "@/lib/icons/remix-shim";
+import { Building2Icon, ListChecksIcon, RefreshCwIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { COMPANY_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
 import { formatCurrency, formatRelative } from "@/lib/format";
@@ -94,24 +96,25 @@ export function CompaniesSettingsButton() {
   const shownCount = OPTIONAL.filter((k) => visible.has(k)).length;
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-sm font-bold hover:bg-muted"
       >
-        <RiListCheck2 className="size-4 text-muted-foreground" />
+        <ListChecksIcon className="size-4 text-muted-foreground" />
         Page settings
         <span className="text-xs text-muted-foreground">
           {shownCount}/{OPTIONAL.length}
         </span>
-      </button>
+      </Button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
         <div className="flex items-center justify-between px-2 py-1">
-          <span className="text-xs font-bold text-muted-foreground">Show columns</span>
-          <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <RiRefreshLine className="size-3.5" /> Reset
-          </button>
+          <span className="text-xs font-medium text-muted-foreground">Show columns</span>
+          <Button type="button" variant="ghost" size="xs" onClick={reset} className="text-muted-foreground">
+            <RefreshCwIcon className="size-3.5" /> Reset
+          </Button>
         </div>
         <div className="my-1 h-px bg-border" />
         {OPTIONAL.map((k) => (
@@ -129,26 +132,26 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
-      <table className="w-full text-13">
-        <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-          <tr>
-            <th className="px-4 py-2">Company</th>
-            {on("contacts") ? <th className="px-4 py-2 text-right">Contacts</th> : null}
-            {on("orders") ? <th className="hidden px-4 py-2 text-right sm:table-cell">Orders</th> : null}
-            {on("spent") ? <th className="px-4 py-2 text-right">Total spend</th> : null}
-            {on("lastOrder") ? <th className="hidden px-4 py-2 text-right md:table-cell">Last order</th> : null}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/60">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="px-4">Company</TableHead>
+            {on("contacts") ? <TableHead className="px-4 text-right">Contacts</TableHead> : null}
+            {on("orders") ? <TableHead className="hidden px-4 text-right sm:table-cell">Orders</TableHead> : null}
+            {on("spent") ? <TableHead className="px-4 text-right">Total spend</TableHead> : null}
+            {on("lastOrder") ? <TableHead className="hidden px-4 text-right md:table-cell">Last order</TableHead> : null}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((c) => (
-            <tr key={c.name} className="transition-colors hover:bg-muted/40">
-              <td className="px-4 py-2.5">
+            <TableRow key={c.name}>
+              <TableCell className="px-4">
                 <Link href={`/companies/${encodeURIComponent(c.name)}`} className="flex items-center gap-2 hover:underline">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <RiBuilding2Line className="size-4" />
+                    <Building2Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-bold">{c.name}</span>
+                    <span className="block truncate font-medium">{c.name}</span>
                     {c.city || c.country ? (
                       <span className="block truncate text-xs text-muted-foreground">
                         {[c.city, c.country].filter(Boolean).join(", ")}
@@ -156,25 +159,25 @@ export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currenc
                     ) : null}
                   </span>
                 </Link>
-              </td>
-              {on("contacts") ? <td className="px-4 py-2.5 text-right tabular-nums">{c.contacts}</td> : null}
+              </TableCell>
+              {on("contacts") ? <TableCell className="px-4 text-right tabular-nums">{c.contacts}</TableCell> : null}
               {on("orders") ? (
-                <td className="hidden px-4 py-2.5 text-right tabular-nums sm:table-cell">{c.orders}</td>
+                <TableCell className="hidden px-4 text-right tabular-nums sm:table-cell">{c.orders}</TableCell>
               ) : null}
               {on("spent") ? (
-                <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+                <TableCell className="px-4 text-right font-medium tabular-nums">
                   {formatCurrency(c.totalSpent, currency)}
-                </td>
+                </TableCell>
               ) : null}
               {on("lastOrder") ? (
-                <td className="hidden px-4 py-2.5 text-right text-xs text-muted-foreground md:table-cell">
+                <TableCell className="hidden px-4 text-right text-xs text-muted-foreground md:table-cell">
                   {c.lastOrderAt ? formatRelative(c.lastOrderAt) : "—"}
-                </td>
+                </TableCell>
               ) : null}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

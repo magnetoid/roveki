@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAlertLine, RiCloseLine, RiExternalLinkLine, RiTimeLine } from "@/lib/icons/remix-shim";
+import { ClockIcon, ExternalLinkIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { DEAL_STAGES } from "@/lib/crm/constants";
 import { formatCurrency, formatDate, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { InputDialog } from "@/components/ui/confirm-dialog";
 import type { BoardDeal } from "@/lib/crm/deals";
 
@@ -51,8 +53,8 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
   return (
     <div className="rounded-xl border bg-card p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-19 leading-none font-black tracking-[-0.02em] tabular-nums">{value}</div>
-      {hint ? <div className="text-11 text-muted-foreground">{hint}</div> : null}
+      <div className="mt-0.5 text-xl leading-none font-semibold tracking-tight tabular-nums">{value}</div>
+      {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
@@ -103,7 +105,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
       {/* Funnel overview — one proportional bar per stage (by deal count), always
           on one screen. Open stages also show their weighted value in the tiles. */}
       <div className="rounded-xl border bg-card p-4">
-        <div className="mb-3 text-sm font-bold">Funnel</div>
+        <div className="mb-3 text-sm font-medium">Funnel</div>
         <div className="space-y-1.5">
           {DEAL_STAGES.map((stage) => {
             const items = byStage[stage.value] ?? [];
@@ -112,7 +114,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
             const pct = Math.round((items.length / maxStageCount) * 100);
             return (
               <div key={stage.value} className="flex items-center gap-3">
-                <span className="flex w-28 shrink-0 items-center gap-1.5 text-xs font-bold sm:w-32">
+                <span className="flex w-28 shrink-0 items-center gap-1.5 text-xs font-medium sm:w-32">
                   <span className={cn("size-2 shrink-0 rounded-full", meta?.dot ?? "bg-muted-foreground")} />
                   <span className="truncate">{stage.label}</span>
                 </span>
@@ -123,7 +125,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                   />
                 </div>
                 <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:w-28">
-                  <span className="font-bold text-foreground">{items.length}</span>
+                  <span className="font-medium text-foreground">{items.length}</span>
                   {sum > 0 ? ` · ${formatCurrency(sum, currency)}` : ""}
                 </span>
               </div>
@@ -144,13 +146,13 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
               <div className={cn("h-1", meta?.dot ?? "bg-muted-foreground")} />
               <div className="p-3">
               <div className="mb-1 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-sm font-bold">
+                <span className="flex items-center gap-1.5 text-sm font-medium">
                   <span className={cn("size-2 rounded-full", meta?.dot ?? "bg-muted-foreground")} />
                   {stage.label}
                 </span>
                 <span className="text-xs text-muted-foreground">{items.length}</span>
               </div>
-              <div className="mb-2 text-11 text-muted-foreground">
+              <div className="mb-2 text-xs text-muted-foreground">
                 {sum > 0 ? (
                   <>
                     {formatCurrency(sum, currency)}
@@ -170,37 +172,38 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                     return (
                       <button
                         key={d.id}
+                        type="button"
                         onClick={() => setSelected(d)}
                         className={cn(
-                          "w-full rounded-md border border-l-4 bg-card p-2.5 text-left shadow-sm transition-colors hover:bg-muted/40",
+                          "w-full rounded-md border border-l-4 bg-card p-2.5 text-left shadow-sm transition-colors outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50",
                           meta?.bar ?? "border-l-muted-foreground",
                         )}
                       >
                         {d.customerName ? (
                           <div className="truncate text-xs text-muted-foreground">{d.customerName}</div>
                         ) : null}
-                        <div className="text-sm font-bold leading-tight">{d.title}</div>
+                        <div className="text-sm font-medium leading-tight">{d.title}</div>
                         <div className="mt-1.5 flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold tabular-nums">
+                          <span className="text-sm font-medium tabular-nums">
                             {d.value ? formatCurrency(d.value, currency) : "—"}
                           </span>
                           <span
-                            className="flex size-5 items-center justify-center rounded-full bg-muted text-10 font-bold text-muted-foreground"
+                            className="flex size-5 items-center justify-center rounded-full bg-muted text-2xs font-medium text-muted-foreground"
                             title={d.ownerName ?? "Unassigned"}
                           >
                             {initials(d.ownerName, "—")}
                           </span>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-11 text-muted-foreground">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                           {d.expectedCloseAt ? (
-                            <span className={cn("inline-flex items-center gap-0.5", overdue && "font-bold text-rose-600 dark:text-rose-400")}>
-                              {overdue ? <RiAlertLine className="size-3" /> : null}
+                            <span className={cn("inline-flex items-center gap-0.5", overdue && "font-medium text-rose-600 dark:text-rose-400")}>
+                              {overdue ? <TriangleAlertIcon className="size-3" /> : null}
                               {formatDate(d.expectedCloseAt)}
                             </span>
                           ) : null}
                           {age != null && age >= 14 && isOpenStage(d.stage) ? (
                             <span className="inline-flex items-center gap-0.5" title="Days since created">
-                              <RiTimeLine className="size-3" />
+                              <ClockIcon className="size-3" />
                               {age}d
                             </span>
                           ) : null}
@@ -222,7 +225,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
           <div className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l bg-card shadow-xl sm:w-[420px]">
             <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
               <div className="min-w-0">
-                <div className="truncate font-bold">{selected.title}</div>
+                <div className="truncate font-medium">{selected.title}</div>
                 <div className="truncate text-sm text-muted-foreground">
                   {selected.customerKey ? (
                     <Link href={`/contacts/${encodeURIComponent(selected.customerKey)}`} className="hover:underline">
@@ -234,14 +237,14 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                 </div>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close">
-                <RiCloseLine className="size-4" />
+                <XIcon className="size-4" />
               </Button>
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-4">
               <div className="flex items-center gap-2">
                 <span className={cn("size-2.5 rounded-full", STAGE_META[selected.stage]?.dot ?? "bg-muted-foreground")} />
-                <span className="text-sm font-bold">{stageLabel(selected.stage)}</span>
+                <span className="text-sm font-medium">{stageLabel(selected.stage)}</span>
               </div>
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
@@ -253,7 +256,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                 </Field>
                 <Field label="Expected close">
                   {selected.expectedCloseAt ? (
-                    <span className={cn(isOverdue(selected, nowMs) && "font-bold text-rose-600 dark:text-rose-400")}>
+                    <span className={cn(isOverdue(selected, nowMs) && "font-medium text-rose-600 dark:text-rose-400")}>
                       {formatDate(selected.expectedCloseAt)}
                       {isOverdue(selected, nowMs) ? " · overdue" : ""}
                     </span>
@@ -269,8 +272,8 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
               </dl>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-muted-foreground">Move stage</label>
-                <select
+                <Label className="text-xs font-medium text-muted-foreground">Move stage</Label>
+                <NativeSelect
                   value={selected.stage}
                   disabled={pending}
                   onChange={(e) => {
@@ -278,20 +281,20 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                     if (next === "lost" && next !== selected.stage) setLosing(selected);
                     else move(selected, next);
                   }}
-                  className="h-9 w-full rounded-lg border bg-background px-2 text-sm"
+                  className="w-full"
                 >
                   {DEAL_STAGES.map((s) => (
-                    <option key={s.value} value={s.value}>
+                    <NativeSelectOption key={s.value} value={s.value}>
                       {s.value === selected.stage ? `● ${s.label}` : `Move to ${s.label}`}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
 
             <div className="space-y-2 border-t p-3">
               <Button variant="default" className="w-full" render={<Link href={`/deals/${selected.id}`} />}>
-                <RiExternalLinkLine className="size-4" /> Open deal
+                <ExternalLinkIcon className="size-4" /> Open deal
               </Button>
               {selected.customerKey ? (
                 <Button
@@ -299,7 +302,7 @@ export function PipelineBoard({ deals, currency, nowMs }: { deals: BoardDeal[]; 
                   className="w-full"
                   render={<Link href={`/contacts/${encodeURIComponent(selected.customerKey)}`} />}
                 >
-                  <RiExternalLinkLine className="size-4" /> Open Customer 360
+                  <ExternalLinkIcon className="size-4" /> Open Customer 360
                 </Button>
               ) : null}
             </div>

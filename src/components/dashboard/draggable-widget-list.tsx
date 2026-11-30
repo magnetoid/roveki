@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode, startTransition } from "react";
-import { RiArrowUpDownLine, RiDraggable } from "@/lib/icons/remix-shim";
+import { ArrowUpDownIcon, GripVerticalIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -107,10 +107,10 @@ export function DraggableWidgetList({ children }: { children: ReactNode[] }) {
               aria-label="Move widget up"
               disabled={index === 0}
             >
-              <RiArrowUpDownLine className="size-3.5 rotate-180 text-muted-foreground" />
+              <ArrowUpDownIcon className="size-3.5 rotate-180 text-muted-foreground" />
             </Button>
             <span className="cursor-move rounded p-1" aria-hidden="true">
-              <RiDraggable className="size-4 text-muted-foreground" />
+              <GripVerticalIcon className="size-4 text-muted-foreground" />
             </span>
             <Button
               size="icon-xs"
@@ -119,7 +119,7 @@ export function DraggableWidgetList({ children }: { children: ReactNode[] }) {
               aria-label="Move widget down"
               disabled={index === widgets.length - 1}
             >
-              <RiArrowUpDownLine className="size-3.5 text-muted-foreground" />
+              <ArrowUpDownIcon className="size-3.5 text-muted-foreground" />
             </Button>
           </div>
           {widget.content}

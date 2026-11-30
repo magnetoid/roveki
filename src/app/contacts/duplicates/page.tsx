@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowLeftLine, RiErrorWarningLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon, CircleAlertIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { AccessDenied } from "@/components/access-denied";
 import { Button } from "@/components/ui/button";
@@ -43,13 +43,13 @@ export default async function DuplicatesPage() {
         description="One place to clean the account base: merge duplicate contacts, normalize company spellings, and review look-alike staff accounts. Merges and renames persist — future store syncs keep folding the duplicates into the record you kept, and every merge stays visible below."
       >
         <Button variant="outline" size="sm" render={<Link href="/contacts" />}>
-          <RiArrowLeftLine /> Back to customers
+          <ArrowLeftIcon /> Back to customers
         </Button>
       </PageHeader>
 
       {/* Contacts */}
       <section>
-        <h2 className="mb-2 text-base font-bold">
+        <h2 className="mb-2 text-base font-medium">
           Contacts {pairs.length > 0 ? <Badge variant="secondary">{pairs.length}</Badge> : null}
         </h2>
         {pairs.length === 0 ? (
@@ -72,7 +72,7 @@ export default async function DuplicatesPage() {
       {/* Companies */}
       {companiesOn ? (
         <section>
-          <h2 className="mb-2 text-base font-bold">
+          <h2 className="mb-2 text-base font-medium">
             Companies {companyGroups.length > 0 ? <Badge variant="secondary">{companyGroups.length}</Badge> : null}
           </h2>
           <p className="mb-3 text-sm text-muted-foreground">
@@ -86,7 +86,7 @@ export default async function DuplicatesPage() {
 
       {/* Merged customers — the persistent register */}
       <section>
-        <h2 className="mb-2 text-base font-bold">
+        <h2 className="mb-2 text-base font-medium">
           Merged customers {merges.length > 0 ? <Badge variant="secondary">{merges.length}</Badge> : null}
         </h2>
         <p className="mb-3 text-sm text-muted-foreground">
@@ -108,7 +108,7 @@ export default async function DuplicatesPage() {
       {/* Staff users (admin only) */}
       {isAdmin ? (
         <section>
-          <h2 className="mb-2 text-base font-bold">
+          <h2 className="mb-2 text-base font-medium">
             Staff accounts {userGroups.length > 0 ? <Badge variant="secondary">{userGroups.length}</Badge> : null}
           </h2>
           {userGroups.length === 0 ? (
@@ -120,14 +120,14 @@ export default async function DuplicatesPage() {
               {userGroups.map((g, i) => (
                 <div key={i} className="rounded-xl border bg-card p-4">
                   <div className="mb-2 flex items-center gap-2 text-sm">
-                    <RiErrorWarningLine className="size-4 text-amber-500" />
-                    <span className="font-bold">{g.users.length} accounts</span>
+                    <CircleAlertIcon className="size-4 text-amber-500" />
+                    <span className="font-medium">{g.users.length} accounts</span>
                     <span className="text-muted-foreground">· {g.reason}</span>
                   </div>
                   <ul className="space-y-1 text-sm">
                     {g.users.map((u) => (
                       <li key={u.id} className="flex items-center gap-2">
-                        <span className="font-bold">{u.name || "—"}</span>
+                        <span className="font-medium">{u.name || "—"}</span>
                         <span className="text-muted-foreground">{u.email}</span>
                         <Badge variant="outline" className="capitalize">{u.role}</Badge>
                         {!u.active ? <Badge variant="secondary">inactive</Badge> : null}

@@ -209,24 +209,26 @@ export function LoginForm({
           <>
             <p>
               {footer.prompt}{" "}
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="xs"
                 onClick={() => {
                   // Same endpoint, different credential — nothing navigates.
                   setCodeMode((m) => (m === "otp" ? "recovery" : "otp"));
                   setCode("");
                   setError(null);
                 }}
-                className="text-foreground underline underline-offset-2 hover:no-underline"
+                className="h-auto p-0 text-foreground underline underline-offset-2 hover:no-underline"
               >
                 {footer.action}
-              </button>
+              </Button>
             </p>
             {/* The artboard drops this. Without it, anyone who mistyped their
                 email is stranded on a card that cannot help them. */}
-            <button type="button" onClick={backToSignIn} className={cn(AUTH_LINK, "mt-2 inline-block")}>
+            <Button type="button" variant="link" size="xs" onClick={backToSignIn} className={cn(AUTH_LINK, "mt-2 h-auto p-0")}>
               Back to sign in
-            </button>
+            </Button>
           </>
         }
       >
@@ -264,9 +266,9 @@ export function LoginForm({
         title={copy.title}
         description={copy.description}
         footer={
-          <button type="button" onClick={backToSignIn} className={AUTH_LINK}>
+          <Button type="button" variant="link" size="xs" onClick={backToSignIn} className={cn(AUTH_LINK, "h-auto p-0")}>
             Back to sign in
-          </button>
+          </Button>
         }
       >
         {forgotSent ? null : (
@@ -300,17 +302,19 @@ export function LoginForm({
       title={copy.title}
       description={copy.description}
       footer={
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={() => {
             setStage("forgot");
             setError(null);
             setForgotSent(false);
           }}
-          className={AUTH_LINK}
+          className={cn(AUTH_LINK, "h-auto p-0")}
         >
           Forgot password?
-        </button>
+        </Button>
       }
     >
       <form onSubmit={onPassword} className="flex flex-col gap-2.5">
@@ -353,7 +357,7 @@ export function LoginForm({
       {googleEnabled ? (
         <div className="mt-2.5 flex flex-col gap-2.5">
           <AuthDivider />
-          <SignInWithGoogle href="/api/auth/google/start" className="w-full rounded-[7px]" />
+          <SignInWithGoogle href="/api/auth/google/start" className="w-full rounded-lg" />
         </div>
       ) : null}
     </AuthCard>

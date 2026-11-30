@@ -1,9 +1,10 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiAddLine, RiCloseLine, RiLoader4Line, RiSearchLine, RiUserAddLine } from "@/lib/icons/remix-shim";
+import { LoaderCircleIcon, PlusIcon, SearchIcon, UserPlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 
@@ -88,21 +89,21 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        <RiUserAddLine /> Add contacts
+        <UserPlusIcon /> Add contacts
       </Button>
       <Modal open={open} onClose={() => { if (!saving) { setOpen(false); reset(); } }} size="lg">
         <ModalHeader title="Add contacts" description="Search by name or email, then add them to this segment." onClose={() => { setOpen(false); reset(); }} />
         <ModalBody className="space-y-3">
           <div className="relative">
-            <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
+            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search contacts…"
-              className="h-9 w-full rounded-lg border bg-background pl-8 pr-2 text-sm"
+              className="pl-8"
             />
-            {searching ? <RiLoader4Line className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
+            {searching ? <LoaderCircleIcon className="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
           </div>
 
           {results.length > 0 ? (
@@ -115,13 +116,13 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
                     type="button"
                     disabled={already}
                     onClick={() => stage(c)}
-                    className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted disabled:opacity-50"
+                    className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-muted focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:opacity-50"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-bold">{c.name || c.email || c.customerKey}</span>
+                      <span className="block truncate font-medium">{c.name || c.email || c.customerKey}</span>
                       {c.email ? <span className="block truncate text-xs text-muted-foreground">{c.email}</span> : null}
                     </span>
-                    {already ? <span className="text-xs text-muted-foreground">added</span> : <RiAddLine className="size-4 shrink-0 text-muted-foreground" />}
+                    {already ? <span className="text-xs text-muted-foreground">added</span> : <PlusIcon className="size-4 shrink-0 text-muted-foreground" />}
                   </button>
                 );
               })}
@@ -132,19 +133,21 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
 
           {staged.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="text-xs font-bold text-muted-foreground">To add ({staged.length})</div>
+              <div className="text-xs font-medium text-muted-foreground">To add ({staged.length})</div>
               <div className="flex flex-wrap gap-1.5">
                 {staged.map((c) => (
                   <span key={c.customerKey} className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1 text-xs">
                     {c.name || c.email || c.customerKey}
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={() => setStaged((s) => s.filter((x) => x.customerKey !== c.customerKey))}
-                      className="inline-flex size-4 items-center justify-center rounded-full hover:bg-muted"
+                      className="size-4 rounded-full"
                       aria-label="Remove"
                     >
-                      <RiCloseLine className="size-3" />
-                    </button>
+                      <XIcon className="size-3" />
+                    </Button>
                   </span>
                 ))}
               </div>
@@ -156,7 +159,7 @@ export function AddContactsButton({ segmentId }: { segmentId: number }) {
             Cancel
           </Button>
           <Button onClick={commit} disabled={saving || !staged.length}>
-            {saving ? <RiLoader4Line className="animate-spin" /> : null}
+            {saving ? <LoaderCircleIcon className="animate-spin" /> : null}
             Add {staged.length || ""} {staged.length === 1 ? "contact" : "contacts"}
           </Button>
         </ModalFooter>
@@ -184,14 +187,16 @@ export function RemoveMemberButton({ segmentId, customerKey }: { segmentId: numb
     }
   }
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-xs"
       onClick={remove}
       disabled={busy}
       aria-label="Remove from segment"
-      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+      className="text-muted-foreground hover:text-foreground"
     >
-      {busy ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCloseLine className="size-4" />}
-    </button>
+      {busy ? <LoaderCircleIcon className="size-4 animate-spin" /> : <XIcon className="size-4" />}
+    </Button>
   );
 }

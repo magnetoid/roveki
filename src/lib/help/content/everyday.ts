@@ -11,7 +11,7 @@ export const SECTION_EVERYDAY: HelpSection = {
   id: "everyday",
   title: "Everyday work",
   summary: "The screens you'll live in: My Day, contacts, conversations and orders.",
-  icon: "RiSunLine",
+  icon: "SunIcon",
   articles: [
     {
       slug: "work-my-day",

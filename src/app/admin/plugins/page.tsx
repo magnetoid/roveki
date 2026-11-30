@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArrowRightSLine, RiPlugLine } from "@/lib/icons/remix-shim";
+import { ChevronRightIcon, PlugIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -31,21 +31,21 @@ export default async function PluginsPage() {
         {plugins.map((p) => (
           <div key={p.id} className="flex items-start gap-4 rounded-xl border bg-card p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <RiPlugLine className="size-5" />
+              <PlugIcon className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold">{p.name}</span>
-                <Badge variant="outline" className="text-10">{p.category}</Badge>
+                <span className="font-medium">{p.name}</span>
+                <Badge variant="outline" className="text-2xs">{p.category}</Badge>
                 {p.enabled ? (
-                  <Badge variant="outline" className="border-emerald-500 text-10 text-emerald-600">on</Badge>
+                  <Badge variant="outline" className="border-emerald-500 text-2xs text-emerald-600">on</Badge>
                 ) : (
-                  <Badge variant="outline" className="text-10">off</Badge>
+                  <Badge variant="outline" className="text-2xs">off</Badge>
                 )}
                 {p.configured ? (
-                  <Badge variant="outline" className="text-10">{p.detail ?? "configured"}</Badge>
+                  <Badge variant="outline" className="text-2xs">{p.detail ?? "configured"}</Badge>
                 ) : (
-                  <Badge variant="outline" className="border-amber-500 text-10 text-amber-600">not configured</Badge>
+                  <Badge variant="outline" className="border-amber-500 text-2xs text-amber-600">not configured</Badge>
                 )}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>
@@ -54,7 +54,7 @@ export default async function PluginsPage() {
                   href={p.configHref ?? p.featureHref ?? "#"}
                   className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
-                  {p.configHref ? "Configure" : "Open"} <RiArrowRightSLine className="size-4" />
+                  {p.configHref ? "Configure" : "Open"} <ChevronRightIcon className="size-4" />
                 </Link>
               ) : null}
             </div>

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiDownloadCloud2Line, RiDownloadLine, RiLoader4Line } from "@/lib/icons/remix-shim";
+import { CloudDownloadIcon, DownloadIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { appLocale, formatBytes, formatDateTime, formatNumber } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface BackupRunView {
   id: number;
@@ -94,15 +95,15 @@ export function BackupsPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => runNow("full")} disabled={!configured || running !== null}>
-          {running === "full" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiDownloadCloud2Line className="size-4" />}
+          {running === "full" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <CloudDownloadIcon className="size-4" />}
           Back up now (full)
         </Button>
         <Button size="sm" variant="outline" onClick={() => runNow("incremental")} disabled={!configured || running !== null}>
-          {running === "incremental" ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {running === "incremental" ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Incremental now
         </Button>
         <Button size="sm" variant="outline" onClick={selfTestNow} disabled={!configured || running !== null}>
-          {running === "selftest" ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {running === "selftest" ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Verify restorability
         </Button>
         <span className="text-xs text-muted-foreground">
@@ -149,35 +150,35 @@ export function BackupsPanel({
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-13">
-          <thead>
-            <tr className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-              <th className="p-2.5">When</th>
-              <th className="p-2.5">Type</th>
-              <th className="p-2.5">Status</th>
-              <th className="p-2.5">Size</th>
-              <th className="p-2.5">Rows</th>
-              <th className="p-2.5">Archive</th>
-              <th className="p-2.5" />
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Size</TableHead>
+              <TableHead>Rows</TableHead>
+              <TableHead>Archive</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {initialRuns.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="p-6 text-center text-sm text-muted-foreground">
+              <TableRow>
+                <TableCell colSpan={7} className="p-6 text-center text-muted-foreground">
                   No backups yet — run one above.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               initialRuns.map((r) => {
                 const rows = Object.values(r.manifest).reduce((a, b) => a + b, 0);
                 const failedTables = r.tableErrors ? Object.keys(r.tableErrors) : [];
                 return (
-                  <tr key={r.id} className="border-b last:border-0">
-                    <td className="whitespace-nowrap p-2.5">{formatDateTime(r.startedAt)}</td>
-                    <td className="p-2.5 capitalize">{r.type}</td>
-                    <td className="p-2.5">
+                  <TableRow key={r.id}>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(r.startedAt)}</TableCell>
+                    <TableCell className="capitalize">{r.type}</TableCell>
+                    <TableCell>
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[r.status]}`}>
                         {r.status}
                       </span>
@@ -192,16 +193,13 @@ export function BackupsPanel({
                       {r.error && failedTables.length === 0 ? (
                         <span className="ml-2 text-xs text-rose-600">{r.error.slice(0, 80)}</span>
                       ) : null}
-                    </td>
-                    <td className="whitespace-nowrap p-2.5 tabular-nums">{formatBytes(r.sizeBytes)}</td>
-                    <td className="whitespace-nowrap p-2.5 tabular-nums">{rows > 0 ? formatNumber(rows) : "—"}</td>
-                    <td
-                      className="max-w-52 truncate p-2.5 font-mono text-xs text-muted-foreground"
-                      title={r.checksum ? `sha256 ${r.checksum}` : undefined}
-                    >
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">{formatBytes(r.sizeBytes)}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">{rows > 0 ? formatNumber(rows) : "—"}</TableCell>
+                    <TableCell className="max-w-52 truncate font-mono text-xs text-muted-foreground" title={r.checksum ? `sha256 ${r.checksum}` : undefined}>
                       {r.filename ?? "—"}
-                    </td>
-                    <td className="whitespace-nowrap p-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
                       {r.hasArchive ? (
                         <Button
                           size="sm"
@@ -209,16 +207,16 @@ export function BackupsPanel({
                           className="text-muted-foreground"
                           render={<a href={`/api/backups/${r.id}/download`} title="Download the archive (checksum-verified)" />}
                         >
-                          <RiDownloadLine className="size-4" /> Download
+                          <DownloadIcon className="size-4" /> Download
                         </Button>
                       ) : null}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

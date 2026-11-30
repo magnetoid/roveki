@@ -1,6 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 /** Notes last: written once the order itself is settled. */
 export function NotesCard({
@@ -16,24 +19,25 @@ export function NotesCard({
   customerNote: string;
   setCustomerNote: (v: string) => void;
 }) {
+  const uid = useId();
   return (
 <Card>
     <CardHeader>
       <CardTitle className="text-base">Notes</CardTitle>
     </CardHeader>
     <CardContent className="space-y-3 text-sm">
-      <div>
-        <label className="mb-1 block text-xs text-muted-foreground">Note to customer (goes on the order)</label>
-        <textarea
-          className="min-h-[60px] w-full rounded-md border bg-transparent p-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${uid}-customer`} className="text-xs text-muted-foreground">Note to customer (goes on the order)</Label>
+        <Textarea
+          id={`${uid}-customer`}
           value={customerNote}
           onChange={(e) => setCustomerNote(e.target.value)}
         />
       </div>
-      <div>
-        <label className="mb-1 block text-xs text-muted-foreground">Internal note (private)</label>
-        <textarea
-          className="min-h-[40px] w-full rounded-md border bg-transparent p-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${uid}-internal`} className="text-xs text-muted-foreground">Internal note (private)</Label>
+        <Textarea
+          id={`${uid}-internal`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />

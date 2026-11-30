@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiPulseLine } from "@/lib/icons/remix-shim";
+import { ActivityIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type ServiceResult = { ok: boolean; error?: string };
 type TestResult = {
@@ -88,20 +90,18 @@ export function LeadFinderPluginForm({
     }
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Google Maps API key</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Google Maps API key</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={googleKey}
           onChange={(e) => setGoogleKey(e.target.value)}
           placeholder={googleMask ? `Saved: ${googleMask} — enter a new key to replace` : "AIza…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
         <p className="mt-1 text-xs text-muted-foreground">
           Required for search. Google Cloud Console → enable “Places API (New)” → create an API key restricted to
@@ -109,28 +109,28 @@ export function LeadFinderPluginForm({
         </p>
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Hunter.io API key</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Hunter.io API key</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={hunterKey}
           onChange={(e) => setHunterKey(e.target.value)}
           placeholder={hunterMask ? `Saved: ${hunterMask} — enter a new key to replace` : "Optional"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
         <p className="mt-1 text-xs text-muted-foreground">
           Optional — adds known business emails per domain. hunter.io → API.
         </p>
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Companies House API key</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Companies House API key</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={companiesHouseKey}
           onChange={(e) => setCompaniesHouseKey(e.target.value)}
           placeholder={companiesHouseMask ? `Saved: ${companiesHouseMask} — enter a new key to replace` : "Optional"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
         <p className="mt-1 text-xs text-muted-foreground">
           Optional, free — UK company registry enrichment. developer.company-information.service.gov.uk.
@@ -138,11 +138,11 @@ export function LeadFinderPluginForm({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Save settings
         </Button>
         <Button size="sm" variant="outline" onClick={runTest} disabled={testing}>
-          {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPulseLine className="size-4" />}
+          {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ActivityIcon className="size-4" />}
           Test connection
         </Button>
         {test ? (

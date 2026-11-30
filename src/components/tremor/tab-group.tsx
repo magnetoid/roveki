@@ -42,8 +42,8 @@ export function TabGroup({
           aria-selected={active === t.key}
           onClick={() => pick(t.key)}
           className={cn(
-            "rounded-md px-2.5 py-1 text-xs font-bold transition-colors",
-            active === t.key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+            active === t.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {t.label}

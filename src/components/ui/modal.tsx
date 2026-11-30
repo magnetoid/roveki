@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { RiCloseLine } from "@/lib/icons/remix-shim";
+import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -31,30 +31,30 @@ const SIZES = {
 
 export type ModalSize = keyof typeof SIZES;
 
-/**
- * Ref-counted scroll lock. A modal can host another modal (e.g. a ConfirmDialog
- * inside an editor), so each open must not capture/restore `document.body`
- * overflow independently — the last unmount would otherwise win with a stale
- * "hidden" and permanently freeze page scroll. Instead the FIRST open locks and
- * the LAST close restores.
- */
 /** Open-modal stack (mount order). Only the TOP-most modal reacts to Escape, so
  * a nested modal (e.g. a Log-call dialog inside the Quick-edit modal) closes on
  * its own without also dismissing the modal beneath it and discarding its edits. */
 const modalStack: symbol[] = [];
 
+/**
+ * Ref-counted scroll lock: the FIRST open locks and the LAST close unlocks, so a
+ * modal hosting another (a ConfirmDialog inside an editor) does not unlock the
+ * page under the one still open.
+ *
+ * It marks <html> and lets a stylesheet rule (globals.css) do the locking; it
+ * never reads or writes inline styles. Base UI menus, selects and popovers lock
+ * the page with inline styles on <body> and undo them a tick after closing, so
+ * a menu item that opens a dialog runs both locks at once. A snapshot of
+ * <body>'s style taken then is the menu's "hidden", and restoring it on close
+ * froze page scroll until a reload. An attribute has nothing to snapshot.
+ */
 let scrollLockCount = 0;
-let scrollLockPrev = "";
-function acquireScrollLock() {
-  if (scrollLockCount === 0) {
-    scrollLockPrev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-  }
-  scrollLockCount++;
+export function acquireScrollLock() {
+  if (scrollLockCount++ === 0) document.documentElement.setAttribute("data-modal-open", "");
 }
-function releaseScrollLock() {
+export function releaseScrollLock() {
   scrollLockCount = Math.max(0, scrollLockCount - 1);
-  if (scrollLockCount === 0) document.body.style.overflow = scrollLockPrev;
+  if (scrollLockCount === 0) document.documentElement.removeAttribute("data-modal-open");
 }
 
 /** Links the panel's aria-labelledby to whatever ModalHeader renders as the
@@ -178,14 +178,14 @@ export function Modal({
       onKeyDown={onTrapKeyDown}
     >
       <div
-        className="fixed inset-0 bg-black/50 animate-fade supports-backdrop-filter:backdrop-blur-[2px]"
+        className="fixed inset-0 bg-overlay animate-fade supports-backdrop-filter:backdrop-blur-[2px]"
         onClick={closeOnBackdrop ? onClose : undefined}
       />
       <div
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-2xl outline-none animate-rise",
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_20px_48px_-16px_rgb(8_40_41/0.5)] outline-none animate-rise dark:border",
           SIZES[size],
           panelClassName,
         )}
@@ -225,17 +225,23 @@ export function ModalHeader({
   const contextClose = useContext(CloseContext);
   const close = onClose ?? contextClose;
   return (
-    <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
+    <div className="flex items-start justify-between gap-3 px-6.5 pt-6.5 pb-2">
       <div className="min-w-0">
-        <div id={titleId} className="text-14p5 font-black">{title}</div>
+        <div id={titleId} className="text-xl font-semibold tracking-tight text-heading">{title}</div>
         {description ? (
-          <p className="mt-1 text-12p5 leading-[1.5] text-muted-foreground">{description}</p>
+          <p className="mt-1.5 text-sm leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="-mt-0.5 -mr-1 flex shrink-0 items-center gap-2">
         {children}
-        <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
-          <RiCloseLine className="size-4" />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+          onClick={close}
+          aria-label="Close"
+        >
+          <XIcon className="size-4" />
         </Button>
       </div>
     </div>
@@ -244,10 +250,10 @@ export function ModalHeader({
 
 /** Scrollable content region between header and footer. */
 export function ModalBody({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", className)}>{children}</div>;
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-6.5 py-4", className)}>{children}</div>;
 }
 
 /** Right-aligned action row pinned below the body. */
 export function ModalFooter({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("flex items-center justify-end gap-2 border-t px-4 py-3", className)}>{children}</div>;
+  return <div className={cn("flex items-center justify-end gap-2 px-6.5 pt-2 pb-6.5", className)}>{children}</div>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { RiCheckLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { CheckIcon, LockIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/briefing/chips";
 import { listTimestamp, initials } from "@/lib/format";
 import { channelMeta as chan } from "@/lib/channels";
@@ -10,7 +11,7 @@ import type { TriagedConversation } from "@/lib/messaging/inbox-state";
 
 /** Every chip on the row is a badge inside a 12px line, so they all run one
  * notch tighter than the Briefing default. */
-const ROW_CHIP = "px-1.5 py-0 text-10p5 font-bold";
+const ROW_CHIP = "px-1.5 py-0 text-2xs font-medium";
 
 export function ConversationListRow({
   c,
@@ -32,32 +33,34 @@ export function ConversationListRow({
         type="button"
         onClick={onClick}
         className={cn(
-          "flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-muted/50",
+          "flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           active && "bg-muted",
           done && "opacity-60",
         )}
       >
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-11 font-black text-muted-foreground">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
           {initials(c.name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-black" : "font-bold")}>
-              <span className="truncate text-13">{c.name}</span>
+            <span className={cn("flex min-w-0 items-center gap-1.5", c.unread ? "font-semibold" : "font-medium")}>
+              <span className="truncate text-sm">{c.name}</span>
               {/* Owner-scoped mail is the one thing nothing else on this row can
                   tell you — it is the only visible trace of visibleMailboxSql. */}
               {c.private ? (
-                <RiLockLine
+                <LockIcon
                   className="size-3 shrink-0 text-violet-500"
+                  role="img"
                   aria-label="Contains private-mailbox email"
-                  title="Contains email from your private mailbox"
-                />
+                >
+                  <title>Contains email from your private mailbox</title>
+                </LockIcon>
               ) : null}
             </span>
             {/* An absolute stamp, not "3 hours ago": a list is read as a column,
                 and clock times align where durations don't. Computed against
                 today, so the hydration diff is suppressed like every other. */}
-            <span suppressHydrationWarning className="shrink-0 text-11 tabular-nums text-muted-foreground">
+            <span suppressHydrationWarning className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {listTimestamp(c.createdAt)}
             </span>
           </span>
@@ -111,8 +114,10 @@ export function ConversationListRow({
         ) : null}
       </button>
       {/* Hover quick-action: mark done / reopen without opening the thread. */}
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-xs"
         onClick={(e) => {
           e.stopPropagation();
           onDone();
@@ -120,12 +125,12 @@ export function ConversationListRow({
         title={done ? "Reopen" : "Mark done"}
         aria-label={done ? "Reopen conversation" : "Mark conversation done"}
         className={cn(
-          "absolute bottom-2 right-2 hidden size-6 items-center justify-center rounded-xl border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground group-hover/row:flex",
+          "absolute bottom-2 right-2 hidden group-hover/row:inline-flex",
           done && "text-emerald-600 dark:text-emerald-400",
         )}
       >
-        <RiCheckLine className="size-3.5" />
-      </button>
+        <CheckIcon className="size-3.5" />
+      </Button>
     </li>
   );
 }

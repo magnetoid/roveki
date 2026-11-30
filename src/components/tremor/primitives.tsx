@@ -17,7 +17,7 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
 
 /** Section heading. */
 export function Title({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <h3 className={cn("text-sm font-bold text-foreground", className)}>{children}</h3>;
+  return <h3 className={cn("text-sm font-medium text-foreground", className)}>{children}</h3>;
 }
 
 /** Muted supporting text. */
@@ -28,7 +28,7 @@ export function Text({ className, children }: { className?: string; children: Re
 /** A large, emphasized metric value. */
 export function Metric({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <p className={cn("text-26 leading-none font-black tracking-[-0.02em] tabular-nums text-foreground", className)}>{children}</p>
+    <p className={cn("text-3xl leading-none font-semibold tracking-tight tabular-nums text-foreground", className)}>{children}</p>
   );
 }
 

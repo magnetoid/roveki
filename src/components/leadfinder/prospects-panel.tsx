@@ -3,18 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiArrowGoBackLine,
-  RiArrowRightLine,
-  RiCloseCircleLine,
-  RiDeleteBinLine,
-  RiExternalLinkLine,
-  RiLoader4Line,
-  RiMapPinLine,
-  RiPhoneLine,
-  RiSparkling2Line,
-  RiUserAddLine,
-} from "@/lib/icons/remix-shim";
+import { ArrowRightIcon, CircleXIcon, ExternalLinkIcon, LoaderCircleIcon, MapPinIcon, PhoneIcon, SparklesIcon, Trash2Icon, Undo2Icon, UserPlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { LeadProspect } from "@/db/schema";
@@ -149,7 +138,7 @@ export function ProspectsPanel({
               <div key={p.id} className="flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{p.name}</span>
+                    <span className="font-medium">{p.name}</span>
                     {p.category ? <span className="text-xs text-muted-foreground">{p.category}</span> : null}
                     {ratingText(p.rating, p.ratingCount) ? (
                       <span className="text-xs text-muted-foreground">{ratingText(p.rating, p.ratingCount)}</span>
@@ -166,7 +155,7 @@ export function ProspectsPanel({
                         title="Open in Google Maps"
                         className="inline-flex items-center gap-1 hover:text-primary hover:underline"
                       >
-                        <RiMapPinLine className="size-3 shrink-0" /> {p.address ?? "Map"}
+                        <MapPinIcon className="size-3 shrink-0" /> {p.address ?? "Map"}
                       </a>
                     ) : p.address ? (
                       <span>{p.address}</span>
@@ -176,7 +165,7 @@ export function ProspectsPanel({
                         href={`tel:${p.phone.replace(/\s+/g, "")}`}
                         className="inline-flex items-center gap-1 hover:text-primary hover:underline"
                       >
-                        <RiPhoneLine className="size-3 shrink-0" /> {p.phone}
+                        <PhoneIcon className="size-3 shrink-0" /> {p.phone}
                       </a>
                     ) : null}
                     {p.website ? (
@@ -187,15 +176,15 @@ export function ProspectsPanel({
                         className="inline-flex items-center gap-1 text-primary hover:underline"
                       >
                         {shortDomain(p.website)}
-                        <RiExternalLinkLine className="size-3" />
+                        <ExternalLinkIcon className="size-3" />
                       </a>
                     ) : null}
                     {p.status === "imported" && p.customerKey ? (
                       <Link
                         href={`/contacts/${encodeURIComponent(p.customerKey)}`}
-                        className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                       >
-                        View contact <RiArrowRightLine className="size-3 shrink-0" />
+                        View contact <ArrowRightIcon className="size-3 shrink-0" />
                       </Link>
                     ) : null}
                   </div>
@@ -212,9 +201,9 @@ export function ProspectsPanel({
                           type="button"
                           onClick={() => copyEmail(e.value)}
                           title="Click to copy"
-                          className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors hover:bg-muted"
+                          className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
-                          <span className="font-bold">{e.value}</span>
+                          <span className="font-medium">{e.value}</span>
                           <span className="text-muted-foreground">
                             {e.source === "hunter" ? "hunter" : "site"}
                             {typeof e.confidence === "number" ? ` · ${e.confidence}%` : ""}
@@ -253,24 +242,24 @@ export function ProspectsPanel({
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   <Button size="sm" variant="outline" disabled={enriching || busy} onClick={() => enrich(p)}>
                     {enriching ? (
-                      <RiLoader4Line className="size-3.5 animate-spin" />
+                      <LoaderCircleIcon className="size-3.5 animate-spin" />
                     ) : (
-                      <RiSparkling2Line className="size-3.5" />
+                      <SparklesIcon className="size-3.5" />
                     )}
                     Enrich
                   </Button>
                   {p.status !== "imported" ? (
                     <Button size="sm" disabled={enriching || busy} onClick={() => setImporting(p)}>
-                      <RiUserAddLine className="size-3.5" /> Import
+                      <UserPlusIcon className="size-3.5" /> Import
                     </Button>
                   ) : null}
                   {p.status === "dismissed" ? (
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => setStatus(p, "new")}>
-                      <RiArrowGoBackLine className="size-3.5" /> Restore
+                      <Undo2Icon className="size-3.5" /> Restore
                     </Button>
                   ) : p.status === "new" ? (
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => setStatus(p, "dismissed")}>
-                      <RiCloseCircleLine className="size-3.5" /> Dismiss
+                      <CircleXIcon className="size-3.5" /> Dismiss
                     </Button>
                   ) : null}
                   <Button
@@ -281,7 +270,7 @@ export function ProspectsPanel({
                     aria-label={`Delete ${p.name}`}
                     className="text-muted-foreground hover:text-destructive"
                   >
-                    <RiDeleteBinLine className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </Button>
                 </div>
               </div>

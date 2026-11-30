@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiLoader4Line, RiPulseLine, RiFileCopyLine } from "@/lib/icons/remix-shim";
+import { ActivityIcon, CopyIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Small copy-to-clipboard affordance for the webhook URL. */
 export function CopyWebhookUrl({ url }: { url: string }) {
@@ -23,7 +25,7 @@ export function CopyWebhookUrl({ url }: { url: string }) {
     <div className="mt-2 flex items-center gap-2">
       <code className="block flex-1 break-all rounded bg-muted px-2 py-1.5 text-xs">{url}</code>
       <Button size="sm" variant="outline" onClick={copy}>
-        <RiFileCopyLine className="size-4" />
+        <CopyIcon className="size-4" />
         {copied ? "Copied" : "Copy"}
       </Button>
     </div>
@@ -91,51 +93,49 @@ export function SuperPaymentsPluginForm({
     }
   }
 
-  const inputCls =
-    "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Secret key (sk_test_… / sk_prod_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={secretKey}
           onChange={(e) => setSecretKey(e.target.value)}
           placeholder={secretKeyMask ? `Saved: ${secretKeyMask} — enter a new key to replace` : "sk_prod_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Brand ID (UUID)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Brand ID (UUID)</Label>
+        <Input
           type="text"
           autoComplete="off"
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
           placeholder="00000000-0000-0000-0000-000000000000"
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div>
-        <label className="text-xs font-bold text-muted-foreground">Webhook Confirmation ID (PWH_…)</label>
-        <input
+        <Label className="text-xs text-muted-foreground">Webhook Confirmation ID (PWH_…)</Label>
+        <Input
           type="password"
           autoComplete="off"
           value={webhookSecret}
           onChange={(e) => setWebhookSecret(e.target.value)}
           placeholder={webhookMask ? `Saved: ${webhookMask} — enter a new secret to replace` : "PWH_…"}
-          className={inputCls + " mt-1"}
+          className="mt-1"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? <RiLoader4Line className="size-4 animate-spin" /> : null}
+          {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
           Save settings
         </Button>
         <Button size="sm" variant="outline" onClick={runTest} disabled={testing}>
-          {testing ? <RiLoader4Line className="size-4 animate-spin" /> : <RiPulseLine className="size-4" />}
+          {testing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <ActivityIcon className="size-4" />}
           Test connection
         </Button>
         {test ? (

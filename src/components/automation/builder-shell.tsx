@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { RiArrowDownSLine, RiMoreLine, RiPencilLine } from "@/lib/icons/remix-shim";
+import { ChevronDownIcon, EllipsisIcon, PencilLineIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { CanvasBuilder, type BuilderPanelId } from "./canvas-builder";
@@ -42,25 +44,6 @@ function BuilderMenu({
   enrollments: number;
   onOpen: (panel: BuilderPanel) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onDoc(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   // Surfaced on the button itself: approvals are blocking work — a send is
   // waiting on a person — so the count has to be visible without opening the
   // menu, or the menu would hide the one thing that needs attention.
@@ -72,41 +55,30 @@ function BuilderMenu({
   ];
 
   return (
-    <div className="relative" ref={ref}>
-      <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
-        <RiMoreLine className="size-4" />
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="gap-1.5" />}>
+        <EllipsisIcon className="size-4" />
         More
         {approvals > 0 ? (
-          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-10 font-bold tabular-nums text-white">
+          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-2xs font-medium tabular-nums text-white">
             {approvals}
           </span>
         ) : null}
-        <RiArrowDownSLine className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
-      </Button>
-      {open ? (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
-          {items.map((it) => (
-            <button
-              key={it.panel}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                onOpen(it.panel);
-              }}
-              className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-accent"
-            >
-              <span>{it.label}</span>
-              {it.count && it.count > 0 ? (
-                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-10 font-bold tabular-nums">
-                  {it.count}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+        <ChevronDownIcon className="size-3 transition-transform group-data-[popup-open]/button:rotate-180" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {items.map((it) => (
+          <DropdownMenuItem key={it.panel} onClick={() => onOpen(it.panel)} className="justify-between gap-2">
+            <span>{it.label}</span>
+            {it.count && it.count > 0 ? (
+              <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1 text-2xs font-medium tabular-nums">
+                {it.count}
+              </span>
+            ) : null}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -262,7 +234,7 @@ export function BuilderShell({
         <ModalHeader title="Rename automation" onClose={() => setPanel(null)} />
         <ModalBody>
           <div className="flex items-center gap-2">
-            <input
+            <Input
               autoFocus
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
@@ -270,10 +242,10 @@ export function BuilderShell({
                 if (e.key === "Enter") void saveName();
                 if (e.key === "Escape") setPanel(null);
               }}
-              className="min-w-0 flex-1 rounded-lg border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex-1"
             />
             <Button size="sm" className="gap-1.5" onClick={() => void saveName()}>
-              <RiPencilLine className="size-4" /> Save
+              <PencilLineIcon className="size-4" /> Save
             </Button>
           </div>
         </ModalBody>

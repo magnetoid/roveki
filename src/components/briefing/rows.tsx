@@ -10,6 +10,7 @@
  */
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusDot } from "./chips";
 import { TONE_TEXT, type Tone } from "./tone";
 
@@ -36,14 +37,14 @@ export function FactRows({ rows, className }: { rows: FactRow[]; className?: str
     <div className={cn("flex flex-col gap-[9px]", className)}>
       {rows.map((r) => {
         const value = (
-          <span className={cn("text-right text-12p5 font-bold tabular-nums", TONE_TEXT[r.tone ?? "neutral"], !r.tone && "text-foreground")}>
+          <span className={cn("text-right text-sm font-medium tabular-nums", TONE_TEXT[r.tone ?? "neutral"], !r.tone && "text-foreground")}>
             {r.value}
           </span>
         );
         return (
           <div key={r.label} className="flex flex-col gap-[2px]">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-12p5 text-label">{r.label}</span>
+              <span className="text-sm text-label">{r.label}</span>
               {r.control ?? (r.href ? (
                 <Link href={r.href} className="hover:underline">
                   {value}
@@ -52,7 +53,7 @@ export function FactRows({ rows, className }: { rows: FactRow[]; className?: str
                 value
               ))}
             </div>
-            {r.hint ? <span className="text-11p5 leading-[1.45] text-muted-foreground">{r.hint}</span> : null}
+            {r.hint ? <span className="text-xs leading-[1.45] text-muted-foreground">{r.hint}</span> : null}
           </div>
         );
       })}
@@ -78,7 +79,7 @@ export function DotList({
   footer?: React.ReactNode;
 }) {
   if (items.length === 0) {
-    return <div className="text-12p5 leading-[1.5] text-muted-foreground">{empty}</div>;
+    return <div className="text-sm leading-[1.5] text-muted-foreground">{empty}</div>;
   }
   return (
     <div className="flex flex-col gap-[10px]">
@@ -87,7 +88,7 @@ export function DotList({
           <>
             <StatusDot tone={i.tone} className="mt-[6px]" />
             <span className="min-w-0">
-              <span className="block text-12p5 font-bold text-foreground">{i.title}</span>
+              <span className="block text-sm font-medium text-foreground">{i.title}</span>
               {i.detail ? (
                 <span className="mt-[2px] block text-xs leading-[1.45] text-muted-foreground">{i.detail}</span>
               ) : null}
@@ -95,7 +96,7 @@ export function DotList({
           </>
         );
         return i.href ? (
-          <Link key={i.key} href={i.href} className="flex gap-2 rounded-[6px] transition-colors hover:bg-accent/50">
+          <Link key={i.key} href={i.href} className="flex gap-2 rounded-md transition-colors hover:bg-accent/50">
             {body}
           </Link>
         ) : (
@@ -144,12 +145,12 @@ export function PersonRow({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-[7px] border p-3",
+        "flex items-start gap-3 rounded-lg border p-3",
         highlight ? "border-foreground/25 bg-accent/40" : "bg-card",
       )}
     >
       <span
-        className="mt-[1px] inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-11 font-black text-foreground"
+        className="mt-[1px] inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground"
         aria-hidden
       >
         {initialsOf(name)}
@@ -157,23 +158,23 @@ export function PersonRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {href ? (
-            <Link href={href} className="text-13 font-bold text-foreground hover:underline">
+            <Link href={href} className="text-sm font-medium text-foreground hover:underline">
               {name}
             </Link>
           ) : (
-            <span className="text-13 font-bold text-foreground">{name}</span>
+            <span className="text-sm font-medium text-foreground">{name}</span>
           )}
           {badges?.map((b) => (
             <span
               key={b.key}
               title={b.why}
-              className={cn("text-11 font-black uppercase tracking-[0.04em]", TONE_TEXT[b.tone])}
+              className={cn("text-xs font-semibold", TONE_TEXT[b.tone])}
             >
               {b.label}
             </span>
           ))}
         </div>
-        <div className="mt-[3px] text-12p5 leading-[1.5] text-muted-foreground">{detail}</div>
+        <div className="mt-[3px] text-sm leading-[1.5] text-muted-foreground">{detail}</div>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -207,37 +208,36 @@ export function MiniTable({
   footer?: React.ReactNode;
 }) {
   if (rows.length === 0) {
-    return <div className="text-12p5 leading-[1.5] text-muted-foreground">{empty}</div>;
+    return <div className="text-sm leading-[1.5] text-muted-foreground">{empty}</div>;
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-12p5">
-        <thead>
-          <tr>
+    <div>
+      <Table>
+        <TableHeader>
+          <TableRow>
             {columns.map((c) => (
-              <th
+              <TableHead
                 key={c.key}
                 style={c.width ? { width: c.width } : undefined}
-                className={cn(
-                  "border-b pb-[7px] text-10p5 font-black uppercase tracking-[0.07em] text-muted-foreground",
-                  c.align === "right" ? "text-right" : "text-left",
-                )}
+                className={c.align === "right" ? "text-right" : "text-left"}
               >
                 {c.label}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b last:border-b-0">
+            <TableRow key={r.key}>
               {r.cells.map((cell, i) => (
-                <td
+                <TableCell
                   key={columns[i]?.key ?? i}
                   className={cn(
-                    "py-[9px] align-top",
+                    // Top-aligned so a long name can wrap onto a second line;
+                    // TableCell itself does not wrap.
+                    "align-top whitespace-normal",
                     columns[i]?.align === "right" ? "text-right tabular-nums" : "text-left",
-                    i === 0 ? "font-bold text-foreground" : "text-muted-foreground",
+                    i === 0 ? "font-medium text-foreground" : "text-muted-foreground",
                     r.tone && i === r.cells.length - 1 ? TONE_TEXT[r.tone] : null,
                   )}
                 >
@@ -248,12 +248,12 @@ export function MiniTable({
                   ) : (
                     cell
                   )}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {footer ? <div className="pt-2 text-xs text-muted-foreground">{footer}</div> : null}
     </div>
   );

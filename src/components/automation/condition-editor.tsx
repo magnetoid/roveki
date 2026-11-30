@@ -1,10 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CONDITION_FIELDS, OP_OPTIONS } from "./defaults";
 import type { SegmentCriteria, Condition, ConditionField, Comparator } from "@/lib/segments/types";
-
-const inputCls = "h-9 rounded-lg border bg-background px-2 text-sm";
 
 /** Edit a single-condition criteria (one group). Enough for automation branching.
  * `stacked` forces a single-column layout for narrow containers (canvas drawer). */
@@ -49,8 +48,8 @@ export function ConditionEditor({
       </Select>
 
       {fieldDef.kind === "tag" ? (
-        <input
-          className={`${inputCls} ${stacked ? "w-full" : "flex-1"}`}
+        <Input
+          className={stacked ? undefined : "flex-1"}
           placeholder="tag name"
           value={cond.tag ?? ""}
           onChange={(e) => set({ tag: e.target.value })}
@@ -69,8 +68,8 @@ export function ConditionEditor({
               ))}
             </SelectContent>
           </Select>
-          <input
-            className={`${inputCls} ${stacked ? "w-full" : "flex-1"}`}
+          <Input
+            className={stacked ? undefined : "flex-1"}
             placeholder="value"
             type={fieldDef.kind === "num" ? "number" : "text"}
             value={cond.value == null ? "" : String(cond.value)}

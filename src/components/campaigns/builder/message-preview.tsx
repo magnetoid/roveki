@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { RiEyeLine } from "@/lib/icons/remix-shim";
+import { EyeIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { TONE_TEXT, TONE_TINT } from "@/components/briefing/tone";
 
@@ -94,7 +97,7 @@ export function MessagePreview({
 }) {
   if (!emailChannel) {
     return (
-      <div className="rounded-[10px] border bg-muted/20 p-4">
+      <div className="rounded-xl border bg-muted/20 p-4">
         <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-emerald-600 px-3.5 py-2 text-sm text-white shadow-sm">
           {renderTemplate(body, previewVars)}
         </div>
@@ -107,7 +110,7 @@ export function MessagePreview({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[10px] border bg-card transition-[max-width]",
+        "overflow-hidden rounded-xl border bg-card transition-[max-width]",
         previewDark ? "bg-neutral-900" : "",
         mobile ? "mx-auto max-w-[390px]" : "",
       )}
@@ -116,13 +119,13 @@ export function MessagePreview({
       <div className={cn("border-b px-3 py-[11px]", previewDark ? "border-neutral-800 bg-neutral-900" : "bg-muted/40")}>
         {/* "From" stays muted and the name black: the sender is the line, the
             word is only the grammar holding it. */}
-        <div className={cn("text-11", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
-          From <span className={cn("font-black", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</span>
+        <div className={cn("text-xs", previewDark ? "text-neutral-400" : "text-muted-foreground")}>
+          From <span className={cn("font-semibold", previewDark ? "text-neutral-100" : "text-foreground")}>{fromName}</span>
         </div>
         <div
           className={cn(
-            "mt-[3px] truncate font-black",
-            rail ? "text-12p5" : "text-sm",
+            "mt-[3px] truncate font-semibold",
+            rail ? "text-sm" : "text-sm",
             previewDark ? "text-neutral-200" : "text-foreground",
           )}
         >
@@ -155,8 +158,8 @@ function FooterNote({ note }: { note: PreviewFooterNote }) {
   return (
     <p
       className={cn(
-        "border-t px-3 py-2 text-10p5 leading-[1.45]",
-        note.warn ? cn("font-bold", TONE_TEXT.warn, TONE_TINT.warn) : "text-muted-foreground",
+        "border-t px-3 py-2 text-2xs leading-[1.45]",
+        note.warn ? cn("font-medium", TONE_TEXT.warn, TONE_TINT.warn) : "text-muted-foreground",
       )}
     >
       {note.text}
@@ -204,7 +207,7 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
 
   return (
     <div className="relative">
-      <input
+      <Input
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -213,7 +216,7 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder="a real contact…"
-        className="w-36 rounded-lg border bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-8.5 w-36 text-xs"
       />
       {open && q.trim().length >= 2 && results.length > 0 ? (
         <ul className="absolute z-20 mt-1 max-h-56 w-64 overflow-auto rounded-md border bg-popover p-1 shadow-md">
@@ -223,10 +226,10 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(r)}
-                className="flex w-full flex-col rounded px-2 py-1 text-left hover:bg-accent"
+                className="flex w-full flex-col rounded px-2 py-1 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="truncate text-xs font-bold">{r.name}</span>
-                {r.email ? <span className="truncate text-11 text-muted-foreground">{r.email}</span> : null}
+                <span className="truncate text-xs font-medium">{r.name}</span>
+                {r.email ? <span className="truncate text-xs text-muted-foreground">{r.email}</span> : null}
               </button>
             </li>
           ))}
@@ -253,33 +256,31 @@ export function PreviewControls({
 }) {
   const { sampleIdx, setSampleIdx, realContact, setRealContact } = state;
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", compact ? "text-11p5" : "text-xs")}>
+    <div className={cn("flex flex-wrap items-center gap-2", compact ? "text-xs" : "text-xs")}>
       <span className="inline-flex items-center gap-1 text-muted-foreground">
-        {compact ? "as" : <><RiEyeLine className="size-3.5" /> Preview as</>}
+        {compact ? "as" : <><EyeIcon className="size-3.5" /> Preview as</>}
       </span>
       {realContact ? (
-        <span className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2 py-1 font-bold">
+        <span className="inline-flex items-center gap-1.5 rounded-md border bg-primary/5 px-2 py-1 font-medium">
           {realContact.label}
-          <button type="button" onClick={() => setRealContact(null)} className="text-muted-foreground hover:text-foreground" aria-label="Clear real contact">
+          <Button type="button" variant="ghost" size="icon-xs" onClick={() => setRealContact(null)} className="size-5 text-muted-foreground hover:text-foreground" aria-label="Clear real contact">
             ✕
-          </button>
+          </Button>
         </span>
       ) : (
-        <select
+        <NativeSelect
+          size="sm"
           value={sampleIdx}
           onChange={(e) => setSampleIdx(Number(e.target.value))}
           aria-label="Preview as"
-          className={cn(
-            "rounded-lg border bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            compact ? "max-w-[170px] truncate text-11p5" : "text-xs",
-          )}
+          className={compact ? "max-w-[170px]" : undefined}
         >
           {SAMPLES.map((s, i) => (
-            <option key={s.label} value={i}>
+            <NativeSelectOption key={s.label} value={i}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       )}
       <RealContactSearch onPick={setRealContact} />
       {email && !compact ? <PreviewToggles state={state} className="ml-auto" /> : null}
@@ -297,7 +298,7 @@ export function PreviewControls({
 export function PreviewToggles({ state, className }: { state: PreviewState; className?: string }) {
   const { previewDark, setPreviewDark, previewWidth, setPreviewWidth } = state;
   return (
-    <div className={cn("flex items-center gap-1.5 text-11", className)}>
+    <div className={cn("flex items-center gap-1.5 text-xs", className)}>
       <div className="inline-flex overflow-hidden rounded-md border">
         {(["Desktop", "Mobile"] as const).map((mode) => {
           const w: PreviewWidth = mode === "Mobile" ? "mobile" : "desktop";
@@ -307,7 +308,7 @@ export function PreviewToggles({ state, className }: { state: PreviewState; clas
               key={mode}
               type="button"
               onClick={() => setPreviewWidth(w)}
-              className={cn("px-2 py-1 font-bold transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+              className={cn("px-2 py-1 font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
             >
               {mode}
             </button>
@@ -323,7 +324,7 @@ export function PreviewToggles({ state, className }: { state: PreviewState; clas
               key={mode}
               type="button"
               onClick={() => setPreviewDark(dark)}
-              className={cn("px-2 py-1 font-bold transition-colors", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
+              className={cn("px-2 py-1 font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/60")}
             >
               {mode}
             </button>

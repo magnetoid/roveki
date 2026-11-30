@@ -10,7 +10,7 @@ import {
   endOfWeek,
   format,
 } from "date-fns";
-import { RiArrowLeftSLine, RiArrowRightSLine, RiCalendar2Line, RiListUnordered, RiTeamLine, RiLockLine } from "@/lib/icons/remix-shim";
+import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon, LockIcon, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CalendarMonth } from "./calendar-month";
@@ -102,11 +102,11 @@ export function CalendarView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon-sm" onClick={() => setMonth((m) => subMonths(m, 1))} aria-label="Previous month">
-            <RiArrowLeftSLine className="size-4" />
+            <ChevronLeftIcon className="size-4" />
           </Button>
-          <div className="min-w-[150px] text-center text-base font-bold">{format(month, "MMMM yyyy")}</div>
+          <div className="min-w-[150px] text-center text-base font-medium">{format(month, "MMMM yyyy")}</div>
           <Button variant="outline" size="icon-sm" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Next month">
-            <RiArrowRightSLine className="size-4" />
+            <ChevronRightIcon className="size-4" />
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setMonth(new Date())}>
             Today
@@ -124,8 +124,8 @@ export function CalendarView({
                 aria-pressed={viewFilter === o.value}
                 title={o.title}
                 className={cn(
-                  "rounded px-2 py-1 text-sm transition-colors",
-                  viewFilter === o.value ? "bg-muted font-bold" : "text-muted-foreground hover:text-foreground",
+                  "rounded px-2 py-1 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  viewFilter === o.value ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {o.label}
@@ -135,16 +135,18 @@ export function CalendarView({
           <NewEventDialog onCreated={() => load(month)} />
           <div className="flex items-center gap-1 rounded-md border p-0.5">
             <button
+              type="button"
               onClick={() => setView("month")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "month" ? "bg-muted font-bold" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50", view === "month" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
-              <RiCalendar2Line className="size-4" /> Month
+              <CalendarDaysIcon className="size-4" /> Month
             </button>
             <button
+              type="button"
               onClick={() => setView("agenda")}
-              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm", view === "agenda" ? "bg-muted font-bold" : "text-muted-foreground")}
+              className={cn("inline-flex items-center gap-1 rounded px-2 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50", view === "agenda" ? "bg-muted font-medium" : "text-muted-foreground")}
             >
-              <RiListUnordered className="size-4" /> Agenda
+              <ListIcon className="size-4" /> Agenda
             </button>
           </div>
         </div>
@@ -160,10 +162,10 @@ export function CalendarView({
         ))}
         <span className="mx-1 hidden h-3 w-px bg-border sm:inline-block" />
         <span className="flex items-center gap-1.5">
-          <RiTeamLine className="size-3.5" /> Company — everyone
+          <UsersIcon className="size-3.5" /> Company — everyone
         </span>
         <span className="flex items-center gap-1.5">
-          <RiLockLine className="size-3.5" /> Private — only you
+          <LockIcon className="size-3.5" /> Private — only you
         </span>
       </div>
 

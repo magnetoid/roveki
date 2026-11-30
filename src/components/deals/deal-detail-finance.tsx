@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RiCloseLine, RiExternalLinkLine, RiFileCopyLine, RiLoader4Line, RiSendPlaneLine } from "@/lib/icons/remix-shim";
+import { CopyIcon, ExternalLinkIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -50,7 +51,7 @@ export function InvoicesCard({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-bold">Invoices</h2>
+        <h2 className="text-sm font-medium">Invoices</h2>
         <NewDealInvoiceDialog dealId={deal.id} stripeConfigured={stripeConfigured} recipient={recipient} />
       </div>
 
@@ -66,22 +67,22 @@ export function InvoicesCard({
           No invoices yet — raise one with “New invoice”.
         </p>
       ) : (
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2">Invoice</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="px-4 py-2 text-right">Total</th>
-              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="hidden sm:table-cell">Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {invoices.map((inv) => (
               <InvoiceRow key={inv.id} inv={inv} currency={currency} />
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </div>
   );
@@ -115,30 +116,30 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
   const isDraft = inv.status === "draft";
 
   return (
-    <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5">
-        <Link href={`/invoices/${inv.id}`} className="font-bold text-primary hover:underline">
+    <TableRow>
+      <TableCell>
+        <Link href={`/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
           {inv.number ?? `#${inv.id}`}
         </Link>
-      </td>
-      <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-10", INVOICE_STATUS_STYLE[inv.status])}>
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline" className={cn("text-2xs", INVOICE_STATUS_STYLE[inv.status])}>
           {INVOICE_STATUS_LABEL[inv.status as InvoiceStatus] ?? inv.status}
         </Badge>
-      </td>
-      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+      </TableCell>
+      <TableCell className="text-right font-medium tabular-nums">
         {formatCurrency(Number(inv.total) || 0, ccy)}
-      </td>
-      <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground sm:table-cell">{toDate(inv.createdAt)}</TableCell>
+      <TableCell>
         <div className="flex items-center justify-end gap-1">
           {isDraft ? (
             <>
               <Button size="sm" disabled={!!busy} onClick={send}>
                 {busy === "send" ? (
-                  <RiLoader4Line className="size-4 animate-spin" />
+                  <LoaderCircleIcon className="size-4 animate-spin" />
                 ) : (
-                  <RiSendPlaneLine className="size-4" />
+                  <SendIcon className="size-4" />
                 )}
                 Send
               </Button>
@@ -149,7 +150,7 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
                 className="text-red-600"
                 onClick={() => setConfirmingVoid(true)}
               >
-                {busy === "void" ? <RiLoader4Line className="size-4 animate-spin" /> : <RiCloseLine className="size-4" />}
+                {busy === "void" ? <LoaderCircleIcon className="size-4 animate-spin" /> : <XIcon className="size-4" />}
                 Void
               </Button>
               <ConfirmDialog
@@ -164,12 +165,12 @@ function InvoiceRow({ inv, currency }: { inv: Invoice; currency: string }) {
             </>
           ) : (
             <Button size="sm" variant="outline" render={<Link href={`/invoices/${inv.id}`} />}>
-              <RiExternalLinkLine className="size-4" /> View
+              <ExternalLinkIcon className="size-4" /> View
             </Button>
           )}
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -207,7 +208,7 @@ export function PaymentLinksCard({
   return (
     <div className="rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-bold">Payment links</h2>
+        <h2 className="text-sm font-medium">Payment links</h2>
         {superEnabled ? (
           <NewPaymentLinkDialog
             dealId={deal.id}
@@ -235,21 +236,21 @@ export function PaymentLinksCard({
             : "No payment links yet."}
         </p>
       ) : (
-        <table className="w-full text-13">
-          <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2 text-right">Amount</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="hidden px-4 py-2 sm:table-cell">Created</th>
-              <th className="px-4 py-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="hidden sm:table-cell">Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {paymentLinks.map((link) => (
               <PaymentLinkRow key={link.id} link={link} currency={currency} />
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </div>
   );
@@ -269,39 +270,39 @@ function PaymentLinkRow({ link, currency }: { link: PaymentLink; currency: strin
   }
 
   return (
-    <tr className="transition-colors hover:bg-muted/40">
-      <td className="px-4 py-2.5 text-right font-bold tabular-nums">
+    <TableRow>
+      <TableCell className="text-right font-medium tabular-nums">
         {formatCurrency((link.amountMinor ?? 0) / 100, ccy)}
-      </td>
-      <td className="px-4 py-2.5">
-        <Badge variant="outline" className={cn("text-10", PAYMENT_LINK_STATUS_STYLE[link.status])}>
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline" className={cn("text-2xs", PAYMENT_LINK_STATUS_STYLE[link.status])}>
           {PAYMENT_LINK_STATUS_LABEL[link.status] ?? link.status}
         </Badge>
         {link.description ? (
           <div className="mt-0.5 max-w-[16rem] truncate text-xs text-muted-foreground">{link.description}</div>
         ) : null}
-      </td>
-      <td className="hidden px-4 py-2.5 text-muted-foreground sm:table-cell">{toDate(link.createdAt)}</td>
-      <td className="px-4 py-2.5">
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground sm:table-cell">{toDate(link.createdAt)}</TableCell>
+      <TableCell>
         <div className="flex items-center justify-end gap-1">
           {link.url ? (
             <>
               <Button size="sm" variant="ghost" onClick={copy} title="Copy link">
-                <RiFileCopyLine className="size-4" /> Copy link
+                <CopyIcon className="size-4" /> Copy link
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 render={<a href={link.url} target="_blank" rel="noopener noreferrer" />}
               >
-                <RiExternalLinkLine className="size-4" /> Open
+                <ExternalLinkIcon className="size-4" /> Open
               </Button>
             </>
           ) : (
             <span className="text-xs text-muted-foreground">No link URL</span>
           )}
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

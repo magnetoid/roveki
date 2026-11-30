@@ -9,22 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  RiAddLine,
-  RiLockLine,
-  RiTeamLine,
-  RiPushpin2Line,
-  RiDeleteBinLine,
-  RiSearchLine,
-  RiTimeLine,
-  RiUser3Line,
-  RiBuilding2Line,
-  RiTargetLine,
-  RiRobot2Line,
-  RiStickyNoteLine,
-  RiLoader4Line,
-  RiCloseLine,
-} from "@/lib/icons/remix-shim";
+import { BotIcon, Building2Icon, ClockIcon, LoaderCircleIcon, LockIcon, PinIcon, PlusIcon, SearchIcon, StickyNoteIcon, TargetIcon, Trash2Icon, UserIcon, UsersIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RichText } from "@/components/ui/rich-text";
@@ -33,6 +18,10 @@ import { cn } from "@/lib/utils";
 import { formatRelative, formatDate } from "@/lib/format";
 import { NOTE_TYPES, noteTypeLabel } from "@/lib/crm/constants";
 import type { NoteItem } from "@/lib/crm/notes";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type EntityKind = "none" | "contact" | "deal" | "company";
 
@@ -46,7 +35,7 @@ interface DealHit {
   title: string;
 }
 
-const ENTITY_ICON = { contact: RiUser3Line, deal: RiTargetLine, company: RiBuilding2Line, automation: RiRobot2Line } as const;
+const ENTITY_ICON = { contact: UserIcon, deal: TargetIcon, company: Building2Icon, automation: BotIcon } as const;
 
 export function NotesBoard({
   initial,
@@ -120,41 +109,39 @@ export function NotesBoard({
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5 text-sm font-bold">
-          <RiStickyNoteLine className="size-4" /> Notes
+        <div className="flex items-center gap-1.5 text-sm font-medium">
+          <StickyNoteIcon className="size-4" /> Notes
           <span className="text-xs font-normal text-muted-foreground">{loading ? "…" : counts}</span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div className="relative">
-            <RiSearchLine className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-            <input
+            <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search notes…"
-              className="h-9 w-44 rounded-lg border bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-44 pl-8"
             />
           </div>
-          <select
+          <NativeSelect
             value={scope}
             onChange={(e) => setScope(e.target.value as "all" | "mine")}
-            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
-            <option value="all">All notes</option>
-            <option value="mine">Mine</option>
-          </select>
-          <select
+            <NativeSelectOption value="all">All notes</NativeSelectOption>
+            <NativeSelectOption value="mine">Mine</NativeSelectOption>
+          </NativeSelect>
+          <NativeSelect
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="h-9 rounded-lg border bg-background px-2 text-sm"
           >
-            <option value="">Any type</option>
-            <option value="contact">Contacts</option>
-            <option value="deal">Deals</option>
-            <option value="company">Companies</option>
-            <option value="standalone">Standalone</option>
-          </select>
+            <NativeSelectOption value="">Any type</NativeSelectOption>
+            <NativeSelectOption value="contact">Contacts</NativeSelectOption>
+            <NativeSelectOption value="deal">Deals</NativeSelectOption>
+            <NativeSelectOption value="company">Companies</NativeSelectOption>
+            <NativeSelectOption value="standalone">Standalone</NativeSelectOption>
+          </NativeSelect>
           <Button size="sm" onClick={() => setComposing(true)}>
-            <RiAddLine className="size-4" /> New note
+            <PlusIcon className="size-4" /> New note
           </Button>
         </div>
       </div>
@@ -184,11 +171,11 @@ export function NotesBoard({
                 <div className="mb-1.5 flex items-center gap-1.5 text-xs">
                   {n.entity.type && EIcon ? (
                     n.entity.href ? (
-                      <Link href={n.entity.href} className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-bold hover:bg-muted/70">
+                      <Link href={n.entity.href} className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-medium hover:bg-muted/70">
                         <EIcon className="size-3" /> <span className="max-w-[10rem] truncate">{n.entity.label}</span>
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-bold">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 font-medium">
                         <EIcon className="size-3" /> {n.entity.label}
                       </span>
                     )
@@ -197,35 +184,35 @@ export function NotesBoard({
                   )}
                   <span className="text-muted-foreground">{noteTypeLabel(n.type)}</span>
                   {n.isPrivate ? (
-                    <RiLockLine className="size-3 text-amber-600 dark:text-amber-400" title="Personal — only you" />
+                    <LockIcon className="size-3 text-amber-600 dark:text-amber-400" role="img" aria-label="Personal — only you"><title>Personal — only you</title></LockIcon>
                   ) : (
-                    <RiTeamLine className="size-3 text-muted-foreground" title="Shared with the team" />
+                    <UsersIcon className="size-3 text-muted-foreground" role="img" aria-label="Shared with the team"><title>Shared with the team</title></UsersIcon>
                   )}
                   <span className="ml-auto flex items-center gap-1">
                     {canEdit ? (
                       <>
-                        <button type="button" onClick={() => togglePin(n)} className="rounded p-0.5 hover:bg-muted" title={n.pinned ? "Unpin" : "Pin"}>
-                          <RiPushpin2Line className={cn("size-3.5", n.pinned ? "text-primary" : "text-muted-foreground")} />
-                        </button>
-                        <button type="button" onClick={() => setDeleting(n)} className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete">
-                          <RiDeleteBinLine className="size-3.5" />
-                        </button>
+                        <Button type="button" variant="ghost" size="icon-xs" onClick={() => togglePin(n)} title={n.pinned ? "Unpin" : "Pin"}>
+                          <PinIcon className={cn("size-3.5", n.pinned ? "text-primary" : "text-muted-foreground")} />
+                        </Button>
+                        <Button type="button" variant="ghost" size="icon-xs" onClick={() => setDeleting(n)} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete">
+                          <Trash2Icon className="size-3.5" />
+                        </Button>
                       </>
                     ) : n.pinned ? (
-                      <RiPushpin2Line className="size-3.5 text-primary" />
+                      <PinIcon className="size-3.5 text-primary" />
                     ) : null}
                   </span>
                 </div>
 
                 <RichText html={n.body} className="text-sm" />
 
-                <div className="mt-2 flex items-center gap-2 text-11 text-muted-foreground">
+                <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{n.authorName ?? "Someone"}</span>
                   <span>·</span>
                   <span suppressHydrationWarning>{formatRelative(n.createdAt)}</span>
                   {n.followUpAt ? (
                     <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-amber-700 dark:text-amber-400">
-                      <RiTimeLine className="size-3" /> {formatDate(n.followUpAt)}
+                      <ClockIcon className="size-3" /> {formatDate(n.followUpAt)}
                     </span>
                   ) : null}
                 </div>
@@ -342,16 +329,15 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
     }
   }
 
-  const inputCls = "h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const dealMatches = deals.filter((d) => d.title.toLowerCase().includes(dealQ.trim().toLowerCase())).slice(0, 8);
 
   return (
     <div className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-sm font-bold">New note</span>
-        <button type="button" onClick={onClose} className="rounded p-1 hover:bg-muted" aria-label="Close">
-          <RiCloseLine className="size-4" />
-        </button>
+        <span className="text-sm font-medium">New note</span>
+        <Button type="button" variant="ghost" size="icon-xs" onClick={onClose} aria-label="Close">
+          <XIcon className="size-4" />
+        </Button>
       </div>
 
       <div className="space-y-3">
@@ -359,23 +345,23 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-bold text-muted-foreground">Type</label>
-            <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
+            <Label className="text-xs font-medium text-muted-foreground">Type</Label>
+            <NativeSelect value={type} onChange={(e) => setType(e.target.value)} className="w-full">
               {NOTE_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
+                <NativeSelectOption key={t.value} value={t.value}>
                   {t.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="grid gap-1.5">
-            <label className="text-xs font-bold text-muted-foreground">Attach to</label>
-            <select value={kind} onChange={(e) => pickKind(e.target.value as EntityKind)} className={inputCls}>
-              <option value="none">Nothing (standalone)</option>
-              <option value="contact">Contact</option>
-              <option value="deal">Deal</option>
-              <option value="company">Company</option>
-            </select>
+            <Label className="text-xs font-medium text-muted-foreground">Attach to</Label>
+            <NativeSelect value={kind} onChange={(e) => pickKind(e.target.value as EntityKind)} className="w-full">
+              <NativeSelectOption value="none">Nothing (standalone)</NativeSelectOption>
+              <NativeSelectOption value="contact">Contact</NativeSelectOption>
+              <NativeSelectOption value="deal">Deal</NativeSelectOption>
+              <NativeSelectOption value="company">Company</NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
 
@@ -384,15 +370,15 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
           <div className="grid gap-1.5">
             {entityId ? (
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-                <RiUser3Line className="size-4 text-muted-foreground" />
+                <UserIcon className="size-4 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{entityLabel}</span>
-                <button type="button" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-xs text-muted-foreground hover:text-foreground">
+                <Button type="button" variant="ghost" size="xs" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-muted-foreground">
                   Change
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="relative">
-                <input value={contactQ} onChange={(e) => setContactQ(e.target.value)} placeholder="Search a contact…" className={inputCls} />
+                <Input value={contactQ} onChange={(e) => setContactQ(e.target.value)} placeholder="Search a contact…"  />
                 {contactHits.length ? (
                   <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
                     {contactHits.map((h) => (
@@ -405,9 +391,9 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
                           setContactHits([]);
                           setContactQ("");
                         }}
-                        className="flex w-full flex-col rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                        className="flex w-full flex-col rounded px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
-                        <span className="truncate font-bold">{h.name ?? h.email ?? h.customerKey}</span>
+                        <span className="truncate font-medium">{h.name ?? h.email ?? h.customerKey}</span>
                         {h.email ? <span className="truncate text-xs text-muted-foreground">{h.email}</span> : null}
                       </button>
                     ))}
@@ -420,15 +406,15 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
           <div className="grid gap-1.5">
             {entityId ? (
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-                <RiTargetLine className="size-4 text-muted-foreground" />
+                <TargetIcon className="size-4 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{entityLabel}</span>
-                <button type="button" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-xs text-muted-foreground hover:text-foreground">
+                <Button type="button" variant="ghost" size="xs" onClick={() => { setEntityId(null); setEntityLabel(""); }} className="text-muted-foreground">
                   Change
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="relative">
-                <input value={dealQ} onChange={(e) => setDealQ(e.target.value)} placeholder="Search a deal…" className={inputCls} />
+                <Input value={dealQ} onChange={(e) => setDealQ(e.target.value)} placeholder="Search a deal…"  />
                 {dealMatches.length ? (
                   <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
                     {dealMatches.map((d) => (
@@ -440,7 +426,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
                           setEntityLabel(d.title);
                           setDealQ("");
                         }}
-                        className="flex w-full rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                        className="flex w-full rounded px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="truncate">{d.title}</span>
                       </button>
@@ -454,32 +440,31 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
           </div>
         ) : kind === "company" ? (
           <div className="grid gap-1.5">
-            <input
+            <Input
               value={entityLabel}
               onChange={(e) => {
                 setEntityLabel(e.target.value);
                 setEntityId(e.target.value.trim() || null);
               }}
               placeholder="Company name"
-              className={inputCls}
             />
           </div>
         ) : null}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <label className="text-xs font-bold text-muted-foreground">Follow-up date (optional)</label>
-            <input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)} className={inputCls} />
+            <Label className="text-xs font-medium text-muted-foreground">Follow-up date (optional)</Label>
+            <Input type="date" value={followUpAt} onChange={(e) => setFollowUpAt(e.target.value)}  />
           </div>
           <div className="flex items-end gap-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+            <Label className="font-normal">
+              <Checkbox checked={isPrivate} onCheckedChange={(c) => setIsPrivate(c)} />
               Personal (only me)
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+            </Label>
+            <Label className="font-normal">
+              <Checkbox checked={pinned} onCheckedChange={(c) => setPinned(c)} />
               Pin
-            </label>
+            </Label>
           </div>
         </div>
 
@@ -488,7 +473,7 @@ function NoteComposer({ onClose, onCreated }: { onClose: () => void; onCreated: 
             Cancel
           </Button>
           <Button size="sm" onClick={save} disabled={saving}>
-            {saving ? <RiLoader4Line className="size-4 animate-spin" /> : <RiAddLine className="size-4" />} Create note
+            {saving ? <LoaderCircleIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />} Create note
           </Button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RiArrowLeftLine } from "@/lib/icons/remix-shim";
+import { ArrowLeftIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
@@ -23,6 +23,7 @@ import {
   RefundBreakdown,
   VariationChips,
 } from "./order-enriched";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -78,9 +79,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href="/orders" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-            <RiArrowLeftLine className="size-4" /> All orders
+            <ArrowLeftIcon className="size-4" /> All orders
           </Link>
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-19 font-black tracking-[-0.02em]">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-3xl font-semibold tracking-tight text-heading">
             Order #{order.number ?? order.id}
             <Badge className={cn("capitalize", orderStatusBadgeClass(order.status))}>
               {order.status ?? "—"}
@@ -88,7 +89,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {order.customerKey ? (
-              <Link href={`/contacts/${encodeURIComponent(order.customerKey)}`} className="font-bold text-foreground hover:underline">
+              <Link href={`/contacts/${encodeURIComponent(order.customerKey)}`} className="font-medium text-foreground hover:underline">
                 {order.customerName}
               </Link>
             ) : (
@@ -127,39 +128,37 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <CardTitle className="text-base">Items ({formatNumber(order.itemsCount ?? order.items.length)})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-13">
-              <thead className="border-b bg-muted/40 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">Product</th>
-                  <th className="hidden px-4 py-2 sm:table-cell">SKU</th>
-                  <th className="px-4 py-2 text-right">Qty</th>
-                  <th className="px-4 py-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead className="hidden sm:table-cell">SKU</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {order.items.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground whitespace-normal">
                       No line items recorded for this order.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   order.items.map((it) => (
-                    <tr key={it.id}>
-                      <td className="px-4 py-2.5">
+                    <TableRow key={it.id}>
+                      <TableCell className="whitespace-normal">
                         {it.name ?? "—"}
                         <VariationChips variations={liveItemVariations.get(it.id) ?? []} />
-                      </td>
-                      <td className="hidden px-4 py-2.5 text-xs text-muted-foreground sm:table-cell">{it.sku ?? "—"}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{it.quantity ?? "—"}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{formatCurrency(it.total, cur)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground sm:table-cell whitespace-normal">{it.sku ?? "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-normal">{it.quantity ?? "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-normal">{formatCurrency(it.total, cur)}</TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         </CardContent>
       </Card>
 
@@ -173,7 +172,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Row label="Shipping" value={formatCurrency(order.shippingTotal, cur)} />
             <Row label="Tax" value={formatCurrency(order.totalTax, cur)} />
             <FeeRows fees={live?.fees ?? []} currency={cur} />
-            <div className="flex justify-between border-t pt-1.5 text-base font-bold">
+            <div className="flex justify-between border-t pt-1.5 text-base font-medium">
               <span>Total</span>
               <span className="tabular-nums">{formatCurrency(order.total, cur)}</span>
             </div>
@@ -184,7 +183,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             {coupons.length ? (
               <div className="flex flex-wrap gap-1 pt-1">
                 {coupons.map((c) => (
-                  <Badge key={c} variant="outline" className="text-10">{c}</Badge>
+                  <Badge key={c} variant="outline" className="text-2xs">{c}</Badge>
                 ))}
               </div>
             ) : null}

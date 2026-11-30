@@ -9,7 +9,7 @@
  */
 import { useMemo } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { RiArrowDownSLine, RiArrowUpSLine, RiArrowUpDownLine } from "@/lib/icons/remix-shim";
+import { ArrowUpDownIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useContactsSelection } from "@/components/customers/contacts-selection";
 import { RemoveMemberButton } from "@/components/segments/manual-members";
 import { MetricHint } from "@/components/metric-hint";
@@ -90,11 +91,9 @@ export function ContactsTable({
           <TableRow>
             {sel ? (
               <TableHead className="w-9">
-                <input
-                  type="checkbox"
-                  className="size-3.5 align-middle accent-foreground"
+                <Checkbox
                   checked={allOnPageSelected}
-                  onChange={() => (allOnPageSelected ? sel.clear() : sel.replace(pageKeys))}
+                  onCheckedChange={() => (allOnPageSelected ? sel.clear() : sel.replace(pageKeys))}
                   aria-label={allOnPageSelected ? "Clear selection" : "Select every contact on this page"}
                 />
               </TableHead>
@@ -117,12 +116,12 @@ export function ContactsTable({
                       type="button"
                       onClick={() => sortBy(c.sortKey!)}
                       aria-label={`Sort by ${c.label} ${active && curDir === "desc" ? "ascending" : "descending"}`}
-                      className={`rounded p-0.5 hover:text-foreground ${active ? "text-foreground" : "text-muted-foreground/50"}`}
+                      className={`rounded p-0.5 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 ${active ? "text-foreground" : "text-muted-foreground/50"}`}
                     >
                       {active ? (
-                        curDir === "asc" ? <RiArrowUpSLine className="size-3.5" /> : <RiArrowDownSLine className="size-3.5" />
+                        curDir === "asc" ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />
                       ) : (
-                        <RiArrowUpDownLine className="size-3.5" />
+                        <ArrowUpDownIcon className="size-3.5" />
                       )}
                     </button>
                   </span>
@@ -147,11 +146,9 @@ export function ContactsTable({
               <TableRow key={r.customerKey} data-selected={sel?.selected.has(r.customerKey) || undefined}>
                 {sel ? (
                   <TableCell className="w-9">
-                    <input
-                      type="checkbox"
-                      className="size-3.5 align-middle accent-foreground"
+                    <Checkbox
                       checked={sel.selected.has(r.customerKey)}
-                      onChange={() => sel.toggle(r.customerKey)}
+                      onCheckedChange={() => sel.toggle(r.customerKey)}
                       aria-label={`Select ${identity(r).title}`}
                     />
                   </TableCell>

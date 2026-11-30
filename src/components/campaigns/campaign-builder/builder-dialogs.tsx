@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { RiPencilLine } from "@/lib/icons/remix-shim";
+import { PencilLineIcon } from "lucide-react";
 import { channelMeta } from "@/lib/channels";
 import type { CampaignChannel } from "@/lib/campaigns/types";
 import type { TemplateOpt } from "../builder/steps/channel-step";
@@ -109,7 +110,7 @@ export function BuilderDialogs({
       />
       <ModalBody>
         <div className="flex items-center gap-2">
-          <input
+          <Input
             autoFocus
             value={draftName}
             onChange={(e) => setDraftName(e.target.value)}
@@ -117,10 +118,10 @@ export function BuilderDialogs({
               if (e.key === "Enter") commitRename();
               if (e.key === "Escape") setEditingName(false);
             }}
-            className="min-w-0 flex-1 rounded-lg border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex-1"
           />
           <Button size="sm" className="gap-1.5" onClick={commitRename}>
-            <RiPencilLine className="size-4" /> Save
+            <PencilLineIcon className="size-4" /> Save
           </Button>
         </div>
       </ModalBody>

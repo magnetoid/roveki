@@ -38,11 +38,11 @@ export function AnswerLine({
     <p
       className={cn(
         "max-w-[70ch] text-pretty text-muted-foreground",
-        size === "section" ? "text-16p5 leading-[1.45]" : "text-13p5 leading-[1.55]",
+        size === "section" ? "text-lg leading-[1.45]" : "text-sm leading-[1.55]",
         className,
       )}
     >
-      <span className="font-bold text-foreground">{lead}</span>
+      <span className="font-medium text-foreground">{lead}</span>
       {children ? <> {children}</> : null}
     </p>
   );
@@ -100,10 +100,10 @@ export function Notice({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-[7px] border px-3.5 py-3", TONE_TINT[tone], className)}>
+    <div className={cn("rounded-lg border px-3.5 py-3", TONE_TINT[tone], className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="min-w-0 flex-1 text-12p5 leading-[1.55] text-foreground">
-          <span className={cn("font-black", TONE_TEXT[tone])}>{lead}</span>{" "}
+        <p className="min-w-0 flex-1 text-sm leading-[1.55] text-foreground">
+          <span className={cn("font-semibold", TONE_TEXT[tone])}>{lead}</span>{" "}
           {children}
         </p>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -140,10 +140,10 @@ export function ActionBrief({
   cells: { key: string; label: string; value: React.ReactNode; tone?: Tone }[];
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border bg-card p-4 lg:flex-row lg:items-center lg:gap-5">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 lg:flex-row lg:items-center lg:gap-5">
       <div className="min-w-0 flex-1">
         {eyebrow ? <Eyebrow className="mb-1.5">{eyebrow}</Eyebrow> : null}
-        <p className="text-14p5 leading-[1.5] text-foreground">{sentence}</p>
+        <p className="text-base leading-[1.5] text-foreground">{sentence}</p>
       </div>
       {cells.length > 0 ? (
         <>
@@ -151,12 +151,12 @@ export function ActionBrief({
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             {cells.map((c) => (
               <div key={c.key} className="min-w-0">
-                <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
+                <div className="text-xs font-semibold text-muted-foreground">
                   {c.label}
                 </div>
                 <div
                   className={cn(
-                    "mt-[3px] text-base font-black tabular-nums",
+                    "mt-[3px] text-base font-semibold tabular-nums",
                     c.tone ? TONE_TEXT[c.tone] : "text-foreground",
                   )}
                 >
@@ -191,10 +191,10 @@ export function RailCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-[10px] border p-3.5", tone === "neutral" ? "bg-card" : TONE_TINT[tone])}>
+    <section className={cn("rounded-xl border p-3.5", tone === "neutral" ? "bg-card" : TONE_TINT[tone])}>
       <div className="flex items-baseline justify-between gap-3">
         <Eyebrow>{eyebrow}</Eyebrow>
-        {meta ? <span className="shrink-0 text-11p5 text-muted-foreground">{meta}</span> : null}
+        {meta ? <span className="shrink-0 text-xs text-muted-foreground">{meta}</span> : null}
       </div>
       <div className="mt-2.5">{children}</div>
     </section>

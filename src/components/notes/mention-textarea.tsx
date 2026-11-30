@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Teammate {
   id: number;
@@ -91,7 +92,7 @@ export function MentionTextarea({
 
   return (
     <div className="relative">
-      <textarea
+      <Textarea
         ref={ref}
         value={value}
         onChange={(e) => {
@@ -116,7 +117,7 @@ export function MentionTextarea({
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
         rows={rows}
-        className={className}
+        className={cn("min-h-28", className)}
         autoFocus={autoFocus}
       />
       {open && matches.length > 0 ? (
@@ -130,20 +131,20 @@ export function MentionTextarea({
                 pick(u);
               }}
               className={cn(
-                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 i === hi ? "bg-accent" : "hover:bg-accent",
               )}
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-10 font-bold text-muted-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-medium text-muted-foreground">
                 {initials(u.name ?? u.email)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{u.name || u.email}</span>
+                <span className="block truncate font-medium">{u.name || u.email}</span>
                 {u.name ? <span className="block truncate text-xs text-muted-foreground">{u.email}</span> : null}
               </span>
             </button>
           ))}
-          <div className="px-2 py-1 text-10 text-muted-foreground">Mentioned teammates get notified</div>
+          <div className="px-2 py-1 text-2xs text-muted-foreground">Mentioned teammates get notified</div>
         </div>
       ) : null}
     </div>

@@ -2,17 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  RiSearchLine,
-  RiDownloadLine,
-  RiDeleteBinLine,
-  RiLoader4Line,
-  RiCloseLine,
-  RiShieldCheckLine,
-} from "@/lib/icons/remix-shim";
+import { DownloadIcon, LoaderCircleIcon, SearchIcon, ShieldCheckIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiFetch } from "@/lib/net/api-fetch";
+import { Input } from "@/components/ui/input";
 
 interface Contact {
   customerKey: string;
@@ -70,11 +64,10 @@ export function ContactDataTool() {
     }
   }
 
-  const inputCls = "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="rounded-xl border bg-card p-4">
-      <div className="mb-1 text-sm font-bold">Contact data (GDPR)</div>
+      <div className="mb-1 text-sm font-medium">Contact data (GDPR)</div>
       <p className="mb-3 text-xs text-muted-foreground">
         Export or permanently delete all CRM data (contact, notes, tasks, deals, tags, messages…) for one contact — for a
         data-subject access or erasure request. WooCommerce order history is never modified.
@@ -89,11 +82,11 @@ export function ContactDataTool() {
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold">{selected.name}</div>
+              <div className="truncate text-sm font-medium">{selected.name}</div>
               <div className="truncate text-xs text-muted-foreground">{selected.email ?? selected.customerKey}</div>
             </div>
             <Button variant="ghost" size="xs" onClick={clear} aria-label="Choose a different contact">
-              <RiCloseLine className="size-4" />
+              <XIcon className="size-4" />
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -103,7 +96,7 @@ export function ContactDataTool() {
               className="gap-1"
               render={<a href={`/api/customers/${encodeURIComponent(selected.customerKey)}/gdpr`} />}
             >
-              <RiDownloadLine className="size-3.5" /> Export (GDPR)
+              <DownloadIcon className="size-3.5" /> Export (GDPR)
             </Button>
             {/* A different question from the SAR above, and deliberately its own
                 artefact: "why were we allowed to contact this person?" — the
@@ -114,7 +107,7 @@ export function ContactDataTool() {
               className="gap-1"
               render={<a href={`/api/customers/${encodeURIComponent(selected.customerKey)}/consent`} />}
             >
-              <RiShieldCheckLine className="size-3.5" /> Consent record
+              <ShieldCheckIcon className="size-3.5" /> Consent record
             </Button>
             <Button
               variant="outline"
@@ -123,7 +116,7 @@ export function ContactDataTool() {
               disabled={deleting}
               onClick={() => setConfirming(true)}
             >
-              {deleting ? <RiLoader4Line className="size-3.5 animate-spin" /> : <RiDeleteBinLine className="size-3.5" />}
+              {deleting ? <LoaderCircleIcon className="size-3.5 animate-spin" /> : <Trash2Icon className="size-3.5" />}
               Delete CRM data
             </Button>
           </div>
@@ -139,9 +132,9 @@ export function ContactDataTool() {
         </div>
       ) : (
         <div>
-          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
-            <RiSearchLine className="size-4 shrink-0 text-muted-foreground" />
-            <input
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
               value={query}
               onChange={(e) => {
                 const v = e.target.value;
@@ -149,7 +142,7 @@ export function ContactDataTool() {
                 if (v.trim().length < 2) setResults([]);
               }}
               placeholder="Search a contact by name or email…"
-              className={inputCls + " border-0 px-0 py-0 focus-visible:ring-0"}
+              className="pl-9"
             />
           </div>
           {results.length > 0 ? (
@@ -162,9 +155,9 @@ export function ContactDataTool() {
                       setSelected(r);
                       setResults([]);
                     }}
-                    className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-muted/50"
+                    className="flex w-full flex-col items-start px-3 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
-                    <span className="text-sm font-bold">{r.name}</span>
+                    <span className="text-sm font-medium">{r.name}</span>
                     <span className="text-xs text-muted-foreground">{r.email ?? r.customerKey}</span>
                   </button>
                 </li>

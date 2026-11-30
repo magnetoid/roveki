@@ -6,7 +6,7 @@
  * component). */
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiNotification3Line } from "@/lib/icons/remix-shim";
+import { BellIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -23,7 +23,7 @@ function Row({ title, description, children }: { title: string; description?: st
   return (
     <div className="flex items-start justify-between gap-4 py-1">
       <div className="min-w-0">
-        <div className="text-sm font-bold">{title}</div>
+        <div className="text-sm font-medium">{title}</div>
         {description ? <div className="text-xs text-muted-foreground">{description}</div> : null}
       </div>
       <div className="shrink-0">{children}</div>
@@ -32,7 +32,7 @@ function Row({ title, description, children }: { title: string; description?: st
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">{children}</div>;
+  return <div className="text-xs font-semibold text-muted-foreground">{children}</div>;
 }
 
 export function NotificationsSettings({ initial }: { initial: UserPreferences }) {
@@ -122,8 +122,8 @@ export function NotificationsSettings({ initial }: { initial: UserPreferences })
                   persist({ chatAvailability: v });
                 }}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-sm font-bold capitalize transition-colors",
-                  availability === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  "rounded-md px-3 py-1.5 text-sm font-medium capitalize outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                  availability === v ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {v}
@@ -142,7 +142,7 @@ export function NotificationsSettings({ initial }: { initial: UserPreferences })
         </Row>
 
         <Button variant="outline" size="sm" onClick={testNotification}>
-          <RiNotification3Line className="size-4" /> Send test notification
+          <BellIcon className="size-4" /> Send test notification
         </Button>
       </CardContent>
     </Card>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Chip } from "@/components/briefing/chips";
 import { FREQUENCY_BAND_SHORT } from "@/lib/ui/labels";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { LeadRow } from "@/lib/landing/stats";
 import type { LandingLeadsEmpty } from "@/lib/landing/landing-copy";
@@ -76,75 +77,73 @@ export function LeadsTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-[10px] border bg-card px-6 py-10 text-center">
-        <p className="text-sm font-bold text-foreground">{empty.title}</p>
-        <p className="mx-auto mt-1.5 max-w-md text-12p5 leading-[1.6] text-muted-foreground">{empty.body}</p>
+      <div className="rounded-xl border bg-card px-6 py-10 text-center">
+        <p className="text-sm font-medium text-foreground">{empty.title}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-[1.6] text-muted-foreground">{empty.body}</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border bg-card">
-      <div className="overflow-x-auto">
-        <table className="w-full text-12p5">
-          <thead>
-            <tr className="border-b bg-muted/30 text-left text-11 font-black uppercase tracking-[0.07em] text-muted-foreground">
-              <th className="px-[18px] py-2 font-black">Contact</th>
-              <th className="hidden w-[170px] px-[18px] py-2 font-black sm:table-cell">Company</th>
-              <th className="hidden w-[110px] px-[18px] py-2 font-black md:table-cell">Consent</th>
-              <th className="w-[110px] px-[18px] py-2 text-right font-black">When</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {rows.map((r) => {
-              const name = displayName(r);
-              const secondary = name === r.email ? "no name given" : r.email;
-              const company = r.company?.trim() || r.contactCompany?.trim() || null;
-              return (
-                <tr key={r.id} className="align-middle hover:bg-muted/30">
-                  <td className="px-[18px] py-[11px]">
-                    <div className="flex flex-wrap items-center gap-[7px]">
-                      {r.customerKey ? (
-                        <Link
-                          href={`/contacts/${encodeURIComponent(r.customerKey)}`}
-                          className="font-bold text-foreground hover:underline"
-                        >
-                          {name}
-                        </Link>
-                      ) : (
-                        <span className="font-bold text-foreground">{name}</span>
-                      )}
-                      <LeadChip r={r} />
-                    </div>
-                    <div className="mt-[2px] text-11p5 text-muted-foreground">{secondary}</div>
-                  </td>
-                  <td className={cn("hidden px-[18px] py-[11px] sm:table-cell", company ? "text-label" : "text-muted-foreground/60")}>
-                    {company ?? "—"}
-                  </td>
-                  <td className="hidden px-[18px] py-[11px] md:table-cell">
-                    <span
-                      // The exact wording they agreed to, snapshotted per row at
-                      // submit time — one hover away rather than stored and never shown.
-                      title={r.consentText ?? undefined}
-                      className={cn(r.consentGiven ? "font-bold text-delta-up" : "text-muted-foreground")}
-                    >
-                      {r.consentGiven ? "Given" : "Not given"}
-                    </span>
-                  </td>
-                  <td className="px-[18px] py-[11px] text-right text-muted-foreground">
-                    <span title={formatDateTime(r.createdAt)}>{formatRelative(r.createdAt)}</span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead>Contact</TableHead>
+            <TableHead className="hidden w-[170px] sm:table-cell">Company</TableHead>
+            <TableHead className="hidden w-[110px] md:table-cell">Consent</TableHead>
+            <TableHead className="w-[110px] text-right">When</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r) => {
+            const name = displayName(r);
+            const secondary = name === r.email ? "no name given" : r.email;
+            const company = r.company?.trim() || r.contactCompany?.trim() || null;
+            return (
+              <TableRow key={r.id}>
+                <TableCell>
+                  <div className="flex flex-wrap items-center gap-[7px]">
+                    {r.customerKey ? (
+                      <Link
+                        href={`/contacts/${encodeURIComponent(r.customerKey)}`}
+                        className="font-medium text-foreground hover:underline"
+                      >
+                        {name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-foreground">{name}</span>
+                    )}
+                    <LeadChip r={r} />
+                  </div>
+                  <div className="mt-[2px] text-xs text-muted-foreground">{secondary}</div>
+                </TableCell>
+                <TableCell className={cn("hidden sm:table-cell", company ? "text-label" : "text-muted-foreground/60")}>
+                  {company ?? "—"}
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <span
+                    // The exact wording they agreed to, snapshotted per row at
+                    // submit time — one hover away rather than stored and never shown.
+                    title={r.consentText ?? undefined}
+                    className={cn(r.consentGiven ? "font-medium text-delta-up" : "text-muted-foreground")}
+                  >
+                    {r.consentGiven ? "Given" : "Not given"}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right text-muted-foreground">
+                  <span title={formatDateTime(r.createdAt)}>{formatRelative(r.createdAt)}</span>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
       {footer ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-[18px] py-3">
           <span className="text-xs text-muted-foreground">{footer}</span>
           {exportHref ? (
-            <a href={exportHref} className="text-xs font-bold text-foreground hover:underline">
+            <a href={exportHref} className="text-xs font-medium text-foreground hover:underline">
               Export CSV →
             </a>
           ) : null}
