@@ -139,10 +139,9 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     summary:
       "Your AI-guided overview: the headline numbers, a plain-English reading of what changed, grounded advice, and the predictions and opportunities worth acting on.",
     howTo: [
-      "Set the period at the top; the KPIs and Kaisha's reading re-derive for it.",
+      "Set the period at the top; the KPIs and the AI reading re-derive for it.",
       "Press “Generate AI reading” for a written summary of what moved and why.",
       "Every advice card cites the number it's based on — click through to act on it.",
-      "Need to dig in? “Chat with Kaisha” opens the full copilot.",
     ],
   },
   "/analytics": {
@@ -211,15 +210,6 @@ export const PAGE_HELP: Record<string, PageHelp> = {
       "Connect your personal Google Calendar in avatar → Quick settings → Calendar.",
     ],
   },
-  "/kaisha": {
-    title: "Kaisha",
-    summary:
-      "Your AI sidekick for the CRM — ask it anything about your customers, get a hand drafting messages, and let it suggest what to do next.",
-    howTo: [
-      "Ask in plain English about customers, orders or what to do next.",
-      "It proposes; you approve before anything is sent or changed.",
-    ],
-  },
   "/settings": {
     title: "Settings",
     summary:
@@ -241,7 +231,6 @@ export const PAGE_HELP: Record<string, PageHelp> = {
       "Search the guides, or browse by section.",
       "Nothing is hidden: articles about features you can't use are badged rather than removed.",
       "The badge tells you whether it's your access level or a switched-off plugin.",
-      "Ask Kaisha a 'how do I…' question and she'll point you at the right guide.",
     ],
   },
 };

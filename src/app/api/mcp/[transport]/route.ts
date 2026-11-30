@@ -8,7 +8,7 @@ import { getCredentials, getMcpReadOnly, getMcpRoleAccess } from "@/lib/settings
 import { secretsMatch } from "@/lib/auth/auth";
 import { roleCanUseMcp } from "@/lib/roles";
 import { getUserByMcpKey } from "@/lib/auth/users";
-import { executeAction } from "@/lib/agent/agent-actions";
+import { executeAction } from "@/lib/mcp/actions";
 import { escapeLike } from "@/lib/crm/contact-search";
 
 export const maxDuration = 60;

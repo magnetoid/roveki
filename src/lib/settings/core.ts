@@ -231,10 +231,6 @@ export interface Credentials {
   brandFavicon?: string;
   /** Accent colour (hex) — overrides the default primary across the app. */
   brandColor?: string;
-  /** Kaisha copilot avatar image (data-URL or URL, capped) — shown wherever Kaisha appears. */
-  kaishaAvatar?: string;
-  /** Display name for the AI copilot (default "Kaisha"). */
-  aiName?: string;
   // --- Web Push (VAPID) ---
   /** Public VAPID key (not secret — appears in the website push snippet). */
   vapidPublicKey?: string;

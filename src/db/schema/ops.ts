@@ -310,7 +310,7 @@ export const brandAssets = pgTable("brand_assets", {
   createdAt: ts().defaultNow(),
 });
 
-/** Kaisha Playbook — cached AI advice per page-context key (e.g. "pipeline",
+/** AI Playbook — cached AI advice per page-context key (e.g. "pipeline",
  * "contacts", "overview). One row per context per project; regenerated on demand
  * from live numbers, so the drawer opens instantly on cached advice. */
 export const playbookAdvice = pgTable("playbook_advice", {

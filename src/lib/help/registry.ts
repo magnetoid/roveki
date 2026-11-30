@@ -41,7 +41,7 @@ export function getArticle(sectionId: string, slug: string): HelpHit | null {
 }
 
 /** Resolve an href to an article. Returns null for anything not in the registry —
- *  which is what stops Kaisha citing a guide it invented. */
+ *  which is what stops an AI agent citing a guide it invented. */
 export function getArticleByHref(href: string): HelpHit | null {
   return BY_HREF.get(href.split(/[?#]/)[0]) ?? null;
 }

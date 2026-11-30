@@ -147,7 +147,7 @@ test("articleForRoute falls back by prefix, exact match winning", () => {
 });
 
 test("an unknown href resolves to null — the guard on invented links", () => {
-  // Kaisha may only cite hrefs a tool handed it. This is the check that makes a
+  // An AI agent may only cite hrefs a tool handed it. This is the check that makes a
   // guessed link fail loudly inside the tool loop instead of 404ing a user.
   assert.equal(getArticleByHref("/help/made/up"), null);
   assert.equal(getArticleByHref("/help/start/not-a-real-article"), null);
@@ -157,7 +157,7 @@ test("an unknown href resolves to null — the guard on invented links", () => {
 test("a query string or fragment doesn't break href resolution", () => {
   const first = allArticles()[0];
   assert.equal(getArticleByHref(`${first.href}#some-heading`)?.href, first.href);
-  assert.equal(getArticleByHref(`${first.href}?from=kaisha`)?.href, first.href);
+  assert.equal(getArticleByHref(`${first.href}?from=agent`)?.href, first.href);
 });
 
 test("prev/next walk a section and stop at its ends", () => {

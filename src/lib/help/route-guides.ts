@@ -97,8 +97,8 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     section: "Figures and insight",
   },
   "/insights": {
-    href: "/help/insight/ai-insights-and-kaisha",
-    title: "AI Insights, and asking Kaisha",
+    href: "/help/insight/ai-insights",
+    title: "AI Insights",
     summary: "What the AI is allowed to do — read your figures and explain them, never invent them.",
     section: "Figures and insight",
   },

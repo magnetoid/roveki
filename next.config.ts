@@ -26,8 +26,6 @@ const nextConfig: NextConfig = {
       // The Customers page became Contacts; keep old links and bookmarks alive.
       // API routes live under /api/customers and are unaffected.
       { source: "/customers/:path*", destination: "/contacts/:path*", permanent: true },
-      // The Copilot was renamed Kaisha; keep old links working.
-      { source: "/copilot", destination: "/kaisha", permanent: true },
     ];
   },
 };

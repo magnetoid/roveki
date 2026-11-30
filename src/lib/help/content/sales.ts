@@ -158,7 +158,7 @@ export const SECTION_SALES: HelpSection = {
       title: "Win back a lapsed account",
       summary: "Customers who've stopped ordering, ranked by how likely they are to return.",
       keywords: ["winback", "lapsed", "churn", "at risk", "reactivate", "dormant", "overdue"],
-      gates: [{ kind: "role", min: "sales" }],
+      gates: [{ kind: "plugin", id: "winback" }, { kind: "role", min: "sales" }],
       routes: ["/winback"],
       related: ["cohorts-and-repeat-rate", "the-nine-plays", "build-a-segment"],
       body: [

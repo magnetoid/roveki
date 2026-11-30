@@ -15,11 +15,9 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
   const router = useRouter();
   const [name, setName] = useState(initial.brandName ?? "");
   const [tagline, setTagline] = useState(initial.brandTagline ?? "");
-  const [aiName, setAiName] = useState(initial.aiName ?? "");
   const [logo, setLogo] = useState<string | null>(initial.brandLogo);
   const [logoDark, setLogoDark] = useState<string | null>(initial.brandLogoDark);
   const [favicon, setFavicon] = useState<string | null>(initial.brandFavicon);
-  const [kaisha, setKaisha] = useState<string | null>(initial.kaishaAvatar);
   const [useColor, setUseColor] = useState(Boolean(initial.brandColor));
   const [color, setColor] = useState(initial.brandColor ?? "#2563eb");
   const [saving, setSaving] = useState(false);
@@ -44,12 +42,10 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
         body: JSON.stringify({
           brandName: name.trim(),
           brandTagline: tagline.trim(),
-          aiName: aiName.trim(),
           brandLogo: logo ?? "",
           brandLogoDark: logoDark ?? "",
           brandFavicon: favicon ?? "",
           brandColor: useColor ? color : "",
-          kaishaAvatar: kaisha ?? "",
         }),
       });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -81,12 +77,6 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
         <label className={label}>Tagline</label>
         <p className={hint}>A short line shown under the logo in the sidebar (in place of &ldquo;Customer 360 CRM&rdquo;). Leave blank to hide it.</p>
         <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="e.g. Aesthetics CRM" className="mt-2" maxLength={60} />
-      </section>
-
-      <section className="rounded-xl border bg-card p-5">
-        <label className={label}>AI copilot name</label>
-        <p className={hint}>The name for the AI assistant across the chat and sidebar. Leave blank for &ldquo;Kaisha&rdquo;.</p>
-        <Input value={aiName} onChange={(e) => setAiName(e.target.value)} placeholder="Kaisha" className="mt-2" maxLength={40} />
       </section>
 
       <section className="rounded-xl border bg-card p-5">
@@ -179,32 +169,6 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             <Input value={color} onChange={(e) => setColor(e.target.value)} className="w-32 font-mono" maxLength={7} />
           </div>
         ) : null}
-      </section>
-
-      <section className="rounded-xl border bg-card p-5">
-        <label className={label}>Kaisha avatar</label>
-        <p className={hint}>The photo for the Kaisha copilot — shown in the chat and the sidebar. Drop in any photo; it&apos;s cropped square and resized automatically.</p>
-        <div className="mt-3 flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted/40">
-            {kaisha ? (
-              // eslint-disable-next-line @next/next/no-img-element -- data-URL preview
-              <img src={kaisha} alt="Kaisha avatar preview" className="size-full object-cover" />
-            ) : (
-              <span className="text-xs text-muted-foreground">None</span>
-            )}
-          </span>
-          <label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-bold hover:bg-muted">
-              <RiUploadLine className="size-3.5" /> Upload
-            </span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 256, square: true, mime: "image/jpeg" }, setKaisha)} />
-          </label>
-          {kaisha ? (
-            <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => setKaisha(null)}>
-              Remove
-            </Button>
-          ) : null}
-        </div>
       </section>
 
       <Button onClick={save} disabled={saving}>

@@ -54,8 +54,6 @@ export interface Branding {
   brandTagline: string | null;
   brandFavicon: string | null;
   brandColor: string | null;
-  kaishaAvatar: string | null;
-  aiName: string | null;
 }
 
 /** White-label branding overrides — all null when unset (app shows Roveki CRM defaults).
@@ -73,8 +71,6 @@ export async function getBranding(): Promise<Branding> {
     brandTagline: v(s.brandTagline),
     brandFavicon: v(s.brandFavicon),
     brandColor: v(s.brandColor),
-    kaishaAvatar: v(s.kaishaAvatar),
-    aiName: v(s.aiName),
   };
 }
 
@@ -102,8 +98,6 @@ export async function setBranding(patch: {
   brandTagline?: string;
   brandFavicon?: string;
   brandColor?: string;
-  kaishaAvatar?: string;
-  aiName?: string;
 }): Promise<void> {
   // Atomic jsonb merge over only the named keys (set) / removed keys (clear) — the
   // old whole-blob rewrite could drop a secret saved by another instance seconds
@@ -111,7 +105,7 @@ export async function setBranding(patch: {
   const set: Record<string, unknown> = {};
   const remove: string[] = [];
   const put = (
-    key: "brandName" | "brandLogo" | "brandLogoDark" | "brandTagline" | "brandFavicon" | "kaishaAvatar" | "aiName",
+    key: "brandName" | "brandLogo" | "brandLogoDark" | "brandTagline" | "brandFavicon",
     val: string | undefined,
     max: number,
   ) => {
@@ -125,8 +119,6 @@ export async function setBranding(patch: {
   put("brandLogo", patch.brandLogo, 700_000);
   put("brandLogoDark", patch.brandLogoDark, 700_000);
   put("brandFavicon", patch.brandFavicon, 200_000);
-  put("kaishaAvatar", patch.kaishaAvatar, 700_000);
-  put("aiName", patch.aiName, 40);
   if (patch.brandColor !== undefined) {
     const c = patch.brandColor.trim();
     if (!c) remove.push("brandColor");

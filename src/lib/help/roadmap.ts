@@ -68,7 +68,7 @@ export const ROADMAP: readonly string[] = [
   "products-and-margin",
   "cohorts-and-repeat-rate",
   "website-and-live",
-  "ai-insights-and-kaisha",
+  "ai-insights",
   // admin
   "super-admin-tour",
   "turn-features-on-and-off",

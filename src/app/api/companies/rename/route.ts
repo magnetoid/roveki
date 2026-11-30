@@ -6,6 +6,7 @@ import { renameCompany } from "@/lib/crm/dedup";
 import { audit } from "@/lib/audit";
 import { parseBody } from "@/lib/net/parse-body";
 import { handleApiError } from "@/lib/net/api-error";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ const renameSchema = z
 export async function POST(req: Request) {
   try {
     const user = await requireUser();
+    const off = await guardPlugin("companies");
+    if (off) return off;
     if (!atLeastRole(user.role, "manager")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
     const parsed = await parseBody(req, renameSchema);
     if (!parsed.ok) return parsed.response;

@@ -1,4 +1,4 @@
-/** Page-context registry for the Kaisha Playbook. Each page context knows how to
+/** Page-context registry for the AI Playbook. Each page context knows how to
  * gather the current numbers relevant to a route and the "focus" that steers the
  * model. `resolvePageContext(path)` maps the current pathname to one of these,
  * falling back to a store-wide overview. All queries are read-only rollups. */

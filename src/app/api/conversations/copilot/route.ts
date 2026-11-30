@@ -6,7 +6,7 @@ import { parseBody } from "@/lib/net/parse-body";
 import { personalMailboxViewer } from "@/lib/email/accounts";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { aiRateLimit } from "@/lib/net/ai-rate";
-import { conversationCopilot, type CopilotSelection } from "@/lib/agent/conversation-copilot";
+import { conversationCopilot, type CopilotSelection } from "@/lib/crm/conversation-copilot";
 import { audit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";

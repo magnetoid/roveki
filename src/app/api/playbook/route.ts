@@ -8,7 +8,7 @@ import { resolvePageContext } from "@/lib/ai-playbook/context";
 import type { PlaybookResponse } from "@/lib/ai-playbook/types";
 import { getRoleAccess } from "@/lib/settings";
 import { roleCanSee } from "@/lib/roles";
-import { isPluginEnabled } from "@/lib/plugins";
+import { guardPlugin, isPluginEnabled } from "@/lib/plugins";
 import { aiRateLimit } from "@/lib/net/ai-rate";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const playbookSchema = z
   })
   .passthrough();
 
-/** Kaisha Playbook drawer payload for the current page.
+/** AI Playbook drawer payload for the current page.
  * Body: { path: string, refresh?: boolean }.
  *
  * The drawer surfaces the same rollups its page does, so it MUST honour the same
@@ -31,6 +31,11 @@ const playbookSchema = z
 export async function POST(req: Request) {
   try {
     const user = await requireUser();
+    // The advice card on AI Insights is this route's only caller, so the route
+    // belongs to that plugin: off, it must not generate advice (or spend AI
+    // tokens) for someone who POSTs to it directly.
+    const off = await guardPlugin("ai-insights");
+    if (off) return off;
     const parsed = await parseBody(req, playbookSchema);
     if (!parsed.ok) return parsed.response;
     const body = parsed.data;

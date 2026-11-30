@@ -12,7 +12,7 @@ import { customerMetrics } from "@/db/schema/analytics";
  * about NOT NULL. The ascending btree read backwards yields DESC NULLS FIRST,
  * which does not satisfy NULLS LAST, so the clause quietly turned every
  * "rank customers by spend" query into a full sort of the customer table. That
- * is the My Day dashboard, the auto-task scan, three Kaisha tools and three MCP
+ * is the My Day dashboard, the auto-task scan, three assistant tools and three MCP
  * tools — and this test found the last three, which a hand-written sweep missed
  * because it searched for the uppercase spelling and they are lowercase. That is
  * the reason the rule is enforced by enumerating the source rather than by a list.

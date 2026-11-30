@@ -1,7 +1,7 @@
 import { getClient } from "@/db";
 
 /**
- * Store-wide customer + predictive rollup for the Kaisha Insights page. Read-only
+ * Store-wide customer + predictive rollup for the AI Insights page. Read-only
  * over the recompute-built `customer_metrics` table. These are lifetime/derived
  * states (RFM band, lifecycle, predicted CLV/churn) — NOT windowed — so they don't
  * take a date range; the windowed KPIs on the page come from `pulseKpis`.

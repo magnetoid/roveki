@@ -8,6 +8,7 @@ import { aiComplete } from "@/lib/crm/ai-summary";
 import { aiRateLimit } from "@/lib/net/ai-rate";
 import { getRoleAccess, isAiConfigured } from "@/lib/settings";
 import { brandContext } from "@/lib/brand";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,8 @@ const explainSchema = z
 export async function POST(req: Request) {
   try {
     const user = await requireUser();
+    const off = await guardPlugin("ai-insights");
+    if (off) return off;
     // Commerce charts only — align with /insights/narrative and the Analytics page gate.
     if (!canSeeCommerce(user.role, await getRoleAccess())) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });

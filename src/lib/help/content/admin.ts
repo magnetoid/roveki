@@ -159,7 +159,7 @@ export const SECTION_ADMIN: HelpSection = {
       keywords: ["mcp", "claude", "cursor", "vs code", "ai client", "connect", "api key", "model context"],
       gates: [{ kind: "admin" }],
       routes: ["/admin/mcp"],
-      related: ["ai-insights-and-kaisha", "what-the-app-will-never-do", "signing-in-and-security"],
+      related: ["ai-insights", "what-the-app-will-never-do", "signing-in-and-security"],
       body: [
         p(
           "MCP lets an AI client you already use ask this workspace questions directly, instead of you copying figures into it.",

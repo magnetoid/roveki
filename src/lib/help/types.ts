@@ -64,7 +64,12 @@ export type PluginRef =
   | "commerce"
   | "automation"
   | "campaigns"
-  | "landing-pages";
+  | "landing-pages"
+  | "winback"
+  | "notes"
+  | "companies"
+  | "dedup"
+  | "ai-insights";
 
 /** Display names, kept in step with `PLUGINS` by freshness.test.ts. */
 export const PLUGIN_LABELS: Record<PluginRef, string> = {
@@ -80,6 +85,11 @@ export const PLUGIN_LABELS: Record<PluginRef, string> = {
   automation: "Automation",
   campaigns: "Campaigns",
   "landing-pages": "Landing pages",
+  winback: "Win-back",
+  notes: "Notes board",
+  companies: "Companies",
+  dedup: "Deduplication",
+  "ai-insights": "AI Insights",
 };
 
 /* ------------------------------ Blocks ----------------------------------- */
@@ -142,7 +152,7 @@ export type StaticEmbed =
 export interface HelpArticle {
   slug: string;
   title: string;
-  /** One sentence. Shown on section cards, in ⌘K, and cited by Kaisha. */
+  /** One sentence. Shown on section cards, in ⌘K, and cited by AI answers. */
   summary: string;
   /** Terms someone might type that don't appear in the body ("VAT", "why can't I"). */
   keywords: string[];

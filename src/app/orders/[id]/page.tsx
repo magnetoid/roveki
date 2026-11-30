@@ -7,6 +7,8 @@ import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { requirePageUser } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
 import { getOrderDetail } from "@/lib/crm/orders";
+import { companyHref } from "@/lib/crm/company-links";
+import { isPluginEnabled } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { orderStatusBadgeClass } from "@/lib/ui/labels";
@@ -43,12 +45,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const canDraft = (ROLE_SETS.commerceSalesUp as string[]).includes(viewer.role);
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [order, storeCur, live] = await Promise.all([
+  const [order, storeCur, live, companiesPluginOn] = await Promise.all([
     getOrderDetail(id),
     storeCurrency(),
     fetchOrderDetailSafe(id), // read-only live enrichment; null when Woo is off/unreachable
+    isPluginEnabled("companies"),
   ]);
   if (!order) notFound();
+  const companyLink = companyHref(order.company, companiesPluginOn);
   const liveItemVariations = new Map<number, { label: string; value: string }[]>(
     live?.items.map((i) => [i.id, i.variations] as [number, { label: string; value: string }[]]) ?? [],
   );
@@ -93,9 +97,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             {order.company ? (
               <>
                 {" · "}
-                <Link href={`/companies/${encodeURIComponent(order.company)}`} className="hover:underline">
-                  {order.company}
-                </Link>
+                {companyLink ? (
+                  <Link href={companyLink} className="hover:underline">
+                    {order.company}
+                  </Link>
+                ) : (
+                  order.company
+                )}
               </>
             ) : null}
           </p>

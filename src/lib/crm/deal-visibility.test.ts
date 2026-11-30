@@ -33,7 +33,7 @@ const ROOT = path.join(process.cwd(), "src");
  *
  *   - /contacts reaches deals through `listCustomers(..., { withDeals })`, so no
  *     helper name appears in the file at all;
- *   - Kaisha's list_stuck_deals queries the `deals` table with raw SQL;
+ *   - the built-in assistant's list_stuck_deals tool queried the `deals` table with raw SQL;
  *   - both were invisible to a name-based scan.
  *
  * So it matches the DATA, not one route to it: every file naming a deal helper,
@@ -65,14 +65,14 @@ const ROLE_GATE = /atLeastRole\s*\(|ROLE_SETS\.(salesUp|managerUp|adminOnly)|can
  * of them has a user to gate on. Requiring a role check there would be
  * meaningless and would train people to add one to silence a test.
  *
- * Agent tools count as a surface because they answer a user directly — that is
- * exactly how Kaisha handed the pipeline to a `support` seat.
+ * The built-in assistant's tools used to count as a surface too: they answered
+ * a user directly, which is how the pipeline once reached a `support` seat. The
+ * assistant has been removed; MCP tools live in a route and are covered by the
+ * route leg below.
  */
 function isSurface(rel: string): boolean {
   return (
-    /^app\/.+\/page\.tsx$/.test(rel) ||
-    /^app\/api\/.+\/route\.ts$/.test(rel) ||
-    /^lib\/agent\//.test(rel)
+    /^app\/.+\/page\.tsx$/.test(rel) || /^app\/api\/.+\/route\.ts$/.test(rel)
   );
 }
 

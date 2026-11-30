@@ -78,7 +78,7 @@ const PHRASE_BONUS = 6;
  * Filler words, dropped before scoring.
  *
  * Both surfaces that use this take natural questions — the search box on /help,
- * and Kaisha, who passes the user's sentence straight through. Left in, they do
+ * and an AI agent, which passes the user's sentence straight through. Left in, they do
  * damage in both directions: "what" scores a title hit on "What this CRM is",
  * and — much worse — "does" appears in no article at all, so the every-term-must-
  * match rule below silently discards the correct answer. Measured: "what does

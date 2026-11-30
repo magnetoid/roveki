@@ -238,7 +238,7 @@ popup events, identified by visitor and back-linked to a customer once their
 email is known. Funnel view plus on-site **popup campaigns** (time / scroll /
 exit-intent / nth-visit / cart-value) with impression and click tracking.
 
-### 📈 Analytics, Cohorts, Products, Win-back & Copilot
+### 📈 Analytics, Cohorts, Products & Win-back
 - **Analytics** (`/analytics`) — date-range aware, with monthly revenue, pipeline
   by stage, customer-type breakdown, product and category profiles, and
   **realised price per clinic vs the market rate**.
@@ -246,8 +246,6 @@ exit-intent / nth-visit / cart-value) with impression and click tracking.
 - **Products** (`/products`) — catalogue, per-product stats, affinity, typical
   price paid.
 - **Win-back** (`/winback`) — At-Risk / Lapsed / Can't-Lose.
-- **Kaisha, the copilot** (`/kaisha`) — read + approve-to-write. It proposes;
-  you approve.
 
 ### 📖 Insights & Help (`/insights`, `/help`)
 An in-app operating manual — what every metric and segment means and *why*,
@@ -309,7 +307,9 @@ now says so out loud.
 
 A small always-on core plus **toggleable plugins** (ADR 0014), switched in
 **Super Admin → Plugins**. When a plugin is off its nav entry disappears, its
-pages show a "turned off" panel, and its APIs return 403.
+pages show a "turned off" panel, and its APIs return 403. Each plugin declares
+the pages and API routes it owns (`surfaces` in `src/lib/plugins.ts`), and
+`plugin-gate-manifest.test.ts` fails the build when one of them has no gate.
 
 | Plugin | Default | Powers |
 |---|---|---|
@@ -319,6 +319,11 @@ pages show a "turned off" panel, and its APIs return 403.
 | **Tracking & popups** | on | website analytics + on-site campaigns |
 | **Live chat** | on | website chat widget → Conversations |
 | **Web Push** | on | browser notifications |
+| **Win-back** | on | `/winback` lapsed-account worklist |
+| **Notes board** | on | `/notes` and the header quick-note button |
+| **Companies** | on | `/companies`, company results in search |
+| **Deduplication** | on | `/contacts/duplicates`, merge and unmerge |
+| **AI Insights** | on | `/insights`, "explain this chart" on Analytics |
 | **Calls** | off | click-to-call, recording, transcription |
 | **Stripe** | off | invoices on deals |
 | **Super Payments** | off | payment links on deals |
@@ -545,7 +550,7 @@ Set these in `.env.local` or your deployment environment — **or** enter them i
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe plugin | Invoicing + reconciliation. |
 | `SUPER_SECRET_KEY` / `SUPER_BRAND_ID` / `SUPER_WEBHOOK_SECRET` | Super Payments | Links + webhook. |
 | `GOOGLE_MAPS_API_KEY` / `HUNTER_API_KEY` / `COMPANIES_HOUSE_API_KEY` | Lead Finder | Places + optional enrichment. |
-| `AI_GATEWAY_API_KEY` | optional | AI summaries, copilot, segment generation. |
+| `AI_GATEWAY_API_KEY` | optional | AI summaries, drafts, segment generation. |
 | `APP_URL` | **self-hosted** | The public origin every absolute URL is built from: email links, delivery-status callbacks, the store plugin's embed URLs. Vercel inferred it; a container has nothing to infer it from, so unset means those URLs are empty strings. |
 | `RESEND_API_KEY` / `NOTIFY_FROM` | optional | Email fallback and digests. |
 | `DATABASE_DRIVER` / `DATABASE_POOL_MAX` | optional | Force `pg` or `neon`; size the connection pool (default 10). |
@@ -667,7 +672,7 @@ src/
 │  ├─ orders/drafts/     # Draft → native Woo order (signed channel)
 │  ├─ leads/             # Lead Finder (plugin)
 │  ├─ automation/ segments/ campaigns/
-│  ├─ analytics/ cohorts/ products/ winback/ kaisha/ insights/ help/
+│  ├─ analytics/ cohorts/ products/ winback/ insights/ help/
 │  ├─ settings/          # Connectors, Templates, Data, AI, Project prefs…
 │  ├─ admin/             # Super Admin — plugins, users, health, errors, backups
 │  └─ api/               # 265 route handlers

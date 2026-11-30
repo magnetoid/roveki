@@ -42,7 +42,7 @@ const SCREENS: [path: string, heading: RegExp][] = [
 
 /** Console noise a page is allowed: static assets the demo build lacks, and
  *  the dev-only warnings Next prints about preloads. Anything else fails. */
-const CONSOLE_ALLOW = [/icon-192|apple-touch-icon|kaisha\.jpg|favicon/i, /preloaded using link preload/i, /webpack-hmr|_next\/webpack/i];
+const CONSOLE_ALLOW = [/icon-192|apple-touch-icon|favicon/i, /preloaded using link preload/i, /webpack-hmr|_next\/webpack/i];
 
 async function login(page: Page) {
   await page.goto("/login");

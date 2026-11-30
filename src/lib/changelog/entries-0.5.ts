@@ -4,6 +4,37 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.305",
+    date: "2026-11-29",
+    title: "The browser check before each release can run again",
+    changes: [
+      "**The check that opens the app in a real browser before a release had not run since it was added.** Its build step failed every time, for a reason that had nothing to do with the app: the build needs a database to exist, the release image creates a throwaway one first, and the check did not. It does now.",
+      "A test keeps the two in step, so the check cannot quietly stop running the same way again.",
+      "Nothing changed in the app itself.",
+    ],
+  },
+  {
+    version: "0.5.304",
+    date: "2026-11-29",
+    title: "Switching AI Insights off now stops its advice at the source",
+    changes: [
+      "**The AI advice on AI Insights follows the plugin's switch all the way down.** With AI Insights off the page and its buttons were already gone, but the service that writes the advice would still answer a request sent to it directly, and spend AI credit doing so. It now refuses, like the rest of the plugin.",
+      "Found by a code review of the previous release, before that release went out.",
+    ],
+  },
+  {
+    version: "0.5.303",
+    date: "2026-11-29",
+    title: "Five more features you can switch off, and the built-in assistant is gone",
+    changes: [
+      "**Win-back, the Notes board, Companies, Deduplication and AI Insights are now plugins.** Each has a switch in Super Admin → Plugins. All five start switched on, so nothing has moved unless you move it.",
+      "**Off means off.** The menu entry and the ⌘K shortcut go, the page says the plugin is turned off, and the routes behind it refuse. Screens that only pointed at the feature follow it: with Companies off, company names on orders, deals and contact profiles become plain text and search stops returning companies; with the Notes board off the quick-note button leaves the header; with AI Insights off the “explain this chart” buttons leave Analytics.",
+      "Notes on a contact, a deal or a company are not part of the Notes board plugin. They stay.",
+      "**Kaisha, the built-in AI assistant, has been removed** — her chat page, her name and portrait, and the white-label settings for both. The AI features that only carried her name are still here and work as before: contact summaries, message drafts, the conversation copilot, the day plan, the generators and the advice on AI Insights. They now simply say “AI”.",
+      "Every plugin now declares which pages and routes belong to it, and a check before each release fails if one of them has no switch on it. That check found one on its first run: a deal's payment-link route answered while Deals was off. It no longer does. Four older public endpoints — the live-chat widget's three and one presence lookup — still answer while their plugin is off; they are listed in the check as known gaps rather than hidden.",
+    ],
+  },
+  {
     version: "0.5.302",
     date: "2026-09-15",
     title: "The campaign wizard and the automation canvas, broken up",

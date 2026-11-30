@@ -29,6 +29,7 @@ import { assistedSalesSplit, assistedFunnel, assistedPipeline } from "@/lib/anal
 import { crossSellOpportunities } from "@/lib/analytics/cross-sell";
 import { CrossSellBoard } from "@/components/analytics/cross-sell-board";
 import { ExplainChart } from "@/components/analytics/explain-chart";
+import { isPluginEnabled } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 import { requireCommerceUser } from "@/lib/session";
@@ -134,6 +135,8 @@ export default async function AnalyticsDashboardPage({
   // it but getCurrentUser() returns null. Block here so customer PII and revenue
   // aren't rendered to an offboarded account (mirrors contacts/page.tsx).
   const me = await requireCommerceUser();
+  // The "explain this chart" buttons belong to the AI Insights plugin.
+  const explainOn = await isPluginEnabled("ai-insights");
 
   const sp = await searchParams;
   const win: Win = { from: safeDay(sp.from), to: safeDay(sp.to) };
@@ -481,7 +484,7 @@ export default async function AnalyticsDashboardPage({
                 }
               >
                 <AreaChart data={acquisitionSeries} compareLabel={cmpAcquisition ? compareLabel : undefined} />
-                <ExplainChart kind="acquisition" title="New customer acquisition" data={acquisition} />
+                {explainOn ? <ExplainChart kind="acquisition" title="New customer acquisition" data={acquisition} /> : null}
               </Panel>
 
               <Panel
@@ -532,7 +535,7 @@ export default async function AnalyticsDashboardPage({
                 ]}
               />
               <div className="px-3 pb-1">
-                <ExplainChart kind="products" title="Top products" data={products} />
+                {explainOn ? <ExplainChart kind="products" title="Top products" data={products} /> : null}
               </div>
             </Panel>
 
@@ -548,7 +551,7 @@ export default async function AnalyticsDashboardPage({
               }
             >
               <CrossSellBoard rows={crossSell} currency={currency} />
-              <ExplainChart kind="crosssell" title="Cross-sell opportunities" data={crossSell} />
+              {explainOn ? <ExplainChart kind="crosssell" title="Cross-sell opportunities" data={crossSell} /> : null}
             </Panel>
 
             <Panel
@@ -556,7 +559,7 @@ export default async function AnalyticsDashboardPage({
               caption="Net revenue by brand in this range — your leverage in supplier conversations, and where range expansion pays."
             >
               <BarList data={brands} color="blue" valueFormatter={fmtMoney} />
-              <ExplainChart kind="brands" title="Brand performance" data={brands} />
+              {explainOn ? <ExplainChart kind="brands" title="Brand performance" data={brands} /> : null}
             </Panel>
           </section>
 
@@ -578,7 +581,7 @@ export default async function AnalyticsDashboardPage({
                 ) : (
                   <p className="text-12p5 text-muted-foreground">No account spent anything in this range.</p>
                 )}
-                <ExplainChart kind="top_customers" title="Top customers" data={customers} />
+                {explainOn ? <ExplainChart kind="top_customers" title="Top customers" data={customers} /> : null}
               </Panel>
 
               <Panel

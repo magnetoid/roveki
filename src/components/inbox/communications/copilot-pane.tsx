@@ -2,17 +2,15 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { RiLoader4Line, RiMagicLine, RiArrowRightSLine } from "@/lib/icons/remix-shim";
+import { RiLoader4Line, RiMagicLine, RiArrowRightSLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
 import { Button } from "@/components/ui/button";
-import { KaishaAvatar } from "@/components/kaisha-avatar";
-import { useBranding } from "@/components/branding-provider";
 import { RailCard } from "@/components/briefing/notices";
 import { Chip } from "@/components/briefing/chips";
 import type { Tone } from "@/components/briefing/tone";
 import { channelMeta as chan } from "@/lib/channels";
 import type { ConversationContext } from "@/lib/messaging/inbox";
 import { accountStanding, groundingCaption } from "@/lib/messaging/inbox-copy";
-import type { Sentiment } from "@/lib/agent/conversation-copilot";
+import type { Sentiment } from "@/lib/crm/conversation-copilot";
 import { conversationRef } from "@/lib/messaging/inbox-ref";
 import type { Selection } from "./types";
 import { ContextRail } from "./context-rail";
@@ -65,7 +63,6 @@ export function CopilotPane({
 }) {
   const [loading, setLoading] = useState(false);
   const [insight, setInsight] = useState<Insight | null>(null);
-  const kaishaName = useBranding().aiName || "Kaisha";
 
   const canRun = selection.mode === "conversation";
 
@@ -108,14 +105,16 @@ export function CopilotPane({
   return (
     <div className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <KaishaAvatar className="size-7 rounded-lg" />
-        <div className="text-sm font-black">{kaishaName}</div>
+        <span className="flex size-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-500">
+          <RiSparkling2Line className="size-4" />
+        </span>
+        <div className="text-sm font-black">AI copilot</div>
         {onCollapse ? (
           <button
             type="button"
             onClick={onCollapse}
-            title={`Collapse ${kaishaName}`}
-            aria-label={`Collapse ${kaishaName}`}
+            title="Collapse the AI copilot"
+            aria-label="Collapse the AI copilot"
             className="ml-auto inline-flex items-center gap-0.5 rounded p-0.5 text-11 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             collapse <RiArrowRightSLine className="size-4" />

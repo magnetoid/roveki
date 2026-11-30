@@ -11,12 +11,10 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useLatestRequest } from "@/hooks/use-latest-request";
-import { RiChat1Line, RiUserAddLine, RiExternalLinkLine } from "@/lib/icons/remix-shim";
+import { RiChat1Line, RiUserAddLine, RiExternalLinkLine, RiSparkling2Line } from "@/lib/icons/remix-shim";
 import { StatusDot } from "@/components/briefing/chips";
 import type { Tone } from "@/components/briefing/tone";
 import { Button } from "@/components/ui/button";
-import { KaishaAvatar } from "@/components/kaisha-avatar";
-import { useBranding } from "@/components/branding-provider";
 import { channelMeta as chan } from "@/lib/channels";
 import { cn } from "@/lib/utils";
 import type { ThreadMessage, ConversationContext } from "@/lib/messaging/inbox";
@@ -112,7 +110,6 @@ export function Communications({
   const [newOpen, setNewOpen] = useState(false);
   const [mobileThread, setMobileThread] = useState(false); // small screens: show thread over list
   const [copilotCollapsed, setCopilotCollapsed] = useState(false); // wide screens: hide the right rail
-  const kaishaName = useBranding().aiName || "Kaisha";
   // A copilot draft pushed into the composer — nonce bumps so the same text can
   // be re-applied and the composer's effect fires each time.
   const [draftSignal, setDraftSignal] = useState<{ text: string; channel: string; nonce: number } | null>(null);
@@ -504,14 +501,16 @@ export function Communications({
             <button
               type="button"
               onClick={() => setCopilotCollapsed(false)}
-              title={`Show ${kaishaName}`}
-              aria-label={`Show ${kaishaName}`}
+              title="Show the AI copilot"
+              aria-label="Show the AI copilot"
               className="flex items-center justify-center rounded-md p-1 transition-colors hover:bg-muted"
             >
-              <KaishaAvatar className="size-7 rounded-md" />
+              <span className="flex size-7 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
+                <RiSparkling2Line className="size-4" />
+              </span>
             </button>
             <span className="mt-1 text-10 font-bold tracking-wide text-muted-foreground [writing-mode:vertical-rl]">
-              {kaishaName}
+              AI copilot
             </span>
           </aside>
         ) : (

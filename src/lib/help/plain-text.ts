@@ -1,7 +1,7 @@
 /**
  * Flattening an article to plain prose.
  *
- * Two consumers: search (so the body is matchable) and Kaisha (so it answers
+ * Two consumers: search (so the body is matchable) and an AI agent (so it answers
  * from the real text rather than from a title it can pattern-match). ADR 0016 —
  * the model narrates content we computed; it does not invent it. Handing it the
  * actual article is what makes that true for product questions.

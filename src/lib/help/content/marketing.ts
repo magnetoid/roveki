@@ -155,7 +155,7 @@ export const SECTION_MARKETING: HelpSection = {
       summary: "Holding sends for a human to check, and what happens while they wait.",
       keywords: ["approval", "approve", "review", "hold", "pending", "queue", "sign off"],
       gates: [{ kind: "plugin", id: "automation" }, { kind: "role", min: "sales" }],
-      related: ["build-an-automation", "run-a-campaign", "ai-insights-and-kaisha"],
+      related: ["build-an-automation", "run-a-campaign", "ai-insights"],
       body: [
         p(
           "A step can be set to wait for approval instead of sending. The person reaching it stops there until someone says yes.",

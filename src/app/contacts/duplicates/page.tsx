@@ -12,19 +12,25 @@ import { atLeastRole } from "@/lib/roles";
 import { findDuplicateCandidates, listMerges } from "@/lib/crm/merge";
 import { findCompanyDuplicateGroups, findUserDuplicateGroups } from "@/lib/crm/dedup";
 import { storeCurrency } from "@/lib/analytics/queries";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 /** The system-wide dedup surface: duplicate contacts (mergeable), duplicate
  * company spellings (normalizable) and look-alike staff accounts (admin info). */
 export default async function DuplicatesPage() {
+  if (!(await isPluginEnabled("dedup"))) return <PluginDisabled title="Duplicates" name="Deduplication" />;
   const me = await requirePageUser();
   if (!atLeastRole(me.role, "manager")) return <AccessDenied title="Duplicates" min="manager" />;
   const isAdmin = me.role === "admin";
 
+  // Company spellings are merged through /api/companies, which belongs to the
+  // Companies plugin — off, the section has nothing it could act with.
+  const companiesOn = await isPluginEnabled("companies");
   const [pairs, companyGroups, userGroups, currency, merges] = await Promise.all([
     findDuplicateCandidates(),
-    findCompanyDuplicateGroups(),
+    companiesOn ? findCompanyDuplicateGroups() : Promise.resolve([]),
     isAdmin ? findUserDuplicateGroups() : Promise.resolve([]),
     storeCurrency(),
     listMerges(),
@@ -64,17 +70,19 @@ export default async function DuplicatesPage() {
       </section>
 
       {/* Companies */}
-      <section>
-        <h2 className="mb-2 text-base font-bold">
-          Companies {companyGroups.length > 0 ? <Badge variant="secondary">{companyGroups.length}</Badge> : null}
-        </h2>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Companies are derived from each contact&apos;s company field, so &quot;Acme Ltd&quot; and &quot;ACME Limited&quot; split one
-          account in two. Merging rewrites the contacts onto one canonical spelling — and remembers it, so order billing
-          re-importing the old spelling gets normalized on every sync.
-        </p>
-        <CompanyDedupPanel groups={companyGroups} currency={currency} />
-      </section>
+      {companiesOn ? (
+        <section>
+          <h2 className="mb-2 text-base font-bold">
+            Companies {companyGroups.length > 0 ? <Badge variant="secondary">{companyGroups.length}</Badge> : null}
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Companies are derived from each contact&apos;s company field, so &quot;Acme Ltd&quot; and &quot;ACME Limited&quot; split one
+            account in two. Merging rewrites the contacts onto one canonical spelling — and remembers it, so order billing
+            re-importing the old spelling gets normalized on every sync.
+          </p>
+          <CompanyDedupPanel groups={companyGroups} currency={currency} />
+        </section>
+      ) : null}
 
       {/* Merged customers — the persistent register */}
       <section>

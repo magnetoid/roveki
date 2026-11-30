@@ -25,7 +25,9 @@ const createLinkSchema = z
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
-    const off = await guardPlugin("superpayments");
+    // A payment link belongs to a deal, so it answers to both switches: Deals
+    // (the feature it lives in) and Super Payments (what raises the link).
+    const off = (await guardPlugin("deals")) ?? (await guardPlugin("superpayments"));
     if (off) return off;
     const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "invalid id" }, { status: 400 });
@@ -45,7 +47,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
-    const off = await guardPlugin("superpayments");
+    // A payment link belongs to a deal, so it answers to both switches: Deals
+    // (the feature it lives in) and Super Payments (what raises the link).
+    const off = (await guardPlugin("deals")) ?? (await guardPlugin("superpayments"));
     if (off) return off;
     const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "invalid id" }, { status: 400 });

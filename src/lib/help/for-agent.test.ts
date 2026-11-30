@@ -4,7 +4,7 @@ import { findGuides, readGuide } from "./for-agent";
 import { allArticles } from "./registry";
 
 /**
- * Kaisha answering "how do I…" questions.
+ * an AI agent answering "how do I…" questions.
  *
  * The failure that matters here is not a bad answer, it is a CONFIDENT bad link.
  * She writes citations, people click them, and a fabricated /help path 404s

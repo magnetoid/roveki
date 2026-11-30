@@ -1,15 +1,12 @@
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { DataAge } from "@/components/data-age";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { Button } from "@/components/ui/button";
 import { SparkKpi } from "@/components/tremor/spark-kpi";
 import { StatCard } from "@/components/tremor/stat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RiChat3Line } from "@/lib/icons/remix-shim";
 import { StoreInsights } from "@/components/analytics/store-insights";
 import { CrossSellBoard } from "@/components/analytics/cross-sell-board";
-import { KaishaAdvice } from "@/components/analytics/kaisha-advice";
+import { AiAdvice } from "@/components/analytics/ai-advice";
 import { pulseKpis, riskHealth, type PulseWindow } from "@/lib/analytics/pulse";
 import { computeStoreInsights } from "@/lib/analytics/insights-ai";
 import { crossSellOpportunities } from "@/lib/analytics/cross-sell";
@@ -17,15 +14,16 @@ import { getInsightsSummary } from "@/lib/analytics/insights-summary";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { londonDayStart, londonDayAfter } from "@/lib/crm/time-sql";
 import { formatCurrency, formatNumber } from "@/lib/format";
-import { getBranding } from "@/lib/settings";
 import { requireCommerceUser } from "@/lib/session";
+import { PluginDisabled } from "@/components/plugin-disabled";
+import { isPluginEnabled } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Kaisha Insights — the AI home under Analytics. Stitches together the store's
- * headline numbers (windowed KPIs), Kaisha's plain-English "what changed" reading,
- * her grounded advice, and the predictive/opportunity rollups — every figure comes
+ * AI Insights — the AI home under Analytics. Stitches together the store's
+ * headline numbers (windowed KPIs), a plain-English "what changed" reading,
+ * grounded advice, and the predictive/opportunity rollups — every figure comes
  * from the same read-only analytics as the rest of the app (nothing invented).
  */
 export default async function InsightsPage({
@@ -33,6 +31,7 @@ export default async function InsightsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  if (!(await isPluginEnabled("ai-insights"))) return <PluginDisabled title="AI Insights" name="AI Insights" />;
   await requireCommerceUser();
 
   const sp = await searchParams;
@@ -42,8 +41,7 @@ export default async function InsightsPage({
     to: londonDayAfter(sp.to) ?? now,
   };
 
-  const [branding, kpis, insights, risk, summary, crossSell, currency] = await Promise.all([
-    getBranding(),
+  const [kpis, insights, risk, summary, crossSell, currency] = await Promise.all([
     pulseKpis(win),
     computeStoreInsights(win),
     riskHealth(),
@@ -51,7 +49,6 @@ export default async function InsightsPage({
     crossSellOpportunities(8),
     storeCurrency(),
   ]);
-  const aiName = branding.aiName || "Kaisha";
   const fmtMoney = (n: number) => formatCurrency(n, currency);
 
   const periodQs = new URLSearchParams();
@@ -67,17 +64,14 @@ export default async function InsightsPage({
     <div className="space-y-6">
       <PageHeader
         title="AI Insights"
-        description={`Your store's numbers with ${aiName}'s reading and advice — a clear, AI-guided overview. Windowed KPIs reflect the selected period; customer, predictive and opportunity figures are all-time.`}
+        description="Your store's numbers with an AI reading and advice — a clear, AI-guided overview. Windowed KPIs reflect the selected period; customer, predictive and opportunity figures are all-time."
       >
         <DateRangePicker label="Period" emptyLabel="Last 90 days" />
-        <Button variant="outline" size="sm" className="gap-1.5" render={<Link href="/kaisha" />}>
-          <RiChat3Line className="size-4" /> Chat with {aiName}
-        </Button>
       </PageHeader>
 
       <DataAge />
 
-      {/* Kaisha's plain-English reading of what changed this period */}
+      {/* The AI's plain-English reading of what changed this period */}
       <StoreInsights data={insights} currency={currency} from={sp.from} to={sp.to} />
 
       {/* Headline KPIs for the period */}
@@ -95,8 +89,8 @@ export default async function InsightsPage({
         ))}
       </div>
 
-      {/* Kaisha's grounded advice */}
-      <KaishaAdvice />
+      {/* Grounded AI advice */}
+      <AiAdvice />
 
       {/* Customer base + predictive rollups */}
       <div>

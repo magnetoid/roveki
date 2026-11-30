@@ -5,8 +5,9 @@
  * plugin can be toggled on/off from Super Admin → Plugins; when off, its feature
  * (nav entry, pages, APIs, cron work) is hidden/blocked. Enabled state lives in
  * the settings blob (settings.ts `plugins` map); this module holds the static
- * metadata + resolution helpers. To add a plugin: append to PLUGINS and gate its
- * surfaces with `isPluginEnabled(id)` / the nav `plugin` marker.
+ * metadata + resolution helpers. To add a plugin: append to PLUGINS, declare the
+ * pages and API routes it owns in `surfaces`, and gate them with
+ * `isPluginEnabled(id)` / `guardPlugin(id)` / the nav `plugin` marker.
  *
  * `defaultEnabled`: brand-new features default OFF (opt-in). Features that were
  * already shipped default ON so converting them to plugins doesn't remove them —
@@ -36,6 +37,14 @@ export interface PluginMeta {
   featureHref?: string;
   /** Default on/off before an admin sets it explicitly. */
   defaultEnabled: boolean;
+  /**
+   * The page and API path prefixes this plugin owns ("/winback", "/api/deals").
+   * A prefix covers the path itself and everything beneath it. Every page.tsx
+   * and route.ts under one must carry this plugin's gate — checked by
+   * src/lib/test/plugin-gate-manifest.test.ts, so a forgotten gate fails the
+   * build instead of shipping a feature its switch cannot turn off.
+   */
+  surfaces: { pages: readonly string[]; api: readonly string[] };
 }
 
 export const PLUGINS = [
@@ -48,6 +57,7 @@ export const PLUGINS = [
     configHref: "/admin/plugins/stripe",
     featureHref: "/invoices",
     defaultEnabled: false,
+    surfaces: { pages: ["/invoices", "/admin/plugins/stripe"], api: ["/api/invoices", "/api/stripe"] },
   },
   {
     id: "superpayments",
@@ -58,6 +68,7 @@ export const PLUGINS = [
     configHref: "/admin/plugins/superpayments",
     featureHref: "/deals",
     defaultEnabled: false,
+    surfaces: { pages: ["/admin/plugins/superpayments"], api: ["/api/superpayments"] },
   },
   {
     id: "webpush",
@@ -68,6 +79,7 @@ export const PLUGINS = [
     configHref: "/settings/push",
     featureHref: "/settings/push",
     defaultEnabled: true,
+    surfaces: { pages: ["/settings/push"], api: ["/api/push"] },
   },
   {
     id: "tracking",
@@ -78,6 +90,7 @@ export const PLUGINS = [
     configHref: "/settings/tracking",
     featureHref: "/analytics/website",
     defaultEnabled: true,
+    surfaces: { pages: ["/settings/tracking", "/analytics/website", "/live"], api: ["/api/track", "/api/popups", "/api/presence"] },
   },
   {
     id: "calls",
@@ -88,6 +101,7 @@ export const PLUGINS = [
     configHref: "/settings/connectors",
     featureHref: "/inbox?channel=call",
     defaultEnabled: false,
+    surfaces: { pages: [], api: ["/api/calls"] },
   },
   {
     id: "livechat",
@@ -98,6 +112,7 @@ export const PLUGINS = [
     configHref: "/settings/chat",
     featureHref: "/inbox?channel=chat",
     defaultEnabled: true,
+    surfaces: { pages: ["/chat", "/settings/chat"], api: ["/api/chat", "/api/widget"] },
   },
   {
     id: "leadfinder",
@@ -108,6 +123,7 @@ export const PLUGINS = [
     configHref: "/admin/plugins/leadfinder",
     featureHref: "/leads",
     defaultEnabled: false,
+    surfaces: { pages: ["/leads", "/admin/plugins/leadfinder"], api: ["/api/leadfinder"] },
   },
   {
     id: "deals",
@@ -117,6 +133,7 @@ export const PLUGINS = [
       "Sales opportunities — the Deals list, kanban Pipeline and sales analytics (win rate, stage conversion).",
     featureHref: "/deals",
     defaultEnabled: true,
+    surfaces: { pages: ["/deals", "/pipeline", "/analytics/sales"], api: ["/api/deals"] },
   },
   {
     id: "commerce",
@@ -126,6 +143,7 @@ export const PLUGINS = [
       "E-commerce analytics computed from imported order data — Products and Cohorts.",
     featureHref: "/products",
     defaultEnabled: true,
+    surfaces: { pages: ["/products", "/cohorts"], api: ["/api/products"] },
   },
   {
     id: "automation",
@@ -135,6 +153,7 @@ export const PLUGINS = [
       "In-app campaign automation — triggers + sequenced steps the cron walks per customer, with approval-first sends. Powers the Automation section.",
     featureHref: "/automation",
     defaultEnabled: true,
+    surfaces: { pages: ["/automation"], api: ["/api/automations"] },
   },
   {
     id: "campaigns",
@@ -144,6 +163,7 @@ export const PLUGINS = [
       "One-shot broadcasts to a segment over email, SMS or WhatsApp — scheduled or immediate, consent-checked per recipient at send time. Powers the Campaigns section.",
     featureHref: "/campaigns",
     defaultEnabled: false,
+    surfaces: { pages: ["/campaigns"], api: ["/api/campaigns", "/api/cron/campaigns"] },
   },
   {
     id: "landing-pages",
@@ -153,6 +173,64 @@ export const PLUGINS = [
       "Build landing pages with a drag-and-drop editor, publish them at a public URL, and capture leads straight into your contacts. Powers the Landing pages section.",
     featureHref: "/landing-pages",
     defaultEnabled: false,
+    surfaces: { pages: ["/landing-pages", "/p"], api: ["/api/landing-pages"] },
+  },
+  // The five below shipped as ordinary always-on pages and were converted to
+  // plugins afterwards, so every one defaults ON: a workspace that has never
+  // opened the Plugins page must look exactly as it did the day before.
+  {
+    id: "winback",
+    name: "Win-back",
+    category: "Sales",
+    description:
+      "Lapsed accounts ranked by how likely they are to come back, with a one-click AI win-back email to edit and send. Powers the Win-back section.",
+    featureHref: "/winback",
+    defaultEnabled: true,
+    surfaces: { pages: ["/winback"], api: [] },
+  },
+  {
+    id: "notes",
+    name: "Notes board",
+    category: "Productivity",
+    description:
+      "One board of every note the team writes, plus the quick-note button in the header. Notes on a contact, deal or company stay available either way.",
+    featureHref: "/notes",
+    defaultEnabled: true,
+    // /api/notes is deliberately NOT a surface: the contact, deal and company
+    // note panels are core and read and write through it.
+    surfaces: { pages: ["/notes"], api: [] },
+  },
+  {
+    id: "companies",
+    name: "Companies",
+    category: "Sales",
+    description:
+      "Company accounts grouped from your contacts — the Companies list, each company's page, and company results in search.",
+    featureHref: "/companies",
+    defaultEnabled: true,
+    surfaces: { pages: ["/companies"], api: ["/api/companies"] },
+  },
+  {
+    id: "dedup",
+    name: "Deduplication",
+    category: "Data",
+    description:
+      "Find and merge duplicate contacts, and undo a merge that was a mistake. Powers the Deduplication page.",
+    featureHref: "/contacts/duplicates",
+    defaultEnabled: true,
+    surfaces: { pages: ["/contacts/duplicates"], api: ["/api/customers/merge", "/api/customers/unmerge"] },
+  },
+  {
+    id: "ai-insights",
+    name: "AI Insights",
+    category: "Analytics",
+    description:
+      "An AI-written overview of the store, and the \"explain this chart\" buttons on Analytics. The figures come from Analytics; the writing needs an AI key and hides itself without one.",
+    featureHref: "/insights",
+    defaultEnabled: true,
+    // /api/playbook writes the advice card on the AI Insights page — its only
+    // caller — so it is this plugin's backend too, not a core route.
+    surfaces: { pages: ["/insights"], api: ["/api/insights", "/api/playbook"] },
   },
 ] as const satisfies readonly PluginMeta[];
 
@@ -318,6 +396,14 @@ const READINESS: Record<PluginId, Readiness> = {
       configured: Boolean(s.publicBase),
       detail: s.publicBase ? `Publishing at ${s.publicBase.replace(/^https?:\/\//, "")}` : null,
     }),
+  },
+  winback: { needs: "nothing", because: "ranked from customer data that is already here; the AI draft hides itself without a key" },
+  notes: { needs: "nothing", because: "the board is internal — no credentials, no external service" },
+  companies: { needs: "nothing", because: "grouped from the company field on contacts that are already here" },
+  dedup: { needs: "nothing", because: "matching and merging run on the local contact records" },
+  "ai-insights": {
+    needs: "nothing",
+    because: "the figures are computed from synced orders; the written narrative is graceful-off without an AI key",
   },
 };
 

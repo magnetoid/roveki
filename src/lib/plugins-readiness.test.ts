@@ -28,7 +28,7 @@ let pg: Awaited<ReturnType<typeof installTestDb>>["pg"];
 let plugins: typeof import("./plugins");
 
 /** Plugins that legitimately need nothing — kept in step by the first test. */
-const NO_CONFIG_NEEDED = ["deals", "commerce"];
+const NO_CONFIG_NEEDED = ["deals", "commerce", "winback", "notes", "companies", "dedup", "ai-insights"];
 
 before(async () => {
   ({ pg } = await installTestDb());

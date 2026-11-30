@@ -171,44 +171,39 @@ export const SECTION_INSIGHT: HelpSection = {
       ],
     },
     {
-      slug: "ai-insights-and-kaisha",
-      title: "AI Insights, and asking Kaisha",
+      slug: "ai-insights",
+      title: "AI Insights",
       summary: "What the AI is allowed to do — read your figures and explain them, never invent them.",
-      keywords: ["ai", "kaisha", "insights", "copilot", "assistant", "summary", "advice", "chat"],
-      gates: [{ kind: "commerce" }, { kind: "needs", text: "An AI key configured" }],
+      keywords: ["ai", "insights", "summary", "advice", "explain", "chart", "reading"],
+      gates: [{ kind: "plugin", id: "ai-insights" }, { kind: "commerce" }, { kind: "needs", text: "An AI key configured" }],
       routes: ["/insights"],
       related: ["what-revenue-means", "what-the-app-will-never-do", "connect-an-ai-client-mcp"],
       body: [
         p(
-          "There are two AI surfaces. **AI Insights** is a page: your store's figures with a written reading of them. **Kaisha** is a conversation: you ask, she looks things up and answers.",
+          "**AI Insights** is a page: your store's figures with a written reading of them and a few pieces of advice, each tied to the number it came from. On Analytics, **Explain this chart** does the same for one chart at a time.",
         ),
         h("computed-first", "The numbers are computed, then narrated"),
         p(
           "This is the rule the whole AI side is built on. Figures are calculated by the app from your data first; the model is handed those figures and asked to explain them. It is never asked to produce a number. So the AI can be wrong about *why* something happened — it cannot be wrong about *what* the revenue was.",
         ),
-        h("what-kaisha-can-do", "What Kaisha can do"),
+        h("what-it-does", "What it does, and what it doesn't"),
         ul(
-          "Look up customers, orders, segments and figures you already have access to.",
-          "Read the guides and answer questions about how the app works, citing the guide she used.",
-          "Draft things — a message, a summary — for you to approve.",
-        ),
-        warn(
-          "She asks before she acts",
-          "Anything that changes data or sends a message is proposed for your approval rather than done. A draft she wrote is still a draft until you send it.",
+          "Reads the figures the app has already calculated and says what moved.",
+          "Suggests what to do next, citing the number each suggestion rests on.",
+          "Changes nothing. It writes text; it does not edit customers, send messages or touch your store.",
         ),
         h("gated", "Who can use it"),
         p(
-          "Both surfaces sit behind the commerce permission, because their tools read store figures. The CRM role — which can do all the customer-facing work but deliberately can't see store analytics — therefore can't use them. Search and the guides are open to everyone: [why a screen is missing](/help/start/who-sees-what).",
+          "It sits behind the commerce permission, because it reads store figures. The CRM role — which can do all the customer-facing work but deliberately can't see store analytics — therefore can't use it. It is also a plugin: an admin can switch it off in Super Admin → Plugins, which removes the page and the chart buttons. [Why a screen is missing](/help/start/who-sees-what).",
         ),
         note(
           "No key, no feature",
-          "Without an AI key configured the AI surfaces are hidden rather than broken. Nothing about your data is sent anywhere until a key exists.",
+          "Without an AI key configured the written parts are hidden rather than broken; the figures still show. Nothing about your data is sent anywhere until a key exists.",
         ),
         table(
           ["Surface", "What it is", "Where"],
           [
             ["AI Insights", "A written reading of your store's figures", "Insights"],
-            ["Kaisha", "A conversation that can look things up and draft", "The chat button, anywhere"],
             ["Explain this chart", "A reading of one specific chart", "Analytics"],
           ],
         ),
