@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.313",
+    date: "2026-11-30",
+    title: "Newsletters that skip books a reader already owns",
+    changes: [
+      "**New plugin: Dynamic newsletters.** Turn it on in Super Admin → Plugins and the campaign email designer gets a “Books for this reader” block. You choose up to 12 books, in the order you prefer them, and each reader is shown 3.",
+      "**Each reader gets the first 3 of your picks they don't already own.** Ownership comes from every order Roveki has for them, including imported Medusa orders and orders under an email merged into theirs, and owning a book in one format counts as owning it in every format. When fewer than 3 are left, the gaps are filled with best-sellers they don't own, optionally only from categories you choose. “Check a reader” in the block's panel shows which 3 books any email would get today, and why.",
+      "**For a Medusa store, set the shop link in the plugin's settings**, for example https://shop.example.com/products/{handle}, so each book links to its page on your shop. WooCommerce products already carry their own links. Medusa products now also show their images in the designer's product picker and blocks; for products synced before this release, run Settings → Data → Full sync + rebuild once to bring their covers in. A book with no cover goes out with a plain stand-in cover rather than a broken image.",
+    ],
+  },
+  {
     version: "0.5.312",
     date: "2026-11-30",
     title: "The app no longer assumes you sell skincare",
