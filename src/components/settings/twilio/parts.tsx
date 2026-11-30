@@ -222,6 +222,7 @@ export function VoiceOptionsCard({ initial }: { initial: VoiceSettings }) {
         </Field>
         <Field label="Call mode" hint="Bridge rings your phone, then connects the client. Browser softphone is coming soon." className="sm:col-span-2">
           <NativeSelect
+            className="w-full"
             value={v.callMode}
             onChange={(e) => set("callMode", e.target.value === "softphone" ? "softphone" : "bridge")}
           >
@@ -297,7 +298,7 @@ function Field({
 
 function BoolSelect({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <NativeSelect value={value ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
+    <NativeSelect className="w-full" value={value ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
       <NativeSelectOption value="1">On</NativeSelectOption>
       <NativeSelectOption value="0">Off</NativeSelectOption>
     </NativeSelect>

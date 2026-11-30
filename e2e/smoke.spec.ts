@@ -213,6 +213,27 @@ test("the draft order editor renders all four of its sections and takes input", 
   expect(watched.serverErrors).toEqual([]);
 });
 
+test("a dialog opened from a menu leaves the page scrollable after it closes", async () => {
+  // A menu and a Modal each hold the page still while open. "Send feedback"
+  // opens a Modal from inside the user menu, so both locks run at once; a
+  // Modal that snapshotted <body>'s inline style used to capture the menu's
+  // "hidden" and restore it on close, freezing scroll on every screen after.
+  await page.goto("/contacts");
+  const overflow = () =>
+    page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.body).overflowY]);
+  await expect.poll(overflow, { message: "the page scrolls before the menu opens" }).not.toContain("hidden");
+
+  await page.locator('[data-slot="dropdown-menu-trigger"]').filter({ hasText: /admin/i }).first().click();
+  await page.getByRole("menuitem", { name: "Send feedback" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(overflow, { message: "the page scrolls again once the dialog has closed" }).not.toContain("hidden");
+  expect(watched.serverErrors).toEqual([]);
+});
+
 test("the campaign wizard renders its chrome and the step it is on", async () => {
   // The wizard was one 915-line component and is now seven files: header,
   // footer, dialogs, menu, and two hooks. What it was cut into is the chrome

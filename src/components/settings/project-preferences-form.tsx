@@ -125,7 +125,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Display currency">
-            <NativeSelect value={p.currency} onChange={(e) => set("currency", e.target.value)}>
+            <NativeSelect className="w-full" value={p.currency} onChange={(e) => set("currency", e.target.value)}>
               {CURRENCIES.map((c) => (
                 <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>
               ))}
@@ -133,6 +133,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
           </Field>
           <Field label="Money decimals">
             <NativeSelect
+              className="w-full"
               value={p.moneyDecimals ? "1" : "0"}
               onChange={(e) => set("moneyDecimals", e.target.value === "1")}
             >
@@ -141,21 +142,21 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
             </NativeSelect>
           </Field>
           <Field label="Timezone">
-            <NativeSelect value={p.timezone} onChange={(e) => set("timezone", e.target.value)}>
+            <NativeSelect className="w-full" value={p.timezone} onChange={(e) => set("timezone", e.target.value)}>
               {TIMEZONES.map((t) => (
                 <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
           <Field label="Date format">
-            <NativeSelect value={p.dateFormat} onChange={(e) => set("dateFormat", e.target.value)}>
+            <NativeSelect className="w-full" value={p.dateFormat} onChange={(e) => set("dateFormat", e.target.value)}>
               {DATE_FORMATS.map((d) => (
                 <NativeSelectOption key={d.value} value={d.value}>{d.label}</NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
           <Field label="Week starts on">
-            <NativeSelect value={String(p.weekStartsOn)} onChange={(e) => set("weekStartsOn", e.target.value === "0" ? 0 : 1)}>
+            <NativeSelect className="w-full" value={String(p.weekStartsOn)} onChange={(e) => set("weekStartsOn", e.target.value === "0" ? 0 : 1)}>
               <NativeSelectOption value="1">Monday</NativeSelectOption>
               <NativeSelectOption value="0">Sunday</NativeSelectOption>
             </NativeSelect>
@@ -177,6 +178,7 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
         <CardContent>
           <Field label="Fiscal year starts">
             <NativeSelect
+              className="w-full"
               value={String(p.fiscalYearStartMonth)}
               onChange={(e) => set("fiscalYearStartMonth", Number(e.target.value))}
             >

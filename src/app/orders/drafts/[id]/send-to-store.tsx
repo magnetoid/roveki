@@ -478,7 +478,7 @@ export function SendToStore({
             <Label htmlFor={statusId} className="text-xs text-muted-foreground">
               Create as
             </Label>
-            <NativeSelect id={statusId} value={status} onChange={(e) => setStatus(e.target.value)} disabled={busy}>
+            <NativeSelect className="w-full" id={statusId} value={status} onChange={(e) => setStatus(e.target.value)} disabled={busy}>
               {STATUS_OPTIONS.map((o) => (
                 <NativeSelectOption key={o.value} value={o.value}>
                   {o.label}

@@ -27,7 +27,7 @@ import path from "node:path";
  * comments must not count.
  */
 
-import { KINDS, ROOT, EXEMPT, actualCounts, countFile, type Counts, type Kind } from "./ui-standard-scan";
+import { KINDS, ROOT, EXEMPT, actualCounts, countFile, exempt, sizelessSelects, sourceFiles, spillingCells, type Counts, type Kind } from "./ui-standard-scan";
 
 const BUDGET_FILE = path.join(ROOT, "src", "lib", "test", "ui-standard-budget.json");
 
@@ -140,4 +140,61 @@ test("the scan sees what it is meant to see", () => {
     button: 1,
     textScale: 1,
   });
+});
+
+test("a select in a stacked field fills the field, as the bare select it replaced did", () => {
+  // NativeSelect's className lands on a w-fit wrapper. A bare <select> in a
+  // grid or flex-col cell was stretched by its parent; the wrapper is not, so
+  // without a width the select shrinks to its longest option and the settings
+  // screens go ragged beside full-width inputs.
+  const found = sourceFiles()
+    .filter((file) => !exempt(file))
+    .flatMap((file) => sizelessSelects(file, fs.readFileSync(path.join(ROOT, file), "utf8")).map((line) => `${file}:${line}`));
+  assert.deepEqual(found, [], "give these NativeSelects className=\"w-full\" (or the width they should have)");
+});
+
+test("the select check tells a stacked field from a row", () => {
+  const sample = `
+    function BoolSelect() { return <NativeSelect value="1" />; }
+    export function X({ items }: { items: string[] }) {
+      return (
+        <>
+          <div className="grid gap-1.5"><Label>A</Label><NativeSelect /></div>
+          <div className="flex flex-col gap-1"><NativeSelect className="mt-1" /></div>
+          <Field><NativeSelect /></Field>
+          <div className="grid gap-1.5"><NativeSelect className="w-full" /></div>
+          <div className="flex items-center gap-2"><NativeSelect /></div>
+          <Label>Sort <NativeSelect /></Label>
+          <div className="grid">{items.map((i) => <NativeSelect key={i} className="sm:w-40" />)}</div>
+        </>
+      );
+    }
+  `;
+  assert.deepEqual(sizelessSelects("sample.tsx", sample), [2, 6, 7, 8]);
+});
+
+test("a capped block of text in a table cell wraps instead of running over the next cell", () => {
+  // TableCell is whitespace-nowrap. A <td> that used to wrap a description
+  // under a max-w cap now stops the block at the cap and lets the text run on
+  // across the columns beside it (Super Admin → Role access did exactly that).
+  const found = sourceFiles()
+    .filter((file) => !exempt(file))
+    .flatMap((file) => spillingCells(file, fs.readFileSync(path.join(ROOT, file), "utf8")).map((line) => `${file}:${line}`));
+  assert.deepEqual(found, [], "give these TableCells whitespace-normal (or truncate the capped text)");
+});
+
+test("the cell check tells a spilling cell from one that wraps or truncates", () => {
+  const sample = `
+    export function X() {
+      return (
+        <TableRow>
+          <TableCell><div className="max-w-xs text-xs">Long words</div></TableCell>
+          <TableCell className="whitespace-normal"><div className="max-w-xs">Long words</div></TableCell>
+          <TableCell><span className="block max-w-40 truncate">Long words</span></TableCell>
+          <TableCell className="max-w-md">Long words</TableCell>
+        </TableRow>
+      );
+    }
+  `;
+  assert.deepEqual(spillingCells("sample.tsx", sample), [5]);
 });

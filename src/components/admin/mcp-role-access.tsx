@@ -68,7 +68,7 @@ export function McpRoleAccessCard({ initial }: { initial: McpRoleAccess }) {
           <TableBody>
             {ROLES.map((r) => (
               <TableRow key={r} className="hover:bg-muted/20">
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-4 py-3 whitespace-normal">
                   <div className="font-medium">{ROLE_META[r].label}</div>
                   <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{ROLE_META[r].description}</div>
                 </TableCell>

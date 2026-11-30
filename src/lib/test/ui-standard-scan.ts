@@ -129,6 +129,93 @@ export function countFile(file: string, source: string): Counts {
   return counts;
 }
 
+/** Every string in an attribute's value, so `cn("a", x && "b")` reads as "a b". */
+function classText(attrs: ts.JsxAttributes): string {
+  const parts: string[] = [];
+  for (const a of attrs.properties) {
+    if (!ts.isJsxAttribute(a) || a.name.getText() !== "className" || !a.initializer) continue;
+    const walk = (n: ts.Node) => {
+      if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
+        parts.push(n.text);
+      }
+      ts.forEachChild(n, walk);
+    };
+    walk(a.initializer);
+  }
+  return parts.join(" ");
+}
+
+const STACKED = /(?:^|\s)(?:[\w-]+:)?(?:grid|flex-col)(?=\s|$)/;
+const STACKED_TAGS = new Set(["Field", "FieldContent"]);
+const WIDTH = /(?:^|\s)(?:[\w-]+:)?(?:w-(?!fit(?:\s|$))\S+|flex-1|flex-auto|grow|basis-\S+)(?=\s|$)/;
+
+/**
+ * Lines of NativeSelects that sit where a bare <select> was stretched to fill
+ * its field (a grid or flex-col cell, a Field, or the whole of a small select
+ * component that callers drop into one) and carry no width of their own.
+ * NativeSelect puts className on a `w-fit` wrapper, so such a select now
+ * shrinks to its longest option instead of lining up with the inputs beside it.
+ */
+export function sizelessSelects(file: string, source: string): number[] {
+  if (!source.includes("NativeSelect")) return [];
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const lines: number[] = [];
+  const stackedParent = (el: ts.Node): boolean => {
+    for (let p = el.parent; p; p = p.parent) {
+      if (ts.isJsxElement(p)) {
+        const open = p.openingElement;
+        return STACKED_TAGS.has(open.tagName.getText()) || STACKED.test(classText(open.attributes));
+      }
+      // A .map() callback is still inside the JSX around it; any other function
+      // boundary means the select is a component's whole output.
+      if (ts.isFunctionLike(p) && !(p.parent && ts.isCallExpression(p.parent))) return true;
+    }
+    return false;
+  };
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && node.tagName.getText() === "NativeSelect") {
+      const el = ts.isJsxOpeningElement(node) ? node.parent : node;
+      if (!WIDTH.test(classText(node.attributes)) && stackedParent(el)) {
+        lines.push(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return lines;
+}
+
+const CAPPED = /(?:^|\s)(?:[\w-]+:)?max-w-\S+/;
+const WRAPS = /(?:^|\s)(?:[\w-]+:)?(?:whitespace-normal|whitespace-pre-wrap|whitespace-pre-line|break-words|wrap-break-word|truncate|line-clamp-\d+)(?=\s|$)/;
+
+/**
+ * Lines of TableCells holding a width-capped block of text that cannot wrap.
+ * TableCell is `whitespace-nowrap`, so the cap stops the block but not its text,
+ * which runs on over the cells beside it.
+ */
+export function spillingCells(file: string, source: string): number[] {
+  if (!source.includes("TableCell")) return [];
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const lines: number[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === "TableCell" && !WRAPS.test(classText(node.openingElement.attributes))) {
+      let spills = false;
+      const inner = (n: ts.Node) => {
+        if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+          const c = classText(n.attributes);
+          if (CAPPED.test(c) && !WRAPS.test(c)) spills = true;
+        }
+        ts.forEachChild(n, inner);
+      };
+      node.children.forEach(inner);
+      if (spills) lines.push(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return lines;
+}
+
 export function actualCounts(): Record<string, Counts> {
   const out: Record<string, Counts> = {};
   for (const file of sourceFiles()) {

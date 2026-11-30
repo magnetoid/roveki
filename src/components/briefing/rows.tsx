@@ -233,7 +233,9 @@ export function MiniTable({
                 <TableCell
                   key={columns[i]?.key ?? i}
                   className={cn(
-                    "align-top",
+                    // Top-aligned so a long name can wrap onto a second line;
+                    // TableCell itself does not wrap.
+                    "align-top whitespace-normal",
                     columns[i]?.align === "right" ? "text-right tabular-nums" : "text-left",
                     i === 0 ? "font-medium text-foreground" : "text-muted-foreground",
                     r.tone && i === r.cells.length - 1 ? TONE_TEXT[r.tone] : null,

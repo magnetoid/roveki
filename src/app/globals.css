@@ -225,6 +225,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* An open Modal holds the page still (modal.tsx sets the attribute, ref-counted
+   across nested modals). A rule rather than an inline style, so nothing can
+   snapshot it, and Base UI's own lock sees hidden overflow on <html> and stands
+   down while a menu is open inside a dialog. */
+html[data-modal-open] {
+  overflow: hidden;
+}
+
 @keyframes dc-rise {
   from {
     opacity: 0;

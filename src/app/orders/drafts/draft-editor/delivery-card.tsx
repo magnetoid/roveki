@@ -169,7 +169,7 @@ export function DeliveryCard({
         <Label htmlFor={`${uid}-rate`} className="text-xs text-muted-foreground">Delivery</Label>
         <NativeSelect
           id={`${uid}-rate`}
-          className="min-w-56"
+          className="w-full min-w-56"
           // Keyed on the rate's own key (zone:instance), NOT its label.
           // WooCommerce's default title is "Flat rate" and the same title
           // routinely appears in several zones — matching by label would

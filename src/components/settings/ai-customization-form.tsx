@@ -78,6 +78,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
         <div className="grid gap-1.5">
           <Label htmlFor="ai-model-picker">Model</Label>
           <NativeSelect
+            className="w-full"
             id="ai-model-picker"
             value={modelChoice}
             onChange={(e) => setModelChoice(e.target.value)}

@@ -71,6 +71,15 @@ test("a menu or select opened inside a dialog is drawn above it", () => {
   }
 });
 
+test("bold text in the editor is as heavy as it is once saved", () => {
+  // The editor draws ⌘B as <strong class="…">; the saved message renders the
+  // same <strong> with its classes stripped, at the browser's `bolder` (700 on
+  // body text). The UI's medium/semibold weights are for chrome, not for what a
+  // person typed: a medium bold here barely differs from plain text in Inter.
+  const bold = read("rich-text-editor.tsx").match(/\btext:\s*\{[^}]*\bbold:\s*"([^"]+)"/)?.[1];
+  assert.equal(bold, "font-bold");
+});
+
 test("the form controls render with their slots", () => {
   const html = renderToStaticMarkup(
     h(
