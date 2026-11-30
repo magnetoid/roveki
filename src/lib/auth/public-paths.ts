@@ -54,6 +54,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/api/stripe/webhook" || // Stripe events (gated by the webhook signing secret)
     pathname === "/api/superpayments/webhook" || // Super Payments events (gated by the webhook signing secret)
     underPath(pathname, "/api/mcp") || // CRM MCP server (gated by its own bearer token)
+    underPath(pathname, "/api/janus/mcp") || // Janus's own MCP door (gated by Janus's key; the rest of /api/janus needs a session)
     pathname === "/api/push/subscribe" || // public Web Push opt-in from the website snippet
     pathname === "/api/push/unsubscribe" ||
     pathname === "/api/push/vapid" || // public VAPID key for the snippet

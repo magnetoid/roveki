@@ -3,7 +3,7 @@
  * Passwords are scrypt-hashed (no external dependency).
  */
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, orgMembers, DEFAULT_ORG_ID, type User, type NewUser } from "@/db/schema";
 
@@ -90,9 +90,14 @@ export async function recordLogin(id: number): Promise<void> {
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, id));
 }
 
+/** The people who use the app. Janus has a row in this table (it needs to be
+ * the author of the notes and tasks it writes — see @/lib/janus/identity) but it
+ * is not a person: it must never be offered as an owner or assignee, shown in
+ * the user list, or counted as staff. So it is left out here, at the source,
+ * rather than filtered by each of this function's callers. */
 export async function listUsers(): Promise<User[]> {
   const db = await getDb();
-  return db.select().from(users).orderBy(users.createdAt);
+  return db.select().from(users).where(ne(users.role, "agent")).orderBy(users.createdAt);
 }
 
 /** True when `id` is a real, active user — for validating assignee/owner ids
@@ -104,10 +109,25 @@ export async function isActiveUser(id: number): Promise<boolean> {
   return !!row;
 }
 
+/**
+ * Janus has a row in `users` so the notes and tasks it writes have an author
+ * (@/lib/janus/identity). It is not a person, and the things that make a row a
+ * person — a role, a password, a staff MCP key — must never be given to it:
+ * each would turn the brain's own identity into a way to sign in. The row is
+ * hidden from every user screen; this is the guarantee that does not depend on
+ * that.
+ */
+async function assertNotAgent(id: number): Promise<void> {
+  const db = await getDb();
+  const [row] = await db.select({ role: users.role }).from(users).where(eq(users.id, id)).limit(1);
+  if (row?.role === "agent") throw new Error("Janus is built in and cannot be edited as a user.");
+}
+
 export async function updateUser(
   id: number,
   fields: { name?: string | null; email?: string; role?: Role; active?: boolean },
 ): Promise<User | null> {
+  await assertNotAgent(id);
   const set: Record<string, unknown> = { updatedAt: new Date() };
   if (fields.name !== undefined) set.name = fields.name;
   if (fields.email !== undefined) {
@@ -130,6 +150,7 @@ export async function updateUser(
 }
 
 export async function setPasswordById(id: number, newPassword: string): Promise<void> {
+  await assertNotAgent(id);
   const db = await getDb();
   await db
     .update(users)
@@ -169,6 +190,7 @@ export async function changeOwnPassword(
 /** Generate (or rotate) the user's personal MCP bearer token. Returns the full
  * key — shown once in the UI; afterwards only the masked tail is displayed. */
 export async function generateMcpKey(userId: number): Promise<string> {
+  await assertNotAgent(userId);
   const key = `mcp_${randomBytes(24).toString("hex")}`;
   const db = await getDb();
   await db.update(users).set({ mcpKey: key, updatedAt: new Date() }).where(eq(users.id, userId));

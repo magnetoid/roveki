@@ -38,6 +38,9 @@ const SCREENS: [path: string, heading: RegExp][] = [
   ["/settings", /settings|project preferences/i],
   ["/admin", /admin/i],
   ["/admin/health", /health/i],
+  // Janus, the inside brain: where managers approve, and where an admin sets it up.
+  ["/janus", /janus/i],
+  ["/admin/janus", /janus/i],
 ];
 
 /** Console noise a page is allowed: static assets the demo build lacks, and

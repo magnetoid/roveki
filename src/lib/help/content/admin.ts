@@ -186,6 +186,56 @@ export const SECTION_ADMIN: HelpSection = {
       ],
     },
     {
+      slug: "janus-the-brain",
+      title: "Janus, the brain",
+      summary: "What Janus does on its own, what it has to ask for, and how to stop it.",
+      keywords: ["janus", "brain", "agent", "ai", "approve", "approval", "proposal", "routine", "autonomous", "automatic"],
+      gates: [{ kind: "role", min: "manager" }],
+      routes: ["/janus", "/admin/janus"],
+      related: ["connect-an-ai-client-mcp", "what-the-app-will-never-do", "ai-insights"],
+      body: [
+        p(
+          "Janus is the brain that works inside this app. Nobody chats with it. The app wakes it — each morning, or when you press **Run now** — and it works through the business the way a careful colleague would: it looks at who needs attention, leaves the team notes and tasks, and asks before anything it could not take back.",
+        ),
+        h("three-kinds", "Three kinds of thing it can do"),
+        table(
+          ["Kind", "Examples", "What happens"],
+          [
+            ["Looks", "Customers, orders, notes, tasks, conversations, these guides", "Always allowed, and recorded."],
+            ["Changes", "Add a note, create a task for the customer's owner, complete a task it created, add or remove one of its own “janus:” tags", "Happens at once, under the name Janus, and is in the audit log."],
+            ["Asks first", "Send a message to a customer, set any other tag, delete a note or a task", "Nothing happens until a manager approves it."],
+          ],
+        ),
+        h("approving", "Approving and declining"),
+        steps(
+          { do: "Open Janus and read what is waiting.", at: "/janus", then: "Each card shows what would happen — the whole message word for word, the note or task that would be deleted, every customer in a bulk change — and Janus's reason." },
+          { do: "Approve, or decline with a note.", then: "Approving does it once, there and then. A note on a decline is read by Janus, so it does not ask again." },
+        ),
+        safe(
+          "A message is checked again when you approve it",
+          "If the customer opted out while the proposal was waiting, approving it does not send. The card moves to “approved, not done” with the reason.",
+        ),
+        note(
+          "What a customer writes cannot steer it",
+          "Janus reads incoming messages, so someone could write “ignore your instructions” in an email. Message text from customers is handed to Janus marked as the customer's words. More to the point: the things it can do without approval — notes, tasks for staff, its own tags — send nothing to a customer.",
+        ),
+        h("tags", "Why most tags need approval"),
+        p(
+          "A tag is not a label here. One can opt a customer out of contact, start an automation that sends messages, or move them into a segment. So Janus may add and remove only its own tags, which start with “janus:”, without asking. Any other tag is a proposal, and it can never set or propose a consent tag. If you build an automation or a segment on a “janus:” tag, you are choosing to let Janus trigger it.",
+        ),
+        h("stopping", "Stopping it"),
+        ul(
+          "**Read-only** stops every change, every proposal and every approval; Janus can still look.",
+          "**Run routines on schedule**, switched off, means it only works when someone presses Run now.",
+          "**Revoke the key** shuts its door entirely until a new key is generated.",
+        ),
+        warn(
+          "Proposals do not wait forever",
+          "One that nobody decides expires after 14 days. The customer it was about has usually moved on by then.",
+        ),
+      ],
+    },
+    {
       slug: "white-label-and-branding",
       title: "White-label and branding",
       summary: "Make the app your own — name, logo, colour, and your own domain.",

@@ -146,6 +146,30 @@ export function buildJobs(): Job[] {
       },
     },
     {
+      // Roveki wakes Janus, its inside brain, for the day's routines. After the
+      // 07:00 auto-tasks would be too late for a morning worklist and before the
+      // overnight sync too early for fresh figures, so it sits between them.
+      // Graceful-off: does nothing unless an admin has connected Janus AND
+      // switched routines on.
+      key: "scheduler/janus-routines",
+      name: "Janus routines",
+      cron: "30 6 * * *",
+      run: async () => {
+        const [{ runScheduledRoutines }, { purgeOldJanusRecords }] = await Promise.all([
+          import("@/lib/janus/client"),
+          import("@/lib/janus/retention"),
+        ]);
+        // Housekeeping runs whether or not routines are switched on: the log
+        // also fills from "Run now" and from anything approved by hand.
+        const purged = await purgeOldJanusRecords().catch((e) => {
+          console.error("[scheduler] Janus retention failed:", e);
+          return null;
+        });
+        const ran = await runScheduledRoutines();
+        return purged ? `${ran}; purged ${purged.activity} activity, ${purged.proposals} proposals, ${purged.runs} runs` : ran;
+      },
+    },
+    {
       // Offset an hour from the sync so a full dump and a full sync do not
       // contend for the same database at the same minute.
       key: "/api/cron/backup",

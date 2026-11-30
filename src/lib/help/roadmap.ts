@@ -75,6 +75,7 @@ export const ROADMAP: readonly string[] = [
   "backups-and-restore",
   "gdpr-and-data-requests",
   "connect-an-ai-client-mcp",
+  "janus-the-brain",
   "white-label-and-branding",
   // reference
   "glossary",

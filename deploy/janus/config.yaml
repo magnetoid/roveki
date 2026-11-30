@@ -1,0 +1,102 @@
+# Janus's configuration as Roveki's inside brain.
+# Mounted read-only at /opt/data/config.yaml (see docker-compose.janus.yml).
+#
+# What this file must guarantee:
+#   * Janus's ONLY tools are Roveki's — no shell, no files, no web, no browser.
+#     Everything it does therefore goes through Roveki's door, where reads are
+#     logged, writes are audited and risky actions wait for a person.
+#   * Nothing is remembered inside Janus about customers. What it learns about
+#     the business it writes into Roveki as notes and tasks.
+#
+# Janus restricts tools PER ENTRY POINT and falls back to its full tool set if a
+# setting is missing. So after every deploy, run deploy/janus/check.sh: it asks
+# the running container what is actually enabled instead of trusting this file.
+#
+# Key names and values follow the configuration the owner runs for another
+# product on the same Janus version. Secrets are ${VARIABLES} from the container
+# environment; none is written here.
+
+_config_version: 29
+
+model:
+  # SET THESE THREE for your model provider. Any OpenAI-compatible endpoint works.
+  # Janus refuses a model with less than 64K of context.
+  default: "CHANGE-ME-model-name"
+  provider: "custom"
+  base_url: "https://CHANGE-ME-provider-endpoint/v1"
+  api_key: "${JANUS_MODEL_API_KEY}"
+  context_length: 131072
+
+agent:
+  # A routine is a bounded piece of work. This stops a run that has started
+  # looping long before Roveki's own per-minute and per-hour limits would.
+  max_turns: 40
+  # Second layer under platform_toolsets: applied to every entry point.
+  disabled_toolsets:
+    - terminal
+    - file
+    - web
+    - browser
+    - code_execution
+    - delegation
+    - vision
+    - image_gen
+    - tts
+    - messaging
+    - session_search
+    - cronjob
+
+# Roveki wakes Janus through its API server; that is the only entry point used.
+# cron is listed too so that, if a job is ever created inside Janus, it still
+# gets Roveki's tools and nothing else.
+platform_toolsets:
+  api_server: [roveki]
+  cron: [roveki]
+  webhook: [roveki]
+
+tools:
+  # Off: otherwise Janus hides its tools behind a search step once there are
+  # many, and it should always see exactly what Roveki offers.
+  tool_search:
+    enabled: "off"
+
+mcp_servers:
+  roveki:
+    # Roveki's service name on the compose network, and Janus's own door.
+    url: "http://app:3000/api/janus/mcp/mcp"
+    headers:
+      Authorization: "Bearer ${ROVEKI_MCP_TOKEN}"
+    timeout: 60
+    connect_timeout: 30
+    tools:
+      resources: false
+      prompts: false
+    # Sampling would let the tool server ask Janus for model output. Off.
+    sampling:
+      enabled: false
+
+# Memory and learning are OFF. In Janus they live in files inside the container
+# and are injected into every run — a second, unaudited copy of what it saw about
+# customers, outside Roveki's erasure and export. Janus's memory of the business
+# is Roveki itself: it reads the notes, tasks and conversations each time.
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+  session_mining: false
+
+learning:
+  track_outcomes: false
+  dialectic:
+    enabled: false
+  self_improve:
+    enabled: false
+
+sleep:
+  enabled: false
+
+autonomy:
+  frozen: false
+
+sessions:
+  auto_prune: true
+  retention_days: 30

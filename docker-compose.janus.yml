@@ -1,0 +1,88 @@
+# Janus, Roveki's inside brain — the service that runs beside the app.
+#
+# This is an OVERLAY on docker-compose.yml, not a replacement:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.janus.yml up -d
+#
+# (On Coolify: set the compose location to both files, or paste this service into
+# the stack.) It is a separate file on purpose. Janus needs a language-model key
+# to do anything, and a deployment that has not set one should come up exactly
+# as it did before — so adding the brain is a step an admin takes, not something
+# that happens to the stack on the next deploy.
+#
+# How the two talk, both on the compose network, neither published:
+#   Roveki → Janus   http://janus:8642/v1/runs        (to wake it for a routine)
+#   Janus  → Roveki  http://app:3000/api/janus/mcp/mcp (its door: tools, approvals)
+#
+# NOT VERIFIED IN THIS REPO'S CI. There is no Docker on the machine this was
+# written on. The shape follows the Janus deployment the same owner runs for
+# another product (one container, config mounted read-only, pinned image); see
+# deploy/janus/README.md for the checks to run the first time.
+
+services:
+  app:
+    # The app keeps its place on the default network (database, Redis) and also
+    # joins Janus's. Both are listed: naming one would take it off the other.
+    networks: [default, janus]
+    environment:
+      # Where Roveki finds Janus, and the key to wake it. These can also be set in
+      # Super Admin → Janus; values saved there take precedence.
+      JANUS_URL: http://janus:8642
+      JANUS_API_KEY: ${JANUS_API_SERVER_KEY:?set JANUS_API_SERVER_KEY (openssl rand -hex 32)}
+
+  janus:
+    # UPDATING JANUS = changing this one line (or JANUS_IMAGE) and recreating the
+    # container. Its memory of the work lives in Roveki, not here, so nothing is
+    # lost. Pinned by digest: the version tag is overwritten by every Janus
+    # release, so a tag is not a version. This digest is the published 0.18.0.
+    image: ${JANUS_IMAGE:-ghcr.io/magnetoid/janus@sha256:a7b1c5ec12e3f130c7486ccf5b147d28408f12aeab9510e23ac0b882d00f1c60}
+    restart: unless-stopped
+    # The image's default command is an interactive prompt nothing is attached to.
+    command: ["gateway", "run"]
+    # Janus connects to Roveki's door once, at start. If Roveki is not up yet it
+    # comes up with no tools and does not retry — so it waits for a healthy app.
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: 0.0.0.0
+      API_SERVER_PORT: "8642"
+      # Roveki presents this to wake Janus. Whoever holds it can also rewrite
+      # Janus's config over its API, which is why 8642 is never published and the
+      # config below is mounted read-only.
+      API_SERVER_KEY: ${JANUS_API_SERVER_KEY:?set JANUS_API_SERVER_KEY (openssl rand -hex 32)}
+      JANUS_GATEWAY_BOOTSTRAP_STATE: running
+      # Janus's key to its door into Roveki. Generate it in Super Admin → Janus —
+      # it is shown once — and put it here. Then restart this service.
+      ROVEKI_MCP_TOKEN: ${ROVEKI_MCP_TOKEN:?generate Janus's key in Super Admin → Janus and set ROVEKI_MCP_TOKEN}
+      # The language model Janus thinks with. See deploy/janus/config.yaml.
+      JANUS_MODEL_API_KEY: ${JANUS_MODEL_API_KEY:?set JANUS_MODEL_API_KEY to your model provider's key}
+    volumes:
+      - janus-data:/opt/data
+      # Read-only: what Janus is allowed to do is decided here, in review, and
+      # cannot be changed from inside the container or over its API.
+      - ./deploy/janus/config.yaml:/opt/data/config.yaml:ro
+      - ./deploy/janus/SOUL.md:/opt/data/SOUL.md:ro
+      - ./deploy/janus/no-bundled-skills:/opt/data/.no-bundled-skills:ro
+    # Janus is on its OWN network, shared only with the app. It has no route to
+    # the database or to Redis, which sit on the default network — Redis runs
+    # there without a password precisely because that network is its boundary.
+    # The network is not `internal`: Janus must reach its model provider.
+    networks: [janus]
+    # Never published. Nothing outside reaches Janus.
+    expose:
+      - "8642"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  janus:
+
+volumes:
+  # Janus's own state: its session history and logs. Not business data — that is
+  # all in Roveki. Losing this volume loses nothing a customer or the team needs.
+  janus-data:

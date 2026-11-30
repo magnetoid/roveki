@@ -146,10 +146,16 @@ export async function listAllNotes(viewer: NotesViewer, filters: NoteFilters = {
        left join users u on u.id = n.author_id
        left join customer_metrics cm
          on cm.customer_key = coalesce(n.customer_key, case when n.entity_type = 'contact' then n.entity_id end)
+       -- entity_id is text: a deal id for a deal note, an email for a contact note.
+       -- The casts below sit inside CASE because SQL does not promise to evaluate
+       -- a regex test AND a cast left to right — and when it ran the cast
+       -- first, one contact note made this whole query fail (notes-board.test.ts).
+       -- At most nine digits: ten or more pass an all-digits test and then
+       -- overflow the cast, and entity_id is free text from the notes API.
        left join deals d
-         on n.entity_type = 'deal' and n.entity_id ~ '^[0-9]+$' and d.id = n.entity_id::int
+         on n.entity_type = 'deal' and d.id = case when n.entity_id ~ '^[0-9]{1,9}$' then n.entity_id::int end
        left join automations a
-         on n.entity_type = 'automation' and n.entity_id ~ '^[0-9]+$' and a.id = n.entity_id::int
+         on n.entity_type = 'automation' and a.id = case when n.entity_id ~ '^[0-9]{1,9}$' then n.entity_id::int end
       where ${conds.join(" and ")}
       order by n.pinned desc, n.created_at desc
       limit 300`,
