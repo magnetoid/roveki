@@ -47,8 +47,10 @@ export interface CommerceOpts {
   showPrices?: boolean;
 }
 
-/** "£12.50" — client-side display formatting only (SQL owns arithmetic). */
-function priceLabel(value: string, currency: string): string {
+/** "£12.50" — display formatting only (SQL owns arithmetic). A value that is
+ * not a number comes back unchanged, which is what lets the books block put a
+ * `{book_N_price}` token where a price goes. */
+export function formatPrice(value: string, currency: string): string {
   const n = Number(value);
   if (!Number.isFinite(n)) return value;
   try {
@@ -64,11 +66,11 @@ function priceHtml(p: CampaignProduct, o: CommerceOpts): string {
   const sale = Number(p.regularPrice ?? "") > Number(p.price);
   if (sale) {
     return (
-      `<span style="text-decoration:line-through;color:#9ca3af;">${priceLabel(p.regularPrice!, o.currency)}</span>` +
-      ` <span style="color:${o.brandColor};font-weight:700;">${priceLabel(p.price, o.currency)}</span>`
+      `<span style="text-decoration:line-through;color:#9ca3af;">${formatPrice(p.regularPrice!, o.currency)}</span>` +
+      ` <span style="color:${o.brandColor};font-weight:700;">${formatPrice(p.price, o.currency)}</span>`
     );
   }
-  return `<span style="font-weight:700;">${priceLabel(p.price, o.currency)}</span>`;
+  return `<span style="font-weight:700;">${formatPrice(p.price, o.currency)}</span>`;
 }
 
 /** One product column body (shared by the single card and the grid). */
