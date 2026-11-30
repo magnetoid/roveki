@@ -12,6 +12,7 @@
   "admin/mcp-access::POST": "role:admin",
   "admin/mfa-policy::GET": "role:admin",
   "admin/mfa-policy::POST": "role:admin",
+  "admin/plugins/dynamic-newsletters::PUT": "role:admin",
   "admin/plugins/leadfinder/test::POST": "role:admin",
   "admin/plugins/stripe/test::POST": "role:admin",
   "admin/plugins/superpayments/test::POST": "role:admin",

@@ -17,3 +17,4 @@ export * from "./security";
 export * from "./branding";
 export * from "./behavior";
 export * from "./plugins";
+export * from "./newsletters";

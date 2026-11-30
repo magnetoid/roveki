@@ -21,6 +21,9 @@ import {
   getLeadFinderConfig,
   isPushConfigured,
   isTwilioConfigured,
+  isWooConfigured,
+  isMedusaConfigured,
+  getDynamicNewsletterSettings,
   isChatConfigured,
   publicAppUrl,
   publicBaseUrl,
@@ -175,6 +178,19 @@ export const PLUGINS = [
     defaultEnabled: false,
     surfaces: { pages: ["/landing-pages", "/p"], api: ["/api/landing-pages"] },
   },
+  {
+    id: "dynamic-newsletters",
+    name: "Dynamic newsletters",
+    category: "Marketing",
+    description:
+      "A \"Books for this reader\" block for campaign emails. You pick up to 12 books; each reader gets 3 they don't already own, topped up from best-sellers.",
+    configHref: "/admin/plugins/dynamic-newsletters",
+    featureHref: "/campaigns",
+    defaultEnabled: false,
+    // The "Check a reader" API joins `api` in the task that adds it — a declared
+    // surface with no route behind it fails the gate manifest.
+    surfaces: { pages: ["/admin/plugins/dynamic-newsletters"], api: [] },
+  },
   // The five below shipped as ordinary always-on pages and were converted to
   // plugins afterwards, so every one defaults ON: a workspace that has never
   // opened the Plugins page must look exactly as it did the day before.
@@ -290,6 +306,11 @@ interface ConfigSnapshot {
   appUrl: string;
   /** The tracking snippet has actually reported from a browser. */
   snippetSeen: boolean;
+  /** Which store is connected — one at a time (charter). */
+  woo: boolean;
+  medusa: boolean;
+  /** Dynamic newsletters' shop link pattern ("" = not set). */
+  shopLinkPattern: string;
 }
 
 type Readiness =
@@ -397,6 +418,25 @@ const READINESS: Record<PluginId, Readiness> = {
       detail: s.publicBase ? `Publishing at ${s.publicBase.replace(/^https?:\/\//, "")}` : null,
     }),
   },
+  "dynamic-newsletters": {
+    needs: "config",
+    // Books come from the connected store's catalogue, so no store means no
+    // books. A Medusa product has a handle but no page address: without the
+    // shop link pattern every book would go out with no link and no button.
+    check: (s) => {
+      const store = s.woo || s.medusa;
+      const configured = store && (!s.medusa || Boolean(s.shopLinkPattern));
+      let detail: string | null = null;
+      if (s.shopLinkPattern) {
+        try {
+          detail = `Links: ${new URL(s.shopLinkPattern.split("{handle}").join("x")).host}`;
+        } catch {
+          detail = null;
+        }
+      } else if (s.woo) detail = "Uses the store's product links";
+      return { configured, detail };
+    },
+  },
   winback: { needs: "nothing", because: "ranked from customer data that is already here; the AI draft hides itself without a key" },
   notes: { needs: "nothing", because: "the board is internal — no credentials, no external service" },
   companies: { needs: "nothing", because: "grouped from the company field on contacts that are already here" },
@@ -415,7 +455,7 @@ export async function listPluginViews(): Promise<PluginView[]> {
     import("@/lib/messaging"),
     import("@/lib/crm/tracking"),
   ]);
-  const [map, stripe, superPayments, leadFinder, push, twilio, siteKey, email, publicBase, snippetSeen] =
+  const [map, stripe, superPayments, leadFinder, push, twilio, siteKey, email, publicBase, snippetSeen, woo, medusa, newsletters] =
     await Promise.all([
       pluginEnabledMap(),
       getStripeConfig(),
@@ -427,6 +467,9 @@ export async function listPluginViews(): Promise<PluginView[]> {
       isEmailConfigured(),
       publicBaseUrl(),
       hasTrackingSnippetTraffic(),
+      isWooConfigured(),
+      isMedusaConfigured(),
+      getDynamicNewsletterSettings(),
     ]);
   const snap: ConfigSnapshot = {
     stripe,
@@ -439,6 +482,9 @@ export async function listPluginViews(): Promise<PluginView[]> {
     publicBase,
     appUrl: publicAppUrl(),
     snippetSeen,
+    woo,
+    medusa,
+    shopLinkPattern: newsletters.shopLinkPattern,
   };
   return PLUGINS.map((p) => {
     const r = READINESS[p.id];
