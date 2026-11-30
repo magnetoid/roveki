@@ -65,6 +65,16 @@ export default async function DynamicNewslettersPluginPage() {
           each reader gets 3 they don&rsquo;t already own, in your order, then best-sellers they don&rsquo;t own. A
           book bought in one format counts as owned in every format.
         </p>
+        {medusa ? (
+          <p className="mt-2 text-muted-foreground">
+            Medusa book covers come in with the product sync. Products synced before this plugin was added have no
+            cover yet: run{" "}
+            <Link href="/settings/data" className="font-medium text-foreground hover:underline">
+              Settings → Data → Full sync + rebuild
+            </Link>{" "}
+            once. Until then, and for any book without a cover, the email shows a plain stand-in cover.
+          </p>
+        ) : null}
       </div>
 
       <div className="rounded-xl border bg-card p-4">

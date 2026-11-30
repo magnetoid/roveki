@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bookVars } from "./vars";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { bookVars, NO_COVER_PATH } from "./vars";
 import { renderTemplate } from "@/lib/messaging/templates";
 import type { BookCandidate } from "./slots";
 
@@ -36,4 +38,20 @@ test("missing slots are empty strings, never left as tokens", () => {
   assert.equal(Object.keys(v).length, 12);
   assert.equal(v.book_3_name, "");
   assert.equal(renderTemplate("[{book_3_name}]", v), "[]");
+});
+
+test("a book without a cover gets the stand-in cover; a cover and an unfilled slot are left alone", () => {
+  const v = bookVars(
+    [b(1, "No Cover"), { ...b(2, "Has Cover"), imageUrl: "https://c/2.jpg" }],
+    "GBP",
+    "https://crm.example.com/email/no-cover.png",
+  );
+  assert.equal(v.book_1_image, "https://crm.example.com/email/no-cover.png");
+  assert.equal(v.book_2_image, "https://c/2.jpg");
+  assert.equal(v.book_3_image, "");
+});
+
+test("the stand-in cover is a real PNG under public/", () => {
+  const bytes = readFileSync(join(process.cwd(), "public", NO_COVER_PATH));
+  assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
 });

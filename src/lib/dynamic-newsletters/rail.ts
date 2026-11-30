@@ -12,6 +12,17 @@ export function movePick<T>(list: T[], index: number, dir: -1 | 1): T[] {
   return next;
 }
 
+/** A warning for picks with no link to the shop (a Medusa store with no shop
+ * link pattern set): their "Shop now" buttons would go nowhere. */
+export function missingLinkNote(picks: { permalink: string | null }[]): string | null {
+  const n = picks.filter((p) => !p.permalink).length;
+  if (n === 0) return null;
+  const where = "Set the shop link in Super Admin → Plugins → Dynamic newsletters.";
+  return n === 1
+    ? `1 of these books has no link to your shop yet, so its button would go nowhere. ${where}`
+    : `${n} of these books have no link to your shop yet, so their buttons would go nowhere. ${where}`;
+}
+
 /** Why "Check a reader" says each book was chosen. */
 export const REASON_LABEL: Record<SlotReason, string> = {
   pick: "Your pick",

@@ -1,11 +1,11 @@
-import { getDynamicNewsletterSettings } from "@/lib/settings";
+import { getDynamicNewsletterSettings, publicBaseUrl } from "@/lib/settings";
 import { isPluginEnabled } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { loadBestSellers, loadPickCandidates } from "./candidates";
 import { loadOwnedBooks, resolveCustomerKey } from "./ownership";
 import { fillBookSlots, isOwned, NOTHING_OWNED, type BookCandidate, type FilledSlot, type SlotReason } from "./slots";
 import { usesBookTokens, type BookPicks } from "./books";
-import { bookVars } from "./vars";
+import { bookVars, noCoverUrl } from "./vars";
 
 /**
  * Each reader's books — the one path a real send, the test email, the wizard
@@ -19,20 +19,23 @@ export interface BookContext {
    * so a campaign that already has the block still sends (graceful-off). */
   ownershipOn: boolean;
   currency: string;
+  /** The stand-in cover for books without one ("" with no public URL). */
+  fallbackImage: string;
 }
 
 /** Everything that is the same for every recipient — loaded once per batch. */
 export async function loadBookContext(picks: BookPicks | null): Promise<BookContext> {
-  const [settings, ownershipOn, currency] = await Promise.all([
+  const [settings, ownershipOn, currency, base] = await Promise.all([
     getDynamicNewsletterSettings(),
     isPluginEnabled("dynamic-newsletters"),
     storeCurrency(),
+    publicBaseUrl(),
   ]);
   const [pickBooks, bestSellers] = await Promise.all([
     loadPickCandidates(picks?.productIds ?? [], settings.shopLinkPattern),
     loadBestSellers({ fillCategoryIds: settings.fillCategoryIds, shopLinkPattern: settings.shopLinkPattern }),
   ]);
-  return { picks: pickBooks, bestSellers, ownershipOn, currency };
+  return { picks: pickBooks, bestSellers, ownershipOn, currency, fallbackImage: noCoverUrl(base) };
 }
 
 /** One reader's slots, plus the picks passed over because they own them. */
@@ -71,6 +74,7 @@ export function createBookRenderer(c: {
     return bookVars(
       slots.map((s) => s.book),
       loaded.currency,
+      loaded.fallbackImage,
     );
   };
 }

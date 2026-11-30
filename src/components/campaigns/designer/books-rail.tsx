@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { CampaignProduct } from "@/lib/campaigns/commerce-mjml";
 import { MAX_BOOK_PICKS, type SlotReason } from "@/lib/dynamic-newsletters/slots";
-import { REASON_LABEL } from "@/lib/dynamic-newsletters/rail";
+import { missingLinkNote, REASON_LABEL } from "@/lib/dynamic-newsletters/rail";
 
 /**
  * The rail for the Dynamic newsletters "Books for this reader" block: the
@@ -31,11 +31,13 @@ export function BooksRail({
   onAdd: () => void;
   onShowPricesChange: (next: boolean) => void;
 }) {
+  const linkNote = missingLinkNote(picks);
   return (
     <div className="flex flex-col">
       <p className="text-xs leading-[1.45] text-muted-foreground">
         Each reader gets the first 3 of these they don&apos;t own yet. Gaps are filled with best-sellers.
       </p>
+      {linkNote ? <p className="mt-2 text-xs leading-[1.45] text-destructive">{linkNote}</p> : null}
       {picks.length ? (
         <ol className="mt-2 flex flex-col">
           {picks.map((p, i) => (

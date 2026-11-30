@@ -178,3 +178,18 @@ test("a context load that fails is retried for the next reader, not cached for t
   }
   assert.equal((await render(R)).book_1_name, "Book C");
 });
+
+test("a pick without a cover is sent with the stand-in cover from the app's public URL", async () => {
+  const saved = process.env.APP_URL;
+  process.env.APP_URL = "https://crm.example.com/";
+  try {
+    const v = await ctxs.createBookRenderer({
+      body: `<img src="{book_1_image}">`,
+      bookPicks: { productIds: [3], showPrices: true },
+    })(R);
+    assert.equal(v.book_1_image, "https://crm.example.com/email/no-cover.png");
+  } finally {
+    if (saved === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = saved;
+  }
+});
