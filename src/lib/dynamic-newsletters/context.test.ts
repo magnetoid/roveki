@@ -166,3 +166,15 @@ test("checkReader resolves the typed email and explains the picks", async () => 
   assert.equal(stranger.hasOrders, false);
   assert.equal(stranger.books[0].id, 3);
 });
+
+test("a context load that fails is retried for the next reader, not cached for the batch", async () => {
+  const render = ctxs.createBookRenderer({ body: "<p>{book_1_name}</p>", bookPicks: { productIds: [3], showPrices: true } });
+  // A real database error on the first reader's load: the catalogue table is briefly missing.
+  await pg.query(`ALTER TABLE woo_products RENAME TO woo_products_gone`);
+  try {
+    await assert.rejects(render(R));
+  } finally {
+    await pg.query(`ALTER TABLE woo_products_gone RENAME TO woo_products`);
+  }
+  assert.equal((await render(R)).book_1_name, "Book C");
+});

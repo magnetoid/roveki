@@ -60,7 +60,12 @@ export function createBookRenderer(c: {
   if (!usesBookTokens(c.body)) return async () => ({});
   let ctx: Promise<BookContext> | null = null;
   return async (customerKey) => {
-    ctx ??= loadBookContext(c.bookPicks);
+    // A failed load is forgotten, not cached: the engine isolates failures per
+    // recipient, and one transient DB error must not fail the whole batch.
+    ctx ??= loadBookContext(c.bookPicks).catch((err: unknown) => {
+      ctx = null;
+      throw err;
+    });
     const loaded = await ctx;
     const { slots } = await bookSlotsFor(loaded, customerKey);
     return bookVars(
