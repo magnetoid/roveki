@@ -30,7 +30,7 @@ export const AUTOMATION_RECIPES: AutomationRecipe[] = [
         kind: "send_message",
         channel: "email",
         subject: "Welcome, {name} 👋",
-        body: "Hi {name},\n\nThanks for your interest in {clinic}! We're a UK skincare distributor and we're glad you're here. Reply to this email any time — a real person reads it.\n\nWarmly,\nThe team",
+        body: "Hi {name},\n\nThanks for your interest in {clinic}! We're glad you're here. Reply to this email any time — a real person reads it.\n\nWarmly,\nThe team",
       },
       { kind: "wait", unit: "days", amount: 3 },
       {

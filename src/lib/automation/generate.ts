@@ -26,7 +26,7 @@ const EVENTS: AutomationEvent[] = ["reorder_due", "lifecycle_change", "tag_added
 const LIFECYCLE_STAGES = ["New", "Active", "At-Risk", "Lapsed", "Churned"];
 
 const SYSTEM = [
-  "You design a CRM marketing automation for a UK B2B skincare/aesthetics distributor (customers are clinics/professionals; money is GBP ex-VAT).",
+  "You design a CRM marketing automation for a UK B2B business (customers are businesses and professionals; money is GBP ex-VAT).",
   "An automation = one TRIGGER (who gets enrolled) + an ORDERED list of STEPS executed per customer.",
   "",
   "Respond with STRICT minified JSON ONLY, no prose, of shape:",

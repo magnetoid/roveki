@@ -1,7 +1,7 @@
 /**
  * In-app knowledge base for Roveki CRM — the operating manual for a UK B2B
- * skincare & aesthetics distributor selling to clinics,
- * prescribers, nurses, doctors, academies and wholesale/distributor accounts.
+ * business selling to clinics, prescribers, nurses, doctors, academies and
+ * wholesale/distributor accounts.
  *
  * It explains what every metric and segment means and *why*, the ways to reach
  * an account, ready-to-run campaign strategies (plays), concrete automation

@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.312",
+    date: "2026-11-30",
+    title: "The app no longer assumes you sell skincare",
+    changes: [
+      "**The AI no longer assumes the business is a skincare and aesthetics distributor.** Summaries, the day plan, call insights, campaign and subject-line drafts, segment and automation builders, the inbox copilot and analytics explanations used to tell the AI so in every request. They now say only that this is a UK B2B business. To tell the AI what you sell and who to, write it in Settings → AI, under Trainer — custom instructions; it is added to every request.",
+      "**The welcome-email automation recipe no longer says “We're a UK skincare distributor”.** Automations already made from it keep the text they were made with; edit those in the automation builder.",
+      "The help pages and the example in the Trainer field no longer mention skincare either.",
+    ],
+  },
+  {
     version: "0.5.311",
     date: "2026-11-30",
     title: "A new look across the whole app",

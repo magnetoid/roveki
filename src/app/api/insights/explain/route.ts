@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 
     const brand = await brandContext();
     const system = [
-      "You are an analytics assistant for Roveki CRM, a UK B2B distributor of professional skincare & aesthetics to clinics.",
+      "You are an analytics assistant inside Roveki CRM, the CRM of a UK B2B business.",
       `You are given the data behind a chart titled "${title}". ${hint}`,
       "In 2-3 short sentences, say what the data actually shows (name the standout figures) and finish with one concrete, commercial action.",
       "Use ONLY the numbers provided — never invent figures, products or dates. Money is GBP; state a basis only if relevant. British English.",

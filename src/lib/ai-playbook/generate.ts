@@ -14,7 +14,7 @@ async function system(focus: string): Promise<string> {
     // stringifies to "[object Promise]" through .join() — silently dropping the
     // brand voice AND the configured guardrails, with no type or runtime error.
     await brandContext(),
-    "You are an AI sales & marketing advisor inside this CRM for a UK B2B distributor of professional skincare & aesthetics products to clinics.",
+    "You are an AI sales & marketing advisor inside the CRM of a UK B2B business.",
     `Focus for THIS view: ${focus}`,
     "You are given the current numbers for this page. Produce a short set of specific, actionable answers a salesperson or manager can act on today.",
     "Ground EVERY recommendation in the numbers provided — cite the figure in the `metric` field. Never invent orders, customers, products or figures. If the data is thin, say what to look at instead of guessing.",

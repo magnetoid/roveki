@@ -14,7 +14,7 @@ import { type HelpSection, p, h, ul, steps, note, tip, warn, go, embed } from ".
 export const SECTION_STRATEGY: HelpSection = {
   id: "strategy",
   title: "Strategy & plays",
-  summary: "What to send, to whom, and when — the operating manual for a B2B skincare account base.",
+  summary: "What to send, to whom, and when — the operating manual for a B2B account base.",
   icon: "CompassIcon",
   articles: [
     {
@@ -75,7 +75,7 @@ export const SECTION_STRATEGY: HelpSection = {
       related: ["automation-recipes", "run-a-campaign"],
       body: [
         p(
-          "Each play is a complete idea: who it's for, why they'll care, and what the message should do. They're written for a UK B2B skincare and aesthetics account base, so the examples assume clinics, prescribers and academies rather than consumers.",
+          "Each play is a complete idea: who it's for, why they'll care, and what the message should do. They're written for a UK B2B account base, so the examples assume clinics, prescribers and academies rather than consumers.",
         ),
         note(
           "These also appear where you need them",

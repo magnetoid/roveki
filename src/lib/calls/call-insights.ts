@@ -12,7 +12,7 @@ import { calls, customerMetrics, type CallRow } from "@/db/schema";
 import { aiComplete, aiConfigured } from "@/lib/crm/ai-summary";
 import type { CallActionItem, CallFollowUp, CallSentiment } from "@/lib/calls/call-insight-types";
 
-const SYSTEM = `You analyze sales/service phone-call transcripts for a UK skincare distributor's CRM.
+const SYSTEM = `You analyze sales/service phone-call transcripts for a UK B2B business's CRM.
 The transcript has "Operator:" (our staff) and "Client:" (the customer) lines.
 Reply with ONLY a JSON object — no prose, no markdown fences — shaped exactly:
 {

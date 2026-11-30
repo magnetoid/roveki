@@ -70,7 +70,7 @@ export function parseDraftedBody(text: string): { subject: string; html: string 
 }
 
 const SUBJECT_SYSTEM = [
-  "You write email subject lines for a UK B2B skincare/aesthetics distributor (customers are clinics and professionals).",
+  "You write email subject lines for a UK B2B business (customers are businesses and professionals).",
   'Respond with STRICT minified JSON ONLY: {"subjects": string[]} — exactly 5 ideas, each under 60 characters.',
   "Vary the angles: benefit-led, curiosity, urgency (honest, no fake scarcity), personal, plain-spoken.",
   "Merge tags allowed: {first_name}, {company}. Never invent discounts, prices or product claims.",
@@ -103,7 +103,7 @@ export async function suggestSubjects(input: {
 }
 
 const BODY_SYSTEM = [
-  "You draft a marketing email for a UK B2B skincare/aesthetics distributor (customers are clinics and professionals; GBP).",
+  "You draft a marketing email for a UK B2B business (customers are businesses and professionals; GBP).",
   'Respond with STRICT minified JSON ONLY: {"subject": string, "paragraphs": string[], "cta": {"label": string}}.',
   "3-5 short paragraphs, warm and professional, no hype. Personalize with {first_name} where natural.",
   "Never invent discounts, prices, or product claims. The CTA label is 2-5 words.",

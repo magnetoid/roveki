@@ -2,13 +2,11 @@
 
 # Roveki CRM
 
-### The Customer-360 command center for a B2B skincare & aesthetics distributor.
+### The Customer-360 command center for a B2B business.
 
 Roveki CRM sits on top of a WooCommerce or Medusa store and turns raw order history into a
 multi-user CRM that **knows every account, forecasts every reorder — and now
-grades its own forecasts against what actually happened.** Built for a UK
-distributor selling professional skincare to clinics, prescribers, nurses,
-academies and wholesale partners.
+grades its own forecasts against what actually happened.**
 
 <br/>
 

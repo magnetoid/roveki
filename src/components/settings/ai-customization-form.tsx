@@ -114,7 +114,7 @@ export function AiCustomizationForm({ initial }: { initial: AiCustomizationStatu
             rows={5}
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
-            placeholder="e.g. We're a UK B2B skincare & aesthetics distributor. Use concise British English. Prioritise VIP and at-risk accounts. Never invent customers or numbers."
+            placeholder="e.g. We sell to trade customers across the UK. Use concise British English. Prioritise VIP and at-risk accounts. Never invent customers or numbers."
             className="min-h-28"
           />
           <p className="text-xs text-muted-foreground">
