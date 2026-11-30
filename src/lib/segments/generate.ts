@@ -29,7 +29,7 @@ const ENUMS = {
 };
 
 const SYSTEM = [
-  "You convert a natural-language description of a customer group into a JSON segment definition for a UK B2B skincare/aesthetics distributor CRM.",
+  "You convert a natural-language description of a customer group into a JSON segment definition for a UK B2B business's CRM.",
   "All money is ex-VAT and in GBP. Customers are clinics/professionals.",
   "",
   "Respond with STRICT minified JSON ONLY, no prose, of shape:",

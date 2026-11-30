@@ -10,8 +10,7 @@ import type { PlaceResult, ProspectEmail, ProspectEnrichment } from "@/lib/leadf
 
 const PAGE = 8;
 
-/** A curated set of UK aesthetic / skincare clinics (the ideal-customer profile
- * for a B2B skincare distributor). Shaped exactly like normalize() output. */
+/** A curated set of sample UK clinics. Shaped exactly like normalize() output. */
 export const DEMO_PLACES: PlaceResult[] = [
   { placeId: "demo-mcr-1", name: "Glow Aesthetic Clinic", address: "12 King St, Manchester M2 6AG, UK", phone: "+44 161 123 4567", website: "https://glowaesthetic.co.uk", category: "Skin care clinic", rating: 4.8, ratingCount: 214, businessStatus: "OPERATIONAL", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Glow+Aesthetic+Clinic+Manchester" },
   { placeId: "demo-mcr-2", name: "Northern Skin & Laser", address: "48 Deansgate, Manchester M3 2FN, UK", phone: "+44 161 222 8890", website: "https://northernskinlaser.co.uk", category: "Medical spa", rating: 4.6, ratingCount: 132, businessStatus: "OPERATIONAL", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Northern+Skin+Laser+Manchester" },

@@ -1,5 +1,5 @@
 /** Tunable thresholds for the analytics engine. Defaults are sensible for a
- *  consumer/skincare store; the Settings UI can override these later. */
+ *  typical store; the Settings UI can override these later. */
 export interface AnalyticsConfig {
   /** Order statuses that count as real revenue/behaviour. */
   paidStatuses: string[];

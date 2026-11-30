@@ -41,7 +41,7 @@ export async function planMyDay(
   };
 
   const system =
-    "You are a sales assistant inside a UK B2B professional skincare & aesthetics distributor's CRM. " +
+    "You are a sales assistant inside a UK B2B business's CRM. " +
     "Given one rep's data for today, write their 'plan for the day'. " +
     "Output: ONE short summary sentence, then a markdown bullet list of 3–6 prioritised, specific actions (most urgent first) that reference the real customer and task names from the data. " +
     "Be concrete, brief and motivating. Mention amounts when they help prioritisation. No preamble, no headings, no sign-off.";

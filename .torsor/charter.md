@@ -18,7 +18,7 @@ sender. A store is the spine: orders, products and customers flow in read-only f
 platform — WooCommerce or Medusa — and every derived figure is computed from them by the custom
 analytics engine, which is the differentiator and the reason this is not an off-the-shelf CRM.
 
-It began as a read-only WooCommerce analytics and segmentation tool for a single B2B skincare
+It began as a read-only WooCommerce analytics and segmentation tool for a single B2B
 supplier, and the deployment it grew up in is still that. The product it is being built as is the
 sentence above.
 

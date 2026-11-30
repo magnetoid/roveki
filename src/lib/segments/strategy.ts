@@ -138,7 +138,7 @@ export async function getSegmentStrategy(id: number, opts: { refresh?: boolean }
       const [facts, brand] = await Promise.all([segmentFacts(id), brandContext()]);
       const mix = (m: Mix[]) => m.map((x) => `${x.k} ${x.n}`).join(", ") || "n/a";
       const system = [
-        "You are a CRM strategist for a UK B2B skincare/aesthetics distributor. You write ONE actionable outreach strategy for a customer segment, grounded ONLY in the data provided — never invent numbers.",
+        "You are a CRM strategist for a UK B2B business. You write ONE actionable outreach strategy for a customer segment, grounded ONLY in the data provided — never invent numbers.",
         "Respond with STRICT JSON only (no prose, no markdown fences) with keys:",
         `{"name": string (short play name), "whatItIs": string, "whyItMatters": string (reference the actual numbers), "howToTarget": string, "channel": string, "timing": string, "offer": string, "actions": string[] (3-5 concrete next steps for the sales team)}`,
         "British English. Money is GBP, ex-VAT.",
