@@ -5,9 +5,10 @@ import { isPluginEnabled } from "@/lib/plugins";
 import { PluginDisabled } from "@/components/plugin-disabled";
 import { AccessDenied } from "@/components/access-denied";
 import { getCampaign } from "@/lib/campaigns/store";
-import { getBranding } from "@/lib/settings";
+import { getBranding, getDynamicNewsletterSettings } from "@/lib/settings";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { CampaignDesigner } from "@/components/campaigns/campaign-designer";
+import { loadPickCandidates } from "@/lib/dynamic-newsletters/candidates";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,17 @@ export default async function CampaignDesignPage({
   if (!campaign) notFound();
   // Only a draft's content is editable; the designer is email-only.
   if (campaign.status !== "draft" || campaign.channel !== "email") redirect(`/campaigns/${id}`);
-  const [b, currency] = await Promise.all([getBranding(), storeCurrency()]);
+  // The books block's saved picks, as the rail lists them. Loaded even while
+  // the Dynamic newsletters plugin is off: a design that already has the block
+  // must keep saving its tokens; only the palette tile is hidden.
+  const [b, currency, booksOn, bookPicks] = await Promise.all([
+    getBranding(),
+    storeCurrency(),
+    isPluginEnabled("dynamic-newsletters"),
+    getDynamicNewsletterSettings().then((s) =>
+      loadPickCandidates(campaign.bookPicks?.productIds ?? [], s.shopLinkPattern),
+    ),
+  ]);
 
   // Go back where you came from. The designer has two entrances — the wizard's
   // Content step and the detail page's "Design email" — and Exit used to land
@@ -67,6 +78,7 @@ export default async function CampaignDesignPage({
       contentSaved={(campaign.body ?? "").trim().length > 0}
       brand={{ color: b.brandColor, logo: b.brandLogo, name: b.brandName }}
       currency={currency}
+      bookBlock={{ enabled: booksOn, picks: bookPicks, showPrices: campaign.bookPicks?.showPrices ?? true }}
     />
   );
 }

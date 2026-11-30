@@ -7,6 +7,8 @@ import {
   type CampaignProduct,
   type CommerceOpts,
 } from "@/lib/campaigns/commerce-mjml";
+import { booksSectionMjml } from "@/lib/dynamic-newsletters/books";
+import { MAX_BOOK_PICKS } from "@/lib/dynamic-newsletters/slots";
 
 /**
  * The blocks that are ours rather than grapesjs-mjml's, plus the reading order
@@ -36,6 +38,9 @@ export const PRIMARY_BLOCKS: { id: string; label: string }[] = [
   { id: "mj-button", label: "Button" },
   { id: "mj-2-columns", label: "Columns" },
   { id: "roveki-product-grid", label: "Products" },
+  // Dynamic newsletters plugin. Only registered while the plugin is on and only
+  // in the campaign designer; the rail skips a tile that isn't registered.
+  { id: "roveki-books", label: "Books for this reader" },
   { id: "mj-divider", label: "Divider" },
   { id: "roveki-footer", label: "Footer" },
   { id: "mj-raw", label: "HTML" },
@@ -49,8 +54,9 @@ const ICON = (paths: string) =>
 export interface DesignerBlockOpts extends CommerceOpts {
   /** Brand name for the footer block's sender line. */
   brandName: string | null;
-  /** Opens the product chooser; `insert` replaces the marker, `cancel` removes it. */
-  requestProducts: (multi: boolean, insert: (ps: CampaignProduct[]) => void, cancel: () => void) => void;
+  /** Opens the product chooser for up to `max` products; `insert` replaces the
+   * marker, `cancel` removes it. */
+  requestProducts: (max: number, insert: (ps: CampaignProduct[]) => void, cancel: () => void) => void;
   /**
    * Which products went into the section that was just created. The settings
    * rail keeps these for the session so "Show prices" can re-generate the
@@ -58,10 +64,16 @@ export interface DesignerBlockOpts extends CommerceOpts {
    * (see commerce-mjml.ts).
    */
   onProductsInserted?: (componentId: string, products: CampaignProduct[]) => void;
+  /** Register the Dynamic newsletters "Books for this reader" block. */
+  booksBlock?: boolean;
+  /** Which books went into the books section that was just created. */
+  onBooksInserted?: (componentId: string, products: CampaignProduct[]) => void;
+  /** A second books block was dropped; it has been removed (one per email). */
+  onSecondBooksBlock?: () => void;
 }
 
 export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) {
-  const placeholder = (kind: "single" | "multi", label: string) =>
+  const placeholder = (kind: "single" | "multi" | "books", label: string) =>
     `<mj-section data-roveki-pick="${kind}" padding="16px 0"><mj-column><mj-text align="center" color="#9ca3af" font-size="13px">${label}</mj-text></mj-column></mj-section>`;
 
   // Category "" keeps these flat in the rail: the rail supplies its own
@@ -84,6 +96,18 @@ export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) 
     attributes: { title: "One product card from your store" },
     media: ICON(`<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>`),
   });
+  if (opts.booksBlock) {
+    editor.BlockManager.add("roveki-books", {
+      label: "Books for this reader",
+      category: "",
+      content: placeholder("books", "Choosing books…"),
+      attributes: {
+        title: "Up to 12 books you choose. Each reader sees 3 they don't own yet.",
+        "data-roveki-accent": "true",
+      },
+      media: ICON(`<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13Z"/>`),
+    });
+  }
   editor.BlockManager.add("roveki-discount", {
     label: "Discount code",
     category: "",
@@ -108,10 +132,33 @@ export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) 
 
   editor.on("component:add", (cmp: Component) => {
     const kind = cmp.getAttributes()["data-roveki-pick"] as string | undefined;
+    if (kind === "books") {
+      // One books block per email: the saved body has one set of book slots.
+      const existing = editor.getWrapper()?.find('[data-roveki-kind="books"]') ?? [];
+      if (existing.length > 0) {
+        cmp.remove();
+        opts.onSecondBooksBlock?.();
+        return;
+      }
+      opts.requestProducts(
+        MAX_BOOK_PICKS,
+        (ps) => {
+          if (!ps.length) {
+            cmp.remove();
+            return;
+          }
+          const made = cmp.replaceWith(booksSectionMjml(ps, opts));
+          const section = Array.isArray(made) ? made[0] : made;
+          if (section) opts.onBooksInserted?.(section.getId(), ps);
+        },
+        () => cmp.remove(),
+      );
+      return;
+    }
     if (kind !== "single" && kind !== "multi") return;
     const multi = kind === "multi";
     opts.requestProducts(
-      multi,
+      multi ? 3 : 1,
       (ps) => {
         if (!ps.length) {
           cmp.remove();

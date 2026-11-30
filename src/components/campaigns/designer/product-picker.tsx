@@ -11,19 +11,21 @@ import type { CampaignProduct } from "@/lib/campaigns/commerce-mjml";
 /**
  * Product chooser for the designer's commerce blocks. Plain listbox in a Modal
  * (base-ui Menu is banned) with a debounced search over the local product
- * mirror; multi-select for the grid block.
+ * mirror. `max` is how many may be picked: 1 picks on click (the single
+ * card), more is a multi-select (3 for the grid, up to 12 for the books block).
  */
 export function ProductPicker({
   open,
-  multi,
+  max,
   onClose,
   onPick,
 }: {
   open: boolean;
-  multi: boolean;
+  max: number;
   onClose: () => void;
   onPick: (ps: CampaignProduct[]) => void;
 }) {
+  const multi = max > 1;
   const [q, setQ] = useState("");
   const [results, setResults] = useState<CampaignProduct[]>([]);
   const [loading, setLoading] = useState(false);
@@ -65,7 +67,7 @@ export function ProductPicker({
       reset();
       return;
     }
-    setPicked((cur) => (cur.some((x) => x.id === p.id) ? cur.filter((x) => x.id !== p.id) : cur.length >= 3 ? cur : [...cur, p]));
+    setPicked((cur) => (cur.some((x) => x.id === p.id) ? cur.filter((x) => x.id !== p.id) : cur.length >= max ? cur : [...cur, p]));
   }
 
   return (
@@ -78,7 +80,7 @@ export function ProductPicker({
       size="lg"
     >
       <ModalHeader
-        title={multi ? "Pick products (up to 3)" : "Pick a product"}
+        title={multi ? `Pick products (up to ${max})` : "Pick a product"}
         description="From your store catalog — details are copied into the email as they are right now."
         onClose={() => {
           onClose();

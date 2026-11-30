@@ -157,6 +157,7 @@
   "deals/[id]::PATCH": "role:admin,crm,manager,sales",
   "deals::GET": "role:admin,crm,manager,sales",
   "deals::POST": "role:admin,crm,manager,sales",
+  "dynamic-newsletters/check::POST": "role:admin,crm,manager,sales",
   "email/mailboxes/[id]::DELETE": "user",
   "email/mailboxes/[id]::PATCH": "user",
   "email/mailboxes/test::POST": "user",

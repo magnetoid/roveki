@@ -187,9 +187,7 @@ export const PLUGINS = [
     configHref: "/admin/plugins/dynamic-newsletters",
     featureHref: "/campaigns",
     defaultEnabled: false,
-    // The "Check a reader" API joins `api` in the task that adds it — a declared
-    // surface with no route behind it fails the gate manifest.
-    surfaces: { pages: ["/admin/plugins/dynamic-newsletters"], api: [] },
+    surfaces: { pages: ["/admin/plugins/dynamic-newsletters"], api: ["/api/dynamic-newsletters"] },
   },
   // The five below shipped as ordinary always-on pages and were converted to
   // plugins afterwards, so every one defaults ON: a workspace that has never
