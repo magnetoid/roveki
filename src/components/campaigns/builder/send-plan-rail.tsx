@@ -168,7 +168,7 @@ function ScheduleControl({
               setScheduledAt(e.target.value);
               setSendMode("later");
             }}
-            className="h-8 text-xs"
+            className="h-8.5 text-xs"
           />
         </div>
       ) : null}

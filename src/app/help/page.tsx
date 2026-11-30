@@ -31,7 +31,7 @@ export default async function HelpHome({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
       <div>
-        <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">Help &amp; guides</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-heading">Help &amp; guides</h1>
         <p className="mt-1.5 max-w-2xl text-muted-foreground">
           How to use this app — the daily work, what the numbers mean, and the things that surprise people.
         </p>

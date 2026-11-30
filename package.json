@@ -1,6 +1,6 @@
 {
   "name": "roveki",
-  "version": "0.5.310",
+  "version": "0.5.311",
   "packageManager": "pnpm@10.30.3",
   "private": true,
   "scripts": {

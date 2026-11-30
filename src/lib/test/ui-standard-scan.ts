@@ -227,20 +227,136 @@ export function actualCounts(): Record<string, Counts> {
 }
 
 
-const INK_FILL = /(?:^|[\s"'`])bg-foreground(?![\w/-])/;
-const INK_TEXT = /(?:^|[\s"'`])text-background(?![\w/-])/;
+/**
+ * Every class list in a file, each as one string with the line it starts on: a
+ * className attribute (all its strings, so `cn("a", x ? "b" : "c")` reads as
+ * "a b c"), a cn()/cva()/clsx() call outside one, or any other string or
+ * template literal. Comments are not class lists, and a list split across lines
+ * or across cn() arguments is still one list.
+ */
+export function classGroups(file: string, source: string): { line: number; text: string }[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const out: { line: number; text: string }[] = [];
+  const strings = (n: ts.Node): string[] => {
+    const parts: string[] = [];
+    const walk = (m: ts.Node) => {
+      if (ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m) || ts.isTemplateHead(m) || ts.isTemplateMiddle(m) || ts.isTemplateTail(m)) {
+        parts.push(m.text);
+      }
+      ts.forEachChild(m, walk);
+    };
+    walk(n);
+    return parts;
+  };
+  const push = (n: ts.Node, text: string) => out.push({ line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text });
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
+    if (ts.isJsxAttribute(node) && node.name.getText() === "className" && node.initializer) {
+      push(node, strings(node.initializer).join(" "));
+      return;
+    }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && ["cn", "cva", "clsx"].includes(node.expression.text)) {
+      push(node, strings(node).join(" "));
+      return;
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) {
+      push(node, strings(node).join(" "));
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/** A class, with any variant prefixes (`hover:`, `data-active:`) and an `!`. */
+const cls = (name: string, opacity = "") => new RegExp(`(?:^|\\s)(?:[\\w-]+:|data-\\[[^\\]]+\\]:)*!?${name}${opacity}(?=\\s|$)`);
+const INK_FILL = cls("bg-foreground", "(?:/(?:[5-9]\\d|100))?");
+const INK_TEXT = cls("text-background", "(?:/\\d+)?");
 
 /**
- * Lines that fill a control with the text colour and letter it in the page
- * colour: `bg-foreground … text-background`. Under look A that was the primary
- * colour by another name; under look C it paints a near-black button beside the
- * teal ones. A primary action is `bg-primary`, a selected chip or tab is
- * `bg-heading`.
+ * Lines of class lists that fill a control with the text colour and letter it
+ * in the page colour: `bg-foreground … text-background`. Under look A that was
+ * the primary colour by another name; under look C it paints a near-black
+ * button beside the teal ones. A primary action is `bg-primary`, a selected
+ * chip or tab is `bg-heading`.
  */
-export function inkFills(_file: string, source: string): number[] {
-  return source
-    .split("\n")
-    .flatMap((line, i) => (INK_FILL.test(line) && INK_TEXT.test(line) ? [i + 1] : []));
+export function inkFills(file: string, source: string): number[] {
+  return classGroups(file, source).filter((g) => INK_FILL.test(g.text) && INK_TEXT.test(g.text)).map((g) => g.line);
+}
+
+const PAGE_FILL = /(?:^|\s)bg-background(?=\s|$)/;
+const RAISED = /(?:^|\s)shadow(?:-xs|-sm)?(?=\s|$)/;
+const SELECTED_PAGE_FILL = /(?:^|\s)(?:data-active|aria-selected|aria-pressed|data-selected|data-\[state=active\]|data-\[selected\]):bg-background(?=\s|$)/;
+
+/**
+ * Lines of selected segments and raised chips drawn in the page colour: a tab,
+ * a segment of a segmented control, a pill, lifted with a shadow. Under look A
+ * the page was white, so `bg-background` read as a white chip on a grey track.
+ * Under look C the page is grey, and the chip sinks into its track or sits
+ * darker than it. A raised surface is `bg-card`.
+ */
+export function sunkenSegments(file: string, source: string): number[] {
+  return classGroups(file, source)
+    .filter((g) => SELECTED_PAGE_FILL.test(g.text) || (PAGE_FILL.test(g.text) && RAISED.test(g.text)))
+    .map((g) => g.line);
+}
+
+const PAGE_TOKEN = cls("(?:text-muted-foreground|text-foreground|bg-background|bg-primary|text-primary-foreground|bg-accent|text-accent-foreground|bg-muted|text-label)", "(?:/\\d+)?");
+
+/**
+ * Lines in a file that draws a <Sidebar> using the PAGE's colour tokens. The
+ * sidebar is dark teal in both themes (look C); page tokens are drawn for a
+ * light page, so on the sidebar they turn into dark text on dark teal. Inside
+ * a sidebar, use the sidebar tokens (`text-sidebar-foreground/80`,
+ * `bg-sidebar-primary`, the menu button's own colours).
+ */
+export function sidebarPageTokens(file: string, source: string): number[] {
+  if (!/<Sidebar[\s>]/.test(source)) return [];
+  return classGroups(file, source).filter((g) => PAGE_TOKEN.test(g.text)).map((g) => g.line);
+}
+
+const CONTROLS = new Set(["Button", "Input", "NativeSelect", "SelectTrigger"]);
+const OFF_STEP = /(?:^|\s)(?:h|size)-(?:8|9)(?=\s|$)/;
+
+/**
+ * Lines of shared controls hand-sized to a height the standard no longer has.
+ * The controls come in 28, 34, 38 and 40px (`xs`, `sm`, default, `lg`); a
+ * `h-8` (32px) or `h-9` (36px) from look A now stands 2px off the controls
+ * beside it. Use the control's `size`, or `h-8.5` / `h-9.5`.
+ */
+export function offStepControls(file: string, source: string): number[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const lines: number[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && CONTROLS.has(node.tagName.getText()) && OFF_STEP.test(classText(node.attributes))) {
+      lines.push(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return lines;
+}
+
+/**
+ * Lines of visible page titles (`<h1>`) not drawn in the heading colour. Look C
+ * sets every page title in dark teal; a screen that draws its own h1 in the
+ * text colour changes colour as you move from a list to one of its records.
+ */
+export function untintedTitles(file: string, source: string): number[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const lines: number[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && node.tagName.getText() === "h1") {
+      const c = classText(node.attributes);
+      if (!/(?:^|\s)sr-only(?=\s|$)/.test(c) && !/(?:^|\s)text-heading(?=\s|$)/.test(c)) {
+        lines.push(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return lines;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

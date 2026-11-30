@@ -4,7 +4,7 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
-    version: "0.5.310",
+    version: "0.5.311",
     date: "2026-11-30",
     title: "A new look across the whole app",
     changes: [
@@ -14,6 +14,7 @@ export const ENTRIES_0_5: ChangelogEntry[] = [
       "**Menus are the same everywhere** — the menu under your name, the builders' “More” menus, the add-step menus on the automation canvas, the inbox's assign and AI-edit menus. They open with the keyboard and close with Escape.",
       "**Two questions that used the browser's own pop-up now ask in the app:** discarding unsaved changes when editing a user, and deleting an order draft. Escape closes only the question, not the window behind it.",
       "**A wide table scrolls inside its own box.** With many columns on, the contact list used to push the whole page sideways, header and all.",
+      "**If you set a brand colour, focus outlines now follow it** as well as the buttons. **The sidebar shows your dark-mode logo in both themes**, because it is dark in both; without one, your logo sits on a white tile there. The logo settings say so.",
       "A check before each release now fails if a screen adds its own hand-made control instead of the shared one, or paints a button in its own colour instead of the theme's.",
     ],
   },

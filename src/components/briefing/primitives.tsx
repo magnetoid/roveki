@@ -72,7 +72,7 @@ export function Answer({
   return (
     <div className="min-w-0 flex-1">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <p className="mt-2 text-xl font-semibold leading-[1.35] tracking-tight text-heading">{lead}</p>
+      <p className="mt-2 text-xl font-medium leading-[1.35] tracking-tight text-foreground">{lead}</p>
       {support ? (
         <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{support}</p>
       ) : null}

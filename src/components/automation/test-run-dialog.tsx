@@ -131,7 +131,7 @@ export function TestRunDialog({ automationId, open, onClose }: { automationId: n
               const style = OUTCOME_STYLE[t.outcome];
               return (
                 <li key={i} className="relative">
-                  <span className={cn("absolute -left-[23px] top-1.5 size-2.5 rounded-full ring-4 ring-background", style.dot)} />
+                  <span className={cn("absolute -left-[23px] top-1.5 size-2.5 rounded-full ring-4 ring-card", style.dot)} />
                   <div className="rounded-xl border bg-card p-2.5">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <FlaskConicalIcon className="size-3.5 text-muted-foreground" />

@@ -66,7 +66,7 @@ export function AutomationsList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search automations…"
-            className="h-8 w-56 pl-8"
+            className="h-8.5 w-56 pl-8"
             aria-label="Search automations"
           />
         </div>

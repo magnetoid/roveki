@@ -216,7 +216,7 @@ function RealContactSearch({ onPick }: { onPick: (c: RealContact) => void }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder="a real contact…"
-        className="h-8 w-36 text-xs"
+        className="h-8.5 w-36 text-xs"
       />
       {open && q.trim().length >= 2 && results.length > 0 ? (
         <ul className="absolute z-20 mt-1 max-h-56 w-64 overflow-auto rounded-md border bg-popover p-1 shadow-md">

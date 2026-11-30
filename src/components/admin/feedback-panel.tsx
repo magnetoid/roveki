@@ -162,7 +162,7 @@ export function FeedbackPanel({ initialItems }: { initialItems: FeedbackItem[] }
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search text, reporter, page…"
-          className="ml-auto h-8 w-48"
+          className="ml-auto h-8.5 w-48"
         />
         <NativeSelect size="sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
           <NativeSelectOption value="active">Open + in progress</NativeSelectOption>

@@ -177,8 +177,9 @@ export default async function RootLayout({
           <style
             dangerouslySetInnerHTML={{
               // Override the primary foreground too, or a light brand colour washes
-              // out everything on bg-primary (buttons, the user avatar initials).
-              __html: `:root,.dark{--primary:${branding.brandColor};--primary-foreground:${readableTextColor(branding.brandColor)};--sidebar-primary:${branding.brandColor};--sidebar-primary-foreground:${readableTextColor(branding.brandColor)}}`,
+              // out everything on bg-primary (buttons, the user avatar initials). The
+              // focus rings follow it, or they stay look C's teal around brand buttons.
+              __html: `:root,.dark{--primary:${branding.brandColor};--primary-foreground:${readableTextColor(branding.brandColor)};--ring:${branding.brandColor};--sidebar-primary:${branding.brandColor};--sidebar-primary-foreground:${readableTextColor(branding.brandColor)};--sidebar-ring:${branding.brandColor}}`,
             }}
           />
         ) : null}

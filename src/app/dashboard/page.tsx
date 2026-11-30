@@ -249,7 +249,7 @@ export default async function DashboardPage({
           <div className="text-sm text-muted-foreground">
             {today} · {hello}
           </div>
-          <h1 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="mt-1 font-heading text-xl font-semibold tracking-tight text-heading">
             {worklistHeadline(work.rows, gbp)}
           </h1>
           <p className="mt-1 max-w-[70ch] text-sm leading-[1.55] text-pretty text-label">{worklistSupport(work.rows, gbp)}</p>

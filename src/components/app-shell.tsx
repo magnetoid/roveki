@@ -90,7 +90,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
     <div>
       <DropdownMenu open={open} onOpenChange={(next) => (signingOut ? undefined : setOpen(next))}>
         <DropdownMenuTrigger className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-accent">
-          <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground ring-1 ring-inset ring-black/10 dark:ring-white/15">
+          <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary">
             {userInitials(user)}
             {availability ? (
               <span

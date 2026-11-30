@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
   const { theme, setTheme } = useTheme();
   const [density, setDensity] = useState(initial.density ?? "comfortable");
-  const [fontChoice, setFontChoice] = useState(initial.fontChoice ?? "inter");
+  const [fontChoice, setFontChoice] = useState(initial.fontChoice ?? "figtree");
   const [textSize, setTextSize] = useState(initial.textSize ?? "md");
 
   // next-themes only resolves the theme after mount — avoid a hydration mismatch
@@ -74,7 +74,7 @@ export function AppearanceSettings({ initial }: { initial: UserPreferences }) {
             }}
             className="w-52"
             // Preview each option in its own typeface where the browser allows it.
-            style={{ fontFamily: `var(--font-${fontChoice === "system" || fontChoice === "inter" ? "sans" : fontChoice})` }}
+            style={{ fontFamily: `var(--font-${fontChoice === "system" || fontChoice === "figtree" ? "sans" : fontChoice})` }}
           >
             {FONT_OPTIONS.map((f) => (
               <NativeSelectOption key={f.value} value={f.value}>

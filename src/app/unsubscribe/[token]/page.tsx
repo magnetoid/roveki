@@ -33,7 +33,7 @@ export default async function UnsubscribePage(props: { params: Promise<{ token: 
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-muted/30 p-6">
-      <div className="w-full max-w-md rounded-xl border bg-background p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-xl border bg-card p-8 shadow-sm">
         <h1 className="mb-1 text-base font-semibold">{brand}</h1>
         {state ? (
           <UnsubscribeConfirm

@@ -81,7 +81,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <Link href="/orders" className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
             <ArrowLeftIcon className="size-4" /> All orders
           </Link>
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold tracking-tight">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-3xl font-semibold tracking-tight text-heading">
             Order #{order.number ?? order.id}
             <Badge className={cn("capitalize", orderStatusBadgeClass(order.status))}>
               {order.status ?? "—"}

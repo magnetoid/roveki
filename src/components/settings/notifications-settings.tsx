@@ -123,7 +123,7 @@ export function NotificationsSettings({ initial }: { initial: UserPreferences })
                 }}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm font-medium capitalize outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                  availability === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  availability === v ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {v}

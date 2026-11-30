@@ -106,7 +106,15 @@ export const COLUMNS: Column[] = [
     key: "lifecycle",
     label: "Lifecycle",
     help: METRIC_HELP.lifecycle,
-    cell: (r) => (r.lifecycleStage ? <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>{r.lifecycleStage}</Badge> : "—"),
+    cell: (r) =>
+      r.lifecycleStage ? (
+        <Badge className={lifecycleBadgeClass(r.lifecycleStage)}>
+          <span className="size-1.5 rounded-full bg-current" aria-hidden />
+          {r.lifecycleStage}
+        </Badge>
+      ) : (
+        "—"
+      ),
   },
   {
     key: "band",

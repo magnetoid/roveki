@@ -115,8 +115,8 @@ export function OrderHistory({
             ))}
           </NativeSelect>
         ) : null}
-        <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 w-auto text-xs" aria-label="From date" title="From date" />
-        <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 w-auto text-xs" aria-label="To date" title="To date" />
+        <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8.5 w-auto text-xs" aria-label="From date" title="From date" />
+        <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8.5 w-auto text-xs" aria-label="To date" title="To date" />
         <Label htmlFor={`${uid}-refunded`} className="gap-1.5 text-xs font-normal">
           <Checkbox id={`${uid}-refunded`} checked={refundedOnly} onCheckedChange={(c) => setRefundedOnly(c)} /> Refunded
         </Label>
@@ -128,7 +128,7 @@ export function OrderHistory({
           value={minValue}
           onChange={(e) => setMinValue(e.target.value)}
           placeholder="Min £"
-          className="h-8 w-20 text-xs"
+          className="h-8.5 w-20 text-xs"
           aria-label="Minimum value"
         />
         <span className="ml-auto text-muted-foreground">{filtered.length} of {orders.length}</span>

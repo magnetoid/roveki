@@ -180,7 +180,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             ← All companies
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="font-heading text-2xl font-semibold leading-none tracking-tight text-foreground">
+            <h1 className="font-heading text-3xl font-semibold leading-none tracking-tight text-heading">
               {company.name}
             </h1>
             {/* city/country are MAX() across members, so a multi-site account

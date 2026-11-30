@@ -29,7 +29,7 @@ export function TriggerPicker({
             else onChange({ type: "manual" });
           }}
         >
-          <SelectTrigger className="h-9 w-full sm:w-[240px]">
+          <SelectTrigger className="h-9.5 w-full sm:w-[240px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -48,7 +48,7 @@ export function TriggerPicker({
             value={value.segmentId ? String(value.segmentId) : ""}
             onValueChange={(v) => onChange({ ...value, segmentId: Number(v), criteria: undefined })}
           >
-            <SelectTrigger className="h-9 w-full sm:w-[280px]">
+            <SelectTrigger className="h-9.5 w-full sm:w-[280px]">
               <SelectValue placeholder="Choose a list or segment…" />
             </SelectTrigger>
             <SelectContent>
@@ -78,7 +78,7 @@ export function TriggerPicker({
       {value.type === "event" ? (
         <div className="flex flex-col gap-2 pl-0 sm:flex-row sm:items-center sm:pl-4">
           <Select value={value.event} onValueChange={(v) => onChange({ type: "event", event: v as AutomationEvent })}>
-            <SelectTrigger className="h-9 w-full sm:w-[240px]">
+            <SelectTrigger className="h-9.5 w-full sm:w-[240px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,7 +91,7 @@ export function TriggerPicker({
           </Select>
           {value.event === "lifecycle_change" ? (
             <Select value={value.toStage ?? ""} onValueChange={(v) => onChange({ ...value, toStage: v ?? undefined })}>
-              <SelectTrigger className="h-9 w-full sm:w-[160px]">
+              <SelectTrigger className="h-9.5 w-full sm:w-[160px]">
                 <SelectValue placeholder="Stage…" />
               </SelectTrigger>
               <SelectContent>

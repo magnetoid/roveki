@@ -47,6 +47,8 @@
   --color-card: var(--card);
   /* Page titles, dialog titles and the selected filter chip: look C's dark teal. */
   --color-heading: var(--heading);
+  /* The backdrop behind a dialog. */
+  --color-overlay: var(--overlay);
   /* ---------------------------------------------------------------- type ---
    * Tailwind's own scale (text-xs … text-3xl), plus one step below it for
    * badges and counters. The app used to carry a private scale of 16 sizes
@@ -93,6 +95,8 @@
   --ring: #0d6e6e;
   /* Page and dialog titles. */
   --heading: #0f3a3c;
+  /* Dialog backdrop: the heading teal at half strength, the C board's teal-grey. */
+  --overlay: rgb(15 58 60 / 50%);
   /* Briefing language (dashboard/analytics redesign). `--label` is the strong
    * secondary grey that names a number; it sits between --foreground and
    * --muted-foreground so a label reads as structure, not as a caption.
@@ -121,7 +125,7 @@
   --sidebar: #0f3a3c;
   --sidebar-foreground: #d5e8e6;
   --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0d6e6e;
+  --sidebar-primary-foreground: #0f3a3c;
   --sidebar-accent: rgb(255 255 255 / 14%);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 10%);
@@ -148,6 +152,7 @@
   --input: rgb(213 232 230 / 18%);
   --ring: #3fb5ae;
   --heading: #d9efec;
+  --overlay: rgb(0 0 0 / 60%);
   /* Briefing language, lightened for the dark card. */
   --label: #b9cccb;
   --delta-up: oklch(0.76 0.16 163.22);

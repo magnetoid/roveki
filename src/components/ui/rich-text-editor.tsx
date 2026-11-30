@@ -300,7 +300,7 @@ export function RichTextEditor({
   );
   if (!mounted) {
     return (
-      <div className={cn("rounded-lg border bg-background", className)} style={{ minHeight }} aria-hidden />
+      <div className={cn("rounded-lg border bg-card dark:bg-input/30", className)} style={{ minHeight }} aria-hidden />
     );
   }
 
@@ -314,7 +314,7 @@ export function RichTextEditor({
       }}
     >
       <div
-        className={cn("rounded-lg border bg-background focus-within:ring-1 focus-within:ring-ring", className)}
+        className={cn("rounded-lg border bg-card focus-within:ring-1 focus-within:ring-ring dark:bg-input/30", className)}
         // On the wrapper rather than as a Lexical KEY_DOWN command: the handler
         // must not be part of the editor's command stack (a registered command
         // would outlive a re-render and capture a stale callback), and bubbling

@@ -47,7 +47,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ se
         <article className="min-w-0 max-w-3xl">
           <header className="space-y-3 border-b pb-5">
             <span className="text-xs font-semibold text-primary">{section.title}</span>
-            <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">{article.title}</h1>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl text-heading">{article.title}</h1>
             <p className="text-muted-foreground">{article.summary}</p>
             <GateBadges gates={article.gates} enabledPlugins={enabledPlugins} />
           </header>

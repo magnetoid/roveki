@@ -9,17 +9,17 @@ import { cn } from "@/lib/utils"
  * canvases' table treatment is expressed HERE rather than re-typed per page.
  * Four things carry it, all taken from the canvases' own measurements:
  *
- *   header  14px / medium / sentence case, muted, 40px tall, on a faint
- *           ground. Never a heavy foreground header — the column names are
+ *   header  12px / medium / sentence case, muted, 44px tall, on a faint
+ *           ground (look C). Never a heavy foreground header — the column names are
  *           scaffolding, and the data is the thing.
  *   divider border-border/60 rather than full-strength border. The canvases
  *           separate rows at oklch(0.95) while framing the table at 0.922, so
  *           the outer frame reads stronger than the rows inside it.
  *   rhythm  12px vertical cell padding, which is what lets a two-line primary
  *           cell (name over email) sit in a row without cramping.
- *   scale   14px body (text-sm), the app's one body size.
+ *   scale   14.5px body (text-sm), the app's one body size.
  *
- * Horizontal padding stays modest (px-3, not the canvases' 22px) because their
+ * Horizontal padding stays modest (px-3.5, not the canvases' 22px) because their
  * tables sit flush against a card's edge and ours sit inside one that already
  * has a gutter — matching the number would double it.
  */

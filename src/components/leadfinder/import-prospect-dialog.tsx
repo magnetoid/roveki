@@ -111,7 +111,7 @@ export function ImportProspectDialog({
                     onFocus={() => setChoice(CUSTOM)}
                     placeholder="name@business.co.uk"
                     type="email"
-                    className="h-8 flex-1"
+                    className="h-8.5 flex-1"
                   />
                 </Label>
               </RadioGroup>

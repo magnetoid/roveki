@@ -324,7 +324,7 @@ export function DateRangePicker({
                     <Input
                       id={`${uid}-from`}
                       type="date"
-                      className="h-8 w-auto text-sm text-foreground"
+                      className="h-8.5 w-auto text-sm text-foreground"
                       value={toISO(draft?.from) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("from", e.target.value)}
@@ -337,7 +337,7 @@ export function DateRangePicker({
                     <Input
                       id={`${uid}-to`}
                       type="date"
-                      className="h-8 w-auto text-sm text-foreground"
+                      className="h-8.5 w-auto text-sm text-foreground"
                       value={toISO(draft?.to) ?? ""}
                       max={allowFuture ? undefined : toISO(startOfToday())}
                       onChange={(e) => setEnd("to", e.target.value)}

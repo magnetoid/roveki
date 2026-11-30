@@ -80,7 +80,7 @@ export function CompanyFilters({ countries = [] }: { countries?: string[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search companies…"
-            className="h-8 w-full pl-8 sm:w-56"
+            className="h-8.5 w-full pl-8 sm:w-56"
           />
         </div>
       </form>

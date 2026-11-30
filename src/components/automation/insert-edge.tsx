@@ -68,7 +68,7 @@ export function InsertEdge(props: EdgeProps) {
                     size="icon-xs"
                     aria-label="Insert a step here"
                     title="Insert a step here"
-                    className="size-5 rounded-full bg-background text-sm leading-none text-muted-foreground shadow-sm hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                    className="size-5 rounded-full bg-card text-sm leading-none text-muted-foreground shadow-sm hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   />
                 }
               >

@@ -35,3 +35,11 @@ test("a contact row shows the person's initials in a round avatar beside the nam
   assert.match(avatar[0], /aria-hidden="true"/);
   assert.match(avatar[0], /rounded-full/);
 });
+
+test("a lifecycle badge carries a status dot, as on the C board", () => {
+  const lifecycle = COLUMNS.find((c) => c.key === "lifecycle");
+  assert.ok(lifecycle, "the lifecycle column exists");
+  const row = { customerKey: "c-1", lifecycleStage: "Active" } as unknown as CustomerListRow;
+  const html = renderToStaticMarkup(h(Fragment, null, lifecycle.cell(row, "GBP", { maxSpent: 0 })));
+  assert.match(html, /data-slot="badge"[^>]*>(?:<span[^>]*rounded-full bg-current[^>]*><\/span>)Active<\/span>/);
+});

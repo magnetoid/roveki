@@ -82,7 +82,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
 
       <section className="rounded-xl border bg-card p-5">
         <Label>Logo (light mode)</Label>
-        <p className={hint}>Shown in the sidebar header and on the login screen (in place of the letter tile). Used in both themes unless you add a dark-mode logo below. Any size — it&apos;s resized to fit automatically.</p>
+        <p className={hint}>Shown on the login screen (in place of the letter tile). The sidebar is dark in both themes, so it shows the dark-mode logo below; without one, this logo sits there on a white tile. Any size — it&apos;s resized to fit automatically.</p>
         <div className="mt-3 flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted/40">
             {logo ? (
@@ -93,7 +93,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <Label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogo)} />
@@ -108,9 +108,9 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
 
       <section className="rounded-xl border bg-card p-5">
         <Label>Logo (dark mode)</Label>
-        <p className={hint}>Optional. Shown when the app is in dark theme — upload a light-coloured logo here so it stays legible. Falls back to the light-mode logo when empty.</p>
+        <p className={hint}>Recommended. Shown in the sidebar, which is dark teal in both themes, and on the login screen in dark theme — upload a light-coloured logo here so it stays legible. Falls back to the light-mode logo on a white tile when empty.</p>
         <div className="mt-3 flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border bg-slate-900">
+          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border bg-sidebar">
             {logoDark ? (
               // eslint-disable-next-line @next/next/no-img-element -- data-URL preview
               <img src={logoDark} alt="Dark logo preview" className="max-h-full max-w-full object-contain" />
@@ -119,7 +119,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <Label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 512, mime: "image/png" }, setLogoDark)} />
@@ -145,7 +145,7 @@ export function WhiteLabelForm({ initial }: { initial: Branding }) {
             )}
           </span>
           <Label className="cursor-pointer">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[0.8rem] font-medium hover:bg-muted">
               <UploadIcon className="size-3.5" /> Upload
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0], { maxDim: 128, square: true, mime: "image/png" }, setFavicon)} />

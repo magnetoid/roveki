@@ -189,6 +189,18 @@ the shared components) stands; C changes the values. Taken from the
   `bg-primary`; a selected chip, tab or identity mark is `bg-heading`. Under A
   a hand-made `bg-foreground text-background` button passed for primary; under
   C it stays black beside the teal ones, so the guard now refuses it.
+- **After the independent review of C (2026-11-30).** The pictures win where
+  the first pass strayed: the briefing answer line is 600 in the text colour;
+  the dialog is borderless over a teal-grey backdrop (a new `overlay` token,
+  heading teal at 50%; black at 60% in dark mode); the brand mark is 34px with
+  heading-teal letters; avatars (header, profile) are pale teal circles;
+  lifecycle badges carry a status dot; the contacts filter row is 38px
+  throughout. Every page title (`h1`) is in the heading colour, detail pages
+  at the list pages' `text-3xl`. Selected tabs and segments, and the
+  rich-text editor, are white (`bg-card`), not the grey page. A brand colour
+  also sets `--ring`. Guards in `ui-standard.test.ts` refuse page tokens inside
+  a `<Sidebar>`, page-coloured raised segments, hand-set `h-8`/`h-9` on shared
+  controls, and untinted page titles.
 - **Wide tables scroll in their own box.** The main column (`SidebarInset`)
   is `min-w-0`, so a table wider than the window scrolls inside its overflow
   box instead of widening the page. C's roomier cells made the contact list

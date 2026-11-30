@@ -3,6 +3,7 @@ import { ArrowLeftIcon, MapPinIcon } from "lucide-react";
 import { contactDisplayName, initials, toNumber } from "@/lib/format";
 import { REORDER_LABELS } from "@/lib/ui/labels";
 import { BackLink } from "@/components/back-link";
+import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/briefing/chips";
 import type { Tone } from "@/components/briefing/tone";
 import { ContactPresenceDot } from "@/components/customers/contact-presence-dot";
@@ -123,7 +124,7 @@ export function IdentityHeader({
 
       <div className="mt-2.5 flex flex-wrap items-start gap-4">
         <span
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-heading text-base font-semibold text-background"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/12 text-base font-semibold text-primary"
           aria-hidden
         >
           {initials(heading)}
@@ -131,7 +132,7 @@ export function IdentityHeader({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="font-heading text-2xl font-semibold leading-tight tracking-tight">{heading}</h1>
+            <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight text-heading">{heading}</h1>
             <ContactPresenceDot email={s.email ?? s.customerKey} />
             {health.status === "VIP" ? (
               <span className="inline-flex items-center rounded-md bg-heading px-2 py-[3px] text-xs font-semibold text-background">
@@ -243,7 +244,7 @@ export function IdentityHeader({
           <LogCallButton customerKey={s.customerKey} contactName={person} contactPhone={contact?.phone ?? null} />
           <a
             href="#send-message"
-            className="inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-accent"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             Message
           </a>

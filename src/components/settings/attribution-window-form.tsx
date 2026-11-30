@@ -54,7 +54,7 @@ export function AttributionWindowForm({ current }: { current: number }) {
           max={30}
           value={daysValue}
           onChange={(e) => setDaysValue(e.target.value)}
-          className="h-9 w-full sm:w-40"
+          className="h-9.5 w-full sm:w-40"
           disabled={busy}
         />
         <p className="text-xs text-muted-foreground">

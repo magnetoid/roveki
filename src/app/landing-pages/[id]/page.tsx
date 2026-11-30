@@ -137,7 +137,7 @@ export default async function LandingDetailPage({ params }: { params: Promise<{ 
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold tracking-tight">
+          <h1 className="flex flex-wrap items-center gap-2 font-heading text-3xl font-semibold tracking-tight text-heading">
             {page.name}
             <Chip tone={STATUS_TONE[page.status] ?? "neutral"} dot why={STATUS_WHY[page.status]}>
               {STATUS_LABEL[page.status] ?? page.status}

@@ -60,6 +60,30 @@ test("fields are white, so they read on the grey page", () => {
   assert.ok(classOf(renderToStaticMarkup(h(Textarea)), "textarea").includes("bg-card"));
 });
 
+test("the rich-text editor is a white field like the inputs beside it", () => {
+  // It sits under a white Subject field in the email composer, and beside
+  // white inputs in notes, templates and the campaign builder.
+  const frames = [...read("rich-text-editor.tsx").matchAll(/"rounded-lg border ([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(frames.length, 2, "the placeholder and the editor frame were found");
+  for (const f of frames) {
+    assert.match(f, /(?:^|\s)bg-card(?=\s|$)/, `frame "${f}" is white`);
+    assert.doesNotMatch(f, /(?:^|\s)bg-background(?=\s|$)/);
+  }
+});
+
+test("a dialog is drawn as on the C board: no border, over a teal-grey backdrop", () => {
+  const css = fs.readFileSync(path.join(UI, "../../app/globals.css"), "utf8");
+  assert.match(css, /--color-overlay:\s*var\(--overlay\)/);
+  for (const block of ["root", "dark"]) {
+    const body = css.match(new RegExp(`${block === "root" ? ":root" : "\\.dark"}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+    assert.match(body, /--overlay:/, `${block} has its own backdrop colour`);
+  }
+  const modal = read("modal.tsx");
+  assert.match(modal, /className="fixed inset-0 bg-overlay /, "the backdrop is the overlay colour");
+  const panel = modal.match(/"relative z-10 flex[^"]*"/)?.[0] ?? "";
+  assert.doesNotMatch(panel, /(?:^|\s)border(?=\s)/, "the light-mode panel has no border");
+});
+
 test("the theme is look C: teal on a soft page, a dark-teal sidebar", () => {
   const css = fs.readFileSync(path.join(UI, "../../app/globals.css"), "utf8");
   const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";

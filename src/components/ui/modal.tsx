@@ -178,14 +178,14 @@ export function Modal({
       onKeyDown={onTrapKeyDown}
     >
       <div
-        className="fixed inset-0 bg-black/50 animate-fade supports-backdrop-filter:backdrop-blur-[2px]"
+        className="fixed inset-0 bg-overlay animate-fade supports-backdrop-filter:backdrop-blur-[2px]"
         onClick={closeOnBackdrop ? onClose : undefined}
       />
       <div
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl outline-none animate-rise",
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_20px_48px_-16px_rgb(8_40_41/0.5)] outline-none animate-rise dark:border",
           SIZES[size],
           panelClassName,
         )}

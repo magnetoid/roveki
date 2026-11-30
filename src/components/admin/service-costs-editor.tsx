@@ -68,7 +68,7 @@ export function ServiceCostsEditor({
                 value={costs[s.id] ?? ""}
                 onChange={(e) => setCosts((c) => ({ ...c, [s.id]: e.target.value }))}
                 placeholder="0"
-                className="h-8 w-24 text-right tabular-nums"
+                className="h-8.5 w-24 text-right tabular-nums"
               />
               /mo
             </span>

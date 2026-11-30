@@ -95,7 +95,7 @@ export function SubjectStep({
                   value={samplePct}
                   onChange={(e) => setSamplePct(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, samplePct })}
-                  className="h-8 w-16"
+                  className="h-8.5 w-16"
                 />
                 %
               </Label>
@@ -123,7 +123,7 @@ export function SubjectStep({
                   value={decideAfterHours}
                   onChange={(e) => setDecideAfterHours(Number(e.target.value))}
                   onBlur={() => saveAb({ enabled: true, decideAfterHours })}
-                  className="h-8 w-16"
+                  className="h-8.5 w-16"
                 />
                 h
               </Label>

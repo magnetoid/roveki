@@ -153,7 +153,7 @@ export function LandingBuilder({
                 setEditingName(false);
               }
             }}
-            className="h-8 min-w-0 flex-1 font-medium sm:max-w-sm"
+            className="h-8.5 min-w-0 flex-1 font-medium sm:max-w-sm"
           />
         ) : (
           <button type="button" onClick={() => setEditingName(true)} className="group inline-flex min-w-0 items-center gap-1.5 truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50" title="Rename page">

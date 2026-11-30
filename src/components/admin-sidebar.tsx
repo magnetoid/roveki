@@ -63,12 +63,12 @@ export function AdminSidebar() {
     <Sidebar className="print:hidden">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary font-medium text-primary-foreground">
+          <div className="flex size-8.5 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
             <ShieldCheckIcon className="size-4" />
           </div>
           <div className="leading-tight">
-            <div className="text-sm font-semibold">Super Admin</div>
-            <div className="text-xs text-muted-foreground">Roveki CRM</div>
+            <div className="text-sm font-semibold text-sidebar-accent-foreground">Super Admin</div>
+            <div className="text-xs text-sidebar-foreground/80">Roveki CRM</div>
           </div>
         </div>
       </SidebarHeader>
@@ -88,7 +88,7 @@ export function AdminSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/" />} className="text-muted-foreground hover:text-foreground">
+            <SidebarMenuButton render={<Link href="/" />}>
               <ArrowLeftIcon />
               <span>Back to app</span>
             </SidebarMenuButton>

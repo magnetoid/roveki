@@ -103,7 +103,7 @@ export function QuickActions({
         <summary
           aria-label="More actions"
           title="More actions"
-          className="inline-flex h-8 cursor-pointer list-none items-center rounded-lg border px-2.5 text-sm font-medium transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
+          className="inline-flex h-8.5 cursor-pointer list-none items-center rounded-lg border border-input bg-card px-2.5 text-sm font-medium transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden"
         >
           <EllipsisIcon className="size-4" />
         </summary>

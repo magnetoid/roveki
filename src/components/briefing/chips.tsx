@@ -195,7 +195,7 @@ export function TabBar({
             className={cn(
               "-mb-px border-b-2 pb-2 pt-1 text-sm font-medium transition-colors",
               on
-                ? "border-foreground text-foreground"
+                ? "border-heading text-heading"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

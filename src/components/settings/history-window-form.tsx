@@ -73,7 +73,7 @@ export function HistoryWindowForm({ current }: { current: number }) {
           max={600}
           value={months}
           onChange={(e) => setMonths(e.target.value)}
-          className="h-9 w-full sm:w-40"
+          className="h-9.5 w-full sm:w-40"
           disabled={busy !== null}
         />
         <p className="text-xs text-muted-foreground">0 = all history · default 24</p>

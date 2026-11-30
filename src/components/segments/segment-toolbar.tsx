@@ -379,7 +379,7 @@ function SegmentBuilder({
                         type="number"
                         value={row.days}
                         onChange={(e) => update(i, { days: e.target.value })}
-                        className="h-8 w-20"
+                        className="h-8.5 w-20"
                       />
                       <span className="text-xs text-muted-foreground">days</span>
                     </>
@@ -435,7 +435,7 @@ function SegmentBuilder({
                       value={row.value}
                       onChange={(e) => update(i, { value: e.target.value })}
                       placeholder="value"
-                      className="h-8 w-24"
+                      className="h-8.5 w-24"
                     />
                   )}
 

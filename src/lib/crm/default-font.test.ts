@@ -47,6 +47,20 @@ test("a person who never chose a font gets Figtree", async () => {
   assert.equal(DEFAULT_PREFERENCES.fontChoice, "figtree");
   const layout = fs.readFileSync(path.join(ROOT, "src", "app", "layout.tsx"), "utf8");
   assert.match(layout, /fontChoice \?\? "figtree"/, "a signed-out page is in Figtree too");
+  const route = fs.readFileSync(path.join(ROOT, "src", "app", "api", "settings", "preferences", "route.ts"), "utf8");
+  assert.match(route, /next\.fontChoice = inSet\(FONTS, b\.fontChoice\) \? b\.fontChoice : "figtree"/, "an unknown font falls back to Figtree");
+  const appearance = fs.readFileSync(path.join(ROOT, "src", "components", "settings", "appearance-settings.tsx"), "utf8");
+  assert.doesNotMatch(appearance, /"inter"/, "the appearance screen no longer treats Inter as the default");
+});
+
+test("a workspace's brand colour reaches the focus ring as well as the buttons", () => {
+  // Look C's ring is teal. A workspace that sets its own brand colour would
+  // otherwise get teal focus rings around buttons in its own colour.
+  const layout = fs.readFileSync(path.join(ROOT, "src", "app", "layout.tsx"), "utf8");
+  const override = layout.match(/__html: `:root,\.dark\{([^`]*)\}`/)?.[1] ?? "";
+  for (const token of ["--primary", "--ring", "--sidebar-primary", "--sidebar-ring"]) {
+    assert.match(override, new RegExp(`${token}:\\$\\{branding\\.brandColor\\}`), `${token} follows the brand colour`);
+  }
 });
 
 test("the migration moves a stored Lato to Figtree and leaves every other choice alone", async () => {

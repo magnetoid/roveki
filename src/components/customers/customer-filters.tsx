@@ -69,7 +69,6 @@ export function CustomerFilters({
     return (
       <Select value={current ?? ALL} onValueChange={(v) => setParam(key, v)}>
         <SelectTrigger
-          size="sm"
           className={cn(
             "w-auto gap-1 transition-colors",
             active ? "border-foreground/40 bg-accent text-foreground" : "text-label",
@@ -114,7 +113,7 @@ export function CustomerFilters({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email or company…"
-              className="h-8 w-full pl-8 sm:w-[230px]"
+              className="w-full pl-8 sm:w-[230px]"
             />
           </div>
         </form>
@@ -137,7 +136,6 @@ export function CustomerFilters({
         <Button
           type="button"
           variant="outline"
-          size="xs"
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
           className={cn(foldedActive ? "border-foreground/40 text-foreground" : "text-label")}
@@ -147,7 +145,7 @@ export function CustomerFilters({
         </Button>
 
         {hasFilters ? (
-          <Button variant="ghost" size="sm" onClick={() => router.push(pathname)}>
+          <Button variant="ghost" onClick={() => router.push(pathname)}>
             <XIcon /> Clear
           </Button>
         ) : null}

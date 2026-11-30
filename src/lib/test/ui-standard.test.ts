@@ -27,7 +27,24 @@ import path from "node:path";
  * comments must not count.
  */
 
-import { KINDS, ROOT, EXEMPT, actualCounts, countFile, exempt, inkFills, sizelessSelects, sourceFiles, spillingCells, type Counts, type Kind } from "./ui-standard-scan";
+import {
+  KINDS,
+  ROOT,
+  EXEMPT,
+  actualCounts,
+  countFile,
+  exempt,
+  inkFills,
+  offStepControls,
+  sidebarPageTokens,
+  sizelessSelects,
+  sourceFiles,
+  spillingCells,
+  sunkenSegments,
+  untintedTitles,
+  type Counts,
+  type Kind,
+} from "./ui-standard-scan";
 
 const BUDGET_FILE = path.join(ROOT, "src", "lib", "test", "ui-standard-budget.json");
 
@@ -210,7 +227,7 @@ test("primary actions and selected states take the theme's colours, not the text
   assert.deepEqual(found, [], "fill these with bg-primary (an action) or bg-heading (a selected state)");
 });
 
-test("the fill check tells an ink-filled control from a tooltip arrow or a tinted wash", () => {
+test("the fill check tells an ink-filled control from a tooltip arrow, a tinted wash or a comment", () => {
   const sample = `
     export function X({ on }: { on: boolean }) {
       return (
@@ -220,9 +237,117 @@ test("the fill check tells an ink-filled control from a tooltip arrow or a tinte
           <span className="bg-foreground/10 text-foreground" />
           <span className="size-1.5 rounded-full bg-foreground" />
           <a className="bg-primary text-primary-foreground">Go</a>
+          {/* bg-foreground text-background was look A's primary */}
+          <span
+            className={cn(
+              "rounded-md px-2",
+              on && "bg-foreground/90",
+              "text-background",
+            )}
+          />
+          <span className="data-active:bg-foreground data-active:text-background" />
         </>
       );
     }
   `;
-  assert.deepEqual(inkFills("sample.tsx", sample), [5, 6]);
+  assert.deepEqual(inkFills("sample.tsx", sample), [5, 6, 12, 18]);
+});
+
+const scanAll = (scan: (file: string, source: string) => number[], files: string[]) =>
+  files.flatMap((file) => scan(file, fs.readFileSync(path.join(ROOT, file), "utf8")).map((line) => `${file}:${line}`));
+
+test("a selected tab or segment is lifted in white, not in the page's grey", () => {
+  // Includes src/components/ui: the shared Tabs is the main place this lives.
+  assert.deepEqual(scanAll(sunkenSegments, sourceFiles()), [], "draw these selected segments bg-card");
+});
+
+test("the segment check tells a lifted chip in the page colour from a white one or a plain wash", () => {
+  const sample = `
+    export function X({ on }: { on: boolean }) {
+      return (
+        <>
+          <button className={on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"} />
+          <div className="inline-flex data-active:bg-background data-active:text-foreground" />
+          <button className={on ? "bg-card shadow-sm" : "text-muted-foreground"} />
+          <div className="sticky top-0 bg-background/80 backdrop-blur" />
+          <div className="rounded-lg bg-background p-3" />
+        </>
+      );
+    }
+  `;
+  assert.deepEqual(sunkenSegments("sample.tsx", sample), [5, 6]);
+});
+
+test("a sidebar is drawn in the sidebar's colours, not the page's", () => {
+  const files = sourceFiles().filter((file) => !exempt(file));
+  assert.deepEqual(scanAll(sidebarPageTokens, files), [], "use the sidebar tokens (text-sidebar-foreground/80, bg-sidebar-primary)");
+});
+
+test("the sidebar check reads only files that draw a sidebar", () => {
+  const sidebar = `
+    export function S() {
+      return (
+        <Sidebar>
+          <div className="text-xs text-muted-foreground">Roveki CRM</div>
+          <div className="text-xs text-sidebar-foreground/80">Roveki CRM</div>
+          <div className="flex size-8 bg-sidebar-primary text-sidebar-primary-foreground" />
+        </Sidebar>
+      );
+    }
+  `;
+  assert.deepEqual(sidebarPageTokens("sidebar.tsx", sidebar), [5]);
+  assert.deepEqual(sidebarPageTokens("page.tsx", `export const P = () => <div className="text-muted-foreground" />;`), []);
+});
+
+test("shared controls stand on the standard heights, not look A's", () => {
+  const files = sourceFiles().filter((file) => !exempt(file));
+  assert.deepEqual(scanAll(offStepControls, files), [], "use the control's size, or h-8.5 / h-9.5");
+});
+
+test("the height check tells an off-step control from an on-step one or a plain div", () => {
+  const sample = `
+    export function X() {
+      return (
+        <>
+          <Input className="h-8 w-full pl-8" />
+          <SelectTrigger
+            size="sm"
+            className={cn("h-9", "w-40")}
+          />
+          <Input className="h-8.5 w-20" />
+          <Button size="icon" className="size-8" />
+          <div className="h-8 w-8" />
+          <Button size="xs" className="h-7" />
+        </>
+      );
+    }
+  `;
+  assert.deepEqual(offStepControls("sample.tsx", sample), [5, 6, 11]);
+});
+
+test("every page title is in the heading colour", () => {
+  // Error, not-found and offline pages are messages, not screens; /p and
+  // /unsubscribe are public pages in the store's own brand.
+  const files = sourceFiles().filter(
+    (file) =>
+      file.startsWith("src/app/") &&
+      !/\/(?:error|global-error|not-found)\.tsx$/.test(file) &&
+      !/^src\/app\/(?:p|unsubscribe|offline)\//.test(file),
+  );
+  assert.deepEqual(scanAll(untintedTitles, files), [], "give these h1s text-heading");
+});
+
+test("the title check skips a screen-reader-only title", () => {
+  const sample = `
+    export function X() {
+      return (
+        <>
+          <h1 className="font-heading text-3xl font-semibold text-heading">Contacts</h1>
+          <h1 className="sr-only">Contacts</h1>
+          <h1 className="font-heading text-xl font-semibold">Order #12</h1>
+        </>
+      );
+    }
+  `;
+  assert.deepEqual(untintedTitles("sample.tsx", sample), [7]);
 });

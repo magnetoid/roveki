@@ -293,7 +293,7 @@ export default async function CampaignDetailPage({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="flex flex-wrap items-center gap-2 text-3xl font-semibold tracking-tight text-heading">
             {campaign.name}
             <Chip tone={STATUS_TONE[campaign.status]} dot why={STATUS_WHY[campaign.status]}>
               {CAMPAIGN_STATUS_LABEL[campaign.status]}

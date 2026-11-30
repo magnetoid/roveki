@@ -57,7 +57,7 @@ function ChannelTab({
       title={why}
       className={cn(
         "flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+        active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {label}
@@ -284,7 +284,7 @@ export function Communications({
       title={why}
       className={cn(
         "rounded-md px-2 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        view === v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+        view === v ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {label}
@@ -367,7 +367,7 @@ export function Communications({
                 onClick={() => setStatusTab(s)}
                 className={cn(
                   "rounded px-2 py-0.5 text-xs font-medium capitalize transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  statusTab === s ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  statusTab === s ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {s}
