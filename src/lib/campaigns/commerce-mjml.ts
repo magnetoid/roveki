@@ -100,10 +100,12 @@ export function productMjml(p: CampaignProduct, o: CommerceOpts): string {
   return `<mj-section ${KIND_ATTR}="products" padding="16px 0">\n${productColumn(p, o)}</mj-section>`;
 }
 
-/** A 1–3 column product grid as one mj-section (MJML stacks columns on mobile). */
-export function productGridMjml(ps: CampaignProduct[], o: CommerceOpts): string {
+/** A 1–3 column product grid as one mj-section (MJML stacks columns on mobile).
+ * `kind` marks whose block it is: the plain Products block, or the Dynamic
+ * newsletters "Books for this reader" block, which draws the same grid. */
+export function productGridMjml(ps: CampaignProduct[], o: CommerceOpts, kind: "products" | "books" = "products"): string {
   const cols = ps.slice(0, 3).map((p) => productColumn(p, o)).join("");
-  return `<mj-section ${KIND_ATTR}="products" padding="16px 0">\n${cols}</mj-section>`;
+  return `<mj-section ${KIND_ATTR}="${kind}" padding="16px 0">\n${cols}</mj-section>`;
 }
 
 /** Dashed-border coupon block with an editable placeholder code. The code is
