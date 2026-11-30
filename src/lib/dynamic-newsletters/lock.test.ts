@@ -14,6 +14,9 @@ class Node {
   set(p: Record<string, unknown>) {
     Object.assign(this.props, p);
   }
+  get(key: string) {
+    return this.props[key];
+  }
   components() {
     return this.kids;
   }
@@ -40,4 +43,16 @@ test("everything inside the section, at any depth, is read-only", () => {
       [false, false, false, false, false, []],
     );
   }
+});
+
+test("locked parts lose the toolbar buttons that would do nothing", () => {
+  const tb = () => [{ command: {} }, { command: "tlb-move" }, { command: "tlb-clone" }, { command: "tlb-delete" }];
+  const child = new Node();
+  child.props.toolbar = tb();
+  const section = new Node([child]);
+  section.props.toolbar = tb();
+  lockBooksSection(section);
+  const cmds = (n: Node) => (n.props.toolbar as { command: unknown }[]).map((t) => t.command);
+  assert.deepEqual(cmds(section), [{}, "tlb-move", "tlb-delete"]);
+  assert.deepEqual(cmds(child), [{}]);
 });

@@ -11,6 +11,7 @@
  */
 export interface LockableComponent {
   set(props: Record<string, unknown>): unknown;
+  get(key: string): unknown;
   components(): { forEach(fn: (c: LockableComponent) => void): void };
 }
 
@@ -28,11 +29,26 @@ const CHILD_LOCK = {
   traits: [],
 };
 
+/**
+ * GrapesJS builds a component's toolbar when it is created, from the flags it
+ * had then, so locking afterwards leaves buttons that do nothing. Drop them;
+ * the select-parent arrow (an object command) always stays.
+ */
+function dropToolbarButtons(node: LockableComponent, commands: string[]): void {
+  const toolbar = node.get("toolbar");
+  if (!Array.isArray(toolbar)) return;
+  node.set({
+    toolbar: toolbar.filter((t: { command?: unknown }) => typeof t?.command !== "string" || !commands.includes(t.command)),
+  });
+}
+
 export function lockBooksSection(section: LockableComponent): void {
   section.set({ ...SECTION_LOCK });
+  dropToolbarButtons(section, ["tlb-clone"]);
   const lockChildren = (node: LockableComponent) =>
     node.components().forEach((child) => {
       child.set({ ...CHILD_LOCK, traits: [] });
+      dropToolbarButtons(child, ["tlb-clone", "tlb-delete", "tlb-move"]);
       lockChildren(child);
     });
   lockChildren(section);
