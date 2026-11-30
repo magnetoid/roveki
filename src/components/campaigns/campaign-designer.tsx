@@ -23,6 +23,7 @@ import {
   swapBooksSection,
 } from "@/lib/dynamic-newsletters/books";
 import { movePick } from "@/lib/dynamic-newsletters/rail";
+import { lockBooksSection } from "@/lib/dynamic-newsletters/lock";
 import { MAX_BOOK_PICKS } from "@/lib/dynamic-newsletters/slots";
 import { registerDesignerBlocks, PRIMARY_BLOCKS } from "./designer/commerce-blocks";
 import { ProductPicker } from "./designer/product-picker";
@@ -309,7 +310,10 @@ export function CampaignDesigner({
     if (!target) return;
     const made = target.replaceWith(booksSectionMjml(next.picks, commerceOpts(next.showPrices)));
     const section = Array.isArray(made) ? made[0] : made;
-    if (section) editor.select(section);
+    if (section) {
+      lockBooksSection(section);
+      editor.select(section);
+    }
     refreshRail(editor);
   }
 
@@ -385,6 +389,7 @@ export function CampaignDesigner({
           const ed = editorRef.current;
           const section = ed ? booksSection(ed) : undefined;
           if (ed && section) {
+            lockBooksSection(section);
             ed.select(section);
             refreshRail(ed);
           }
@@ -448,6 +453,11 @@ export function CampaignDesigner({
           /* nothing more to fall back to */
         }
       }
+
+      // A reopened design's books section is locked again: it is rebuilt from
+      // tokens on save, so edits inside it, or a copy of it, would not send.
+      const savedBooks = booksSection(editor);
+      if (savedBooks) lockBooksSection(savedBooks);
 
       // Only selection events, not every `update`: the rail would otherwise
       // re-render on each keystroke inside a text block to redraw four rows
