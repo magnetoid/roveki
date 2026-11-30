@@ -52,7 +52,7 @@ function heartbeatState(ageMs: number, ttlSeconds: number): HealthRow["state"] {
 function actionClass(primary: boolean): string {
   return cn(
     "inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-    primary ? "bg-foreground text-background hover:bg-foreground/85" : "border text-foreground hover:bg-accent",
+    primary ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border text-foreground hover:bg-accent",
   );
 }
 

@@ -1,9 +1,9 @@
 # One standard UI on shadcn — Design
 
 **Date:** 2026-11-29
-**Status:** Look chosen by the owner (option A, "Standard"). Everything not marked "owner" is my call.
+**Status:** The owner first chose option A ("Standard"), then switched to **option C ("Clinic")** on 2026-11-30, after the component work was done and before merge. §1a gives C's values and overrides §1 wherever they differ. Everything not marked "owner" is my call.
 **Branch:** `shadcn-ui-standard`, stacked on `janus-inside-brain` (PR #2).
-**Mockups:** https://claude.ai/artifact/HWoTWLMzbZgcfUQgfYqPzC (three looks on the Contacts screen and the Add customer dialog; A is the one being built). **Where this document and the option A picture differ, the picture wins** — it is what the owner chose.
+**Mockups:** https://claude.ai/artifact/HWoTWLMzbZgcfUQgfYqPzC (three looks on the Contacts screen and the Add customer dialog; C is the one being built). **Where this document and the option C pictures differ, the pictures win** — they are what the owner chose.
 
 ## Intent
 
@@ -147,6 +147,52 @@ test makes one.
   three FontAwesome packages are removed. An icon with no size class keeps
   taking the text size and sitting inline (a base-layer rule on `.lucide`), as
   it does today.
+
+### 1a. Look C, "Clinic" (owner, 2026-11-30)
+
+The owner looked at the three boards again and chose C. Everything in §1 that is
+not a value (one text scale, sentence case, lucide, the scripted weight pass,
+the shared components) stands; C changes the values. Taken from the
+`C-Contacts` and `C-Dialog` boards:
+
+- **Font.** Figtree is the base (`--font-sans`). Inter joins the selectable
+  options. Migration `0112` (not yet shipped) moves a stored `lato` to
+  `figtree` instead of `inter`; it is renamed `0112_figtree_default_font`.
+- **Weights.** C sets emphasis one step heavier than A: names, buttons, table
+  heads and nav items at 600, headings at 700. Under Figtree
+  `--font-weight-medium` is 600 and `--font-weight-semibold` is 700, the same
+  device Lato already uses, so no class names change. *My call:* the shift is
+  tied to Figtree; a person who picks Inter gets Inter's own 500/600.
+- **Colour.** Light: page `#f3f7f7`, cards and popovers white, text `#10201f`,
+  secondary text `#566867`, borders `#dbe5e4` (fields `#d3dfde`), primary teal
+  `#0d6e6e` on white, headings `#0f3a3c` (a new `heading` token), sidebar
+  `#0f3a3c` with `#d5e8e6` text, the active item white on a 14% white wash and
+  the brand mark white with teal text. Fields are white rather than
+  transparent, so they read on the grey page. *My call:* dark mode, which the
+  boards do not draw — a dark teal page (`#0b1918`), slightly lighter cards, a
+  lighter teal primary (`#3fb5ae`) and the same structure.
+- **Size and shape.** Text `text-sm` is 14.5px. `--radius` 0.625rem: 10px
+  controls, 14px cards and tables. Buttons, inputs and selects 38px (`h-9.5`),
+  `sm` 34px, `xs` 28px, `lg` 40px; icon buttons follow. Filter chips and
+  status pills are fully rounded. *My call:* one control height for page and
+  dialog (the dialog board draws 40px fields; the page draws 38px).
+- **Headings.** Page title `text-3xl` (the board's 28px is between steps;
+  30px is the nearer Tailwind step) in the heading colour, bold; the briefing
+  answer line `text-xl`.
+- **Tables.** A tinted header row (13px heads drawn; `text-xs` here), rows
+  tall enough for an avatar; the contacts list gets the initials avatar the
+  board shows beside each name.
+- **Dialogs.** 26px padding, 18px corners (`rounded-2xl`; the board draws 16),
+  title `text-xl` bold in the heading colour, a round grey close button, no
+  dividers.
+- **Filled controls take the theme's colours.** A primary action is
+  `bg-primary`; a selected chip, tab or identity mark is `bg-heading`. Under A
+  a hand-made `bg-foreground text-background` button passed for primary; under
+  C it stays black beside the teal ones, so the guard now refuses it.
+- **Wide tables scroll in their own box.** The main column (`SidebarInset`)
+  is `min-w-0`, so a table wider than the window scrolls inside its overflow
+  box instead of widening the page. C's roomier cells made the contact list
+  overflow at 1280px, which A's narrower table had hidden.
 
 ### 2. The component layer
 

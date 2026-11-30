@@ -34,24 +34,25 @@ export const CATEGORY_LABELS: Record<string, string> = {
   custom: "Custom",
 };
 
-/* Status badges use soft tints (10% fill + toned text + hairline border), not
- * saturated fills — long lists stay calm and colour only signals, it doesn't
- * shout. Colour is reserved for state; everything else stays neutral. */
+/* Status badges use soft tints (10% fill + toned text), not saturated fills —
+ * long lists stay calm and colour only signals, it doesn't shout. Colour is
+ * reserved for state; everything else stays neutral. Lifecycle badges are look
+ * C's borderless pills; the reorder badges below keep a hairline border. */
 
 export function lifecycleBadgeClass(stage: string | null): string {
   switch (stage) {
     case "Active":
-      return "border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+      return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
     case "New":
-      return "border border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-400";
+      return "bg-sky-500/10 text-sky-700 dark:text-sky-400";
     case "At-Risk":
-      return "border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
+      return "bg-amber-500/10 text-amber-700 dark:text-amber-400";
     case "Lapsed":
-      return "border border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-400";
+      return "bg-orange-500/10 text-orange-700 dark:text-orange-400";
     case "Churned":
-      return "border border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400";
+      return "bg-rose-500/10 text-rose-700 dark:text-rose-400";
     default:
-      return "border border-border bg-muted text-muted-foreground";
+      return "bg-muted text-muted-foreground";
   }
 }
 

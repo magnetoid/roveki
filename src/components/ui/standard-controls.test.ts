@@ -13,11 +13,12 @@ import { Field, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
 import { NativeSelect, NativeSelectOption } from "./native-select";
 import { RadioGroup, RadioGroupItem } from "./radio-group";
+import { SidebarInset } from "./sidebar";
 import { Textarea } from "./textarea";
 
 /**
  * The shared controls carry the standard (docs/superpowers/specs/
- * 2026-11-29-shadcn-ui-standard-design.md, look A). These pin the parts a
+ * 2026-11-29-shadcn-ui-standard-design.md, look C). These pin the parts a
  * screen relies on without seeing: the sizes, and that a popup opened inside a
  * dialog is drawn above it.
  */
@@ -30,7 +31,7 @@ const classOf = (html: string, slot: string) => {
 };
 
 test("buttons come in the four standard heights", () => {
-  const heights = { default: "h-9", sm: "h-8", xs: "h-7", lg: "h-10" } as const;
+  const heights = { default: "h-9.5", sm: "h-8.5", xs: "h-7", lg: "h-10" } as const;
   for (const [size, height] of Object.entries(heights)) {
     const html = renderToStaticMarkup(h(Button, { size: size as keyof typeof heights }, "Save"));
     assert.ok(classOf(html, "button").includes(height), `${size} button is ${height}`);
@@ -43,11 +44,39 @@ test("a button does not submit a form unless it says so", () => {
 });
 
 test("text fields and selects share the button's height", () => {
-  assert.ok(classOf(renderToStaticMarkup(h(Input)), "input").includes("h-9"));
+  assert.ok(classOf(renderToStaticMarkup(h(Input)), "input").includes("h-9.5"));
   const select = renderToStaticMarkup(h(NativeSelect, null, h(NativeSelectOption, { value: "a" }, "A")));
-  assert.ok(classOf(select, "native-select").includes("h-9"));
+  assert.ok(classOf(select, "native-select").includes("h-9.5"));
   const small = renderToStaticMarkup(h(NativeSelect, { size: "sm" }, h(NativeSelectOption, { value: "a" }, "A")));
   assert.match(small, /data-size="sm"/);
+});
+
+test("fields are white, so they read on the grey page", () => {
+  // Look C sets pages on a soft grey with white cards. A transparent field
+  // outside a card would take the page's grey and stop looking like a field.
+  assert.ok(classOf(renderToStaticMarkup(h(Input)), "input").includes("bg-card"));
+  const select = renderToStaticMarkup(h(NativeSelect, null, h(NativeSelectOption, { value: "a" }, "A")));
+  assert.ok(classOf(select, "native-select").includes("bg-card"));
+  assert.ok(classOf(renderToStaticMarkup(h(Textarea)), "textarea").includes("bg-card"));
+});
+
+test("the theme is look C: teal on a soft page, a dark-teal sidebar", () => {
+  const css = fs.readFileSync(path.join(UI, "../../app/globals.css"), "utf8");
+  const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
+  const token = (name: string) => root.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1].trim();
+  assert.equal(token("background"), "#f3f7f7");
+  assert.equal(token("card"), "#ffffff");
+  assert.equal(token("foreground"), "#10201f");
+  assert.equal(token("muted-foreground"), "#566867");
+  assert.equal(token("primary"), "#0d6e6e");
+  assert.equal(token("heading"), "#0f3a3c");
+  assert.equal(token("sidebar"), "#0f3a3c");
+  assert.equal(token("sidebar-foreground"), "#d5e8e6");
+  assert.equal(token("radius"), "0.625rem");
+  assert.match(css, /--color-heading:\s*var\(--heading\)/, "bg-heading / text-heading exist");
+  assert.match(css, /--text-sm:\s*0\.90625rem;/, "content text is 14.5px");
+  const dark = css.match(/\.dark\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(dark, /--heading:/, "dark mode has its own heading colour");
 });
 
 test("the native select draws one chevron, not two", () => {
@@ -60,6 +89,16 @@ test("the native select draws one chevron, not two", () => {
   const css = fs.readFileSync(path.join(UI, "../../app/globals.css"), "utf8");
   const rules = (css.match(/^[^{}\n]*\bselect\b[^{]*\{/gm) ?? []).map((r) => r.trim());
   assert.deepEqual(rules, [], "globals.css styles bare <select> elements");
+});
+
+test("a wide table scrolls inside its own box, not the whole page", () => {
+  // The main column is a flex child beside the sidebar. Without min-w-0 its
+  // minimum width is its content's, so a table wider than the window (the
+  // contacts list, with every column on) stretches the column past the window
+  // edge and the whole page scrolls sideways, header and all, instead of the
+  // table scrolling in its own overflow box.
+  const html = renderToStaticMarkup(h(SidebarInset));
+  assert.ok(classOf(html, "sidebar-inset").includes("min-w-0"));
 });
 
 test("a menu or select opened inside a dialog is drawn above it", () => {

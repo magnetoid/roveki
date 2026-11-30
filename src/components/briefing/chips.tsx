@@ -23,8 +23,8 @@ export function StatusDot({ tone, className }: { tone: Tone; className?: string 
 /* ------------------------------------------------------------------- chip --- */
 
 /**
- * A static tonal pill: a badge that sits INSIDE a 12.5px table row without
- * outgrowing it. `ui/badge` is control-sized (h-5, rounded-4xl) and its
+ * A static tonal pill: a badge that sits INSIDE a table row without
+ * outgrowing it. `ui/badge` is control-sized (h-6, rounded-4xl) and its
  * variants are semantic-UI tones, not the data tones this language uses.
  *
  * `why` becomes the title attribute — a tonal marker that cannot explain itself
@@ -52,7 +52,7 @@ export function Chip({
     <span
       title={why}
       className={cn(
-        "inline-flex items-center gap-[6px] rounded-md border px-2 py-[3px] text-xs font-medium",
+        "inline-flex items-center gap-[6px] rounded-full border px-2.5 py-[3px] text-xs font-medium",
         TONE_TINT[tone],
         TONE_TEXT[tone],
         className,
@@ -79,10 +79,10 @@ export function Chip({
  */
 export function chipClass(active: boolean, tone: Tone = "neutral"): string {
   return cn(
-    "inline-flex items-center gap-[7px] rounded-lg border px-3 py-[5px] text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+    "inline-flex h-8.5 items-center gap-[7px] rounded-full border px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
     active
-      ? "border-foreground bg-foreground text-background"
-      : cn(tone === "neutral" ? "bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
+      ? "border-heading bg-heading text-background"
+      : cn(tone === "neutral" ? "border-input bg-card hover:bg-accent" : TONE_TINT[tone], "text-foreground"),
   );
 }
 

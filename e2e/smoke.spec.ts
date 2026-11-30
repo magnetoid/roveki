@@ -10,7 +10,7 @@ import { test, expect, type Page } from "@playwright/test";
  *            fails here, not in tsc;
  *   heading  there is an h1 with words in it — a page that rendered its shell
  *            and lost its content passes every other check;
- *   face     the heading's computed font is Inter — the app spent three days in
+ *   face     the heading's computed font is Figtree — the app spent three days in
  *            Times because a stylesheet defined a variable as itself, and no
  *            test looked at a pixel;
  *   console  no console error the page does not have a reason for.
@@ -103,13 +103,13 @@ async function visit(page: Page, path: string) {
   }
 }
 
-async function expectInterHeading(page: Page, path: string) {
+async function expectFigtreeHeading(page: Page, path: string) {
   await expect
     .poll(async () => page.locator("h1").first().evaluate((el) => getComputedStyle(el).fontFamily).catch(() => ""), {
       message: `${path} heading typeface`,
       timeout: 15_000,
     })
-    .toMatch(/Inter/);
+    .toMatch(/Figtree/);
 }
 
 test.describe.configure({ mode: "serial" });
@@ -132,7 +132,7 @@ test("signs in and lands somewhere that is not the login page", async () => {
 });
 
 for (const [path, heading] of SCREENS) {
-  test(`${path} renders, in Inter, without errors`, async () => {
+  test(`${path} renders, in Figtree, without errors`, async () => {
     watched.serverErrors.length = 0;
     watched.consoleErrors.length = 0;
 
@@ -144,9 +144,9 @@ for (const [path, heading] of SCREENS) {
     await expect(h1, `${path} has a heading`).toBeVisible();
     await expect(h1).toContainText(heading);
 
-    // "Inter Fallback" is next/font's metric-matched stand-in while the real
+    // "Figtree Fallback" is next/font's metric-matched stand-in while the real
     // file loads; either name means the variable resolved. Times means it did not.
-    await expectInterHeading(page, path);
+    await expectFigtreeHeading(page, path);
 
     expect(watched.serverErrors, `${path} made a request that returned 5xx`).toEqual([]);
     expect(watched.consoleErrors, `${path} logged a console error`).toEqual([]);

@@ -72,7 +72,7 @@ export function Answer({
   return (
     <div className="min-w-0 flex-1">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <p className="mt-2 text-lg font-medium leading-[1.4] tracking-tight text-foreground">{lead}</p>
+      <p className="mt-2 text-xl font-semibold leading-[1.35] tracking-tight text-heading">{lead}</p>
       {support ? (
         <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{support}</p>
       ) : null}
@@ -180,7 +180,7 @@ export function QueueCard({
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               a.primary
-                ? "bg-foreground text-background hover:bg-foreground/85"
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "border text-foreground hover:bg-accent",
             )}
           >

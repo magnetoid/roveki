@@ -223,7 +223,7 @@ export function ThreadPane({
             <span className="truncate text-sm font-semibold">{title}</span>
             {vip ? (
               <Chip
-                className="shrink-0 border-foreground bg-foreground px-1.5 py-0 text-2xs text-background"
+                className="shrink-0 border-heading bg-heading px-1.5 py-0 text-2xs text-background"
                 why="Top-band account by order frequency and spend"
               >
                 VIP

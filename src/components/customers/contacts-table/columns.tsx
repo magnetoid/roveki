@@ -19,6 +19,7 @@ import {
   formatNumber,
   formatDate,
   formatRelative,
+  initials,
   toNumber,
 } from "@/lib/format";
 import { FREQUENCY_BAND_SHORT, REORDER_LABELS, lifecycleBadgeClass } from "@/lib/ui/labels";
@@ -69,7 +70,13 @@ export const COLUMNS: Column[] = [
     label: "Contact",
     help: METRIC_HELP.customerName,
     cell: (r) => (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
+        {/* Look C's initials avatar. Decoration: the name beside it is the label. */}
+        <span
+          data-slot="contact-avatar"
+          aria-hidden="true"
+          className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+        >{initials(identity(r).title)}</span>
         <Link href={`/contacts/${encodeURIComponent(r.customerKey)}`} className="block min-w-0 flex-1 hover:underline">
           <div className="font-medium">
             {identity(r).title}

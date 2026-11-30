@@ -95,7 +95,7 @@ function UserMenu({ user, appVersion }: { user: SessionUser; appVersion?: string
             {availability ? (
               <span
                 className={cn(
-                  "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-background",
+                  "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card",
                   availability === "away" ? "bg-amber-500" : "bg-emerald-500",
                 )}
                 title={availability === "away" ? "Away" : "Online"}
@@ -273,7 +273,7 @@ export function AppShell({
         />
       )}
       <SidebarInset className="pb-safe pr-safe">
-        <header className="app-header-safe sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur-sm supports-[backdrop-filter]:bg-background/60 md:px-6 print:hidden">
+        <header className="app-header-safe sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur-sm supports-[backdrop-filter]:bg-card/75 md:px-6 print:hidden">
           {builderChrome || docsChrome ? null : (
             <>
               <SidebarTrigger className="-ml-1" />

@@ -33,7 +33,7 @@ function BandPill({ band }: { band: string | null }) {
       title="Purchase cadence, derived from this contact's own order history by the nightly recompute."
       className={cn(
         "inline-flex w-fit rounded-full px-2 py-[1px] text-2xs font-semibold",
-        band === "frequent_vip" ? "bg-foreground text-background" : "bg-muted text-label",
+        band === "frequent_vip" ? "bg-heading text-background" : "bg-muted text-label",
       )}
     >
       {label}

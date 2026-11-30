@@ -212,7 +212,7 @@ export default async function OrdersPage({
       title="Orders assembled in the CRM. They exist only here until you create them in the store."
       className={cn(
         "inline-flex items-center gap-[7px] rounded-lg border border-dashed px-3 py-[5px] text-sm font-medium transition-colors",
-        showDrafts ? "border-foreground bg-foreground text-background" : "text-foreground hover:bg-accent",
+        showDrafts ? "border-heading bg-heading text-background" : "text-foreground hover:bg-accent",
       )}
     >
       In progress

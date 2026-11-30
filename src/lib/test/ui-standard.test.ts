@@ -27,7 +27,7 @@ import path from "node:path";
  * comments must not count.
  */
 
-import { KINDS, ROOT, EXEMPT, actualCounts, countFile, exempt, sizelessSelects, sourceFiles, spillingCells, type Counts, type Kind } from "./ui-standard-scan";
+import { KINDS, ROOT, EXEMPT, actualCounts, countFile, exempt, inkFills, sizelessSelects, sourceFiles, spillingCells, type Counts, type Kind } from "./ui-standard-scan";
 
 const BUDGET_FILE = path.join(ROOT, "src", "lib", "test", "ui-standard-budget.json");
 
@@ -197,4 +197,32 @@ test("the cell check tells a spilling cell from one that wraps or truncates", ()
     }
   `;
   assert.deepEqual(spillingCells("sample.tsx", sample), [5]);
+});
+
+test("primary actions and selected states take the theme's colours, not the text colour", () => {
+  // Look A's primary was near-black, so a hand-made `bg-foreground
+  // text-background` button looked like every other primary. Look C's is teal,
+  // and those buttons stayed black: Plan my day, Open the queue, the sign-in
+  // button. Use bg-primary for an action and bg-heading for a selected state.
+  const found = sourceFiles()
+    .filter((file) => !exempt(file))
+    .flatMap((file) => inkFills(file, fs.readFileSync(path.join(ROOT, file), "utf8")).map((line) => `${file}:${line}`));
+  assert.deepEqual(found, [], "fill these with bg-primary (an action) or bg-heading (a selected state)");
+});
+
+test("the fill check tells an ink-filled control from a tooltip arrow or a tinted wash", () => {
+  const sample = `
+    export function X({ on }: { on: boolean }) {
+      return (
+        <>
+          <a className="rounded-lg bg-foreground px-3 text-background hover:bg-foreground/85">Go</a>
+          <span className={on ? "border-foreground bg-foreground text-background" : "text-foreground"} />
+          <span className="bg-foreground/10 text-foreground" />
+          <span className="size-1.5 rounded-full bg-foreground" />
+          <a className="bg-primary text-primary-foreground">Go</a>
+        </>
+      );
+    }
+  `;
+  assert.deepEqual(inkFills("sample.tsx", sample), [5, 6]);
 });

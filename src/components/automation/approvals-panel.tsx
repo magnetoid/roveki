@@ -290,7 +290,6 @@ export function ApprovalsPanel({
                     for — Edit and Skip are the exceptions to that. */}
                 <Button
                   size="sm"
-                  className="bg-foreground text-background hover:bg-foreground/85"
                   onClick={() => op(a.id, { op: "approve" }, "Sent")}
                   disabled={pending}
                 >

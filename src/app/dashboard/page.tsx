@@ -258,7 +258,7 @@ export default async function DashboardPage({
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
             href="#day-plan"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <SparklesIcon className="size-3.5" /> Plan my day
           </Link>

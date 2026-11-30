@@ -248,7 +248,7 @@ export function TriggerNode({ data, selected }: NodeProps<FlowNode>) {
     <NodeShell kind="trigger" selected={selected} invalid={data.invalid} error={data.error}>
       {/* Reversed-out band: the trigger is not a step, and looking like one was
           the single most confusing thing about the old card. */}
-      <div className="flex items-center justify-between gap-2 bg-foreground py-2 pl-3.5 pr-3">
+      <div className="flex items-center justify-between gap-2 bg-heading py-2 pl-3.5 pr-3">
         <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-background">
           <ActivityIcon className="size-3.5" /> Trigger
         </span>

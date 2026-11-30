@@ -123,7 +123,7 @@ export function IdentityHeader({
 
       <div className="mt-2.5 flex flex-wrap items-start gap-4">
         <span
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-base font-semibold text-background"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-heading text-base font-semibold text-background"
           aria-hidden
         >
           {initials(heading)}
@@ -134,7 +134,7 @@ export function IdentityHeader({
             <h1 className="font-heading text-2xl font-semibold leading-tight tracking-tight">{heading}</h1>
             <ContactPresenceDot email={s.email ?? s.customerKey} />
             {health.status === "VIP" ? (
-              <span className="inline-flex items-center rounded-md bg-foreground px-2 py-[3px] text-xs font-semibold text-background">
+              <span className="inline-flex items-center rounded-md bg-heading px-2 py-[3px] text-xs font-semibold text-background">
                 VIP
               </span>
             ) : (

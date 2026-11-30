@@ -58,7 +58,7 @@ export function AddStepButton({ onPick }: { onPick: (kind: StepKind) => void }) 
               size="icon"
               title="Add a step to the end of the flow"
               aria-label="Add a step"
-              className="bg-foreground text-background shadow-md hover:bg-foreground/90"
+              className="shadow-md"
             />
           }
         >

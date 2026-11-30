@@ -53,7 +53,7 @@
 
 **Files:**
 - Modify: `src/app/layout.tsx`, `src/app/globals.css`, `src/lib/crm/preferences-constants.ts`, `src/app/api/settings/preferences/route.ts`, `src/components/settings/appearance-settings.tsx`, `e2e/smoke.spec.ts`
-- Create: `drizzle/0112_*.sql` (custom, via `pnpm db:generate --custom --name=inter_default_font`), `src/lib/crm/default-font.test.ts`
+- Create: `drizzle/0112_*.sql` (custom, via `pnpm db:generate --custom --name=inter_default_font`; renamed `0112_figtree_default_font` when the owner switched to look C, spec §1a), `src/lib/crm/default-font.test.ts`
 
 - [ ] **Step 1: Failing tests** in `default-font.test.ts`:
   - `DEFAULT_PREFERENCES.fontChoice === "inter"`.

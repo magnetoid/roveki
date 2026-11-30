@@ -162,28 +162,32 @@ export function AppSidebar({
         {brandLogo ? (
           // Full-width white-label logo, with an optional tagline underneath.
           <div className="px-2 py-1.5 group-data-[collapsible=icon]:hidden">
-            {/* Light logo in light theme; dark-mode variant (or the same logo) in dark
-                theme. Both render; CSS toggles by the html.dark class so there's no flash. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-            <img src={brandLogo} alt={displayName} className="h-12 w-full rounded-md object-contain dark:hidden" />
-            {/* eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo */}
-            <img src={brandLogoDark ?? brandLogo} alt={displayName} className="hidden h-12 w-full rounded-md object-contain dark:block" />
+            {/* The sidebar is dark teal in both themes (look C), so it shows the
+                logo made for dark grounds. Without one, the light-theme logo sits
+                on a white tile, because dark ink on dark teal cannot be read. */}
+            {brandLogoDark ? (
+              // eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo
+              <img src={brandLogoDark} alt={displayName} className="h-12 w-full rounded-md object-contain" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- data-URL/URL brand logo
+              <img src={brandLogo} alt={displayName} className="h-12 w-full rounded-md bg-white object-contain p-1" />
+            )}
             {brandTagline ? (
-              <div className="mt-1 text-center text-xs text-muted-foreground">{brandTagline}</div>
+              <div className="mt-1 text-center text-xs text-sidebar-foreground/80">{brandTagline}</div>
             ) : null}
           </div>
         ) : (
           <div className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:px-0">
             <div
-              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-medium text-primary-foreground"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
               title={displayName}
             >
               {(displayName[0] ?? "D").toUpperCase()}
             </div>
             {/* The mark survives the rail; the name and strapline beside it do not. */}
             <div className="leading-tight group-data-[collapsible=icon]:hidden">
-              <div className="text-sm font-semibold">{displayName}</div>
-              <div className="text-xs text-muted-foreground">Customer 360 CRM</div>
+              <div className="text-sm font-semibold text-sidebar-accent-foreground">{displayName}</div>
+              <div className="text-xs text-sidebar-foreground/80">Customer 360 CRM</div>
             </div>
           </div>
         )}

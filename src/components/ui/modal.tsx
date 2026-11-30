@@ -185,7 +185,7 @@ export function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-2xl outline-none animate-rise",
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl outline-none animate-rise",
           SIZES[size],
           panelClassName,
         )}
@@ -225,16 +225,22 @@ export function ModalHeader({
   const contextClose = useContext(CloseContext);
   const close = onClose ?? contextClose;
   return (
-    <div className="flex items-start justify-between gap-3 px-6 pt-6 pb-2">
+    <div className="flex items-start justify-between gap-3 px-6.5 pt-6.5 pb-2">
       <div className="min-w-0">
-        <div id={titleId} className="text-lg font-semibold tracking-tight">{title}</div>
+        <div id={titleId} className="text-xl font-semibold tracking-tight text-heading">{title}</div>
         {description ? (
           <p className="mt-1.5 text-sm leading-[1.5] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      <div className="-mt-1 -mr-2 flex shrink-0 items-center gap-2">
+      <div className="-mt-0.5 -mr-1 flex shrink-0 items-center gap-2">
         {children}
-        <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+          onClick={close}
+          aria-label="Close"
+        >
           <XIcon className="size-4" />
         </Button>
       </div>
@@ -244,10 +250,10 @@ export function ModalHeader({
 
 /** Scrollable content region between header and footer. */
 export function ModalBody({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-6 py-4", className)}>{children}</div>;
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-6.5 py-4", className)}>{children}</div>;
 }
 
 /** Right-aligned action row pinned below the body. */
 export function ModalFooter({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("flex items-center justify-end gap-2 px-6 pt-2 pb-6", className)}>{children}</div>;
+  return <div className={cn("flex items-center justify-end gap-2 px-6.5 pt-2 pb-6.5", className)}>{children}</div>;
 }

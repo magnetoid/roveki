@@ -116,7 +116,7 @@ export default async function AdminPage() {
           <span className="inline-flex flex-wrap items-center gap-2.5">
             Super Admin
             {/* The role gate made visible — a non-admin never reaches this render. */}
-            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">
+            <span className="rounded-full bg-heading px-2.5 py-0.5 text-xs font-semibold text-background">
               Admin only
             </span>
           </span>

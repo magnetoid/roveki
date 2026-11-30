@@ -62,7 +62,7 @@ export function SectionNav({
               aria-current={on ? "true" : undefined}
               className={[
                 "shrink-0 whitespace-nowrap rounded-lg px-[11px] py-[7px] text-sm transition-colors",
-                on ? "bg-foreground font-medium text-background" : "text-label hover:bg-accent",
+                on ? "bg-heading font-medium text-background" : "text-label hover:bg-accent",
               ].join(" ")}
             >
               {s.label}

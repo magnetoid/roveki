@@ -45,13 +45,17 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Page titles, dialog titles and the selected filter chip: look C's dark teal. */
+  --color-heading: var(--heading);
   /* ---------------------------------------------------------------- type ---
    * Tailwind's own scale (text-xs … text-3xl), plus one step below it for
    * badges and counters. The app used to carry a private scale of 16 sizes
-   * (text-12p5, text-13, …) that set most content at 12.5–13.5px; the shadcn
-   * "Standard" look the owner chose sets content at 14px (text-sm), and
-   * ui-standard.test.ts now refuses the old names. Everything stays in rem, so
-   * Settings → Appearance → Text size still scales all of it. */
+   * (text-12p5, text-13, …) that set most content at 12.5–13.5px, and
+   * ui-standard.test.ts now refuses the old names. Look C ("Clinic", the
+   * owner's choice) sets content a touch larger than stock: text-sm is 14.5px.
+   * Everything stays in rem, so Settings → Appearance → Text size still scales
+   * all of it. */
+  --text-sm: 0.90625rem;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
@@ -64,31 +68,37 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Look C, "Clinic" (docs/superpowers/specs/2026-11-29-shadcn-ui-standard-design.md
+ * §1a): teal on a soft grey-green page, white cards and fields, a dark-teal
+ * sidebar. The light values are taken from the owner's C boards; dark mode is
+ * the same structure on a dark teal page. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #f3f7f7;
+  --foreground: #10201f;
+  --card: #ffffff;
+  --card-foreground: #10201f;
+  --popover: #ffffff;
+  --popover-foreground: #10201f;
+  --primary: #0d6e6e;
+  --primary-foreground: #ffffff;
+  --secondary: #e8efee;
+  --secondary-foreground: #10201f;
+  --muted: #eef4f3;
+  --muted-foreground: #566867;
+  --accent: #e4efee;
+  --accent-foreground: #10201f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #dbe5e4;
+  --input: #d3dfde;
+  --ring: #0d6e6e;
+  /* Page and dialog titles. */
+  --heading: #0f3a3c;
   /* Briefing language (dashboard/analytics redesign). `--label` is the strong
    * secondary grey that names a number; it sits between --foreground and
    * --muted-foreground so a label reads as structure, not as a caption.
    * --delta-up/down colour a comparison, and are deliberately darker than
    * --chart-2/-5 because they carry TEXT, which needs contrast a fill does not. */
-  --label: oklch(0.42 0 0);
+  --label: #344645;
   --delta-up: oklch(0.52 0.16 162.48);
   --delta-down: oklch(0.51 0.2 16.439);
   /* Analytics palette — multi-hue, ordered series colors used by every chart
@@ -104,39 +114,42 @@
   --chart-8: oklch(0.704 0.140 182.503); /* teal    */
   /* Every corner in the app derives from this one value (--radius-sm through
    * --radius-4xl are multiples of it), so a change here is consistent by
-   * construction. 0.5rem is shadcn's default, the "Standard" look. */
-  --radius: 0.5rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+   * construction. Look C: 10px controls, 14px cards and tables. */
+  --radius: 0.625rem;
+  /* The sidebar is dark teal in both modes: light text, the active item white
+   * on a 14% white wash, the brand mark white with teal letters. */
+  --sidebar: #0f3a3c;
+  --sidebar-foreground: #d5e8e6;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0d6e6e;
+  --sidebar-accent: rgb(255 255 255 / 14%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #7fd1ca;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0b1918;
+  --foreground: #e3efee;
+  --card: #112322;
+  --card-foreground: #e3efee;
+  --popover: #142827;
+  --popover-foreground: #e3efee;
+  --primary: #3fb5ae;
+  --primary-foreground: #04201f;
+  --secondary: #1b3332;
+  --secondary-foreground: #e3efee;
+  --muted: #182e2d;
+  --muted-foreground: #93aba9;
+  --accent: #1d3736;
+  --accent-foreground: #e3efee;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(213 232 230 / 12%);
+  --input: rgb(213 232 230 / 18%);
+  --ring: #3fb5ae;
+  --heading: #d9efec;
   /* Briefing language, lightened for the dark card. */
-  --label: oklch(0.78 0 0);
+  --label: #b9cccb;
   --delta-up: oklch(0.76 0.16 163.22);
   --delta-down: oklch(0.72 0.19 13.43);
   /* Brighter (Tailwind-400) shades so series stay vivid against the dark card. */
@@ -148,14 +161,14 @@
   --chart-6: oklch(0.789 0.154 211.530); /* cyan    */
   --chart-7: oklch(0.740 0.238 322.160); /* fuchsia */
   --chart-8: oklch(0.777 0.152 181.912); /* teal    */
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #0a2423;
+  --sidebar-foreground: #c9dedc;
+  --sidebar-primary: #3fb5ae;
+  --sidebar-primary-foreground: #04201f;
+  --sidebar-accent: rgb(255 255 255 / 10%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #3fb5ae;
 }
 
 @layer base {
@@ -397,18 +410,23 @@ html[data-density="compact"] table tr {
 }
 
 /* Per-user typeface — [data-font] on <html> swaps the app font var (headings use
- * it too, since --font-heading maps to --font-sans). Inter is the default (base
+ * it too, since --font-heading maps to --font-sans). Figtree is the default (base
  * --font-sans); each option maps to a self-hosted next/font var (see layout.tsx). */
+/* Figtree IS the base --font-sans (next/font sets it on <html>), so its rule
+   must NOT set --font-sans: `--font-sans: var(--font-sans)` is a cycle, which
+   CSS resolves to "invalid at computed-value time" and the app renders in a
+   serif (guarded by no-self-referencing-css-var.test.ts). It carries look C's
+   emphasis instead: medium and semibold one step heavier than stock shadcn. */
+html[data-font="figtree"] {
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+}
+html[data-font="inter"] { --font-sans: var(--font-inter); }
 html[data-font="montserrat"] { --font-sans: var(--font-montserrat); }
 html[data-font="poppins"] { --font-sans: var(--font-poppins); }
 html[data-font="roboto"] { --font-sans: var(--font-roboto); }
 html[data-font="open-sans"] { --font-sans: var(--font-open-sans); }
-/* Inter IS the base --font-sans (next/font sets it on <html>), so picking it needs
-   NO rule here. A rule like `--font-sans: var(--font-sans)` would be a cycle,
-   which CSS resolves to "invalid at computed-value time": every
-   `font-family: var(--font-sans)` then falls back to the browser default and the
-   app renders in a serif. Guarded by no-self-referencing-css-var.test.ts.
-   Lato ships 400/700 only: its medium and semibold are 700, today's weights. */
+/* Lato ships 400/700 only: its medium and semibold are 700. */
 html[data-font="lato"] {
   --font-sans: var(--font-lato);
   --font-weight-medium: 700;
@@ -419,7 +437,6 @@ html[data-font="work-sans"] { --font-sans: var(--font-work-sans); }
 html[data-font="manrope"] { --font-sans: var(--font-manrope); }
 html[data-font="dm-sans"] { --font-sans: var(--font-dm-sans); }
 html[data-font="jakarta"] { --font-sans: var(--font-jakarta); }
-html[data-font="figtree"] { --font-sans: var(--font-figtree); }
 html[data-font="system"] {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

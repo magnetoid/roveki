@@ -51,7 +51,7 @@ export function ConfirmDialog({
     <Modal open={open} onClose={close} size="md" closeOnBackdrop={!pending}>
       <ModalHeader title={title} onClose={close} />
       {description ? (
-        <div className="px-6 py-2 text-sm leading-[1.5] text-muted-foreground">{description}</div>
+        <div className="px-6.5 py-2 text-sm leading-[1.5] text-muted-foreground">{description}</div>
       ) : null}
       <ModalFooter>
         {/* Focus lands on the SAFE action: Enter/Space never destroys by default,
@@ -120,7 +120,7 @@ export function InputDialog({
           void submit(new FormData(e.currentTarget));
         }}
       >
-        <div className="space-y-2 px-6 py-4">
+        <div className="space-y-2 px-6.5 py-4">
           {label ? <label className="text-sm font-medium">{label}</label> : null}
           <Input name="value" defaultValue={initialValue} placeholder={placeholder} autoFocus />
         </div>

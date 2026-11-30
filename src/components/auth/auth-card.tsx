@@ -54,7 +54,7 @@ export function BrandLockup({ name, logo = null, logoDark = null, className }: B
     <div className={cn("flex items-center gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="flex size-[34px] items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
+        className="flex size-[34px] items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
       >
         {initial}
       </span>
@@ -101,8 +101,8 @@ export function AuthCard({
  *  dark primary CTA and `SignInWithGoogle` (h-10) line up instead of stepping. */
 export const AUTH_CONTROL = "h-10 w-full rounded-lg";
 
-/** The dark primary action ("Continue", "Verify", "Set new password"). */
-export const AUTH_CTA = `${AUTH_CONTROL} bg-foreground text-sm font-medium text-background hover:bg-foreground/85`;
+/** The primary action ("Continue", "Verify", "Set new password"). */
+export const AUTH_CTA = `${AUTH_CONTROL} bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90`;
 
 /** Field control height, matching the CTA above it. The md: repeat is not
  *  decorative — `Input` carries `md:text-sm`, which would otherwise win back

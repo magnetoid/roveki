@@ -40,9 +40,12 @@ import { readableTextColor } from "@/lib/color";
  * format drift would prompt every open tab to "update" forever. */
 const APP_VERSION = buildVersion();
 
-// Inter is the app typeface (base --font-sans): the shadcn "Standard" look the
-// owner chose, with real 500/600 weights for font-medium / font-semibold.
-const fontSans = Inter({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+// Figtree is the app typeface (base --font-sans): look C, "Clinic", which the
+// owner chose. globals.css sets its font-medium / font-semibold to 600 / 700 under
+// [data-font="figtree"], the one-step-heavier emphasis C is drawn with.
+const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+// Inter (look A's face) stays selectable at its own weights (data-font="inter").
+const fontInter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
 // Lato was the base until 2026-11; it stays selectable. It ships 400/700 only, so
 // globals.css maps medium/semibold to 700 under [data-font="lato"].
 const fontLato = Lato({ variable: "--font-lato", subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
@@ -59,7 +62,6 @@ const fontWorkSans = Work_Sans({ variable: "--font-work-sans", subsets: ["latin"
 const fontManrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], display: "swap", preload: false });
 const fontDmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap", preload: false });
 const fontJakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap", preload: false });
-const fontFigtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap", preload: false });
 const fontMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -79,7 +81,7 @@ const fontVars = [
   fontManrope,
   fontDmSans,
   fontJakarta,
-  fontFigtree,
+  fontInter,
   fontMono,
 ]
   .map((f) => f.variable)
@@ -159,7 +161,7 @@ export default async function RootLayout({
   // preference; Settings → Account → Appearance updates them live. Theme is
   // handled by next-themes' script.
   const density = userPrefs?.density === "compact" ? "compact" : "comfortable";
-  const fontChoice = userPrefs?.fontChoice ?? "inter";
+  const fontChoice = userPrefs?.fontChoice ?? "figtree";
   const textSize = userPrefs?.textSize ?? "md";
   return (
     <html

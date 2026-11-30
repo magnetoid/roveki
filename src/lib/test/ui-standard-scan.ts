@@ -227,6 +227,22 @@ export function actualCounts(): Record<string, Counts> {
 }
 
 
+const INK_FILL = /(?:^|[\s"'`])bg-foreground(?![\w/-])/;
+const INK_TEXT = /(?:^|[\s"'`])text-background(?![\w/-])/;
+
+/**
+ * Lines that fill a control with the text colour and letter it in the page
+ * colour: `bg-foreground … text-background`. Under look A that was the primary
+ * colour by another name; under look C it paints a near-black button beside the
+ * teal ones. A primary action is `bg-primary`, a selected chip or tab is
+ * `bg-heading`.
+ */
+export function inkFills(_file: string, source: string): number[] {
+  return source
+    .split("\n")
+    .flatMap((line, i) => (INK_FILL.test(line) && INK_TEXT.test(line) ? [i + 1] : []));
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const prefixes = process.argv.slice(2).map((p) => p.replace(/\/$/, ""));
