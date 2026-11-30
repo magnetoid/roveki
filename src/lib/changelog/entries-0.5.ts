@@ -4,6 +4,19 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.309",
+    date: "2026-11-30",
+    title: "One look across the whole app",
+    changes: [
+      "**Every screen now draws its buttons, fields, dropdowns, checkboxes, tables, menus and dialogs the same way.** Before, many screens had their own copy of “a text field” or “a button”, each a little different in height, corners and weight. They now all use one shared set, so a control looks and behaves the same wherever you meet it.",
+      "**The look is a little calmer and easier to read.** Text is about 10% larger, labels are in sentence case rather than capitals, controls are slightly taller, dialogs have more room and no dividing lines, and every icon comes from one set.",
+      "**Inter is the default font.** If you had chosen Lato, you are now on Inter like everyone else; Lato is still in Settings → Appearance if you prefer it.",
+      "**Menus are the same everywhere** — the menu under your name, the builders' “More” menus, the add-step menus on the automation canvas, the inbox's assign and AI-edit menus. They open with the keyboard and close with Escape.",
+      "**Two questions that used the browser's own pop-up now ask in the app:** discarding unsaved changes when editing a user, and deleting an order draft. Escape closes only the question, not the window behind it.",
+      "A check before each release now fails if a screen adds its own hand-made control instead of the shared one.",
+    ],
+  },
+  {
     version: "0.5.308",
     date: "2026-11-29",
     title: "Janus: no task without an owner, and it reads the latest messages",
