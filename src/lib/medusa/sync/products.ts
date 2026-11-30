@@ -122,7 +122,8 @@ export async function syncProducts(
   let high: Date | null = null;
 
   const params: Record<string, string | number | undefined> = {
-    fields: "*variants,*variants.prices,*categories",
+    // thumbnail + images: the email designer shows a book cover (dynamic newsletters).
+    fields: "*variants,*variants.prices,*categories,+thumbnail,*images",
     ...(since ? { order: "updated_at", updated_at: JSON.stringify({ $gte: since.toISOString() }) } : {}),
   };
 
