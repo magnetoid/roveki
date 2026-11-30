@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit";
 import { getCampaign } from "@/lib/campaigns/store";
 import { sendEmail, isEmailConfigured } from "@/lib/messaging";
 import { renderTemplate } from "@/lib/messaging/templates";
+import { createBookRenderer } from "@/lib/dynamic-newsletters/context";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: "Email sending is not configured (Settings → Connectors)" }, { status: 400 });
     }
 
-    const vars = { name: "Sarah", clinic: "The Skin Clinic", product: "" };
+    // A books block shows the first picks, as a reader with no orders gets them.
+    const vars = { name: "Sarah", clinic: "The Skin Clinic", product: "", ...(await createBookRenderer(campaign)(null)) };
     const subject = renderTemplate(campaign.subject || campaign.name, vars);
     const body = renderTemplate(campaign.body, vars);
     const res = await sendEmail(user.email, `[Test] ${subject}`, body);

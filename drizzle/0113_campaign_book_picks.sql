@@ -1,0 +1,1 @@
+ALTER TABLE "campaigns" ADD COLUMN "book_picks" jsonb;

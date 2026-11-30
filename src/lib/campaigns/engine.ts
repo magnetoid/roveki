@@ -24,6 +24,7 @@ import { looksLikeHtml } from "@/lib/html";
 import { publicBaseUrl } from "@/lib/settings";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { resolveRecipient, buildTemplateVars } from "@/lib/automation/engine";
+import { createBookRenderer } from "@/lib/dynamic-newsletters/context";
 import { refreshCampaignCounters, getCampaign } from "@/lib/campaigns/store";
 import { OPEN_SEND_STATUSES, type CampaignAbTest, type CampaignChannel, type CampaignSkipReason } from "@/lib/campaigns/types";
 
@@ -223,7 +224,31 @@ export async function finalizeIfDone(campaignId: number): Promise<boolean> {
   return true;
 }
 
+/**
+ * One recipient's subject and body. `bookVarsFor` supplies the Dynamic
+ * newsletters `book_N_*` values (createBookRenderer — {} when the body has no
+ * books block), so each reader gets books they don't own.
+ */
+export async function renderCampaignContent(
+  campaign: Campaign,
+  key: string,
+  variant: "a" | "b" | null | undefined,
+  bookVarsFor: (key: string | null) => Promise<Record<string, string>>,
+): Promise<{ subject: string; body: string }> {
+  const vars = { ...(await buildTemplateVars(key)), ...(await bookVarsFor(key)) };
+  // Variant B gets the A/B test subject; A (and everything post-decision
+  // when A won) uses the campaign subject. Bodies are shared.
+  const ab = campaign.abTest;
+  const subjectSource = ab?.enabled && variant === "b" ? ab.subjectB : campaign.subject || campaign.name;
+  return {
+    subject: renderTemplate(subjectSource, vars),
+    body: renderTemplate(campaign.body, vars),
+  };
+}
+
 function defaultDeps(campaign: Campaign, deadlineAt?: number): CampaignEngineDeps {
+  // Picks and best-sellers load once per batch, on the first recipient.
+  const bookVarsFor = createBookRenderer(campaign);
   return {
     deadlineAt,
     now: () => new Date(),
@@ -233,17 +258,7 @@ function defaultDeps(campaign: Campaign, deadlineAt?: number): CampaignEngineDep
       const { rows } = await getClient().query<{ status: string }>("SELECT status FROM campaigns WHERE id = $1", [campaign.id]);
       return rows[0]?.status === "sending";
     },
-    async renderContent(key, variant) {
-      const vars = await buildTemplateVars(key);
-      // Variant B gets the A/B test subject; A (and everything post-decision
-      // when A won) uses the campaign subject. Bodies are shared.
-      const ab = campaign.abTest;
-      const subjectSource = ab?.enabled && variant === "b" ? ab.subjectB : campaign.subject || campaign.name;
-      return {
-        subject: renderTemplate(subjectSource, vars),
-        body: renderTemplate(campaign.body, vars),
-      };
-    },
+    renderContent: (key, variant) => renderCampaignContent(campaign, key, variant, bookVarsFor),
     async send(to, subject, body, ctx) {
       let res;
       if (campaign.channel === "email") {
