@@ -73,11 +73,17 @@ state each one had.
 **Money without a store.** Today the currency shown on every money figure
 (deal values, pipeline totals, company and contact figures, campaigns,
 My Day) is taken from the most common currency in the store's orders,
-falling back to US dollars. A business without a store would see every deal
-in dollars. A new **Currency** setting in Settings fixes that. When set, it
-is the currency everywhere. When it isn't set, today's behaviour stays
-exactly as it is, so Irving Books is unchanged. Stripe invoices keep their
-own currency for now; that's out of scope.
+falling back to US dollars. Settings → Project preferences already has a
+**Display currency** (default GBP), but money formatting ignores it on
+purpose, because the orders' own currency is what the figures are in. A
+business without a store would see every deal in dollars. The fix reuses
+that existing setting; there's no new one:
+
+- Store on and orders imported: the orders' currency, exactly as today.
+  Irving Books is unchanged.
+- Store off, or no orders yet: the Display currency.
+
+Stripe invoices keep their own currency for now; that's out of scope.
 
 **Nothing is deleted.** Switching off only hides things, and switching back
 on brings every screen and figure back with the data intact.
@@ -102,10 +108,13 @@ on brings every screen and figure back with the data intact.
   saved state for Products and Cohorts, now as a plugin that needs `store`.
   Irving Books is unchanged whatever its saved settings are. Cost: two
   switches where one might do.
-- **A currency setting is in scope.** Without it, the business this
-  project serves sees its deals in the wrong currency. The setting only
-  takes over when set, so nothing changes for installations that don't set
-  it.
+- **Currency is in scope, and reuses Project preferences → Display
+  currency** (found while planning; the first draft proposed a new
+  setting). Without it, the business this project serves sees its deals in
+  the wrong currency. The orders' currency still wins whenever the store is
+  on and has orders, so Irving Books is unchanged. Cost: a fresh install
+  with no orders now shows pounds (the preference's default) instead of
+  dollars until someone picks a currency.
 - **A store dependency is a general plugin feature,** not three special
   cases: a plugin can declare that it requires another, and
   `isPluginEnabled` returns false while the required one is off. Future
@@ -169,7 +178,7 @@ on brings every screen and figure back with the data intact.
      offers no order fields.
    - Commerce analytics, Win-back, Dynamic newsletters and AI Insights read
      "Needs Online store".
-   - After setting Currency to euros, a deal shows its value in euros.
+   - After setting Display currency to EUR, a deal shows its value in euros.
 3. Switch it back on: everything is back, nothing is lost.
 
 ## Non-goals
