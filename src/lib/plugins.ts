@@ -41,6 +41,12 @@ export interface PluginMeta {
   /** Default on/off before an admin sets it explicitly. */
   defaultEnabled: boolean;
   /**
+   * Ids of plugins this one cannot run without. While any of them resolves off,
+   * this plugin is off too — its own stored on/off choice is kept, and applies
+   * again the moment they are back on.
+   */
+  requires?: readonly string[];
+  /**
    * The page and API path prefixes this plugin owns ("/winback", "/api/deals").
    * A prefix covers the path itself and everything beneath it. Every page.tsx
    * and route.ts under one must carry this plugin's gate — checked by
@@ -51,6 +57,19 @@ export interface PluginMeta {
 }
 
 export const PLUGINS = [
+  {
+    id: "store",
+    name: "Online store",
+    category: "Commerce",
+    description:
+      "Your connected online store (WooCommerce or Medusa). Switch it off if you have no online store: the store screens and the plugins that need one switch off with it.",
+    configHref: "/settings/connectors",
+    featureHref: "/",
+    defaultEnabled: true,
+    // Task 2 fills these in as each store screen and route gets its gate; a
+    // declared prefix that is not gated fails plugin-gate-manifest.test.ts.
+    surfaces: { pages: [], api: [] },
+  },
   {
     id: "stripe",
     name: "Stripe",
@@ -146,6 +165,7 @@ export const PLUGINS = [
       "E-commerce analytics computed from imported order data — Products and Cohorts.",
     featureHref: "/products",
     defaultEnabled: true,
+    requires: ["store"],
     surfaces: { pages: ["/products", "/cohorts"], api: ["/api/products"] },
   },
   {
@@ -187,6 +207,7 @@ export const PLUGINS = [
     configHref: "/admin/plugins/dynamic-newsletters",
     featureHref: "/campaigns",
     defaultEnabled: false,
+    requires: ["store"],
     surfaces: { pages: ["/admin/plugins/dynamic-newsletters"], api: ["/api/dynamic-newsletters"] },
   },
   // The five below shipped as ordinary always-on pages and were converted to
@@ -200,6 +221,7 @@ export const PLUGINS = [
       "Lapsed accounts ranked by how likely they are to come back, with a one-click AI win-back email to edit and send. Powers the Win-back section.",
     featureHref: "/winback",
     defaultEnabled: true,
+    requires: ["store"],
     surfaces: { pages: ["/winback"], api: [] },
   },
   {
@@ -242,6 +264,7 @@ export const PLUGINS = [
       "An AI-written overview of the store, and the \"explain this chart\" buttons on Analytics. The figures come from Analytics; the writing needs an AI key and hides itself without one.",
     featureHref: "/insights",
     defaultEnabled: true,
+    requires: ["store"],
     // /api/playbook writes the advice card on the AI Insights page — its only
     // caller — so it is this plugin's backend too, not a core route.
     surfaces: { pages: ["/insights"], api: ["/api/insights", "/api/playbook"] },
@@ -255,8 +278,32 @@ export function getPlugin(id: string): PluginMeta | undefined {
   return PLUGINS.find((p) => p.id === id);
 }
 
+/**
+ * On means: the plugin's own state (stored choice, else its default) AND every
+ * plugin it `requires` resolving on, recursively. The registry has no cycles.
+ */
 function resolveEnabled(map: Record<string, boolean>, p: PluginMeta): boolean {
-  return p.id in map ? map[p.id] : p.defaultEnabled;
+  const own = p.id in map ? map[p.id] : p.defaultEnabled;
+  if (!own) return false;
+  return (p.requires ?? []).every((rid) => {
+    const r = getPlugin(rid);
+    return r ? resolveEnabled(map, r) : false;
+  });
+}
+
+/** Name of the first required plugin that resolves off, or null when none do. */
+export function pluginBlockedBy(id: string, map: Record<string, boolean>): string | null {
+  const p = getPlugin(id);
+  for (const rid of p?.requires ?? []) {
+    const r = getPlugin(rid);
+    if (r && !resolveEnabled(map, r)) return r.name;
+  }
+  return null;
+}
+
+/** Is the Online store switched on? Store-shaped features gate on this. */
+export async function isStoreOn(): Promise<boolean> {
+  return isPluginEnabled("store");
 }
 
 export async function isPluginEnabled(id: string): Promise<boolean> {
@@ -283,6 +330,8 @@ export async function enabledPluginIds(): Promise<string[]> {
 
 export interface PluginView extends PluginMeta {
   enabled: boolean;
+  /** Name of the required plugin that is off (so this one is off too), else null. */
+  blockedBy: string | null;
   configured: boolean;
   /** Short status detail, e.g. "Live" / "Test mode" for Stripe. */
   detail: string | null;
@@ -347,6 +396,13 @@ function sendReadiness(s: ConfigSnapshot) {
  * genuinely nothing to configure must say so, and say why.
  */
 const READINESS: Record<PluginId, Readiness> = {
+  store: {
+    needs: "config",
+    check: (s) => ({
+      configured: s.woo || s.medusa,
+      detail: s.woo ? "WooCommerce" : s.medusa ? "Medusa" : null,
+    }),
+  },
   stripe: {
     needs: "config",
     check: (s) => ({
@@ -488,6 +544,6 @@ export async function listPluginViews(): Promise<PluginView[]> {
     const r = READINESS[p.id];
     const { configured, detail } =
       r.needs === "nothing" ? { configured: true, detail: null } : r.check(snap);
-    return { ...p, enabled: resolveEnabled(map, p), configured, detail };
+    return { ...p, enabled: resolveEnabled(map, p), blockedBy: pluginBlockedBy(p.id, map), configured, detail };
   });
 }

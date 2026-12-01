@@ -37,7 +37,9 @@ export default async function PluginsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{p.name}</span>
                 <Badge variant="outline" className="text-2xs">{p.category}</Badge>
-                {p.enabled ? (
+                {p.blockedBy ? (
+                  <Badge variant="outline" className="text-2xs">Needs {p.blockedBy}</Badge>
+                ) : p.enabled ? (
                   <Badge variant="outline" className="border-emerald-500 text-2xs text-emerald-600">on</Badge>
                 ) : (
                   <Badge variant="outline" className="text-2xs">off</Badge>
@@ -58,7 +60,7 @@ export default async function PluginsPage() {
                 </Link>
               ) : null}
             </div>
-            <PluginToggle id={p.id} enabled={p.enabled} label={p.name} />
+            <PluginToggle id={p.id} enabled={p.enabled} label={p.name} disabled={Boolean(p.blockedBy)} />
           </div>
         ))}
       </div>

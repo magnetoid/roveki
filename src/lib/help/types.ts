@@ -53,6 +53,7 @@ export type HelpGate =
  * in both directions: no id here that isn't real, and no real plugin missing.
  */
 export type PluginRef =
+  | "store"
   | "stripe"
   | "superpayments"
   | "webpush"
@@ -74,6 +75,7 @@ export type PluginRef =
 
 /** Display names, kept in step with `PLUGINS` by freshness.test.ts. */
 export const PLUGIN_LABELS: Record<PluginRef, string> = {
+  store: "Online store",
   stripe: "Stripe",
   superpayments: "Super Payments",
   webpush: "Web Push",

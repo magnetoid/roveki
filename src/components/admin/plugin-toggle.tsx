@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 /** On/off switch for a plugin (Super Admin → Plugins). Optimistic, reverts on error. */
-export function PluginToggle({ id, enabled, label }: { id: string; enabled: boolean; label?: string }) {
+export function PluginToggle({ id, enabled, label, disabled }: { id: string; enabled: boolean; label?: string; disabled?: boolean }) {
   const router = useRouter();
   const [on, setOn] = useState(enabled);
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,7 @@ export function PluginToggle({ id, enabled, label }: { id: string; enabled: bool
       checked={on}
       aria-label={on ? "Disable plugin" : "Enable plugin"}
       onCheckedChange={() => setConfirming(true)}
-      disabled={busy}
+      disabled={busy || disabled}
     />
     <ConfirmDialog
       open={confirming}
