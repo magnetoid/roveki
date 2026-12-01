@@ -6,6 +6,7 @@ import { McpKeyManager } from "@/components/users/mcp-key-manager";
 import { getUserById } from "@/lib/auth/users";
 import { publicAppUrl, getMcpReadOnly, getMcpRoleAccess } from "@/lib/settings";
 import { roleCanUseMcp } from "@/lib/roles";
+import { isStoreOn } from "@/lib/plugins";
 import { MCP_TOOLS } from "@/lib/mcp/catalog";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -28,10 +29,11 @@ export default async function McpSettingsPage() {
   const user = await requirePageUser();
   if (!user) return null;
 
-  const [full, mcpReadOnly, mcpAccess, recent] = await Promise.all([
+  const [full, mcpReadOnly, mcpAccess, storeOn, recent] = await Promise.all([
     getUserById(user.id),
     getMcpReadOnly(),
     getMcpRoleAccess(),
+    isStoreOn(),
     getClient()
       .query(
         `select action, entity, entity_id, detail, created_at
@@ -120,7 +122,7 @@ export default async function McpSettingsPage() {
           </CardHeader>
           <CardContent>
             <ul className="divide-y divide-border/60">
-              {MCP_TOOLS.map((t) => {
+              {MCP_TOOLS.filter((t) => storeOn || !t.store).map((t) => {
                 const disabled = t.write && mcpReadOnly;
                 return (
                   <li key={t.name} className={cn("flex items-start gap-3 py-2", disabled && "opacity-50")}>

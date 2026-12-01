@@ -50,6 +50,13 @@ export const TOOLS: AnyTool[] = [
   deleteTask,
 ];
 
+/** What Janus is offered. Order tools only exist because of a store, so they are
+ * left out while the store is off. TOOLS stays whole: the approvals queue and
+ * the admin screen still resolve every name. */
+export function janusTools(storeOn: boolean): AnyTool[] {
+  return storeOn ? TOOLS : TOOLS.filter((t) => t !== listOrdersTool);
+}
+
 const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
 
 export function findTool(name: string): AnyTool | undefined {

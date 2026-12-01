@@ -5,6 +5,7 @@
  * in ./connector-validators, types in ./registry-types.
  */
 import { getDb } from "@/db";
+import { isStoreOn } from "@/lib/plugins";
 import { connectionStatus } from "@/db/schema";
 import {
   getCredentials,
@@ -101,12 +102,13 @@ function resourcesFor(
 /** Full widget list: registry + configured + last test light + usage stats. */
 export async function listConnectorViews(): Promise<ConnectorView[]> {
   const db = await getDb();
-  const [rows, stats, creds, omniWrite, wpWrite] = await Promise.all([
+  const [rows, stats, creds, omniWrite, wpWrite, storeOn] = await Promise.all([
     db.select().from(connectionStatus),
     collectConnectorStats(),
     getCredentials(),
     isOmnisendWriteEnabled(),
     isWpWriteEnabled(),
+    isStoreOn(),
   ]);
   const appUrl = publicAppUrl();
   const credsByKey = creds as unknown as Record<string, unknown>;
@@ -118,7 +120,9 @@ export async function listConnectorViews(): Promise<ConnectorView[]> {
   const lastById = new Map(rows.map((r) => [r.connection, r]));
 
   return Promise.all(
-    CONNECTORS.map(async (def) => {
+    // Store connectors are hidden, not disconnected: saved credentials stay put
+    // and sync keeps running (getConnector/testConnector still resolve them).
+    CONNECTORS.filter((def) => storeOn || !def.store).map(async (def) => {
       const configured = await def.configured();
       const last = lastById.get(def.id);
       const lastTest = last

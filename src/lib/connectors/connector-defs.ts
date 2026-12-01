@@ -33,6 +33,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: "woocommerce",
     name: "WooCommerce",
+    store: true,
     category: "Data sources",
     description: "Read-only store connection — imports orders, customers and products into the CRM.",
     fields: [
@@ -76,6 +77,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: "medusa",
     name: "Medusa",
+    store: true,
     category: "Data sources",
     description:
       "Read-only Medusa v2 store connection — imports orders, customers and products into the CRM. An ALTERNATIVE to WooCommerce: connect one store, not both.",
@@ -415,6 +417,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: "wordpress",
     name: "WordPress plugin",
+    store: true,
     category: "Website",
     description:
       "Generate a WordPress plugin that keeps this CRM in sync with your store — order/product webhooks + a 15-minute incremental REST sync — plus on-site tracking, live chat and web push. Pre-configured to this CRM.",

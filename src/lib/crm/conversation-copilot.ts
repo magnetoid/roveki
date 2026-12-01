@@ -8,6 +8,7 @@
  */
 import { aiComplete, extractJson } from "@/lib/crm/ai-summary";
 import { brandContext } from "@/lib/brand";
+import { isStoreOn } from "@/lib/plugins";
 import { getConversationThread, getConversationContext, type ThreadMessage } from "@/lib/messaging/inbox";
 import { OUTBOUND_CHANNELS } from "@/lib/channels";
 import { htmlToText } from "@/lib/html";
@@ -65,6 +66,7 @@ export async function conversationCopilot(
   const thread = await getConversationThread(viewer, sel);
   if (thread.length === 0) return null;
 
+  const storeOn = await isStoreOn();
   const context = sel.customerKey ? await getConversationContext(sel.customerKey) : null;
 
   // Which channels can we actually reply on? Prefer what the customer used +
@@ -83,11 +85,11 @@ export async function conversationCopilot(
     ? [
         `Name: ${context.name}`,
         context.company ? `Company: ${context.company}` : "",
-        context.lifecycleStage ? `Lifecycle: ${context.lifecycleStage}` : "",
-        context.healthStatus ? `Health: ${context.healthStatus}` : "",
-        context.totalSpent ? `Lifetime spend: ${context.totalSpent}` : "",
-        context.paidOrders != null ? `Paid orders: ${context.paidOrders}` : "",
-        context.reorderStatus ? `Reorder status: ${context.reorderStatus}` : "",
+        storeOn && context.lifecycleStage ? `Lifecycle: ${context.lifecycleStage}` : "",
+        storeOn && context.healthStatus ? `Health: ${context.healthStatus}` : "",
+        storeOn && context.totalSpent ? `Lifetime spend: ${context.totalSpent}` : "",
+        storeOn && context.paidOrders != null ? `Paid orders: ${context.paidOrders}` : "",
+        storeOn && context.reorderStatus ? `Reorder status: ${context.reorderStatus}` : "",
         context.tags?.length ? `Tags: ${context.tags.join(", ")}` : "",
       ].filter(Boolean).join("\n")
     : "Unknown / not yet a saved contact.";

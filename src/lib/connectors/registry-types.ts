@@ -94,6 +94,8 @@ export interface ConnectorDef {
   test: (() => Promise<ValidationResult>) | null;
   /** Read-only import step, for connectors that are a data source. */
   ingest?: ConnectorIngest;
+  /** Exists only because of an online store: hidden from the list while the Online store plugin is off. */
+  store?: boolean;
 }
 
 /** A ready-to-paste value shown in the modal (webhook URL, embed snippet…). */

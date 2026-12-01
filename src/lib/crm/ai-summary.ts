@@ -17,6 +17,7 @@ import {
   DEFAULT_AI_MODEL,
 } from "@/lib/settings";
 import { brandContext } from "@/lib/brand";
+import { isStoreOn } from "@/lib/plugins";
 import type { CustomerProfile } from "./customer-profile";
 
 /** True when summaries can run with the selected provider (Settings → AI APIs). */
@@ -47,7 +48,7 @@ export async function getSavedSummary(customerKey: string): Promise<AiSummary | 
   };
 }
 
-function buildContext(p: CustomerProfile, tags: string[]): string {
+function buildContext(p: CustomerProfile, tags: string[], storeOn: boolean): string {
   const s = p.summary;
   const name = `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() || s.email || s.customerKey;
   const topProducts = p.products
@@ -61,40 +62,53 @@ function buildContext(p: CustomerProfile, tags: string[]): string {
     .join(", ");
   const topBrands = p.brands.slice(0, 4).map((b) => b.brand).join(", ");
 
-  const facts: Record<string, unknown> = {
-    name,
-    clinic: p.contact?.company ?? null,
-    lifecycle_stage: s.lifecycleStage,
-    rfm_segment: s.rfmSegment,
-    frequency_band: s.frequencyBand,
-    health_score: p.health.score,
-    health_status: p.health.status,
-    total_spent_ex_vat: toNumber(s.totalSpent),
-    paid_orders: s.paidOrdersCount,
-    avg_order_value_ex_vat: toNumber(s.aov),
-    days_since_last_order: toNumber(s.recencyDays),
-    median_reorder_interval_days: toNumber(s.medianInterpurchaseDays),
-    reorder_status: s.reorderStatus,
-    predicted_next_order: s.predictedNextOrderAt,
-    top_brands: topBrands || null,
-    top_products: topProducts || null,
-    overdue_products: overdueProducts || null,
-    manual_tags: tags.length ? tags : null,
-  };
+  // Everything below `clinic` exists only because of a store; with the store
+  // off the model is given who the customer is and nothing about orders.
+  const facts: Record<string, unknown> = storeOn
+    ? {
+        name,
+        clinic: p.contact?.company ?? null,
+        lifecycle_stage: s.lifecycleStage,
+        rfm_segment: s.rfmSegment,
+        frequency_band: s.frequencyBand,
+        health_score: p.health.score,
+        health_status: p.health.status,
+        total_spent_ex_vat: toNumber(s.totalSpent),
+        paid_orders: s.paidOrdersCount,
+        avg_order_value_ex_vat: toNumber(s.aov),
+        days_since_last_order: toNumber(s.recencyDays),
+        median_reorder_interval_days: toNumber(s.medianInterpurchaseDays),
+        reorder_status: s.reorderStatus,
+        predicted_next_order: s.predictedNextOrderAt,
+        top_brands: topBrands || null,
+        top_products: topProducts || null,
+        overdue_products: overdueProducts || null,
+        manual_tags: tags.length ? tags : null,
+      }
+    : {
+        name,
+        clinic: p.contact?.company ?? null,
+        manual_tags: tags.length ? tags : null,
+      };
 
   return (
-    "Customer data (currency is GBP, spend is ex-VAT). Use ONLY these facts:\n\n" +
+    (storeOn ? "Customer data (currency is GBP, spend is ex-VAT)." : "Customer data.") +
+    " Use ONLY these facts:\n\n" +
     JSON.stringify(facts, null, 2)
   );
 }
 
-const SYSTEM = [
-  "You are a CRM assistant inside Roveki CRM, the CRM of a UK B2B business.",
-  "Write a concise summary for a salesperson, then one concrete next-best-action.",
-  "Use ONLY the facts provided — never invent orders, products, dates or figures. If a fact is null, omit it.",
-  "Be specific and commercial (reference the customer's actual products/brands, spend and reorder timing).",
-  'Respond with STRICT JSON only: {"summary": string (2-3 sentences), "nextAction": string (1 sentence, actionable)}.',
-].join(" ");
+function systemFor(storeOn: boolean): string {
+  return [
+    "You are a CRM assistant inside Roveki CRM, the CRM of a UK B2B business.",
+    "Write a concise summary for a salesperson, then one concrete next-best-action.",
+    "Use ONLY the facts provided — never invent orders, products, dates or figures. If a fact is null, omit it.",
+    storeOn
+      ? "Be specific and commercial (reference the customer's actual products/brands, spend and reorder timing)."
+      : "Be specific and practical (reference what the facts say about the customer).",
+    'Respond with STRICT JSON only: {"summary": string (2-3 sentences), "nextAction": string (1 sentence, actionable)}.',
+  ].join(" ");
+}
 
 function parseResponse(text: string): { summary: string; nextAction: string } {
   const match = text.match(/\{[\s\S]*\}/);
@@ -112,7 +126,7 @@ function parseResponse(text: string): { summary: string; nextAction: string } {
 /** Call the configured AI backend and return the raw model text + the model id used. */
 async function runModel(
   prompt: string,
-  system: string = SYSTEM,
+  system: string,
   opts: { maxTokens?: number } = {},
 ): Promise<{ text: string; model: string }> {
   const creds = await getCredentials();
@@ -225,17 +239,20 @@ export async function draftMessage(
   p: CustomerProfile,
   opts: { channel: string; tags: string[]; intent?: string },
 ): Promise<string> {
-  const brand = await brandContext();
+  const [brand, storeOn] = await Promise.all([brandContext(), isStoreOn()]);
   const system = [
     "You are a sales/support rep at a UK B2B business that uses Roveki CRM.",
     `Draft a warm, concise ${opts.channel} message to this customer.`,
-    "Use ONLY the facts provided — never invent orders, products, dates or figures. Be specific and commercial (reference their actual products, brands and reorder timing where relevant).",
+    "Use ONLY the facts provided — never invent orders, products, dates or figures. " +
+      (storeOn
+        ? "Be specific and commercial (reference their actual products, brands and reorder timing where relevant)."
+        : "Be specific and practical (reference what the facts say about them)."),
     CHANNEL_GUIDANCE[opts.channel] ?? "Keep it concise and plain text.",
     "Respond with ONLY the message text — no preamble, no surrounding quotes, no sign-off placeholders.",
     brand,
   ].join(" ");
   const context =
-    buildContext(p, opts.tags) + (opts.intent ? `\n\nGoal of this message: ${opts.intent}` : "");
+    buildContext(p, opts.tags, storeOn) + (opts.intent ? `\n\nGoal of this message: ${opts.intent}` : "");
   const { text } = await runModel(context, system);
   return text.trim().replace(/^["']|["']$/g, "");
 }
@@ -262,7 +279,8 @@ export async function generateSummary(
   p: CustomerProfile,
   opts: { tags: string[]; userId: number },
 ): Promise<AiSummary> {
-  const { text, model } = await runModel(buildContext(p, opts.tags));
+  const storeOn = await isStoreOn();
+  const { text, model } = await aiComplete(buildContext(p, opts.tags, storeOn), systemFor(storeOn));
   const { summary, nextAction } = parseResponse(text);
 
   const db = await getDb();

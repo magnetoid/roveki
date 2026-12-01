@@ -4,10 +4,23 @@ import { z } from "zod";
 import { getClient } from "@/db";
 import { escapeLike } from "@/lib/crm/contact-search";
 import { listTags } from "@/lib/crm/tags";
+import { isStoreOn } from "@/lib/plugins";
 import { customerKey } from "./shapes";
 import { defineTool, ToolRefusal } from "./types";
 
 const like = (s: string) => `%${escapeLike(s.toLowerCase())}%`;
+/** The columns of a metrics row that say who the customer is. Everything else on
+ * it (spend, orders, lifecycle, health, reorder timing) exists only because of a
+ * store, so while the store is off a row is cut down to these. An allowlist, so a
+ * column added later stays out until someone decides it belongs. */
+const IDENTITY_FIELDS = new Set(["customer_key", "source", "email", "first_name", "last_name"]);
+
+/** Drop the store-only fields from metrics rows while the store is off. */
+async function forStore<T extends Record<string, unknown>>(rows: T[]): Promise<Partial<T>[]> {
+  if (await isStoreOn()) return rows;
+  return rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => IDENTITY_FIELDS.has(k))) as Partial<T>);
+}
+
 const clamp = (n: number | undefined, fallback: number, max: number) => Math.min(Math.max(Math.floor(n ?? fallback), 1), max);
 
 /** A customer key is their normalised email. Refuse rather than write a note or
@@ -64,7 +77,7 @@ export const searchCustomers = defineTool({
         order by total_spent desc, customer_key limit $2`,
       [like(a.query), clamp(a.limit, 12, 25)],
     );
-    return { count: rows.length, customers: rows };
+    return { count: rows.length, customers: await forStore(rows) };
   },
 });
 
@@ -80,7 +93,8 @@ export const getCustomer = defineTool({
   run: async (a) => {
     const key = await requireCustomer(a.customerKey);
     const { rows } = await getClient().query(`select * from customer_metrics where customer_key = $1`, [key]);
-    return { customer: rows[0] ?? { customer_key: key }, tags: await listTags(key) };
+    const [customer] = rows.length ? await forStore(rows) : [{ customer_key: key }];
+    return { customer, tags: await listTags(key) };
   },
 });
 
