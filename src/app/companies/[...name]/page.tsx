@@ -95,7 +95,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   // a differently-cased URL still resolves notes/deals/insights consistently.
   const canonical = company.name;
   const [insights, deals, notes] = await Promise.all([
-    getCompanyInsights(canonical),
+    getCompanyInsights(canonical, { orders: storeOn }),
     dealsOn ? listDealsForCompany(canonical) : Promise.resolve([]),
     me
       ? listAllNotes({ userId: me.id, isAdmin: me.role === "admin", role: me.role }, { entityType: "company", entityId: canonical })

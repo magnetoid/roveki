@@ -32,10 +32,20 @@ export async function storeCurrency(): Promise<string> {
   // "analytics"). The store switch and the preference are read live, so a
   // change takes effect without waiting out the cache.
   if (await isStoreOn()) {
-    const fromOrders = await cached("analytics:currency", 600, () => storeCurrencyUncached());
+    const fromOrders = await ordersCurrency();
     if (fromOrders) return fromOrders;
   }
   return (await getProjectPreferences()).currency;
+}
+
+/**
+ * The orders' own currency (the most common one), or null when there are no
+ * orders. It does not look at the store switch or the Display currency, so the
+ * sync can use it and behave the same whatever the switch says.
+ */
+export async function ordersCurrency(): Promise<string | null> {
+  const c = await cached("analytics:currency", 600, () => storeCurrencyUncached());
+  return c || null;
 }
 
 async function storeCurrencyUncached(): Promise<string> {

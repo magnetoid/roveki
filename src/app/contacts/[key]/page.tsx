@@ -362,7 +362,7 @@ export default async function CustomerProfilePage({
 
   const actionEvents =
     tab === "activity"
-      ? buildActionHistory({ orders, notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency })
+      ? buildActionHistory({ orders: storeOn ? orders : [], notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency })
       : [];
 
   return (
@@ -596,8 +596,8 @@ export default async function CustomerProfilePage({
           emailConfigured={emailConfigured}
           aiConfigured={aiOn}
           canEdit={canAssign}
-          storeBaseUrl={storeBaseUrl}
-          topProduct={topProduct}
+          storeBaseUrl={storeOn ? storeBaseUrl : null}
+          topProduct={storeOn ? topProduct : null}
         />
       </div>
 

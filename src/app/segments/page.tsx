@@ -7,6 +7,7 @@ import { AccessDenied } from "@/components/access-denied";
 import { listProducts } from "@/lib/analytics/queries";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { PageHeader } from "@/components/page-header";
+import { isStoreOn } from "@/lib/plugins";
 import { AiSegmentGenerator } from "@/components/segments/ai-segment-generator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,7 +96,7 @@ export default async function SegmentsPage() {
   if (!atLeastRole(me.role, "sales")) return <AccessDenied title="Segments & lists" min="sales" />;
   // Exporting segment members is bulk PII — admin/manager only (API-enforced too).
   const canExport = atLeastRole(me.role, "manager");
-  const [segments, products, aiOn] = await Promise.all([listSegments(), listProducts(), aiConfigured()]);
+  const [segments, products, aiOn, storeOn] = await Promise.all([listSegments(), listProducts(), aiConfigured(), isStoreOn()]);
 
   const lists = segments.filter((s) => s.mode === "manual");
   const smart = segments.filter((s) => s.mode !== "manual");
@@ -116,7 +117,8 @@ export default async function SegmentsPage() {
         title="Segments & lists"
         description="Smart segments re-evaluate their rules on every sync; lists are hand-picked and only change when you edit them. Both can target campaigns, automations and pushes."
       >
-        <AiSegmentGenerator aiOn={aiOn} />
+        {/* The generator writes rules over store fields (orders, spend, products), so it goes with the store. */}
+        {storeOn ? <AiSegmentGenerator aiOn={aiOn} /> : null}
         <SegmentToolbar
           products={products.map((p) => ({ id: p.productId, name: p.name ?? `#${p.productId}` }))}
           hasSegments={segments.length > 0}

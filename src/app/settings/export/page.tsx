@@ -2,6 +2,7 @@ import { DownloadIcon } from "lucide-react";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
 import { listSegments } from "@/lib/segments/service";
+import { isStoreOn } from "@/lib/plugins";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +32,7 @@ function DownloadCard({ title, desc, href }: { title: string; desc: string; href
 export default async function ExportPage() {
   const me = await requirePageUser();
   if (!atLeastRole(me.role, "manager")) return <AccessDenied title="Export" min="manager" />;
-  const segments = await listSegments();
+  const [segments, storeOn] = await Promise.all([listSegments(), isStoreOn()]);
 
   return (
     <div>
@@ -42,19 +43,27 @@ export default async function ExportPage() {
       <div className="grid max-w-2xl gap-4">
         <DownloadCard
           title="Contacts"
-          desc="Every contact with lifecycle, RFM, spend (ex-VAT), reorder timing and contact details."
+          desc={
+            storeOn
+              ? "Every contact with lifecycle, RFM, spend (ex-VAT), reorder timing and contact details."
+              : "Every contact with their company and contact details."
+          }
           href="/api/customers/export"
         />
-        <DownloadCard
-          title="Reorder cadence"
-          desc="Contacts with their median interpurchase interval and predicted next-order date — for cadence planning."
-          href="/api/customers/cadence-export"
-        />
-        <DownloadCard
-          title="Products"
-          desc="Products with sales, buyers, replenishment cycle and (where set) cost and margin."
-          href="/api/products/export"
-        />
+        {storeOn ? (
+          <>
+            <DownloadCard
+              title="Reorder cadence"
+              desc="Contacts with their median interpurchase interval and predicted next-order date — for cadence planning."
+              href="/api/customers/cadence-export"
+            />
+            <DownloadCard
+              title="Products"
+              desc="Products with sales, buyers, replenishment cycle and (where set) cost and margin."
+              href="/api/products/export"
+            />
+          </>
+        ) : null}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Segment members</CardTitle>

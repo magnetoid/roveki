@@ -40,7 +40,7 @@ const PROJECT_ADMIN: Tab[] = [
   // exists and explains why — this only takes it out of the tab strip so nobody
   // walks into a dead end. Restore this line when the switch flips back.
   ...(COST_OF_GOODS_ENABLED ? [{ href: "/settings/costs", label: "Product costs", plugin: "store" }] : []),
-  { href: "/settings/delivery", label: "Delivery" },
+  { href: "/settings/delivery", label: "Delivery", plugin: "store" },
   { href: "/settings/data", label: "Data" },
 ];
 

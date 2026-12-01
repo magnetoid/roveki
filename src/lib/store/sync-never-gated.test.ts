@@ -19,10 +19,25 @@ test("sync and ingest never ask the store switch", () => {
     path.join(ROOT, "src/lib/pipeline.ts"),
     ...walk(path.join(ROOT, "src/app/api/ingest")),
     path.join(ROOT, "src/app/api/cron/route.ts"),
+    ...walk(path.join(ROOT, "src/lib/medusa/sync")),
+    ...walk(path.join(ROOT, "src/lib/woo")),
   ];
-  assert.ok(files.length >= 3);
+  const rel = files.map((f) => path.relative(ROOT, f));
+  for (const expected of [
+    "src/lib/pipeline.ts",
+    "src/app/api/cron/route.ts",
+    "src/lib/medusa/sync/runner.ts",
+    "src/lib/medusa/sync/products.ts",
+    "src/lib/woo/sync.ts",
+  ]) {
+    assert.ok(rel.includes(expected), `the scan must cover ${expected}`);
+  }
+  assert.ok(rel.some((f) => f.startsWith("src/app/api/ingest/")), "the scan must cover the ingest routes");
   for (const f of files) {
     const src = code(fs.readFileSync(f, "utf8"));
+    // storeCurrency() answers with the Display currency while the store is off, so a sync
+    // that chose prices with it would write different data depending on the switch.
+    assert.ok(!src.includes("storeCurrency("), `${path.relative(ROOT, f)} must not call storeCurrency(`);
     assert.ok(!src.includes("isStoreOn("), `${path.relative(ROOT, f)} must not call isStoreOn(`);
     assert.ok(!src.includes('"store")'), `${path.relative(ROOT, f)} must not ask the "store" plugin`);
   }

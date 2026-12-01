@@ -6,7 +6,7 @@ import { aiConfigured } from "@/lib/crm/ai-summary";
 import { aiRateLimit } from "@/lib/net/ai-rate";
 import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
-import { guardPlugin } from "@/lib/plugins";
+import { guardPlugin, isStoreOn } from "@/lib/plugins";
 import { generateAutomation } from "@/lib/automation/generate";
 import { createAutomation } from "@/lib/automation/store";
 import { audit } from "@/lib/audit";
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Describe the automation you want." }, { status: 400 });
     }
 
-    const gen = await generateAutomation(description);
+    const gen = await generateAutomation(description, { storeOn: await isStoreOn() });
     const id = await createAutomation(
       { name: gen.name, description: gen.description || description.trim().slice(0, 300), trigger: gen.trigger, steps: gen.steps },
       user.id,

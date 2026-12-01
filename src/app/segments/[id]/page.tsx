@@ -6,7 +6,7 @@ import { describeCriteria } from "@/lib/segments/describe";
 import { listCustomers, storeCurrency, type CustomerFilter } from "@/lib/analytics/queries";
 import { allTags } from "@/lib/crm/tags";
 import { getUserPreferences } from "@/lib/crm/preferences";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 import { isOmnisendConfigured } from "@/lib/settings";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
@@ -73,6 +73,7 @@ export default async function SegmentDetailPage({
     dir: get("dir") === "asc" ? "asc" : "desc",
   };
   const dealsOn = await isPluginEnabled("deals");
+  const storeOn = await isStoreOn();
   const [{ rows, total }, currency, tags, prefs] = await Promise.all([
     listCustomers(filter, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, { withDeals: dealsOn }),
     storeCurrency(),
@@ -151,7 +152,8 @@ export default async function SegmentDetailPage({
             </>
           )}
         </p>
-        <AiStrategyCard
+        {/* The strategy is grounded in store data (orders, spend, products), so it goes with the store. */}
+        {storeOn ? <AiStrategyCard
           segmentId={id}
           tag={seg.omnisendTag ?? `seg:${seg.slug}`}
           // Canned play as the instant fallback — shown until the AI strategy
@@ -170,7 +172,7 @@ export default async function SegmentDetailPage({
             model: null,
             generatedAt: null,
           }}
-        />
+        /> : null}
       </div>
 
       <CustomerFilters tags={tags} />

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/session";
 import { handleApiError } from "@/lib/net/api-error";
 import { canSeeCommerce } from "@/lib/roles";
+import { isStoreOn } from "@/lib/plugins";
 import { getRoleAccess } from "@/lib/settings";
 import { storeActivityFeed } from "@/lib/analytics/pulse";
 import { personalMailboxViewer } from "@/lib/email/accounts";
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const user = await requireUser();
-    const canCommerce = canSeeCommerce(user.role, await getRoleAccess());
+    // With the Online store off there are no order events to show, whatever the role.
+    const canCommerce = (await isStoreOn()) && canSeeCommerce(user.role, await getRoleAccess());
     const items = await storeActivityFeed(30, personalMailboxViewer(user), canCommerce);
     return NextResponse.json({ items });
   } catch (err) {
