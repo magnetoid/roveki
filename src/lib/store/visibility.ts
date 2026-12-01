@@ -51,3 +51,17 @@ export function visibleContactColumns(saved: readonly string[] | undefined, stor
   const base = saved ?? (storeOn ? DEFAULT_CONTACT_COLUMN_KEYS : NO_STORE_CONTACT_DEFAULT_KEYS);
   return withoutStore(base, (k) => k, STORE_CONTACT_COLUMNS, storeOn);
 }
+
+/** The sort the contacts list actually uses. With the store on: what was asked,
+ *  defaulting to spend (high to low). With it off every sort the list offers
+ *  except last contact ranks by store data, so the default is last contact,
+ *  most recent first, and an explicit store sort falls back to it. */
+export function effectiveContactSort(
+  sort: string | undefined,
+  dir: string | undefined,
+  storeOn: boolean,
+): { sort: string; dir: "asc" | "desc" } {
+  if (storeOn) return { sort: sort ?? "totalSpent", dir: dir === "asc" ? "asc" : "desc" };
+  if (sort === "last_contacted") return { sort, dir: dir === "asc" ? "asc" : "desc" };
+  return { sort: "last_contacted", dir: "desc" };
+}

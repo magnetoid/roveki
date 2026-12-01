@@ -60,7 +60,7 @@ export function ContactsTable({
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const curSort = params.get("sort") ?? "totalSpent"; // matches listCustomers' default
+  const curSort = params.get("sort") ?? (storeOn ? "totalSpent" : "last_contacted"); // matches the list's default
   const curDir = params.get("dir") === "asc" ? "asc" : "desc";
 
   function sortBy(sortKey: string) {

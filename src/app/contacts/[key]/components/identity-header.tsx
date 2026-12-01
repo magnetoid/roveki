@@ -137,7 +137,7 @@ export function IdentityHeader({
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight text-heading">{heading}</h1>
             <ContactPresenceDot email={s.email ?? s.customerKey} />
-            {health.status === "VIP" ? (
+            {!storeOn ? null : health.status === "VIP" ? (
               <span className="inline-flex items-center rounded-md bg-heading px-2 py-[3px] text-xs font-semibold text-background">
                 VIP
               </span>
@@ -146,7 +146,7 @@ export function IdentityHeader({
                 {health.status}
               </Chip>
             )}
-            {s.lifecycleStage
+            {storeOn && s.lifecycleStage
               ? segLink(
                   lifecycleSegmentId,
                   <Chip tone={LIFECYCLE_TONE[s.lifecycleStage] ?? "neutral"} why="Lifecycle stage, from recency against this store's own cadence">

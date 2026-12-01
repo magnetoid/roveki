@@ -21,7 +21,7 @@ import { clinicPricing } from "@/lib/analytics/pricing";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { ActionBrief } from "@/components/briefing/notices";
 import { TabBar } from "@/components/briefing/chips";
-import { TONE_TEXT } from "@/components/briefing/tone";
+import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { buildActionHistory, actorsOf, listPushSends } from "@/lib/crm/action-history";
 import { listDealsForCustomer } from "@/lib/crm/deals";
 import { storeEventsForCustomer } from "@/lib/woo/store-events";
@@ -88,7 +88,7 @@ export default async function CustomerProfilePage({
 }) {
   const customerKey = decodeURIComponent((await params).key);
   const sp = await searchParams;
-  const asked = typeof sp.tab === "string" ? sp.tab : "overview";
+  const asked = typeof sp.tab === "string" ? sp.tab : null;
 
   // Merged-away identity → land on the surviving contact (its banner explains).
   const aliasTarget = await resolveCustomerAlias(customerKey);
@@ -112,9 +112,12 @@ export default async function CustomerProfilePage({
   // With the Online store switch off there are no orders or products to show:
   // those tabs fall back to Overview like any other unavailable tab.
   const storeOn = await isStoreOn();
-  const wanted = (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : "overview";
-  const tab: TabKey =
-    (wanted === "deals" && !dealsOn) || (!storeOn && (wanted === "orders" || wanted === "products")) ? "overview" : wanted;
+  // Overview is built entirely from orders, so with the store off it is not a
+  // tab and the first remaining one (Notes & tasks) is the landing tab.
+  const landing: TabKey = storeOn ? "overview" : "notes";
+  const wanted = asked && (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : landing;
+  const storeOnlyTab = wanted === "overview" || wanted === "orders" || wanted === "products";
+  const tab: TabKey = (wanted === "deals" && !dealsOn) || (!storeOn && storeOnlyTab) ? landing : wanted;
 
   const canAssign = currentUser.role === "admin" || currentUser.role === "sales";
 
@@ -195,7 +198,7 @@ export default async function CustomerProfilePage({
   // Gated to the landing tab: this page is force-dynamic, so auditing every
   // render would write an audit row for each tab CLICK and bury the one fact the
   // log is for — that this person opened this customer's record.
-  if (tab === "overview") {
+  if (tab === landing) {
     await audit({ userId: currentUser.id, action: "customer.view", entity: "customer", entityId: customerKey });
   }
 
@@ -341,9 +344,9 @@ export default async function CustomerProfilePage({
   /* ---- tabs --------------------------------------------------------------- */
   const href = (t: TabKey) => `/contacts/${encodeURIComponent(customerKey)}?tab=${t}`;
   const tabs: { key: string; label: string; href: string; count?: number | null }[] = [
-    { key: "overview", label: "Overview", href: href("overview") },
     ...(storeOn
       ? [
+          { key: "overview", label: "Overview", href: href("overview") },
           { key: "orders", label: "Orders", href: href("orders"), count: orders.length },
           { key: "products", label: "Products & cadence", href: href("products") },
         ]
@@ -425,12 +428,16 @@ export default async function CustomerProfilePage({
                 `${lastContactDays} day${lastContactDays === 1 ? "" : "s"}`
               ),
           },
-          {
-            key: "health",
-            label: "Health",
-            value: health.status,
-            tone: health.status === "At risk" || health.status === "Churned" ? "risk" : health.status === "Needs attention" ? "warn" : "ok",
-          },
+          ...(storeOn
+            ? [
+              {
+                key: "health",
+                label: "Health",
+                value: health.status,
+                tone: (health.status === "At risk" || health.status === "Churned" ? "risk" : health.status === "Needs attention" ? "warn" : "ok") as Tone,
+              },
+              ]
+            : []),
         ]}
       />
 

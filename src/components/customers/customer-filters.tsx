@@ -126,7 +126,7 @@ export function CustomerFilters({
           </div>
         </form>
 
-        {filterSelect("lifecycle", "Lifecycle", LIFECYCLE_STAGES.map((s) => ({ value: s, label: s })))}
+        {storeOn ? filterSelect("lifecycle", "Lifecycle", LIFECYCLE_STAGES.map((s) => ({ value: s, label: s }))) : null}
         {storeOn ? filterSelect(
           "band",
           "Band",

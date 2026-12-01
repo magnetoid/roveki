@@ -13,6 +13,7 @@ import {
   STORE_COMPANY_COLUMNS,
   STORE_CONTACT_COLUMNS,
   STORE_SEGMENT_FIELDS,
+  effectiveContactSort,
   visibleContactColumns,
   withoutStore,
 } from "./visibility";
@@ -48,4 +49,12 @@ test("a saved column choice is hidden, not rewritten, while the store is off", (
 test("with no saved choice, a store-less contacts list opens on the CRM columns", () => {
   assert.deepEqual(visibleContactColumns(undefined, false), [...NO_STORE_CONTACT_DEFAULT_KEYS]);
   for (const k of NO_STORE_CONTACT_DEFAULT_KEYS) assert.ok(!STORE_CONTACT_COLUMNS.has(k), `${k} is a store column`);
+});
+
+test("with the store off, the contacts sort defaults to last contact and an explicit store sort falls back to it", () => {
+  assert.deepEqual(effectiveContactSort(undefined, undefined, true), { sort: "totalSpent", dir: "desc" });
+  assert.deepEqual(effectiveContactSort("ordersCount", "asc", true), { sort: "ordersCount", dir: "asc" });
+  assert.deepEqual(effectiveContactSort(undefined, undefined, false), { sort: "last_contacted", dir: "desc" });
+  assert.deepEqual(effectiveContactSort("totalSpent", "asc", false), { sort: "last_contacted", dir: "desc" });
+  assert.deepEqual(effectiveContactSort("last_contacted", "asc", false), { sort: "last_contacted", dir: "asc" });
 });

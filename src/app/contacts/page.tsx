@@ -23,6 +23,7 @@ import { TablePagination } from "@/components/ui/table-pagination";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getUserPreferences } from "@/lib/crm/preferences";
 import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
+import { effectiveContactSort } from "@/lib/store/visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,10 @@ export default async function CustomersPage({
   const page = Math.max(1, Number(get("page") ?? "1") || 1);
   const segmentId = get("segmentId") ? Number(get("segmentId")) : undefined;
 
+  const storeOn = await isStoreOn();
+  // Off: the default and any store sort become last contact (see visibility.ts).
+  const eff = effectiveContactSort(get("sort"), get("dir"), storeOn);
+
   const filter: CustomerFilter = {
     search: get("search"),
     lifecycle: get("lifecycle"),
@@ -101,8 +106,8 @@ export default async function CustomersPage({
     from: get("from"),
     to: get("to"),
     contacted: get("contacted"),
-    sort: get("sort"),
-    dir: get("dir") === "asc" ? "asc" : "desc",
+    sort: eff.sort,
+    dir: eff.dir,
   };
 
   // Gate BEFORE fetching any PII: a deactivated user keeps a valid cookie for 30
@@ -118,7 +123,6 @@ export default async function CustomersPage({
   // helper NAMES and this page reaches deals through listCustomers.
   const dealsOn = (await isPluginEnabled("deals")) && atLeastRole(me.role, "sales");
   const canAssign = atLeastRole(me.role, "sales");
-  const storeOn = await isStoreOn();
 
   const [{ rows, total }, currency, seg, tags, prefs, counts, metricsAge, segs, users, omnisendWrite] =
     await Promise.all([
@@ -256,11 +260,8 @@ export default async function CustomersPage({
   ];
   const groups = allGroups.filter((g) => g.chips.length > 0);
 
-  const sortLabel = get("sort") ?? "totalSpent";
-  // Store sort keys read as nothing while the store is off — and the default
-  // (spend) is one of them, so an unsorted list states no ordering.
-  const sortText = storeOn || !STORE_SORT_LABEL_KEYS.has(sortLabel) ? (SORT_LABEL[sortLabel] ?? sortLabel) : null;
-  const sortDir = get("dir") === "asc" ? "low to high" : "high to low";
+  const sortText = SORT_LABEL[eff.sort] ?? eff.sort;
+  const sortDir = eff.dir === "asc" ? "low to high" : "high to low";
 
   return (
     <ContactsColumnsProvider initialColumns={prefs.contactColumns}>
@@ -300,14 +301,12 @@ export default async function CustomersPage({
 
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <CustomerFilters tags={tags} />
-                {sortText ? (
-                  <span className="text-sm text-muted-foreground">
-                    Sorted by{" "}
-                    <span className="font-medium text-foreground">
-                      {sortText}, {sortDir}
-                    </span>
+                <span className="text-sm text-muted-foreground">
+                  Sorted by{" "}
+                  <span className="font-medium text-foreground">
+                    {sortText}, {sortDir}
                   </span>
-                ) : null}
+                </span>
               </div>
 
               <BulkActionBar
@@ -347,7 +346,6 @@ const SORT_LABEL: Record<string, string> = {
   firstOrderAt: "first order",
   aov: "average order value",
   email: "email",
+  last_contacted: "last contact",
 };
 
-/** The SORT_LABEL entries that rank by store data. */
-const STORE_SORT_LABEL_KEYS: ReadonlySet<string> = new Set(["totalSpent", "orders", "lastOrderAt", "firstOrderAt", "aov"]);
