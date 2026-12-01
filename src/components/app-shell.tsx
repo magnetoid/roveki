@@ -235,7 +235,8 @@ export function AppShell({
     /^\/settings\/templates\/[^/]+\/design$/.test(pathname) ||
     /^\/automation\/[^/]+\/design\/[^/]+$/.test(pathname)
   )
-    return <>{children}</>;
+    // The designers read the plugin state (product blocks follow the store switch).
+    return <PluginsProvider enabled={enabledPlugins ?? []}>{children}</PluginsProvider>;
 
   // Admins on an admin route get the Super Admin chrome (its own sidebar + back link).
   const adminChrome = user?.role === "admin" && isAdminRoute(pathname);
