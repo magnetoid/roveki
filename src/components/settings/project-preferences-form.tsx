@@ -130,6 +130,10 @@ export function ProjectPreferencesForm({ initial }: { initial: ProjectPreference
                 <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>
               ))}
             </NativeSelect>
+            <p className="text-xs text-muted-foreground">
+              Used for money when there&rsquo;s no online store or no orders yet. Otherwise money shows in your
+              orders&rsquo; currency.
+            </p>
           </Field>
           <Field label="Money decimals">
             <NativeSelect
