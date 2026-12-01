@@ -24,6 +24,7 @@
  */
 import { getClient } from "@/db";
 import { rankWork, type WorkRow, type WorkKind } from "./worklist-rank";
+import { isStoreOn } from "@/lib/plugins";
 import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
 
 /** How long a deal sits untouched before it counts as stalled and earns a row.
@@ -81,6 +82,9 @@ function waited(hours: number): string {
 
 export async function getWorklist(userId: number, seeAll = false, currency: string = appCurrency()): Promise<Worklist> {
   const client = getClient();
+  // The reorder queue is a store figure (typical baskets, order cadence): with
+  // no online store it is not queried, not ranked and not counted.
+  const storeOn = await isStoreOn();
   // Reps see their own book; admins and managers oversee everyone. Same rule the
   // old dashboard used, kept so the two pages never disagree about whose work
   // this is.
@@ -127,7 +131,7 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       ),
 
       // --- the overdue reorder queue, as one row ------------------------------
-      client.query<{ n: string; pence: string | null; names: string[] | null }>(
+      storeOn ? client.query<{ n: string; pence: string | null; names: string[] | null }>(
         `SELECT count(*)::text AS n,
                 (COALESCE(sum(m.aov), 0) * 100)::bigint::text AS pence,
                 (array_agg(
@@ -138,7 +142,7 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
            ${bookJoin}
           WHERE m.reorder_status = 'overdue'`,
         seeAll ? [] : [userId],
-      ),
+      ) : Promise.resolve({ rows: [] as { n: string; pence: string | null; names: string[] | null }[] }),
 
       // --- my open tasks ------------------------------------------------------
       client.query<{ id: number; title: string; score: string | null; due_at: string | null; customer_key: string | null; name: string | null; aov: string | null }>(

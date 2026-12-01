@@ -19,7 +19,8 @@ function orderWidgets(widgets: Widget[], savedOrder: string[] | null): Widget[] 
 export function DraggableWidgetList({ children }: { children: ReactNode[] }) {
   const defaultWidgets = useMemo(
     () =>
-      children.map((child, index) => ({
+      // Widgets left out (null/false) are skipped, not left as empty slots.
+      children.filter(Boolean).map((child, index) => ({
         id: `widget-${index}`,
         content: child,
       })),

@@ -45,11 +45,14 @@ export function MembersTable({
   members,
   currency,
   basis,
+  store = true,
 }: {
   members: CompanyContact[];
   currency: string;
   /** The computed line saying what these columns are measured on (ADR 0011). */
   basis: string;
+  /** False while the Online store is off: no Orders, Spend or Last order columns. */
+  store?: boolean;
 }) {
   return (
     <section id="members" className="scroll-mt-20 overflow-hidden rounded-xl border bg-card">
@@ -62,9 +65,13 @@ export function MembersTable({
           <TableRow>
             <TableHead className={TH}>Contact</TableHead>
             <TableHead className={TH}>Type</TableHead>
-            <TableHead className={cn(TH, "text-right")}>Orders</TableHead>
-            <TableHead className={cn(TH, "text-right")}>Spend</TableHead>
-            <TableHead className={cn(TH, "text-right")}>Last order</TableHead>
+            {store ? (
+              <>
+                <TableHead className={cn(TH, "text-right")}>Orders</TableHead>
+                <TableHead className={cn(TH, "text-right")}>Spend</TableHead>
+                <TableHead className={cn(TH, "text-right")}>Last order</TableHead>
+              </>
+            ) : null}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -83,6 +90,8 @@ export function MembersTable({
               <TableCell className="px-[22px]">
                 <BandPill band={m.frequencyBand} />
               </TableCell>
+              {store ? (
+                <>
               <TableCell className="px-[22px] text-right tabular-nums text-label">
                 {formatNumber(m.orders ?? 0)}
               </TableCell>
@@ -92,6 +101,8 @@ export function MembersTable({
               <TableCell className="px-[22px] text-right text-muted-foreground">
                 {m.lastOrderAt ? formatRelative(m.lastOrderAt) : "—"}
               </TableCell>
+                </>
+              ) : null}
             </TableRow>
           ))}
         </TableBody>

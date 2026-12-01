@@ -11,6 +11,8 @@ import { greeting } from "@/lib/ui/greeting";
 import { CountStrip } from "@/components/briefing/primitives";
 import { ChipRow } from "@/components/briefing/chips";
 import { getWorklist } from "@/lib/crm/worklist";
+import type { Tone } from "@/components/briefing/tone";
+import { isStoreOn } from "@/lib/plugins";
 import { worklistHeadline, worklistSupport } from "@/lib/crm/worklist-rank";
 import { WorklistRows } from "@/components/dashboard/worklist";
 import { TodaySchedule, WeekScore } from "@/components/dashboard/rail";
@@ -103,7 +105,7 @@ function TaskRow({ t, status }: { t: DashTask; status: "overdue" | "today" | "up
   );
 }
 
-function CustomerRow({ c, currency }: { c: DashCustomer; currency: string }) {
+function CustomerRow({ c, currency, store }: { c: DashCustomer; currency: string; store: boolean }) {
   return (
     <div className={ROW}>
       <div className="min-w-0">
@@ -118,7 +120,7 @@ function CustomerRow({ c, currency }: { c: DashCustomer; currency: string }) {
           {c.predictedNextOrderAt ? <span className="font-medium text-foreground">next ~{formatDate(c.predictedNextOrderAt)}</span> : null}
         </div>
       </div>
-      <span className={AMOUNT}>{formatCurrency(c.totalSpent, currency)}</span>
+      {store ? <span className={AMOUNT}>{formatCurrency(c.totalSpent, currency)}</span> : null}
     </div>
   );
 }
@@ -183,7 +185,7 @@ function MoreLink({ shown, total }: { shown: number; total: number }) {
   );
 }
 
-const KINDS: { key: WorkKind; label: string }[] = [
+const ALL_KINDS: { key: WorkKind; label: string }[] = [
   { key: "reorder", label: "Reorders" },
   { key: "deal", label: "Deals" },
   { key: "reply", label: "Replies" },
@@ -197,7 +199,9 @@ export default async function DashboardPage({
 }) {
   // Currency first and alone: the worklist words its rows in it, so it cannot
   // sit in the same Promise.all as the call that needs it. It is a cached read.
-  const [user, sp, currency] = await Promise.all([requirePageUser(), searchParams, storeCurrency()]);
+  const [user, sp, currency, storeOn] = await Promise.all([requirePageUser(), searchParams, storeCurrency(), isStoreOn()]);
+  // No online store, no reorders: that chip, count and widget go away with it.
+  const KINDS = ALL_KINDS.filter((k) => storeOn || k.key !== "reorder");
   const seeAll = user.role === "admin" || user.role === "manager";
   const [data, prefs, work, schedule, week] = await Promise.all([
     getDashboard(user?.id ?? 0, seeAll),
@@ -282,7 +286,7 @@ export default async function DashboardPage({
             cells={[
               { key: "overdue", label: "Overdue", value: work.counts.overdue, tone: work.counts.overdue > 0 ? "risk" : "neutral", hint: "past their due date", href: "/calendar" },
               { key: "replies", label: "Replies waiting", value: work.counts.replies, tone: work.counts.replies > 0 ? "warn" : "neutral", hint: work.oldestReplyHours != null ? `oldest ${Math.floor(work.oldestReplyHours)} h` : "nothing waiting", href: "/inbox" },
-              { key: "reorder", label: "Reorders due", value: work.counts.reorders, tone: work.counts.reorders > 0 ? "warn" : "neutral", hint: work.reorderPence > 0 ? `${gbp(work.reorderPence)} typical` : "inside the predicted window", href: "/contacts?reorder=overdue" },
+              ...(storeOn ? [{ key: "reorder", label: "Reorders due", value: work.counts.reorders, tone: (work.counts.reorders > 0 ? "warn" : "neutral") as Tone, hint: work.reorderPence > 0 ? `${gbp(work.reorderPence)} typical` : "inside the predicted window", href: "/contacts?reorder=overdue" }] : []),
               { key: "done", label: "Done today", value: `${work.counts.doneToday} of ${work.counts.doneToday + open.length}`, tone: "ok", hint: "cleared so far", href: "/calendar" },
             ]}
           />
@@ -402,6 +406,7 @@ export default async function DashboardPage({
           )}
         </Widget>
 
+        {storeOn ? (
         <Widget title={`Due to reorder — ${scopeLabel}`} subtitle="High-intent customers close to their predicted reorder window.">
           {dueReorder.length === 0 ? (
             <EmptyState>No customers due to reorder.</EmptyState>
@@ -409,13 +414,14 @@ export default async function DashboardPage({
             <>
               <div className="flex flex-col">
                 {dueReorder.map((c) => (
-                  <CustomerRow key={c.customerKey} c={c} currency={currency} />
+                  <CustomerRow key={c.customerKey} c={c} currency={currency} store={storeOn} />
                 ))}
               </div>
               <MoreLink shown={dueReorder.length} total={counts.dueReorder} />
             </>
           )}
         </Widget>
+        ) : null}
 
         <Widget title={`At-risk & lapsed VIPs — ${scopeLabel}`} subtitle="High-value accounts that are at-risk, lapsed or churned — protect these relationships before they drift for good.">
           {atRiskVips.length === 0 ? (
@@ -424,7 +430,7 @@ export default async function DashboardPage({
             <>
               <div className="flex flex-col">
                 {atRiskVips.map((c) => (
-                  <CustomerRow key={c.customerKey} c={c} currency={currency} />
+                  <CustomerRow key={c.customerKey} c={c} currency={currency} store={storeOn} />
                 ))}
               </div>
               <MoreLink shown={atRiskVips.length} total={counts.atRisk} />
@@ -445,12 +451,13 @@ export default async function DashboardPage({
           ) : (
             <div className="flex flex-col">
               {unassigned.map((c) => (
-                <CustomerRow key={c.customerKey} c={c} currency={currency} />
+                <CustomerRow key={c.customerKey} c={c} currency={currency} store={storeOn} />
               ))}
             </div>
           )}
         </Widget>
 
+        {storeOn ? (
         <Widget
           title={
             <span className="flex items-center gap-2">
@@ -469,6 +476,7 @@ export default async function DashboardPage({
             </div>
           )}
         </Widget>
+        ) : null}
 
         <CalendarWidget weekStartsOn={prefs.weekStartsOn} workingDays={prefs.workingDays} />
       </DraggableWidgetList>
@@ -482,7 +490,7 @@ export default async function DashboardPage({
             ) : (
               <div className="flex flex-col">
                 {newCustomers.map((c) => (
-                  <CustomerRow key={c.customerKey} c={c} currency={currency} />
+                  <CustomerRow key={c.customerKey} c={c} currency={currency} store={storeOn} />
                 ))}
               </div>
             )}
@@ -490,6 +498,7 @@ export default async function DashboardPage({
         </Card>
       </CollapsibleSection>
 
+      {storeOn ? (
       <CollapsibleSection title={<span className="flex items-center gap-2"><ShoppingCartIcon className="size-4" /> Latest orders</span>}>
         <Card>
           <CardContent className="px-2">
@@ -505,6 +514,7 @@ export default async function DashboardPage({
           </CardContent>
         </Card>
       </CollapsibleSection>
+      ) : null}
 
       <CollapsibleSection
         title={<span className="flex items-center gap-2"><StickyNoteIcon className="size-4" /> Recent team notes</span>}

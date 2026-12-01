@@ -6,7 +6,7 @@ import type { ConversationContext } from "@/lib/messaging/inbox";
 /** Compact snapshot of the deal's linked customer — spend, health, orders,
  * reorder timing and tags — so a rep can qualify the deal without leaving the
  * page. Reuses getConversationContext (a light customer-context query). */
-export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationContext; currency: string }) {
+export function DealCustomerSnapshot({ ctx, currency, store }: { ctx: ConversationContext; currency: string; /** False while the Online store is off: no spend, orders or reorder minis. */ store: boolean }) {
   const key = encodeURIComponent(ctx.customerKey);
   return (
     <div className="mb-4 rounded-xl border bg-card p-4">
@@ -30,12 +30,12 @@ export function DealCustomerSnapshot({ ctx, currency }: { ctx: ConversationConte
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Mini label="Spend (ex-VAT)" value={formatCurrency(ctx.totalSpent ?? 0, currency, 0)} />
-        <Mini label="Paid orders" value={ctx.paidOrders != null ? formatNumber(ctx.paidOrders) : "—"} />
+        {store ? <Mini label="Spend (ex-VAT)" value={formatCurrency(ctx.totalSpent ?? 0, currency, 0)} /> : null}
+        {store ? <Mini label="Paid orders" value={ctx.paidOrders != null ? formatNumber(ctx.paidOrders) : "—"} /> : null}
         <Mini label="Health" value={ctx.healthStatus ?? (ctx.healthScore != null ? String(ctx.healthScore) : "—")} />
-        <Mini label="Last order" value={ctx.lastOrderAt ? formatRelative(ctx.lastOrderAt) : "—"} />
+        {store ? <Mini label="Last order" value={ctx.lastOrderAt ? formatRelative(ctx.lastOrderAt) : "—"} /> : null}
         <Mini label="Lifecycle" value={ctx.lifecycleStage ?? "—"} />
-        <Mini label="Reorder" value={ctx.reorderStatus ?? "—"} />
+        {store ? <Mini label="Reorder" value={ctx.reorderStatus ?? "—"} /> : null}
         <Mini label="Open deals" value={String(ctx.openDeals)} />
         <Mini label="Open tasks" value={String(ctx.openTasks)} />
       </div>
