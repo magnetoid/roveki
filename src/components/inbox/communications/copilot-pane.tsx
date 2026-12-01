@@ -158,7 +158,7 @@ export function CopilotPane({
             ) : !aiConfigured ? (
               <p className="rounded-lg border border-dashed p-2.5 text-xs leading-[1.55] text-muted-foreground">
                 Turn on AI in <span className="font-medium text-foreground">Settings → AI APIs</span> to get a summary and
-                a drafted reply. The account facts below are computed from your order history either way.
+                a drafted reply. {storeOn ? "The account facts below are computed from your order history either way." : null}
               </p>
             ) : null}
 

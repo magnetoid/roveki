@@ -64,7 +64,7 @@ export function MembersTable({
         <TableHeader>
           <TableRow>
             <TableHead className={TH}>Contact</TableHead>
-            <TableHead className={TH}>Type</TableHead>
+            {store ? <TableHead className={TH}>Type</TableHead> : null}
             {store ? (
               <>
                 <TableHead className={cn(TH, "text-right")}>Orders</TableHead>
@@ -87,9 +87,11 @@ export function MembersTable({
                   </span>
                 </Link>
               </TableCell>
-              <TableCell className="px-[22px]">
-                <BandPill band={m.frequencyBand} />
-              </TableCell>
+              {store ? (
+                <TableCell className="px-[22px]">
+                  <BandPill band={m.frequencyBand} />
+                </TableCell>
+              ) : null}
               {store ? (
                 <>
               <TableCell className="px-[22px] text-right tabular-nums text-label">

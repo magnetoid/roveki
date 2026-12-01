@@ -146,7 +146,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
     dot: insights.avgChurnRisk != null ? churnTone(insights.avgChurnRisk) : undefined,
   };
   // With no online store there are no orders, spend, last order or forecast to
-  // show: the band keeps the two figures that do not come from orders.
+  // show, and churn risk is computed from orders too: only Contacts is left.
   const stats: Stat[] = storeOn ? [
     contactsStat,
     { key: "orders", label: "Orders", value: formatNumber(company.orders), sub: copy.ordersSub, href: ordersHref },
@@ -172,7 +172,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
       href: "#members",
     },
     churnStat,
-  ] : [contactsStat, churnStat];
+  ] : [contactsStat];
 
   return (
     <div className="space-y-5">
@@ -206,7 +206,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         />
       </div>
 
-      <StatStrip stats={stats} cols={storeOn ? 6 : 2} />
+      <StatStrip stats={stats} cols={storeOn ? 6 : 3} />
 
       <div className={storeOn ? "grid gap-4 lg:grid-cols-2" : "grid gap-4"}>
         {storeOn ? (

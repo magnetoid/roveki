@@ -32,9 +32,9 @@ export function DealCustomerSnapshot({ ctx, currency, store }: { ctx: Conversati
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {store ? <Mini label="Spend (ex-VAT)" value={formatCurrency(ctx.totalSpent ?? 0, currency, 0)} /> : null}
         {store ? <Mini label="Paid orders" value={ctx.paidOrders != null ? formatNumber(ctx.paidOrders) : "—"} /> : null}
-        <Mini label="Health" value={ctx.healthStatus ?? (ctx.healthScore != null ? String(ctx.healthScore) : "—")} />
+        {store ? <Mini label="Health" value={ctx.healthStatus ?? (ctx.healthScore != null ? String(ctx.healthScore) : "—")} /> : null}
         {store ? <Mini label="Last order" value={ctx.lastOrderAt ? formatRelative(ctx.lastOrderAt) : "—"} /> : null}
-        <Mini label="Lifecycle" value={ctx.lifecycleStage ?? "—"} />
+        {store ? <Mini label="Lifecycle" value={ctx.lifecycleStage ?? "—"} /> : null}
         {store ? <Mini label="Reorder" value={ctx.reorderStatus ?? "—"} /> : null}
         <Mini label="Open deals" value={String(ctx.openDeals)} />
         <Mini label="Open tasks" value={String(ctx.openTasks)} />

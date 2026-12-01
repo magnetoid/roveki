@@ -113,11 +113,11 @@ function CustomerRow({ c, currency, store }: { c: DashCustomer; currency: string
           {c.name}
         </Link>
         <div className={META}>
-          {c.lifecycleStage ? <Badge className={lifecycleBadgeClass(c.lifecycleStage)}>{c.lifecycleStage}</Badge> : null}
-          {c.reorderStatus && c.reorderStatus !== "unknown" ? (
+          {store && c.lifecycleStage ? <Badge className={lifecycleBadgeClass(c.lifecycleStage)}>{c.lifecycleStage}</Badge> : null}
+          {store && c.reorderStatus && c.reorderStatus !== "unknown" ? (
             <Badge className={reorderBadgeClass(c.reorderStatus)}>{REORDER_LABELS[c.reorderStatus] ?? c.reorderStatus}</Badge>
           ) : null}
-          {c.predictedNextOrderAt ? <span className="font-medium text-foreground">next ~{formatDate(c.predictedNextOrderAt)}</span> : null}
+          {store && c.predictedNextOrderAt ? <span className="font-medium text-foreground">next ~{formatDate(c.predictedNextOrderAt)}</span> : null}
         </div>
       </div>
       {store ? <span className={AMOUNT}>{formatCurrency(c.totalSpent, currency)}</span> : null}
