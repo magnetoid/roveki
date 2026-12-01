@@ -64,6 +64,7 @@ import {
 } from "@/lib/analytics/analytics-copy";
 import { SectionNav } from "./components/section-nav";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
@@ -132,6 +133,7 @@ export default async function AnalyticsDashboardPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string; compare?: string }>;
 }) {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="Analytics" name="Online store" />;
   // A deactivated user keeps a valid signed cookie for ~30 days; the proxy admits
   // it but getCurrentUser() returns null. Block here so customer PII and revenue
   // aren't rendered to an offboarded account (mirrors contacts/page.tsx).

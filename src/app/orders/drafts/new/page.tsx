@@ -4,6 +4,8 @@ import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { requireSalesCommerceUser } from "@/lib/session";
 import { isStoreShippingQuotesEnabled } from "@/lib/settings";
 import { DraftEditor } from "../draft-editor";
+import { isPluginEnabled } from "@/lib/plugins";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,7 @@ export default async function NewOrderDraftPage({
 }: {
   searchParams: Promise<{ customer?: string }>;
 }) {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="New order" name="Online store" />;
   await requireSalesCommerceUser();
   const customer = (await searchParams).customer?.trim() || null;
   const storeQuotes = await isStoreShippingQuotesEnabled();

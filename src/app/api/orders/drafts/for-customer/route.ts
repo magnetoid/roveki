@@ -7,6 +7,7 @@ import { parseBody } from "@/lib/net/parse-body";
 import { audit } from "@/lib/audit";
 import { createDraft } from "@/lib/crm/order-drafts";
 import { customerOrderDefaults } from "@/lib/crm/order-address";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,8 @@ export const dynamic = "force-dynamic";
  * creates the order.
  */
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const parsed = await parseBody(req, z.object({ customerKey: z.string().min(1).max(320) }));

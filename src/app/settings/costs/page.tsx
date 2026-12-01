@@ -3,10 +3,13 @@ import { costCoverage, COST_OF_GOODS_ENABLED, COST_OF_GOODS_DISABLED_REASON } fr
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CostImporter } from "@/components/costs/cost-importer";
+import { isPluginEnabled } from "@/lib/plugins";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
 export default async function CostsPage() {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="Product costs" name="Online store" />;
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (

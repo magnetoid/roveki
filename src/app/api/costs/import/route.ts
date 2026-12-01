@@ -7,6 +7,7 @@ import { parseBody } from "@/lib/net/parse-body";
 import { importCostsCsv, COST_OF_GOODS_ENABLED, COST_OF_GOODS_DISABLED_REASON } from "@/lib/billing/costs";
 import { audit } from "@/lib/audit";
 import { bustCache } from "@/lib/cache";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -18,6 +19,8 @@ const importSchema = z
   .passthrough();
 
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.adminOnly);
     // Enforced HERE, not only by hiding the tab. A feature switched off in the

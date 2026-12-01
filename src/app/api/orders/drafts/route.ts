@@ -6,10 +6,13 @@ import { parseBody } from "@/lib/net/parse-body";
 import { audit } from "@/lib/audit";
 import { learnContactFromDraft } from "@/lib/crm/contact-learn";
 import { createDraft, listDraftViews, draftSchema, DRAFT_STATUSES, type DraftStatus } from "@/lib/crm/order-drafts";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     await requireRole(...ROLE_SETS.commerceSalesUp);
     const raw = new URL(req.url).searchParams.get("status");
@@ -21,6 +24,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const parsed = await parseBody(req, draftSchema);

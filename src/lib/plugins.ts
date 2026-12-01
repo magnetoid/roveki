@@ -53,7 +53,16 @@ export interface PluginMeta {
    * src/lib/test/plugin-gate-manifest.test.ts, so a forgotten gate fails the
    * build instead of shipping a feature its switch cannot turn off.
    */
-  surfaces: { pages: readonly string[]; api: readonly string[] };
+  surfaces: {
+    pages: readonly string[];
+    /**
+     * Pages owned by exact route, NOT as a prefix: "/analytics" is the store's
+     * overview while "/analytics/sales" and "/analytics/website" belong to other
+     * plugins, and "/" would otherwise cover the whole app.
+     */
+    exactPages?: readonly string[];
+    api: readonly string[];
+  };
 }
 
 export const PLUGINS = [
@@ -66,9 +75,11 @@ export const PLUGINS = [
     configHref: "/settings/connectors",
     featureHref: "/",
     defaultEnabled: true,
-    // Task 2 fills these in as each store screen and route gets its gate; a
-    // declared prefix that is not gated fails plugin-gate-manifest.test.ts.
-    surfaces: { pages: [], api: [] },
+    surfaces: {
+      pages: ["/orders", "/settings/costs"],
+      exactPages: ["/", "/analytics"],
+      api: ["/api/orders", "/api/pulse", "/api/costs"],
+    },
   },
   {
     id: "stripe",

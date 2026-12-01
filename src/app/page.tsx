@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isStoreOn } from "@/lib/plugins";
 import { sql } from "drizzle-orm";
 import { PlugIcon } from "lucide-react";
 import { getDb } from "@/db";
@@ -64,6 +66,8 @@ export default async function OverviewPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string; grain?: string }>;
 }) {
+  // No online store: there is nothing to show here, so land on My Day.
+  if (!(await isStoreOn())) redirect("/dashboard");
   // Gate before any store data is read/rendered: redirects to /login (no session)
   // or /mfa-setup (workspace requires 2FA and this user hasn't enrolled), so the
   // dashboard's data never ships in the RSC payload to an ungated viewer.

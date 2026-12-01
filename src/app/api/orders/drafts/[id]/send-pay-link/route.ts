@@ -16,6 +16,7 @@ import { getDraftView } from "@/lib/crm/order-drafts";
 import { sendEmail, sendSms, type SendResult } from "@/lib/messaging";
 import { deliverOutbound } from "@/lib/messaging/deliver";
 import { canContact, consentKeyForEmail, consentKeyForPhone, contactReasonMessage } from "@/lib/messaging/consent";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,8 @@ function parseId(v: string): number | null {
  * timeline exactly like any other message, queued-row-first.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
     if (!canSeeCommerce(user.role, await getRoleAccess())) {

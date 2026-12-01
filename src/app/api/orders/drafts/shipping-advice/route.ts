@@ -7,6 +7,7 @@ import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { adviseShipping, ShippingAdviceUnavailable } from "@/lib/orders/shipping-advice";
 import { appCurrency } from "@/lib/format";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -46,6 +47,8 @@ const schema = z
   .passthrough();
 
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const limited = await aiRateLimit(user.id, "shipping-advice", 60);

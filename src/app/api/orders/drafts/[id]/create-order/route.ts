@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { getDraftView, claimDraftForSend, releaseDraftClaim, linkDraftOrder } from "@/lib/crm/order-drafts";
 import { createWooOrderFromDraft, CREATE_ORDER_STATUSES } from "@/lib/wp/actions/create-order";
 import { WpActionUnavailable } from "@/lib/wp/actions/channel";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
  *    a stuck draft is recoverable and a duplicate store order is not.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
     if (!canSeeCommerce(user.role, await getRoleAccess())) {

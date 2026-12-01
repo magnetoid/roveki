@@ -95,9 +95,14 @@ function appFiles(): AppFile[] {
   return out;
 }
 
+/** PLUGINS is `as const`, so the optional field is not on every member's type. */
+const exactOf = (p: { surfaces: object }): readonly string[] => (p.surfaces as { exactPages?: readonly string[] }).exactPages ?? [];
+
 const under = (route: string, prefix: string) => route === prefix || route.startsWith(prefix + "/");
 
-const gateOf = (id: string) => new RegExp(`(isPluginEnabled|guardPlugin)\\("${id}"\\)`, "g");
+// isStoreOn() is the store switch's own named helper (src/lib/plugins.ts), so it counts as that gate.
+const gateOf = (id: string) =>
+  new RegExp(`(isPluginEnabled|guardPlugin)\\("${id}"\\)${id === "store" ? "|isStoreOn\\(\\)" : ""}`, "g");
 
 /** Source with comments removed, so a commented-out gate is not a gate. */
 const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -120,8 +125,10 @@ function isGated(file: AppFile, id: string): boolean {
 /** The plugin that owns a file, if any. A route handler placed under a plugin's
  * PAGE prefix (a route.ts beside its pages) belongs to that plugin too. */
 function ownerOf(file: AppFile) {
-  return PLUGINS.find((p) =>
-    (file.kind === "page" ? p.surfaces.pages : [...p.surfaces.api, ...p.surfaces.pages]).some((x) => under(file.route, x)),
+  return PLUGINS.find(
+    (p) =>
+      (file.kind === "page" ? p.surfaces.pages : [...p.surfaces.api, ...p.surfaces.pages]).some((x) => under(file.route, x)) ||
+      (file.kind === "page" && exactOf(p).includes(file.route)),
   );
 }
 
@@ -166,7 +173,21 @@ test("every plugin declares its surfaces as clean prefixes", () => {
     for (const prefix of p.surfaces.pages) {
       assert.ok(!under(prefix, "/api"), `${p.id}: page surface "${prefix}" must not be under /api`);
     }
+    // An exact page is a whole route, so "/" is allowed here (and only here).
+    for (const exact of exactOf(p)) {
+      assert.ok(exact.startsWith("/"), `${p.id}: exact page "${exact}" must start with "/"`);
+      assert.ok(exact === "/" || !exact.endsWith("/"), `${p.id}: exact page "${exact}" must not end with "/"`);
+      assert.ok(!under(exact, "/api"), `${p.id}: exact page "${exact}" must not be under /api`);
+    }
   }
+});
+
+test("an exact page belongs to its plugin and nothing beneath it does", () => {
+  const owner = (route: string) => ownerOf({ route, kind: "page", source: "" })?.id;
+  assert.equal(owner("/"), "store");
+  assert.equal(owner("/analytics"), "store");
+  assert.equal(owner("/analytics/sales"), "deals");
+  assert.equal(owner("/analytics/website"), "tracking");
 });
 
 test("every declared surface matches at least one real page or route", () => {
@@ -176,6 +197,9 @@ test("every declared surface matches at least one real page or route", () => {
   for (const p of PLUGINS) {
     for (const prefix of p.surfaces.pages) {
       if (!FILES.some((f) => f.kind === "page" && under(f.route, prefix))) dead.push(`${p.id}: page ${prefix}`);
+    }
+    for (const exact of exactOf(p)) {
+      if (!FILES.some((f) => f.kind === "page" && f.route === exact)) dead.push(`${p.id}: exact page ${exact}`);
     }
     for (const prefix of p.surfaces.api) {
       if (!FILES.some((f) => f.kind === "api" && under(f.route, prefix))) dead.push(`${p.id}: api ${prefix}`);
@@ -192,6 +216,16 @@ test("no two plugins claim the same surface", () => {
       if (a.id < b.id && (under(a.prefix, b.prefix) || under(b.prefix, a.prefix))) {
         clashes.push(`${a.id} ${a.prefix} ↔ ${b.id} ${b.prefix}`);
       }
+    }
+  }
+  // An exact page clashes only with the same exact page, or a prefix that covers it.
+  const exacts = PLUGINS.flatMap((p) => exactOf(p).map((route) => ({ id: p.id, route })));
+  for (const a of exacts) {
+    for (const b of exacts) {
+      if (a.id < b.id && a.route === b.route) clashes.push(`${a.id} ${a.route} ↔ ${b.id} ${b.route}`);
+    }
+    for (const b of claims) {
+      if (a.id !== b.id && under(a.route, b.prefix)) clashes.push(`${a.id} ${a.route} ↔ ${b.id} ${b.prefix}`);
     }
   }
   assert.deepEqual(clashes, []);

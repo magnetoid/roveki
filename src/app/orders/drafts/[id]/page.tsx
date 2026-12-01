@@ -13,10 +13,13 @@ import { isEmailConfigured } from "@/lib/messaging";
 import { checkWpTransport } from "@/lib/wp/actions/channel";
 import { requiredPluginVersion } from "@/lib/wp/actions/create-order";
 import { DraftWorkspace } from "./draft-workspace";
+import { isPluginEnabled } from "@/lib/plugins";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrderDraftPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="Order draft" name="Online store" />;
   await requireSalesCommerceUser();
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();

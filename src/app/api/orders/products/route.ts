@@ -3,13 +3,16 @@ import { requireRole } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
 import { handleApiError } from "@/lib/net/api-error";
 import { searchCampaignProducts } from "@/lib/campaigns/products";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 /** ?q=&limit= → { products } for the order-draft product picker. Reads the local
- * woo_products mirror only (WooCommerce is never called — read-only). Orders are
- * core, so this is NOT plugin-gated (unlike the campaigns product endpoint). */
+ * woo_products mirror only (WooCommerce is never called — read-only).
+ * Gated by the Online store switch. */
 export async function GET(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     await requireRole(...ROLE_SETS.salesUp);
     const url = new URL(req.url);

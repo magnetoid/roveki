@@ -24,6 +24,7 @@ import { formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/
 import { orderStatusBadgeClass, orderStatusLabel } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export default async function OrdersPage({
     limit?: string;
   }>;
 }) {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="Orders" name="Online store" />;
   const viewer = await requirePageUser(); // deactivated users keep a valid cookie — don't render customer PII
   // Drafts are commerce-gated; don't advertise a create path a role can't follow.
   const canDraft = (ROLE_SETS.commerceSalesUp as string[]).includes(viewer.role);
