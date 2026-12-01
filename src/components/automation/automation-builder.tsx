@@ -12,6 +12,7 @@ import { TriggerPicker } from "./trigger-picker";
 import { StepCard } from "./step-card";
 import { stepSummary } from "./nodes";
 import { STEP_PICKER, newStep } from "./defaults";
+import { useStoreOn } from "@/components/plugins-provider";
 import type { Automation, MessageTemplateRow } from "@/db/schema";
 import type { AutomationTrigger, AutomationStep, StepKind } from "@/lib/automation/types";
 
@@ -25,6 +26,7 @@ export function AutomationBuilder({
   templates: MessageTemplateRow[];
 }) {
   const router = useRouter();
+  const storeOn = useStoreOn();
   const [name, setName] = useState(automation.name);
   const [description, setDescription] = useState(automation.description ?? "");
   const [trigger, setTrigger] = useState<AutomationTrigger>(automation.trigger as AutomationTrigger);
@@ -39,7 +41,7 @@ export function AutomationBuilder({
   const canvasOwned = Boolean(automation.canvas);
 
   function addStep(kind: StepKind) {
-    setSteps((s) => [...s, newStep(kind)]);
+    setSteps((s) => [...s, newStep(kind, storeOn)]);
   }
   function updateStep(i: number, s: AutomationStep) {
     setSteps((prev) => prev.map((p, idx) => (idx === i ? s : p)));

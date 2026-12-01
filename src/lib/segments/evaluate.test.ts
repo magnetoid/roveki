@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
 import { buildWhere, hasAnyCondition } from "./evaluate";
 import type { Condition, SegmentCriteria } from "./types";
@@ -83,5 +83,29 @@ describe("buildWhere", () => {
     });
     assert.ok(where.includes("NOT EXISTS"), `expected NOT EXISTS in: ${where}`);
     assert.deepEqual(params, [42]);
+  });
+});
+
+describe("evaluation with the store switched off", () => {
+  after(async () => {
+    const { teardownTestDb } = await import("@/lib/test/db");
+    await teardownTestDb();
+  });
+
+  it("an existing spend condition still evaluates while the store is off", async () => {
+    const { installTestDb, resetTestDb } = await import("@/lib/test/db");
+    const { pg } = await installTestDb();
+    await resetTestDb();
+    const settings = await import("@/lib/settings");
+    const { matchingKeys } = await import("./evaluate");
+    await pg.query(`INSERT INTO customer_metrics (customer_key, total_spent) VALUES ('big@x.com', 150), ('small@x.com', 20)`);
+    await settings.mergeCredentials({});
+    await settings.setPluginEnabled("store", false);
+    try {
+      const keys = await matchingKeys({ match: "all", conditions: [{ field: "totalSpent", op: "gt", value: 100 }] });
+      assert.deepEqual(keys, ["big@x.com"]);
+    } finally {
+      await settings.setPluginEnabled("store", true);
+    }
   });
 });

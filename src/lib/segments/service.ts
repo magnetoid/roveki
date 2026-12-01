@@ -14,6 +14,7 @@ import { escapeLike } from "@/lib/crm/contact-search";
 import { isOmnisendConfigured, isOmnisendWriteEnabled } from "@/lib/settings";
 import { isRecomputeRunning, MATERIALIZE_LOCK, RECOMPUTE_LOCK_TTL_S } from "@/lib/analytics/recompute";
 import { withDbLock } from "@/lib/db-lock";
+import { isStoreOn } from "@/lib/plugins";
 import { cached } from "@/lib/cache";
 import { STATIC_TEMPLATES, generateProductTemplates, slugify } from "./templates";
 import type { SegmentCriteria } from "./types";
@@ -65,7 +66,10 @@ async function withBudget(work: Promise<Record<string, number>>, ms: number): Pr
 /** Install / refresh prebuilt template definitions (idempotent by slug). */
 export async function installTemplates(productLimit = 5): Promise<{ installed: number }> {
   const db = await getDb();
-  const defs = [...STATIC_TEMPLATES, ...(await generateProductTemplates(productLimit))];
+  // Every prebuilt template is built on store data (RFM, lifecycle, reorder,
+  // products), so with the store off there is nothing to install. Templates
+  // already installed stay, and come back to life when the store is on again.
+  const defs = (await isStoreOn()) ? [...STATIC_TEMPLATES, ...(await generateProductTemplates(productLimit))] : [];
   for (const d of defs) {
     await db
       .insert(segments)

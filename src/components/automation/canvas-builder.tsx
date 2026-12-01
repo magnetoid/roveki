@@ -40,6 +40,7 @@ import { Chip, StatusDot } from "@/components/briefing/chips";
 import { StatInline } from "@/components/briefing/primitives";
 import { StepFields } from "./step-card";
 import { newStep } from "./defaults";
+import { useStoreOn } from "@/components/plugins-provider";
 import { nodeTypes, type CanvasNodeData, type FlowNode, type NodeStats } from "./nodes";
 import { InsertEdge } from "./insert-edge";
 import { ReviewDialog } from "./canvas-builder/review-dialog";
@@ -160,6 +161,7 @@ function CanvasBuilderInner({
   /** The flow drafts every send for a person (automations.autoSend === false). */
   const approvalFirst = !automation.autoSend;
   const { fitView } = useReactFlow();
+  const storeOn = useStoreOn();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const initial = useMemo(
@@ -315,7 +317,7 @@ function CanvasBuilderInner({
     const y = src && tgt ? Math.round((src.position.y + tgt.position.y) / 16) * 8 : (src?.position.y ?? 0) + V_STEP;
     setNodes((nds) => [
       ...nds.map((n) => ({ ...n, selected: false })),
-      { id: newId, type: kind, position: { x, y }, data: { step: newStep(kind) }, selected: true },
+      { id: newId, type: kind, position: { x, y }, data: { step: newStep(kind, storeOn) }, selected: true },
     ]);
     const outHandle = kind === "condition" || kind === "split" ? "true" : undefined;
     setEdges((es) => [
@@ -325,7 +327,7 @@ function CanvasBuilderInner({
     ]);
     setSelectedId(newId);
     setDirty(true);
-  }, []);
+  }, [storeOn]);
 
   // Insert is offered only when editing an unlocked automation (inserting between
   // two existing steps reorders them, which the append-only lock forbids).
@@ -446,7 +448,7 @@ function CanvasBuilderInner({
         id,
         type: kind,
         position: { x: Math.round(x / 8) * 8, y: Math.round(y / 8) * 8 },
-        data: { step: newStep(kind) },
+        data: { step: newStep(kind, storeOn) },
         selected: true,
       },
     ]);

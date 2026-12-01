@@ -26,6 +26,8 @@ import { FREQUENCY_BAND_LABELS, REORDER_LABELS } from "@/lib/ui/labels";
 import { CALL_OUTCOMES } from "@/lib/crm/constants";
 import type { Comparator, Condition, ConditionField, SegmentCriteria } from "@/lib/segments/types";
 import { HEALTH_STATUSES, REORDER_CONFIDENCES } from "@/lib/analytics/scoring";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_SEGMENT_FIELDS, withoutStore } from "@/lib/store/visibility";
 
 type Kind = "enum" | "number" | "product" | "productCount" | "window";
 
@@ -109,7 +111,18 @@ interface Row {
   days: string;
 }
 
-const newRow = (): Row => ({ field: "rfmSegment", op: "eq", value: "Champions", productId: "", days: "90" });
+const newRow = (storeOn = true): Row =>
+  storeOn
+    ? { field: "rfmSegment", op: "eq", value: "Champions", productId: "", days: "90" }
+    : { field: "lastCallOutcome", op: "eq", value: CALL_OUTCOMES[0]?.value ?? "", productId: "", days: "90" };
+
+/** The fields a row's picker offers. Store fields are only hidden from NEW
+ * choices: the field a row already has stays so it never blanks. */
+function fieldChoices(current: string, storeOn: boolean): FieldDef[] {
+  const hidden = new Set(STORE_SEGMENT_FIELDS);
+  hidden.delete(current);
+  return withoutStore(FIELDS, (f) => f.value, hidden, storeOn);
+}
 
 function fieldDef(field: string): FieldDef {
   return FIELDS.find((f) => f.value === field) ?? FIELDS[0];
@@ -143,6 +156,7 @@ export function SegmentToolbar({
   hasSegments: boolean;
 }) {
   const router = useRouter();
+  const storeOn = useStoreOn();
   const [installing, setInstalling] = useState(false);
   const [open, setOpen] = useState<null | "dynamic" | "manual">(null);
 
@@ -164,10 +178,13 @@ export function SegmentToolbar({
 
   return (
     <>
-      <Button variant="outline" size="sm" disabled={installing} onClick={install}>
-        {installing ? <LoaderCircleIcon className="animate-spin" /> : <SquarePlusIcon />}
-        {hasSegments ? "Refresh templates" : "Install templates"}
-      </Button>
+      {/* Every prebuilt template is built on store data. */}
+      {storeOn ? (
+        <Button variant="outline" size="sm" disabled={installing} onClick={install}>
+          {installing ? <LoaderCircleIcon className="animate-spin" /> : <SquarePlusIcon />}
+          {hasSegments ? "Refresh templates" : "Install templates"}
+        </Button>
+      ) : null}
       <Button variant="outline" size="sm" onClick={() => setOpen("manual")}>
         <PlusIcon /> New list
       </Button>
@@ -198,10 +215,11 @@ function SegmentBuilder({
   initialMode?: "dynamic" | "manual";
 }) {
   const router = useRouter();
+  const storeOn = useStoreOn();
   const [name, setName] = useState("");
   const [mode, setMode] = useState<"dynamic" | "manual">(initialMode);
   const [match, setMatch] = useState<"all" | "any">("all");
-  const [rows, setRows] = useState<Row[]>([newRow()]);
+  const [rows, setRows] = useState<Row[]>([newRow(storeOn)]);
   const [count, setCount] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -349,7 +367,7 @@ function SegmentBuilder({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {FIELDS.map((f) => (
+                      {fieldChoices(row.field, storeOn).map((f) => (
                         <SelectItem key={f.value} value={f.value}>
                           {f.label}
                         </SelectItem>
@@ -450,7 +468,7 @@ function SegmentBuilder({
                 </div>
               );
             })}
-            <Button variant="outline" size="sm" onClick={() => setRows((rs) => [...rs, newRow()])}>
+            <Button variant="outline" size="sm" onClick={() => setRows((rs) => [...rs, newRow(storeOn)])}>
               <PlusIcon /> Add condition
             </Button>
           </div>
