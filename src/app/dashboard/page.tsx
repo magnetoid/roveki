@@ -282,7 +282,7 @@ export default async function DashboardPage({
         {/* ------------------------------------------------------- the day --- */}
         <div className="flex min-w-0 flex-col gap-5">
           <CountStrip
-            cols={4}
+            cols={storeOn ? 4 : 3}
             cells={[
               { key: "overdue", label: "Overdue", value: work.counts.overdue, tone: work.counts.overdue > 0 ? "risk" : "neutral", hint: "past their due date", href: "/calendar" },
               { key: "replies", label: "Replies waiting", value: work.counts.replies, tone: work.counts.replies > 0 ? "warn" : "neutral", hint: work.oldestReplyHours != null ? `oldest ${Math.floor(work.oldestReplyHours)} h` : "nothing waiting", href: "/inbox" },
@@ -423,6 +423,7 @@ export default async function DashboardPage({
         </Widget>
         ) : null}
 
+        {storeOn ? (
         <Widget title={`At-risk & lapsed VIPs — ${scopeLabel}`} subtitle="High-value accounts that are at-risk, lapsed or churned — protect these relationships before they drift for good.">
           {atRiskVips.length === 0 ? (
             <EmptyState tone="good">No at-risk VIPs.</EmptyState>
@@ -437,7 +438,9 @@ export default async function DashboardPage({
             </>
           )}
         </Widget>
+        ) : null}
 
+        {storeOn ? (
         <Widget
           title={
             <span className="flex items-center gap-2">
@@ -456,6 +459,7 @@ export default async function DashboardPage({
             </div>
           )}
         </Widget>
+        ) : null}
 
         {storeOn ? (
         <Widget
@@ -482,6 +486,7 @@ export default async function DashboardPage({
       </DraggableWidgetList>
 
       {/* Secondary information in collapsible sections to reduce visual clutter */}
+      {storeOn ? (
       <CollapsibleSection title={<span className="flex items-center gap-2"><SparklesIcon className="size-4" /> New customers — last 14 days</span>}>
         <Card>
           <CardContent className="px-2">
@@ -497,6 +502,7 @@ export default async function DashboardPage({
           </CardContent>
         </Card>
       </CollapsibleSection>
+      ) : null}
 
       {storeOn ? (
       <CollapsibleSection title={<span className="flex items-center gap-2"><ShoppingCartIcon className="size-4" /> Latest orders</span>}>

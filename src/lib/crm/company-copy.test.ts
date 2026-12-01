@@ -129,3 +129,12 @@ test("thousands are grouped so a large account does not read as a bare digit run
   assert.match(c.ordersSub, /23,100 of 24,500 paid/);
   assert.match(c.churnSub, /avg of 900 of 1,200 contacts/);
 });
+
+test("with the store off, the contacts and activity captions do not mention orders", () => {
+  const off = companyCopy({ ...base, store: false });
+  assert.equal(off.contactsSub, "grouped by their company");
+  assert.doesNotMatch(off.activityCaption, /order/i);
+  const on = companyCopy(base);
+  assert.equal(on.contactsSub, "grouped by the company on their order billing");
+  assert.equal(on.activityCaption, "Newest first across orders, shared notes, deals, messages and tasks for every member.");
+});

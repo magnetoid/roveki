@@ -119,6 +119,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   }));
 
   const copy = companyCopy({
+    store: storeOn,
     contacts: company.contacts,
     orders: company.orders,
     paidOrders: company.paidOrders,

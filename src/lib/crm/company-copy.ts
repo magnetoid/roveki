@@ -22,6 +22,8 @@ import { appLocale } from "@/lib/format";
  */
 
 export interface CompanyCopyInput {
+  /** False while the Online store is off: captions stop mentioning orders. Defaults to true. */
+  store?: boolean;
   /** Contacts whose billing company matches this account. */
   contacts: number;
   /** Orders across those contacts — EVERY status, cancelled and failed included. */
@@ -132,7 +134,8 @@ export function companyCopy(i: CompanyCopyInput): CompanyCopy {
     churnSub = join([denominator, complaints]);
   }
 
-  const contactsSub = "grouped by the company on their order billing";
+  const store = i.store ?? true;
+  const contactsSub = store ? "grouped by the company on their order billing" : "grouped by their company";
 
   const revenueMeta = "12 months · inc VAT";
   const revenueCaption =
@@ -155,8 +158,9 @@ export function companyCopy(i: CompanyCopyInput): CompanyCopy {
 
   const productsCaption = "Top 10 lines by ex-VAT product spend, all time.";
   const notesCaption = "Notes filed against the account. Private notes stay with their author.";
-  const activityCaption =
-    "Newest first across orders, shared notes, deals, messages and tasks for every member.";
+  const activityCaption = store
+    ? "Newest first across orders, shared notes, deals, messages and tasks for every member."
+    : "Newest first across shared notes, deals, messages and tasks for every member.";
 
   const membersBasis = `${n(i.contacts)} contact${s(i.contacts)} · orders count every status; spend is paid-only and ex-VAT, biggest spender first.`;
 
