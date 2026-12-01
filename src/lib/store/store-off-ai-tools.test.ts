@@ -68,8 +68,10 @@ test("with the store off, the contact summary prompt carries no spend or order f
 test("janusTools leaves out the order tools while the store is off", () => {
   const off = janus.janusTools(false).map((t) => t.name);
   const on = janus.janusTools(true).map((t) => t.name);
-  assert.ok(!off.includes(records.listOrdersTool.name));
-  assert.ok(on.includes(records.listOrdersTool.name));
+  for (const name of [records.listOrdersTool.name, "list_lapsed_customers", "list_at_risk_vips", "overview_stats"]) {
+    assert.ok(!off.includes(name), `${name} must be left out while off`);
+    assert.ok(on.includes(name), `${name} stays with the store on`);
+  }
   assert.deepEqual(on, janus.TOOLS.map((t) => t.name), "store on is the whole registry, in order");
 });
 
