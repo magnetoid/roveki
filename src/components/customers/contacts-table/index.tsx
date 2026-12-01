@@ -22,6 +22,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useContactsSelection } from "@/components/customers/contacts-selection";
 import { RemoveMemberButton } from "@/components/segments/manual-members";
 import { MetricHint } from "@/components/metric-hint";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_CONTACT_COLUMNS, withoutStore } from "@/lib/store/visibility";
 import { toNumber } from "@/lib/format";
 import type { CustomerListRow } from "@/lib/analytics/queries";
 import { identity } from "./cells";
@@ -49,6 +51,7 @@ export function ContactsTable({
   emptyMessage?: string;
 }) {
   const { visible } = useColumns();
+  const storeOn = useStoreOn();
   // Null on screens that render this table without a selection provider — the
   // segment members list, for one, which has its own per-row remove button and
   // no bulk actions to offer.
@@ -70,7 +73,10 @@ export function ContactsTable({
     router.push(`${pathname}?${next.toString()}`);
   }
 
-  const shownCols = useMemo(() => COLUMNS.filter((c) => visible.has(c.key)), [visible]);
+  const shownCols = useMemo(
+    () => withoutStore(COLUMNS, (c) => c.key, STORE_CONTACT_COLUMNS, storeOn).filter((c) => visible.has(c.key)),
+    [visible, storeOn],
+  );
 
   // Scale for the spend bars. Recomputed per page, which is exactly the scope
   // the bar claims to describe.

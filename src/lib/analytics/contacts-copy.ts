@@ -35,6 +35,9 @@ export interface ContactsAnswerInput {
   reorderStake: string | null;
   /** Historical spend behind the at-risk VIPs, PRE-FORMATTED ("£31.4k"). */
   atRiskStake: string | null;
+  /** False while the Online store switch is off: no reorder queue, no spend.
+   *  Defaults to true. */
+  storeOn?: boolean;
 }
 
 export interface ContactsAnswer {
@@ -78,6 +81,7 @@ function vipClause(atRisk: number): string | null {
 
 export function contactsAnswer(i: ContactsAnswerInput): ContactsAnswer {
   const eyebrow = "Your contact book";
+  const storeOn = i.storeOn !== false;
 
   // Nothing synced yet. The page is not "0 contacts" — it is unstarted, and the
   // sentence should say what to do rather than report an empty count.
@@ -102,7 +106,20 @@ export function contactsAnswer(i: ContactsAnswerInput): ContactsAnswer {
         i.shown === 0
           ? `Nothing matches ${list(i.activeFilters)} — widen the filters, or clear them to see the whole book.`
           : `Filtered by ${list(i.activeFilters)}.`,
-      support: "Spend is ex-VAT. Clearing the filters returns the whole book.",
+      support: storeOn
+        ? "Spend is ex-VAT. Clearing the filters returns the whole book."
+        : "Clearing the filters returns the whole book.",
+      empty: false,
+    };
+  }
+
+  // No store behind the book: no reorder queue or VIP clause to read out.
+  if (!storeOn) {
+    return {
+      eyebrow,
+      leadStrong: `${contacts(i.total)}.`,
+      leadRest: "Search, filter or sort them below.",
+      support: null,
       empty: false,
     };
   }

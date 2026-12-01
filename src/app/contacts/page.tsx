@@ -22,7 +22,7 @@ import { ChipRow, type ChipGroup } from "@/components/briefing/chips";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getUserPreferences } from "@/lib/crm/preferences";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +118,7 @@ export default async function CustomersPage({
   // helper NAMES and this page reaches deals through listCustomers.
   const dealsOn = (await isPluginEnabled("deals")) && atLeastRole(me.role, "sales");
   const canAssign = atLeastRole(me.role, "sales");
+  const storeOn = await isStoreOn();
 
   const [{ rows, total }, currency, seg, tags, prefs, counts, metricsAge, segs, users, omnisendWrite] =
     await Promise.all([
@@ -160,6 +161,7 @@ export default async function CustomersPage({
     atRiskVip: counts.atRiskVip,
     reorderStake: compactMoney(counts.reorderStake, currency),
     atRiskStake: compactMoney(counts.atRiskStake, currency),
+    storeOn,
   });
 
   const health: HealthRow[] = [
@@ -196,13 +198,15 @@ export default async function CustomersPage({
   const savedViews = prefs.contactViews ?? [];
 
 
-  const groups: ChipGroup[] = [
+  const allGroups: ChipGroup[] = [
     {
       chips: [{ key: "all", label: "All", href: viewHref(null), count: counts.total, active: unfiltered }],
     },
     {
       label: "Needs attention",
-      chips: [
+      // Reorder timing and the at-risk VIP queue are store concepts (the band
+      // filter behind the second one is hidden too while the store is off).
+      chips: storeOn ? [
         {
           key: "reorder",
           label: "Due to reorder",
@@ -219,7 +223,7 @@ export default async function CustomersPage({
           tone: "risk",
           active: get("lifecycle") === "At-Risk" && get("band") === "frequent_vip",
         },
-      ],
+      ] : [],
     },
     {
       chips: [
@@ -250,8 +254,12 @@ export default async function CustomersPage({
       })),
     },
   ];
+  const groups = allGroups.filter((g) => g.chips.length > 0);
 
   const sortLabel = get("sort") ?? "totalSpent";
+  // Store sort keys read as nothing while the store is off — and the default
+  // (spend) is one of them, so an unsorted list states no ordering.
+  const sortText = storeOn || !STORE_SORT_LABEL_KEYS.has(sortLabel) ? (SORT_LABEL[sortLabel] ?? sortLabel) : null;
   const sortDir = get("dir") === "asc" ? "low to high" : "high to low";
 
   return (
@@ -292,12 +300,14 @@ export default async function CustomersPage({
 
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <CustomerFilters tags={tags} />
-                <span className="text-sm text-muted-foreground">
-                  Sorted by{" "}
-                  <span className="font-medium text-foreground">
-                    {SORT_LABEL[sortLabel] ?? sortLabel}, {sortDir}
+                {sortText ? (
+                  <span className="text-sm text-muted-foreground">
+                    Sorted by{" "}
+                    <span className="font-medium text-foreground">
+                      {sortText}, {sortDir}
+                    </span>
                   </span>
-                </span>
+                ) : null}
               </div>
 
               <BulkActionBar
@@ -338,3 +348,6 @@ const SORT_LABEL: Record<string, string> = {
   aov: "average order value",
   email: "email",
 };
+
+/** The SORT_LABEL entries that rank by store data. */
+const STORE_SORT_LABEL_KEYS: ReadonlySet<string> = new Set(["totalSpent", "orders", "lastOrderAt", "firstOrderAt", "aov"]);

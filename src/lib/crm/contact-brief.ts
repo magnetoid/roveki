@@ -58,6 +58,9 @@ export interface ContactBriefInput {
   /** Logged complaints in the last 180 days. */
   complaintCount: number;
   hasOwner: boolean;
+  /** False while the Online store switch is off: orders, cycles and reorders
+   *  are not read at all. Defaults to true. */
+  storeOn?: boolean;
 }
 
 export interface ContactBrief {
@@ -108,6 +111,22 @@ function lateClause(late: number | null, cycle: number | null): string {
 }
 
 export function contactBrief(i: ContactBriefInput): ContactBrief {
+  // No store behind the record: only what the CRM itself knows — complaints and
+  // ownership. Nothing about orders, cycles or reorders is read or implied.
+  if (i.storeOn === false) {
+    if (i.complaintCount >= 2) {
+      return {
+        eyebrow: EYEBROW,
+        lead: "Recover the relationship before selling again.",
+        rest: sentence([`${n(i.complaintCount)} logged complaints in the last six months`]),
+      };
+    }
+    if (!i.hasOwner) {
+      return { eyebrow: EYEBROW, lead: "Assign an owner.", rest: sentence(["nobody manages this account"]) };
+    }
+    return { eyebrow: EYEBROW, lead: `Nothing needs doing — ${i.name} is looked after.`, rest: "" };
+  }
+
   // Nothing has ever been bought. There is no cadence, no cycle and no health
   // worth narrating — say what the page is waiting for instead of inventing a
   // verdict over an empty history.

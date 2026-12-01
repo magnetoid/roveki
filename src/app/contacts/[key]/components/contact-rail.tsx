@@ -65,6 +65,7 @@ export function ContactRail({
   aiSummary,
   aiOn,
   startOfDayMs,
+  storeOn,
 }: {
   s: ProfileSummary;
   health: HealthScore;
@@ -79,13 +80,15 @@ export function ContactRail({
   aiSummary: AiInitial;
   aiOn: boolean;
   startOfDayMs: number;
+  /** The Online store switch — RFM is a store figure. */
+  storeOn: boolean;
 }) {
   const open = tasks.filter((t) => t.status === "open");
   const shownTasks = open.slice(0, 3);
 
   const attributeRows: FactRow[] = [
     { label: "Type", value: s.customerType ?? "Not set" },
-    ...(s.rfmSegment
+    ...(storeOn && s.rfmSegment
       ? [{ label: "RFM", value: `${s.rfmSegment} ${s.rfmScore ?? ""}`.trim(), hint: "Recency, frequency and spend, scored against the whole book." }]
       : []),
     // Omitted rather than defaulted: printing "Not engaging" for an account that

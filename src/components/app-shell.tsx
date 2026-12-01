@@ -8,6 +8,7 @@ import { ArrowLeftIcon, BookOpenIcon, ChevronDownIcon, FlaskConicalIcon, LogOutI
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BrandingProvider } from "@/components/branding-provider";
+import { PluginsProvider } from "@/components/plugins-provider";
 import type { Branding } from "@/lib/settings";
 import { AdminSidebar, isAdminRoute } from "@/components/admin-sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -344,7 +345,7 @@ export function AppShell({
               (admin, the builders, the full-bleed inbox) get it visually hidden
               rather than not at all — see PageIntro. */}
           {user ? <PageIntro headingOnly={adminChrome || fullBleed || builderChrome} /> : null}
-          {children}
+          <PluginsProvider enabled={enabledPlugins ?? []}>{children}</PluginsProvider>
         </main>
       </SidebarInset>
     </SidebarProvider>

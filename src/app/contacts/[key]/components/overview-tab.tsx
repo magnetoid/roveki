@@ -32,6 +32,7 @@ export function OverviewTab({
   orders,
   clinicMates,
   canOrder,
+  storeOn,
   todayMs,
 }: {
   s: ProfileSummary;
@@ -43,8 +44,13 @@ export function OverviewTab({
   orders: ProfileOrder[];
   clinicMates: ClinicMate[];
   canOrder: boolean;
+  /** The Online store switch: off hides everything built from orders. */
+  storeOn: boolean;
   todayMs: number;
 }) {
+  // Everything on this tab is built from orders, so with the store off it is
+  // empty rather than a page of zeros.
+  if (!storeOn) return null;
   return (
     <div className="flex flex-col gap-4">
       <OverviewStats s={s} currency={currency} profitability={profitability} ctx={ctx} />

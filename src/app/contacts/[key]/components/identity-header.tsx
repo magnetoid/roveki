@@ -78,6 +78,7 @@ export function IdentityHeader({
   addressLine,
   storeUrl,
   aiOn,
+  storeOn,
 }: {
   s: ProfileSummary;
   contact: ProfileContact | null;
@@ -93,6 +94,8 @@ export function IdentityHeader({
   storeUrl: string | null;
   /** An AI provider is configured — gates the menu's "Regenerate AI summary". */
   aiOn: boolean;
+  /** The Online store switch: off hides reorder, Woo # and ordering. */
+  storeOn: boolean;
 }) {
   const person = contactDisplayName(s, s.customerKey);
   // The clinic is the account; the person is who you speak to at it. When there
@@ -152,7 +155,7 @@ export function IdentityHeader({
                   "lifecycle",
                 )
               : null}
-            {reorder
+            {storeOn && reorder
               ? segLink(
                   reorderSegmentId,
                   <Chip tone={REORDER_TONE[reorder] ?? "neutral"} why="Predicted from this contact's own order cycle">
@@ -161,7 +164,7 @@ export function IdentityHeader({
                   "reorder",
                 )
               : null}
-            {s.rfmSegment
+            {storeOn && s.rfmSegment
               ? segLink(
                   rfmSegmentId,
                   <Chip why={`RFM score ${s.rfmScore ?? "—"}`}>
@@ -210,7 +213,7 @@ export function IdentityHeader({
                 </a>
               </>
             ) : null}
-            {s.wooCustomerId ? (
+            {!storeOn ? null : s.wooCustomerId ? (
               <>
                 <span aria-hidden>·</span>
                 {wooHref ? (
@@ -248,7 +251,7 @@ export function IdentityHeader({
           >
             Message
           </a>
-          {canOrder ? <NewOrderButton customerKey={s.customerKey} /> : null}
+          {storeOn && canOrder ? <NewOrderButton customerKey={s.customerKey} /> : null}
           <QuickActions
             customerKey={s.customerKey}
             email={s.email}

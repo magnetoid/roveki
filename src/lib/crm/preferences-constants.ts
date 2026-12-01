@@ -78,6 +78,13 @@ export const CONTACT_COLUMN_KEYS = [
   "health", "recency", "lastContact", "band", "nextOrder", "reorder",
 ] as const;
 
+/** What a user sees before they have touched the Columns drawer: the set the
+ * design settled on, in its order. Showing every column "so nothing is hidden"
+ * hid everything — a row was too wide to read, and the columns that answer the
+ * page's question (is this account due, and what is it worth) sat past the fold.
+ * Everything else is one tick away in the drawer. */
+export const DEFAULT_CONTACT_COLUMN_KEYS = ["name", "lifecycle", "band", "spent", "orders", "recency", "nextOrder"];
+
 /** Companies-table column keys, in display order. "company" is mandatory. */
 export const COMPANY_COLUMN_KEYS = ["company", "contacts", "orders", "spent", "lastOrder"] as const;
 
