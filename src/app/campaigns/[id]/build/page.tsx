@@ -13,6 +13,7 @@ import { publicBaseUrl } from "@/lib/settings/branding";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { getCampaign } from "@/lib/campaigns/store";
 import { CampaignBuilder } from "@/components/campaigns/campaign-builder";
+import { createBookRenderer } from "@/lib/dynamic-newsletters/context";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export default async function CampaignBuildPage({ params }: { params: Promise<{ 
   if (!campaign) notFound();
   if (campaign.status !== "draft") redirect(`/campaigns/${id}`);
 
-  const [segments, templates, emailOk, twilioOk, branding, aiOn, attributionWindowDays, baseUrl, source] =
+  const [segments, templates, emailOk, twilioOk, branding, aiOn, attributionWindowDays, baseUrl, source, bookPreviewVars] =
     await Promise.all([
       listSegments(),
       listTemplates("all"),
@@ -51,6 +52,8 @@ export default async function CampaignBuildPage({ params }: { params: Promise<{ 
       campaign.audienceKind === "non_openers" && campaign.sourceCampaignId
         ? getCampaign(campaign.sourceCampaignId)
         : Promise.resolve(null),
+      // {} unless the body has a books block (no DB work then).
+      createBookRenderer(campaign)(null),
     ]);
 
   return (
@@ -67,6 +70,7 @@ export default async function CampaignBuildPage({ params }: { params: Promise<{ 
       attributionWindowDays={attributionWindowDays}
       hasPublicUrl={Boolean(baseUrl)}
       sourceSubject={source?.subject ?? null}
+      bookPreviewVars={bookPreviewVars}
     />
   );
 }

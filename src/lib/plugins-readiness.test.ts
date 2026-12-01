@@ -170,3 +170,24 @@ test("readiness is driven by the registry, so a new plugin cannot skip it", asyn
   assert.deepEqual(ids, plugins.PLUGINS.map((p) => p.id).sort());
   assert.ok(views.length >= 12, `expected the full registry, saw ${views.length}`);
 });
+
+test("dynamic newsletters needs a store, and a Medusa store also needs the shop link pattern", async () => {
+  const dn = () => plugins.listPluginViews().then((v) => v.find((x) => x.id === "dynamic-newsletters"));
+
+  assert.equal((await dn())?.configured, false, "claimed readiness with no store to pick books from");
+
+  // WooCommerce products carry their own permalink, so no pattern is needed.
+  await setCredentials({ wooStoreUrl: "https://shop.example", wooConsumerKey: "ck", wooConsumerSecret: "cs" });
+  assert.equal((await dn())?.configured, true, "a Woo store needs nothing more");
+
+  // Medusa gives a handle, not a page: without the pattern no book has a link.
+  await resetTestDb();
+  await bustSettingsCache();
+  await setCredentials({ medusaStoreUrl: "https://medusa.example", medusaApiKey: "sk" });
+  assert.equal((await dn())?.configured, false, "Medusa without a link pattern can't link a book");
+
+  await setCredentials({ dnShopLinkPattern: "https://shop.example.com/products/{handle}" });
+  const ready = await dn();
+  assert.equal(ready?.configured, true);
+  assert.match(ready?.detail ?? "", /shop\.example\.com/);
+});

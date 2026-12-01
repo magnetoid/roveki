@@ -18,6 +18,7 @@ import { matchingKeys, countMatching } from "@/lib/segments/evaluate";
 import { isRecomputeRunning } from "@/lib/analytics/recompute";
 import { DO_NOT_CONTACT_TAG, EMAIL_UNSUBSCRIBED_TAG } from "@/lib/messaging/consent";
 import { fnv1a } from "@/lib/fnv";
+import { sanitiseBookPicks, type BookPicks } from "@/lib/dynamic-newsletters/books";
 import {
   CAMPAIGN_CHANNELS,
   OPEN_SEND_STATUSES,
@@ -43,6 +44,8 @@ export interface CampaignInput {
   /** GrapesJS/MJML project JSON for re-editing (email designer). */
   designDoc?: unknown | null;
   abTest?: CampaignAbTest | null;
+  /** Dynamic newsletters: the books block's picks (sanitised on write). */
+  bookPicks?: BookPicks | null;
   audienceKind?: CampaignAudienceKind;
   sourceCampaignId?: number | null;
 }
@@ -177,7 +180,14 @@ export async function duplicateCampaign(
       userId,
     );
   }
-  if (source.designDoc != null) await updateDraft(id, { designDoc: source.designDoc });
+  // designDoc and the books block's picks follow in one draft edit. The picks
+  // go with the resend too: its body carries the same {book_N_*} tokens.
+  if (source.designDoc != null || source.bookPicks != null) {
+    await updateDraft(id, {
+      ...(source.designDoc != null ? { designDoc: source.designDoc } : {}),
+      ...(source.bookPicks != null ? { bookPicks: source.bookPicks } : {}),
+    });
+  }
   return { id };
 }
 
@@ -204,6 +214,7 @@ export async function updateDraft(id: number, patch: Partial<CampaignInput>): Pr
       ...(patch.subject !== undefined ? { subject: patch.subject?.trim() || null } : {}),
       ...(patch.body !== undefined ? { body: patch.body } : {}),
       ...(patch.designDoc !== undefined ? { designDoc: patch.designDoc } : {}),
+      ...(patch.bookPicks !== undefined ? { bookPicks: sanitiseBookPicks(patch.bookPicks) } : {}),
       ...(patch.abTest !== undefined ? { abTest: patch.abTest?.enabled ? patch.abTest : null } : {}),
       updatedAt: new Date(),
     })

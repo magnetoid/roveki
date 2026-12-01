@@ -50,6 +50,7 @@ const EXEMPT: Record<string, string> = {
   "/admin/plugins/stripe": "the plugin's own setup page — opens while off so the keys can be added first",
   "/admin/plugins/superpayments": "the plugin's own setup page — opens while off so the keys can be added first",
   "/admin/plugins/leadfinder": "the plugin's own setup page — opens while off so the keys can be added first",
+  "/admin/plugins/dynamic-newsletters": "the plugin's own setup page — opens while off so the link pattern can be set first",
   "/settings/chat": "live-chat setup — shows the widget snippet and the plugin's state while off",
   "/chat/playground": "live-chat preview for setup — shows the plugin's state rather than refusing",
 };

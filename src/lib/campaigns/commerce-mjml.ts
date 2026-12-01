@@ -47,8 +47,10 @@ export interface CommerceOpts {
   showPrices?: boolean;
 }
 
-/** "£12.50" — client-side display formatting only (SQL owns arithmetic). */
-function priceLabel(value: string, currency: string): string {
+/** "£12.50" — display formatting only (SQL owns arithmetic). A value that is
+ * not a number comes back unchanged, which is what lets the books block put a
+ * `{book_N_price}` token where a price goes. */
+export function formatPrice(value: string, currency: string): string {
   const n = Number(value);
   if (!Number.isFinite(n)) return value;
   try {
@@ -64,11 +66,11 @@ function priceHtml(p: CampaignProduct, o: CommerceOpts): string {
   const sale = Number(p.regularPrice ?? "") > Number(p.price);
   if (sale) {
     return (
-      `<span style="text-decoration:line-through;color:#9ca3af;">${priceLabel(p.regularPrice!, o.currency)}</span>` +
-      ` <span style="color:${o.brandColor};font-weight:700;">${priceLabel(p.price, o.currency)}</span>`
+      `<span style="text-decoration:line-through;color:#9ca3af;">${formatPrice(p.regularPrice!, o.currency)}</span>` +
+      ` <span style="color:${o.brandColor};font-weight:700;">${formatPrice(p.price, o.currency)}</span>`
     );
   }
-  return `<span style="font-weight:700;">${priceLabel(p.price, o.currency)}</span>`;
+  return `<span style="font-weight:700;">${formatPrice(p.price, o.currency)}</span>`;
 }
 
 /** One product column body (shared by the single card and the grid). */
@@ -98,10 +100,12 @@ export function productMjml(p: CampaignProduct, o: CommerceOpts): string {
   return `<mj-section ${KIND_ATTR}="products" padding="16px 0">\n${productColumn(p, o)}</mj-section>`;
 }
 
-/** A 1–3 column product grid as one mj-section (MJML stacks columns on mobile). */
-export function productGridMjml(ps: CampaignProduct[], o: CommerceOpts): string {
+/** A 1–3 column product grid as one mj-section (MJML stacks columns on mobile).
+ * `kind` marks whose block it is: the plain Products block, or the Dynamic
+ * newsletters "Books for this reader" block, which draws the same grid. */
+export function productGridMjml(ps: CampaignProduct[], o: CommerceOpts, kind: "products" | "books" = "products"): string {
   const cols = ps.slice(0, 3).map((p) => productColumn(p, o)).join("");
-  return `<mj-section ${KIND_ATTR}="products" padding="16px 0">\n${cols}</mj-section>`;
+  return `<mj-section ${KIND_ATTR}="${kind}" padding="16px 0">\n${cols}</mj-section>`;
 }
 
 /** Dashed-border coupon block with an editable placeholder code. The code is

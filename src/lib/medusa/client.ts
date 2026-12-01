@@ -146,6 +146,8 @@ export interface MedusaOrderRaw {
     product_id?: string | null;
     variant_id?: string | null;
     title?: string | null;
+    /** The product's own title, kept even when the line has no product link. */
+    product_title?: string | null;
     variant_sku?: string | null;
     quantity?: number | null;
     subtotal?: number | null;
@@ -182,6 +184,9 @@ export interface MedusaProductRaw {
     prices?: Array<{ amount?: number | null; currency_code?: string | null }> | null;
   }> | null;
   categories?: Array<{ id: string; name?: string | null; handle?: string | null }> | null;
+  /** Cover image URL; also the first of `images` in most stores. */
+  thumbnail?: string | null;
+  images?: Array<{ url?: string | null }> | null;
 }
 
 export interface MedusaCategoryRaw {

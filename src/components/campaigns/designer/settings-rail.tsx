@@ -14,6 +14,8 @@ import {
   type SendReadiness,
 } from "@/lib/campaigns/designer-copy";
 import { cn } from "@/lib/utils";
+import type { CampaignProduct } from "@/lib/campaigns/commerce-mjml";
+import { BooksRail, CheckReader } from "./books-rail";
 
 /**
  * The designer's right rail: what the selected block is, what the brand gives
@@ -111,7 +113,7 @@ export interface SelectedBlock {
   /** The name GrapesJS puts in the canvas badge — "Text", "Products", "Section". */
   label: string;
   /** One of ours, or null for a stock MJML block. */
-  kind: "products" | "footer" | null;
+  kind: "products" | "footer" | "books" | null;
   /** Columns in a products section — 1 to 3. */
   columns: number;
   /** Whether the snapshot carries price lines; null once the design has been
@@ -120,6 +122,16 @@ export interface SelectedBlock {
 }
 
 export type RailTab = "style" | "settings" | "layers";
+
+/** The Dynamic newsletters books block's picks and handlers, for its rail. */
+export interface BooksRailProps {
+  picks: CampaignProduct[];
+  showPrices: boolean;
+  onMove: (index: number, dir: -1 | 1) => void;
+  onRemove: (index: number) => void;
+  onAdd: () => void;
+  onShowPricesChange: (next: boolean) => void;
+}
 
 const TABS: SegmentedOption<RailTab>[] = [
   { value: "style", label: "Style" },
@@ -136,6 +148,7 @@ export function SettingsRail({
   onTabChange,
   onChooseProducts,
   onShowPricesChange,
+  books,
   styleRef,
   traitRef,
   layerRef,
@@ -151,6 +164,8 @@ export function SettingsRail({
   onTabChange: (next: RailTab) => void;
   onChooseProducts: () => void;
   onShowPricesChange: (next: boolean) => void;
+  /** Present when the designer can hold a books block (campaigns only). */
+  books?: BooksRailProps;
   styleRef: RefObject<HTMLDivElement | null>;
   traitRef: RefObject<HTMLDivElement | null>;
   layerRef: RefObject<HTMLDivElement | null>;
@@ -199,6 +214,8 @@ export function SettingsRail({
             </div>
             <p className="mt-2.5 text-xs leading-[1.45] text-muted-foreground">{PRODUCT_SNAPSHOT_CAPTION}</p>
           </>
+        ) : selected.kind === "books" && books ? (
+          <BooksRail {...books} />
         ) : selected.kind === "footer" ? (
           <p className="text-xs leading-[1.5] text-muted-foreground">
             Type your sender name and postal address straight into the block. The unsubscribe link is added at send
@@ -210,6 +227,12 @@ export function SettingsRail({
           </p>
         )}
       </RailCard>
+
+      {selected?.kind === "books" && books ? (
+        <RailCard eyebrow="Check a reader">
+          <CheckReader productIds={books.picks.map((p) => p.id)} />
+        </RailCard>
+      ) : null}
 
       <RailCard eyebrow="Brand">
         <div className="flex flex-col">

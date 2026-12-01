@@ -49,6 +49,8 @@ next-env.d.ts
 # playwright mcp artifacts
 /.playwright-mcp/
 *.png
+# ...except images emails load from the app (e.g. the books stand-in cover).
+!/public/email/*.png
 
 # throwaway AI Gateway smoke test
 /index.mjs

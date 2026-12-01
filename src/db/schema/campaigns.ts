@@ -17,6 +17,7 @@ import type {
   CampaignAudienceKind,
   EmailEventType,
 } from "@/lib/campaigns/types";
+import type { BookPicks } from "@/lib/dynamic-newsletters/books";
 import { ts, projectScope } from "./_core";
 
 /* ------------------------------------------------------------------ */
@@ -43,6 +44,10 @@ export const campaigns = pgTable(
     /** GrapesJS/MJML project JSON — the re-editable source of the email design.
      * `body` holds the compiled, email-client-safe HTML that actually sends. */
     designDoc: jsonb().$type<unknown | null>(),
+    /** Dynamic newsletters plugin: the books the author picked for the
+     * "Books for this reader" block, in order. `body` carries {book_N_*}
+     * tokens that the send fills per recipient; null = no books block. */
+    bookPicks: jsonb().$type<BookPicks | null>(),
     /** Subject A/B config + engine-owned phase/winner state; null = no test. */
     abTest: jsonb().$type<CampaignAbTest | null>(),
     /** How the audience materializes: a segment (default) or the non-openers

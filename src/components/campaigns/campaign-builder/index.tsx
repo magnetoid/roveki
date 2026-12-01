@@ -59,6 +59,7 @@ export function CampaignBuilder({
   attributionWindowDays,
   hasPublicUrl,
   sourceSubject = null,
+  bookPreviewVars,
 }: {
   campaign: Campaign;
   segments: SegmentOpt[];
@@ -76,6 +77,10 @@ export function CampaignBuilder({
   hasPublicUrl: boolean;
   /** Resend mode: the original campaign's subject, for the fresh-angle nudge. */
   sourceSubject?: string | null;
+  /** Dynamic newsletters: the books block's values for a reader with no
+   *  orders (the first picks), so every preview shows real books. Per-reader
+   *  books are checked in the designer's "Check a reader". */
+  bookPreviewVars?: Record<string, string>;
 }) {
   const router = useRouter();
   const id = campaign.id;
@@ -126,7 +131,7 @@ export function CampaignBuilder({
   const [confirmInline, setConfirmInline] = useState(false);
 
   // Preview with a real contact's data when one is picked, else a sample.
-  const previewVars = realContact?.vars ?? SAMPLES[sampleIdx].vars;
+  const previewVars = { ...bookPreviewVars, ...(realContact?.vars ?? SAMPLES[sampleIdx].vars) };
   const preview: PreviewState = {
     sampleIdx,
     setSampleIdx,

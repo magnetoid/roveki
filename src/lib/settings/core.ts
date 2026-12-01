@@ -286,6 +286,12 @@ export interface Credentials {
    * address. **Absent means ON** — unlike the write switches, this only asks a
    * question. See isStoreShippingQuotesEnabled for why the default differs. */
   storeShippingQuotesEnabled?: boolean;
+  /** Dynamic newsletters plugin: how to build a book's shop page from its
+   * handle (Medusa has no permalink), e.g. https://shop.example.com/products/{handle}. */
+  dnShopLinkPattern?: string;
+  /** Dynamic newsletters plugin: categories the best-seller fallback may fill
+   * empty slots from. Empty = every published product. */
+  dnFillCategoryIds?: number[];
 }
 
 /** The string-valued credential fields editable via saveCredentials (excludes boolean flags). */

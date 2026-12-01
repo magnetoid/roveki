@@ -16,6 +16,15 @@ import { starterMjml, type EmailBrand } from "@/lib/campaigns/email-theme";
 import { productGridMjml, KIND_ATTR, type CampaignProduct, type CommerceOpts } from "@/lib/campaigns/commerce-mjml";
 import { MERGE_FIELDS, SAMPLE_MERGE_VARS } from "@/lib/campaigns/merge-fields";
 import { sendReadiness } from "@/lib/campaigns/designer-copy";
+import {
+  booksSectionMjml,
+  booksTokenSectionMjml,
+  hasBooksSection,
+  swapBooksSection,
+} from "@/lib/dynamic-newsletters/books";
+import { movePick } from "@/lib/dynamic-newsletters/rail";
+import { lockBooksSection } from "@/lib/dynamic-newsletters/lock";
+import { MAX_BOOK_PICKS } from "@/lib/dynamic-newsletters/slots";
 import { registerDesignerBlocks, PRIMARY_BLOCKS } from "./designer/commerce-blocks";
 import { ProductPicker } from "./designer/product-picker";
 import { BlocksRail } from "./designer/blocks-rail";
@@ -77,11 +86,13 @@ function injectEmailHead(html: string): string {
  * Bounded because an MJML tree is four or five levels deep and an unbounded
  * parent walk over a corrupt tree is a hang, not an error.
  */
-function ownBlockAncestor(start: Component | undefined): { node: Component; kind: "products" | "footer" } | null {
+function ownBlockAncestor(
+  start: Component | undefined,
+): { node: Component; kind: "products" | "footer" | "books" } | null {
   let node: Component | undefined = start;
   for (let hops = 0; node && hops < 12; hops++) {
     const kind = node.getAttributes()[KIND_ATTR];
-    if (kind === "products" || kind === "footer") return { node, kind };
+    if (kind === "products" || kind === "footer" || kind === "books") return { node, kind };
     node = node.parent();
   }
   return null;
@@ -124,6 +135,7 @@ export function CampaignDesigner({
   contentSaved,
   brand,
   currency,
+  bookBlock,
 }: {
   id: number;
   name: string;
@@ -159,6 +171,13 @@ export function CampaignDesigner({
   brand?: EmailBrand;
   /** ISO currency for the commerce blocks' price lines (default GBP). */
   currency?: string;
+  /**
+   * Campaigns only — the Dynamic newsletters books block. `enabled` (the plugin
+   * is on) shows the tile; the saved picks seed the rail. Passed even while the
+   * plugin is off, so a design that already has the block keeps saving its
+   * {book_N_*} tokens. Undefined in the template and automation designers.
+   */
+  bookBlock?: { enabled: boolean; picks: CampaignProduct[]; showPrices: boolean };
 }) {
   const savePath = saveUrl ?? `/api/campaigns/${id}`;
   const exitTo = exitHref ?? `/campaigns/${id}`;
@@ -178,6 +197,14 @@ export function CampaignDesigner({
    * design has been closed and reopened the rail says so instead of pretending.
    */
   const picksRef = useRef(new Map<string, { products: CampaignProduct[]; showPrices: boolean }>());
+  /**
+   * The books block's picks, in the author's order. Kept in a ref as well as
+   * state because the GrapesJS hooks are bound once at init and would
+   * otherwise read the picks as they were then.
+   */
+  const initialBooks = { picks: bookBlock?.picks ?? [], showPrices: bookBlock?.showPrices ?? true };
+  const booksRef = useRef(initialBooks);
+  const [books, setBooksState] = useState(initialBooks);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -200,7 +227,7 @@ export function CampaignDesigner({
   // stored insert/cancel callbacks.
   const [picker, setPicker] = useState<{
     open: boolean;
-    multi: boolean;
+    max: number;
     insert: (ps: CampaignProduct[]) => void;
     cancel: () => void;
   } | null>(null);
@@ -225,6 +252,15 @@ export function CampaignDesigner({
       setSelected(null);
       return;
     }
+    if (own?.kind === "books" && bookBlock) {
+      setSelected({
+        label: "Books for this reader",
+        kind: "books",
+        columns: own.node.components().length,
+        showPrices: booksRef.current.showPrices,
+      });
+      return;
+    }
     if (own?.kind === "products") {
       const remembered = picksRef.current.get(own.node.getId());
       setSelected({
@@ -237,7 +273,7 @@ export function CampaignDesigner({
     }
     setSelected({
       label: own?.kind === "footer" ? "Footer" : cmp.getName(),
-      kind: own?.kind ?? null,
+      kind: own?.kind === "footer" ? "footer" : null,
       columns: 0,
       showPrices: null,
     });
@@ -252,6 +288,64 @@ export function CampaignDesigner({
     picksRef.current.set(section.getId(), { products, showPrices });
     editor.select(section);
     refreshRail(editor);
+  }
+
+  function setBooks(next: { picks: CampaignProduct[]; showPrices: boolean }) {
+    booksRef.current = next;
+    setBooksState(next);
+  }
+
+  /** The books section on the canvas, if the design has one (at most one). */
+  function booksSection(editor: Editor): Component | undefined {
+    return editor.getWrapper()?.find(`[${KIND_ATTR}="books"]`)[0];
+  }
+
+  /** Apply a rail change and rebuild the section from the first 3 picks, so
+   *  the canvas always shows what a reader with no orders would get. */
+  function rebuildBooks(next: { picks: CampaignProduct[]; showPrices: boolean }) {
+    setBooks(next);
+    const editor = editorRef.current;
+    if (!editor || !next.picks.length) return;
+    const target = booksSection(editor);
+    if (!target) return;
+    const made = target.replaceWith(booksSectionMjml(next.picks, commerceOpts(next.showPrices)));
+    const section = Array.isArray(made) ? made[0] : made;
+    if (section) {
+      lockBooksSection(section);
+      editor.select(section);
+    }
+    refreshRail(editor);
+  }
+
+  function moveBook(index: number, dir: -1 | 1) {
+    rebuildBooks({ ...booksRef.current, picks: movePick(booksRef.current.picks, index, dir) });
+  }
+
+  /** The last pick stays: an empty books block is deleted, not emptied. */
+  function removeBook(index: number) {
+    const cur = booksRef.current;
+    if (cur.picks.length <= 1) return;
+    rebuildBooks({ ...cur, picks: cur.picks.filter((_, i) => i !== index) });
+  }
+
+  function addBooks() {
+    const room = MAX_BOOK_PICKS - booksRef.current.picks.length;
+    if (room <= 0) return;
+    setPicker({
+      open: true,
+      max: room,
+      insert: (ps) => {
+        const cur = booksRef.current;
+        const have = new Set(cur.picks.map((p) => p.id));
+        const added = ps.filter((p) => !have.has(p.id));
+        if (added.length) rebuildBooks({ ...cur, picks: [...cur.picks, ...added].slice(0, MAX_BOOK_PICKS) });
+      },
+      cancel: () => {},
+    });
+  }
+
+  function setBooksShowPrices(next: boolean) {
+    rebuildBooks({ ...booksRef.current, showPrices: next });
   }
 
   useEffect(() => {
@@ -285,9 +379,23 @@ export function CampaignDesigner({
       registerDesignerBlocks(editor, {
         ...commerceOpts(),
         brandName: brand?.name ?? null,
-        requestProducts: (multi, insert, cancel) => setPicker({ open: true, multi, insert, cancel }),
+        requestProducts: (max, insert, cancel) => setPicker({ open: true, max, insert, cancel }),
         onProductsInserted: (componentId, products) =>
           picksRef.current.set(componentId, { products, showPrices: true }),
+        booksBlock: bookBlock?.enabled ?? false,
+        // The new section was built with prices on, like the products grid.
+        onBooksInserted: (_componentId, products) => {
+          setBooks({ picks: products, showPrices: true });
+          const ed = editorRef.current;
+          const section = ed ? booksSection(ed) : undefined;
+          if (ed && section) {
+            lockBooksSection(section);
+            ed.select(section);
+            refreshRail(ed);
+          }
+        },
+        onSecondBooksBlock: () =>
+          toast.error("This email already has a books block. An email can hold one."),
       });
 
       // The palette, in two groups. Blocks are rendered by GrapesJS itself, so
@@ -346,6 +454,11 @@ export function CampaignDesigner({
         }
       }
 
+      // A reopened design's books section is locked again: it is rebuilt from
+      // tokens on save, so edits inside it, or a copy of it, would not send.
+      const savedBooks = booksSection(editor);
+      if (savedBooks) lockBooksSection(savedBooks);
+
       // Only selection events, not every `update`: the rail would otherwise
       // re-render on each keystroke inside a text block to redraw four rows
       // that did not change.
@@ -400,7 +513,7 @@ export function CampaignDesigner({
     const target = own.node;
     setPicker({
       open: true,
-      multi: true,
+      max: 3,
       insert: (ps) => {
         if (ps.length) replaceProducts(editor, target, ps, picksRef.current.get(target.getId())?.showPrices ?? true);
       },
@@ -437,16 +550,59 @@ export function CampaignDesigner({
     return injectEmailHead(html);
   }
 
+  /**
+   * What `body` is saved as. Without a books section it is `currentHtml()`.
+   * With one, the section's real books (what the canvas, Preview and a saved
+   * template show) are swapped for the same grid built from {book_N_*} tokens,
+   * which the send fills per reader.
+   */
+  function savedHtml(): string | null {
+    const editor = editorRef.current;
+    if (!editor || bookBlock === undefined) return currentHtml();
+    let mjml = "";
+    try {
+      const out = editor.runCommand("mjml-code") as unknown;
+      mjml = typeof out === "string" ? out : "";
+    } catch {
+      mjml = "";
+    }
+    if (!mjml || !hasBooksSection(mjml)) return currentHtml();
+    let html = "";
+    try {
+      const out = editor.runCommand("mjml-code-to-html", {
+        mjml: swapBooksSection(mjml, booksTokenSectionMjml(commerceOpts(booksRef.current.showPrices))),
+      }) as { html?: string } | string | undefined;
+      html = typeof out === "string" ? out : out?.html ?? "";
+    } catch {
+      html = "";
+    }
+    if (!html) return null;
+    return injectEmailHead(html);
+  }
+
   /** The re-editable MJML project JSON for the current canvas. */
   function currentDoc(): unknown {
     return editorRef.current?.getProjectData() ?? null;
+  }
+
+  function currentBookPicks(): { productIds: number[]; showPrices: boolean } | null {
+    const editor = editorRef.current;
+    if (!editor || !booksSection(editor)) return null;
+    const { picks, showPrices } = booksRef.current;
+    return { productIds: picks.map((p) => p.id), showPrices };
   }
 
   async function patchBody(html: string, designDoc?: unknown): Promise<boolean> {
     const res = await fetch(savePath, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body: html, ...(designDoc !== undefined ? { designDoc } : {}) }),
+      body: JSON.stringify({
+        body: html,
+        ...(designDoc !== undefined ? { designDoc } : {}),
+        // The picks travel with the body that carries their tokens; no books
+        // section on the canvas clears them.
+        ...(bookBlock !== undefined ? { bookPicks: currentBookPicks() } : {}),
+      }),
     });
     if (!res.ok) {
       const d = (await res.json().catch(() => ({}))) as { error?: string };
@@ -471,7 +627,7 @@ export function CampaignDesigner({
   }
 
   async function save() {
-    const html = currentHtml();
+    const html = savedHtml();
     if (html == null) {
       toast.error("Add some content before saving.");
       return;
@@ -492,7 +648,7 @@ export function CampaignDesigner({
   // Save the current design, then send a test copy to your own inbox — so the
   // test is always exactly what's on screen.
   async function sendTest() {
-    const html = currentHtml();
+    const html = savedHtml();
     if (html == null) {
       toast.error("Add some content before sending a test.");
       return;
@@ -638,6 +794,18 @@ export function CampaignDesigner({
             onTabChange={setTab}
             onChooseProducts={chooseProducts}
             onShowPricesChange={setShowPrices}
+            books={
+              bookBlock
+                ? {
+                    picks: books.picks,
+                    showPrices: books.showPrices,
+                    onMove: moveBook,
+                    onRemove: removeBook,
+                    onAdd: addBooks,
+                    onShowPricesChange: setBooksShowPrices,
+                  }
+                : undefined
+            }
             styleRef={styleRef}
             traitRef={traitRef}
             layerRef={layerRef}
@@ -723,7 +891,7 @@ export function CampaignDesigner({
       {/* Product chooser for the Commerce blocks (cancel removes the marker). */}
       <ProductPicker
         open={picker?.open ?? false}
-        multi={picker?.multi ?? false}
+        max={picker?.max ?? 1}
         onClose={() => {
           picker?.cancel();
           setPicker(null);

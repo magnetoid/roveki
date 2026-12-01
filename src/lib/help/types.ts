@@ -69,7 +69,8 @@ export type PluginRef =
   | "notes"
   | "companies"
   | "dedup"
-  | "ai-insights";
+  | "ai-insights"
+  | "dynamic-newsletters";
 
 /** Display names, kept in step with `PLUGINS` by freshness.test.ts. */
 export const PLUGIN_LABELS: Record<PluginRef, string> = {
@@ -90,6 +91,7 @@ export const PLUGIN_LABELS: Record<PluginRef, string> = {
   companies: "Companies",
   dedup: "Deduplication",
   "ai-insights": "AI Insights",
+  "dynamic-newsletters": "Dynamic newsletters",
 };
 
 /* ------------------------------ Blocks ----------------------------------- */
