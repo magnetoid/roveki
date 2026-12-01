@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.314",
+    date: "2026-12-01",
+    title: "Roveki without an online store",
+    changes: [
+      "**New switch: Online store, in Super Admin → Plugins.** It is on by default, so nothing changes for a business that sells online. A business without an online store switches it off, and everything that exists only because of a store leaves the app: Store Pulse, Orders and order drafts, the store analytics, Product costs and Delivery settings, and the spend, order, lifecycle, health and reorder figures on contacts, companies, deals, the inbox, My Day and the digest email. My Day becomes the home page. Segments, automations and the email designer stop offering store fields, triggers and product blocks, and Janus, the MCP tools and the AI are no longer given store data. Nothing is deleted, and a connected store keeps syncing in the background, so switching it back on brings everything back with no gap in the orders.",
+      "**Commerce analytics, Win-back, Dynamic newsletters and AI Insights need the store.** While it is off they show “Needs Online store” and can't be switched on, and switching the store back on brings each one back as it was. Segments and automations you already have that use spend or reorder data keep working.",
+      "**Money uses your Display currency (Settings → Project preferences) when there's no online store or no orders yet**, instead of US dollars. Once orders are imported, money shows in your orders' currency, as before.",
+    ],
+  },
+  {
     version: "0.5.313",
     date: "2026-11-30",
     title: "Newsletters that skip books a reader already owns",
