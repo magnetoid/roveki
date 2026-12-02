@@ -5,6 +5,7 @@
  * controlled by `seeAll`.
  */
 import { getClient } from "@/db";
+import { isStoreOn } from "@/lib/plugins";
 import { LOCAL_TODAY_START, LOCAL_TOMORROW_START } from "./time-sql";
 
 const NAME_EXPR =
@@ -174,6 +175,11 @@ const BY_SPEND = "ORDER BY m.total_spent DESC, m.customer_key";
 
 export async function getDashboard(userId: number, seeAll = false): Promise<DashboardData> {
   const client = getClient();
+  // Read once per call. With no online store the reorder queue, VIP lists, new
+  // customers, latest orders and browsed-no-order lists are store figures: not
+  // queried, so neither the page nor "Plan my day" ever sees them.
+  const storeOn = await isStoreOn();
+  const none = <T,>() => Promise.resolve({ rows: [] as T[] });
   // Owned-book scoping for reps; whole book for admins/managers.
   const ownJoin = seeAll ? "" : "JOIN customer_ownership o ON o.customer_key = m.customer_key AND o.assigned_user_id = $1";
   const ownParams = seeAll ? [] : [userId];
@@ -204,14 +210,14 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
          (SELECT count(*) FROM tasks WHERE assigned_user_id = $1 AND status = 'open' AND due_at < now()) AS overdue_tasks,
          (SELECT count(*) FROM tasks WHERE assigned_user_id = $1 AND status = 'open' AND due_at >= now() AND due_at < ${LOCAL_TOMORROW_START}) AS today_tasks,
          (SELECT count(*) FROM tasks WHERE assigned_user_id = $1 AND status = 'completed' AND completed_at >= ${LOCAL_TODAY_START}) AS completed_today,
-         (SELECT count(*) FROM customer_metrics m ${ownJoin ? ownJoin : "" }
-           WHERE m.reorder_status IN ('overdue','due_soon')) AS due_reorder,
-         (SELECT count(*) FROM customer_metrics m ${ownJoin ? ownJoin : "" }
-           WHERE ${VIP_WHERE}) AS at_risk`,
+         ${storeOn ? `(SELECT count(*) FROM customer_metrics m ${ownJoin ? ownJoin : "" }
+           WHERE m.reorder_status IN ('overdue','due_soon'))` : "0"} AS due_reorder,
+         ${storeOn ? `(SELECT count(*) FROM customer_metrics m ${ownJoin ? ownJoin : "" }
+           WHERE ${VIP_WHERE})` : "0"} AS at_risk`,
       [userId],
     ),
     listMyOpenTasks(userId, 30).then((rows) => ({ rows })),
-    client.query<DashCustomer>(
+    storeOn ? client.query<DashCustomer>(
       `SELECT ${CUSTOMER_COLS}
        FROM customer_metrics m
        ${ownJoin}
@@ -219,8 +225,8 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        ORDER BY CASE m.reorder_status WHEN 'overdue' THEN 0 ELSE 1 END, m.days_until_due ASC NULLS LAST
        LIMIT 15`,
       ownParams,
-    ),
-    client.query<DashCustomer>(
+    ) : none<DashCustomer>(),
+    storeOn ? client.query<DashCustomer>(
       `SELECT ${CUSTOMER_COLS}
        FROM customer_metrics m
        ${ownJoin}
@@ -228,8 +234,8 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        ${BY_SPEND}
        LIMIT 15`,
       ownParams,
-    ),
-    client.query<DashCustomer>(
+    ) : none<DashCustomer>(),
+    storeOn ? client.query<DashCustomer>(
       `SELECT ${CUSTOMER_COLS}
        FROM customer_metrics m
        LEFT JOIN customer_ownership o ON o.customer_key = m.customer_key
@@ -237,7 +243,7 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        ${BY_SPEND}
        LIMIT 10`,
       [],
-    ),
+    ) : none<DashCustomer>(),
     client.query<DashNote>(
       `SELECT n.id, n.type, n.body, n.created_at AS "createdAt", u.name AS "authorName",
               n.customer_key AS "customerKey", ${NAME_EXPR} AS "customerName"
@@ -249,7 +255,7 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        LIMIT 8`,
       [],
     ),
-    client.query<DashOrder>(
+    storeOn ? client.query<DashOrder>(
       `SELECT o.id, o.number, o.status, o.total, o.date_created AS "date",
               o.email_normalized AS "customerKey", ${NAME_EXPR} AS "customerName"
        FROM woo_orders o
@@ -257,16 +263,16 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        ORDER BY o.date_created DESC NULLS LAST
        LIMIT 8`,
       [],
-    ),
-    client.query<DashCustomer>(
+    ) : none<DashOrder>(),
+    storeOn ? client.query<DashCustomer>(
       `SELECT ${CUSTOMER_COLS}
        FROM customer_metrics m
        WHERE m.first_order_at > now() - interval '14 days'
        ORDER BY m.first_order_at DESC NULLS LAST
        LIMIT 8`,
       [],
-    ),
-    client.query<DashAbandoned>(
+    ) : none<DashCustomer>(),
+    storeOn ? client.query<DashAbandoned>(
       `SELECT m.customer_key AS "customerKey", ${NAME_EXPR} AS name,
               te.type AS "lastEventType", te.name AS "lastEventName",
               te.created_at AS "lastEventAt"
@@ -295,7 +301,7 @@ export async function getDashboard(userId: number, seeAll = false): Promise<Dash
        ORDER BY te.created_at DESC
        LIMIT 12`,
       ownParams,
-    ),
+    ) : none<DashAbandoned>(),
   ]);
 
   const c = countRows[0];

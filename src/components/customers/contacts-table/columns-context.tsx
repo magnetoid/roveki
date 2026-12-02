@@ -17,6 +17,8 @@ import { ListChecksIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
 import { ALL_KEYS, MANDATORY, OPTIONAL, normalize } from "./columns";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_CONTACT_COLUMNS, withoutStore } from "@/lib/store/visibility";
 
 /* ------------------------------------------------------------------ */
 /* Shared column-visibility state — so the Columns button (in the page  */
@@ -43,7 +45,8 @@ export function ContactsColumnsProvider({
   initialColumns?: string[];
   children: ReactNode;
 }) {
-  const [visible, setVisible] = useState<Set<string>>(() => normalize(initialColumns));
+  const storeOn = useStoreOn();
+  const [visible, setVisible] = useState<Set<string>>(() => normalize(initialColumns, storeOn));
 
   const persist = useCallback((next: Set<string>) => {
     const ordered = ALL_KEYS.filter((k) => next.has(k)); // save in display order
@@ -89,7 +92,11 @@ export function ColumnsButton() {
   const { visible, toggle, reset } = useColumns();
   const [open, setOpen] = useState(false);
 
-  const shownCount = OPTIONAL.filter((c) => visible.has(c.key)).length;
+  const storeOn = useStoreOn();
+  // Store columns drop out of the picker while the store is off; the saved
+  // choice itself keeps them (persist() writes the full set).
+  const options = withoutStore(OPTIONAL, (c) => c.key, STORE_CONTACT_COLUMNS, storeOn);
+  const shownCount = options.filter((c) => visible.has(c.key)).length;
 
   return (
     <>
@@ -103,7 +110,7 @@ export function ColumnsButton() {
         <ListChecksIcon className="size-4 text-muted-foreground" />
         Columns
         <span className="text-xs text-muted-foreground">
-          {shownCount}/{OPTIONAL.length}
+          {shownCount}/{options.length}
         </span>
       </Button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Columns">
@@ -114,7 +121,7 @@ export function ColumnsButton() {
           </Button>
         </div>
         <div className="my-1 h-px bg-border" />
-        {OPTIONAL.map((c) => (
+        {options.map((c) => (
           <DrawerCheckRow key={c.key} label={c.label} checked={visible.has(c.key)} onToggle={() => toggle(c.key)} />
         ))}
       </SettingsDrawer>

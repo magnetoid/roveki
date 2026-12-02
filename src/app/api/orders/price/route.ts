@@ -7,6 +7,7 @@ import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { priceOrderWithStore } from "@/lib/wp/actions/price-order";
 import { WpActionUnavailable } from "@/lib/wp/actions/channel";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,8 @@ const bodySchema = z.object({
  * that can't be reached leaves the CRM's own estimate in place.
  */
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
     if (!canSeeCommerce(user.role, await getRoleAccess())) {

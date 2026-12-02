@@ -6,6 +6,7 @@ import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
 import { aiRateLimit } from "@/lib/net/ai-rate";
 import { getSegmentStrategy } from "@/lib/segments/strategy";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -23,6 +24,9 @@ const strategySchema = z
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireRole(...ROLE_SETS.salesUp);
+    // Rules and strategies are built from store data: nothing to generate while the store is off.
+    const off = await guardPlugin("store");
+    if (off) return off;
     const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const parsed = await parseBody(req, strategySchema);

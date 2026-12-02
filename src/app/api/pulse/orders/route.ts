@@ -15,6 +15,8 @@ export const dynamic = "force-dynamic";
  * turned-off statuses excluded server-side (?exclude=cancelled,failed).
  */
 export async function GET(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireUser();
     // Store Pulse is commerce data — mirror products/export exactly: the commerce

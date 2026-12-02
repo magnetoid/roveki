@@ -33,7 +33,7 @@ import { isDealTerminal } from "@/lib/crm/constants";
 import { companyCopy } from "@/lib/crm/company-copy";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { htmlToText } from "@/lib/html";
 import { appLocale, formatCurrency, formatDate, formatNumber, formatRelative } from "@/lib/format";
@@ -71,11 +71,12 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
       }
     })
     .join("/");
-  const [company, currency, me, dealsPluginOn] = await Promise.all([
+  const [company, currency, me, dealsPluginOn, storeOn] = await Promise.all([
     getCompany(name),
     storeCurrency(),
     requirePageUser(),
     isPluginEnabled("deals"),
+    isStoreOn(),
   ]);
   if (!company) notFound();
 
@@ -94,7 +95,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   // a differently-cased URL still resolves notes/deals/insights consistently.
   const canonical = company.name;
   const [insights, deals, notes] = await Promise.all([
-    getCompanyInsights(canonical),
+    getCompanyInsights(canonical, { orders: storeOn }),
     dealsOn ? listDealsForCompany(canonical) : Promise.resolve([]),
     me
       ? listAllNotes({ userId: me.id, isAdmin: me.role === "admin", role: me.role }, { entityType: "company", entityId: canonical })
@@ -118,6 +119,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   }));
 
   const copy = companyCopy({
+    store: storeOn,
     contacts: company.contacts,
     orders: company.orders,
     paidOrders: company.paidOrders,
@@ -136,8 +138,18 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   // Drill-downs: order-backed cells open this company's orders (filterable, each
   // order clickable through to its detail); people-backed cells jump to members.
   const ordersHref = `/orders?company=${encodeURIComponent(company.name)}`;
-  const stats: Stat[] = [
-    { key: "contacts", label: "Contacts", value: formatNumber(company.contacts), sub: copy.contactsSub, href: "#members" },
+  const contactsStat: Stat = { key: "contacts", label: "Contacts", value: formatNumber(company.contacts), sub: copy.contactsSub, href: "#members" };
+  const churnStat: Stat = {
+    key: "churn",
+    label: "Churn risk",
+    value: insights.avgChurnRisk != null ? `${insights.avgChurnRisk}%` : "—",
+    sub: copy.churnSub,
+    dot: insights.avgChurnRisk != null ? churnTone(insights.avgChurnRisk) : undefined,
+  };
+  // With no online store there are no orders, spend, last order or forecast to
+  // show, and churn risk is computed from orders too: only Contacts is left.
+  const stats: Stat[] = storeOn ? [
+    contactsStat,
     { key: "orders", label: "Orders", value: formatNumber(company.orders), sub: copy.ordersSub, href: ordersHref },
     {
       key: "spend",
@@ -160,14 +172,8 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
       sub: copy.predictedSub,
       href: "#members",
     },
-    {
-      key: "churn",
-      label: "Churn risk",
-      value: insights.avgChurnRisk != null ? `${insights.avgChurnRisk}%` : "—",
-      sub: copy.churnSub,
-      dot: insights.avgChurnRisk != null ? churnTone(insights.avgChurnRisk) : undefined,
-    },
-  ];
+    churnStat,
+  ] : [contactsStat];
 
   return (
     <div className="space-y-5">
@@ -201,9 +207,10 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         />
       </div>
 
-      <StatStrip stats={stats} cols={6} />
+      <StatStrip stats={stats} cols={storeOn ? 6 : 3} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={storeOn ? "grid gap-4 lg:grid-cols-2" : "grid gap-4"}>
+        {storeOn ? (
         <Panel
           title="Revenue by month"
           caption={copy.revenueCaption}
@@ -211,8 +218,10 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         >
           <RevenueStrip bars={revenueBars} empty={copy.revenueEmpty} />
         </Panel>
+        ) : null}
 
         <div className="flex flex-col gap-4">
+          {storeOn ? (
           <Panel title="Brand mix" caption={copy.brandCaption}>
             {insights.brandMix.length === 0 ? (
               <p className="text-sm leading-[1.5] text-muted-foreground">{copy.brandEmpty}</p>
@@ -224,6 +233,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
               />
             )}
           </Panel>
+          ) : null}
 
           {dealsOn ? (
             <Panel
@@ -237,14 +247,19 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <MembersTable members={company.members} currency={currency} basis={copy.membersBasis} />
+      <MembersTable
+        members={company.members}
+        currency={currency}
+        basis={storeOn ? copy.membersBasis : `${formatNumber(company.contacts)} contact${company.contacts === 1 ? "" : "s"}.`}
+        store={storeOn}
+      />
 
       {/* Below the redesign's frame, which stops at Members. These are not
           dropped: Top products is the only account-level product view, the notes
           block the only place company-scoped notes surface outside /notes, and
           the activity feed the only account-level timeline anywhere. Each still
           renders only when it has something to say. */}
-      {insights.topProducts.length > 0 ? (
+      {storeOn && insights.topProducts.length > 0 ? (
         <Panel title="Top products" caption={copy.productsCaption}>
           <BarList
             data={insights.topProducts}

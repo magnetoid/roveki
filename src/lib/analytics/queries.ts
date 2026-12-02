@@ -20,11 +20,32 @@ import {
 } from "@/db/schema";
 import { cached } from "@/lib/cache";
 import { isRecomputeRunning } from "@/lib/analytics/recompute";
+import { isStoreOn } from "@/lib/plugins";
+import { getProjectPreferences } from "@/lib/crm/project-preferences";
 
-/** Most common order currency, used for display formatting. */
+/**
+ * Most common order currency, used for display formatting. With the store off,
+ * or no orders yet, it is the Display currency from Project preferences.
+ */
 export async function storeCurrency(): Promise<string> {
-  // Currency only shifts on a store re-sync (busts "analytics") — cache long.
-  return cached("analytics:currency", 600, () => storeCurrencyUncached());
+  // Only the orders query is cached (it shifts on a store re-sync, which busts
+  // "analytics"). The store switch and the preference are read live, so a
+  // change takes effect without waiting out the cache.
+  if (await isStoreOn()) {
+    const fromOrders = await ordersCurrency();
+    if (fromOrders) return fromOrders;
+  }
+  return (await getProjectPreferences()).currency;
+}
+
+/**
+ * The orders' own currency (the most common one), or null when there are no
+ * orders. It does not look at the store switch or the Display currency, so the
+ * sync can use it and behave the same whatever the switch says.
+ */
+export async function ordersCurrency(): Promise<string | null> {
+  const c = await cached("analytics:currency", 600, () => storeCurrencyUncached());
+  return c || null;
 }
 
 async function storeCurrencyUncached(): Promise<string> {
@@ -35,7 +56,7 @@ async function storeCurrencyUncached(): Promise<string> {
     .groupBy(wooOrders.currency)
     .orderBy(desc(sql`count(*)`))
     .limit(1);
-  return row?.c ?? "USD";
+  return row?.c ?? "";
 }
 
 // Re-exported for server callers that already import them from here. Client

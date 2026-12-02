@@ -11,7 +11,7 @@ import { DealCustomerSnapshot } from "@/components/deals/deal-customer-snapshot"
 import { DeleteDealButton } from "@/components/deals/delete-deal-button";
 import { requirePageUser } from "@/lib/session";
 import { atLeastRole } from "@/lib/roles";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 import { getDealById } from "@/lib/crm/deals";
 import { getConversationContext } from "@/lib/messaging/inbox";
 import { listInvoicesForDeal } from "@/lib/billing/invoices";
@@ -101,7 +101,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
 
       <StageStepper dealId={deal.id} stage={deal.stage} value={deal.value} currency={currency} />
 
-      {customerCtx ? <DealCustomerSnapshot ctx={customerCtx} currency={currency} /> : null}
+      {customerCtx ? <DealCustomerSnapshot ctx={customerCtx} currency={currency} store={await isStoreOn()} /> : null}
 
       <DealDetail
         deal={deal}

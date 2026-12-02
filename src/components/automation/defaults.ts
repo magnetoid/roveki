@@ -47,14 +47,15 @@ export const STEP_PICKER: { kind: StepKind; label: string; hint: string }[] = [
   { kind: "create_task", label: "Create task", hint: "Task for the account owner" },
 ];
 
-export function newStep(kind: StepKind): AutomationStep {
+/** `storeOn` false: a new condition step starts on a non-store field. */
+export function newStep(kind: StepKind, storeOn = true): AutomationStep {
   switch (kind) {
     case "send_message":
       return { kind, channel: "email", subject: "", body: "" };
     case "wait":
       return { kind, unit: "days", amount: 3 };
     case "condition":
-      return { kind, criteria: { match: "all", conditions: [{ field: "lifecycleStage", op: "eq", value: "" }] }, onFalse: "skip_to_end" };
+      return { kind, criteria: { match: "all", conditions: [storeOn ? { field: "lifecycleStage", op: "eq", value: "" } : { field: "hasTag", op: "eq", tag: "" }] }, onFalse: "skip_to_end" };
     case "split":
       return { kind, percentA: 50 };
     case "add_tag":

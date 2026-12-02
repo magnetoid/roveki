@@ -10,12 +10,15 @@ import { parseBody } from "@/lib/net/parse-body";
 import { audit } from "@/lib/audit";
 import { createDraft } from "@/lib/crm/order-drafts";
 import { customerOrderDefaults } from "@/lib/crm/order-address";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
 /** Seed a new draft from a past order (the "reorder" launcher on the order page).
  * Reads the synced order + its line items — no store call (read-only). */
 export async function POST(req: Request) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const parsed = await parseBody(req, z.object({ orderId: z.number().int().positive() }));

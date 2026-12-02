@@ -19,6 +19,7 @@ let identity: typeof import("./identity");
 let registry: typeof import("./tools");
 
 const URL = "http://localhost/api/janus/mcp/mcp";
+const realSetInterval = globalThis.setInterval;
 
 async function rpc(bearer: string | null, method: string, params: unknown = {}) {
   const res = await route.POST(
@@ -46,28 +47,26 @@ async function rpc(bearer: string | null, method: string, params: unknown = {}) 
 
 before(async () => {
   ({ pg } = await installTestDb());
-  // mcp-handler starts a housekeeping setInterval when the handler is created
-  // (at import) and never clears it, which would keep this test process alive
-  // after the last test. In the server that timer is wanted; here it is unref'd
-  // so the process can exit. Only timers created during this one import are
-  // touched.
-  const realSetInterval = globalThis.setInterval;
+  // mcp-handler starts a housekeeping setInterval when a handler is created and
+  // never clears it, which would keep this test process alive after the last
+  // test. In the server that timer is wanted; here it is unref'd so the process
+  // can exit. The route builds its handler on the first request (one per store
+  // state), not at import, so the patch stays in place until `after`.
   globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
     const handle = realSetInterval(...args);
     handle.unref?.();
     return handle;
   }) as typeof setInterval;
-  try {
-    route = await import("@/app/api/janus/mcp/[transport]/route");
-  } finally {
-    globalThis.setInterval = realSetInterval;
-  }
+  route = await import("@/app/api/janus/mcp/[transport]/route");
   key = await import("./key");
   settings = await import("@/lib/settings");
   identity = await import("./identity");
   registry = await import("./tools");
 });
-after(teardownTestDb);
+after(async () => {
+  globalThis.setInterval = realSetInterval;
+  await teardownTestDb();
+});
 beforeEach(async () => {
   await resetTestDb();
   await settings.mergeCredentials({});
@@ -147,4 +146,22 @@ test("a badly formed call is an ordinary refusal, and it is logged", async () =>
   assert.equal((await pg.query(`select 1 from notes`)).rows.length, 0, "a call with an unknown argument was run");
   const logged = (await pg.query<{ tool: string; outcome: string }>(`select tool, outcome from agent_activity order by id`)).rows;
   assert.deepEqual(logged.map((l) => l.outcome), ["refused", "refused", "refused", "refused"], "a refused call left no trace");
+});
+
+// Last on purpose: the key-used stamp is throttled per process, and the test above asserts it.
+test("with the store off, the door does not list the order tools and refuses a call to one", async () => {
+  const good = await key.generateJanusKey();
+  await settings.setPluginEnabled("store", false);
+  try {
+    const listed = await rpc(good, "tools/list");
+    const names = (listed.json?.result?.tools as { name: string }[]).map((t) => t.name);
+    assert.ok(!names.includes("list_orders"), "list_orders must not be offered");
+    assert.ok(names.includes("get_customer"));
+    const called = await rpc(good, "tools/call", { name: "list_orders", arguments: {} });
+    assert.match(called.text, /no tool called/i);
+  } finally {
+    await settings.setPluginEnabled("store", true);
+  }
+  const back = await rpc(good, "tools/list");
+  assert.ok((back.json?.result?.tools as { name: string }[]).some((t) => t.name === "list_orders"), "back on, the tool is offered again");
 });

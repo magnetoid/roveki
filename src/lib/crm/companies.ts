@@ -242,13 +242,19 @@ export interface CompanyInsights {
 
 /** Account-level rollups across every contact sharing the company string, plus
  * the natively company-addressable sources (deals.company_name, company notes). */
-export async function getCompanyInsights(name: string): Promise<CompanyInsights> {
+export async function getCompanyInsights(
+  name: string,
+  opts: { orders?: boolean } = {},
+): Promise<CompanyInsights> {
+  // With the Online store off the activity feed leaves its order arm out.
+  const orders = opts.orders !== false;
   // Company rollups over customer_metrics/orders — refreshed on recompute/sync
   // (busts "company"). Keyed by company name. While a recompute is mid-rebuild,
   // customer_metrics can be transiently near-empty; compute fresh but DON'T cache
   // then, so a zeroed snapshot isn't pinned for the whole 180s TTL (audit #27).
-  if (await isRecomputeRunning()) return getCompanyInsightsUncached(name);
-  return cached(`company:insights:${name}`, 180, () => getCompanyInsightsUncached(name));
+  if (await isRecomputeRunning()) return getCompanyInsightsUncached(name, orders);
+  const key = orders ? `company:insights:${name}` : `company:insights:${name}:no-orders`;
+  return cached(key, 180, () => getCompanyInsightsUncached(name, orders));
 }
 
 /** Brand segments drawn as one proportion bar before the tail is folded away. */
@@ -268,7 +274,7 @@ function foldBrandTail(rows: { label: string; value: number }[]): { label: strin
   return [...rows.slice(0, BRAND_MIX_TOP), { label: `Other (${tail.length} brands)`, value }];
 }
 
-async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights> {
+async function getCompanyInsightsUncached(name: string, includeOrders: boolean): Promise<CompanyInsights> {
   const client = getClient();
   // Case/whitespace-insensitive to match the company HEADER aggregation
   // (getCompany uses lower(trim(company))); an exact `company = $1` made every
@@ -360,7 +366,7 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
        SELECT 'order-' || o.id AS id, o.date_created AS ts, 'order' AS kind,
               COALESCE(o.number, o.id::text) AS title, o.total::text AS detail,
               o.status AS extra, NULL AS actor
-         FROM woo_orders o WHERE o.email_normalized IN (${MEMBERS})
+         FROM woo_orders o WHERE $2::boolean AND o.email_normalized IN (${MEMBERS})
        UNION ALL
        SELECT 'note-' || n.id, n.created_at, 'note', 'Note', left(n.body, 400), NULL, u.name
          FROM notes n LEFT JOIN users u ON u.id = n.author_id
@@ -384,7 +390,7 @@ async function getCompanyInsightsUncached(name: string): Promise<CompanyInsights
         WHERE t.customer_key IN (${MEMBERS})
      ) e WHERE e.ts IS NOT NULL
      ORDER BY e.ts DESC LIMIT 30`,
-    [name],
+    [name, includeOrders],
   );
 
   const [kpis, revenue, products, brands, activity] = await Promise.all([

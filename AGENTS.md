@@ -42,7 +42,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Modular, plugin-based** (see ADR 0014). The app is a small always-on core plus non-core features
   built as plugins that toggle on/off in Super Admin → Plugins. Register in `src/lib/plugins.ts` and gate
   the nav item (`NavItem.plugin`), pages and API routes with `isPluginEnabled(id)`; store plugin secrets in
-  the credentials blob. Core (auth, customers, orders/analytics, inbox, tasks, segments) is never a plugin.
+  the credentials blob. Core (auth, customers, inbox, tasks, segments) is never a plugin. Orders and store analytics belong to the Online store plugin, which is on by default; a business without an online store switches it off.
   Stripe/Invoices is the first plugin.
 - Read the bundled Next.js docs (`node_modules/next/dist/docs/`) before writing Next code — this is
   Next 16 with breaking changes from training data (`proxy.ts` not `middleware.ts`; async `params`/`cookies`).

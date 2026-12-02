@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/date-range-picker";
+import { useStoreOn } from "@/components/plugins-provider";
 import { cn } from "@/lib/utils";
 
 const ALL = "__all__";
@@ -21,6 +22,7 @@ const ALL = "__all__";
  * "with orders" and the last-order date range, all driven through the URL so the
  * server component re-queries. */
 export function CompanyFilters({ countries = [] }: { countries?: string[] }) {
+  const storeOn = useStoreOn();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -89,17 +91,26 @@ export function CompanyFilters({ countries = [] }: { countries?: string[] }) {
         ? filterSelect("country", "Country", countries.map((c) => ({ value: c, label: c })))
         : null}
 
-      {filterSelect("hasOrders", "Orders", [{ value: "yes", label: "With orders only" }])}
+      {storeOn ? filterSelect("hasOrders", "Orders", [{ value: "yes", label: "With orders only" }]) : null}
 
-      {filterSelect("sort", "Sort", [
-        { value: "totalSpent", label: "Total spend" },
-        { value: "contacts", label: "Contacts" },
-        { value: "orders", label: "Orders" },
-        { value: "lastOrderAt", label: "Last order" },
-        { value: "name", label: "Name" },
-      ])}
+      {filterSelect(
+        "sort",
+        "Sort",
+        storeOn
+          ? [
+              { value: "totalSpent", label: "Total spend" },
+              { value: "contacts", label: "Contacts" },
+              { value: "orders", label: "Orders" },
+              { value: "lastOrderAt", label: "Last order" },
+              { value: "name", label: "Name" },
+            ]
+          : [
+              { value: "contacts", label: "Contacts" },
+              { value: "name", label: "Name" },
+            ],
+      )}
 
-      <DateRangePicker label="Last order" />
+      {storeOn ? <DateRangePicker label="Last order" /> : null}
 
       {hasFilters ? (
         <Button variant="ghost" size="sm" className="sm:ml-auto" onClick={() => router.push(pathname)}>

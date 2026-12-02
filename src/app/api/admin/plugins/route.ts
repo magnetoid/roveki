@@ -4,8 +4,8 @@ import { requireRole } from "@/lib/session";
 import { ROLE_SETS } from "@/lib/roles";
 import { handleApiError } from "@/lib/net/api-error";
 import { parseBody } from "@/lib/net/parse-body";
-import { setPluginEnabled } from "@/lib/settings";
-import { getPlugin } from "@/lib/plugins";
+import { pluginEnabledMap, setPluginEnabled } from "@/lib/settings";
+import { getPlugin, pluginBlockedBy } from "@/lib/plugins";
 import { audit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,8 @@ export async function POST(req: Request) {
     const b = parsed.data;
     const id = String(b.id ?? "");
     if (!getPlugin(id)) return NextResponse.json({ error: "Unknown plugin." }, { status: 400 });
+    const blocked = pluginBlockedBy(id, await pluginEnabledMap());
+    if (blocked) return NextResponse.json({ error: `Turn on ${blocked} first.` }, { status: 409 });
     const enabled = Boolean(b.enabled);
     await setPluginEnabled(id, enabled);
     await audit({

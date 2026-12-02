@@ -3,6 +3,8 @@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CONDITION_FIELDS, OP_OPTIONS } from "./defaults";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_AUTOMATION_CONDITIONS, withoutStore } from "@/lib/store/visibility";
 import type { SegmentCriteria, Condition, ConditionField, Comparator } from "@/lib/segments/types";
 
 /** Edit a single-condition criteria (one group). Enough for automation branching.
@@ -16,8 +18,13 @@ export function ConditionEditor({
   onChange: (c: SegmentCriteria) => void;
   stacked?: boolean;
 }) {
+  const storeOn = useStoreOn();
   const cond: Condition = value.conditions?.[0] ?? { field: "lifecycleStage", op: "eq", value: "" };
   const fieldDef = CONDITION_FIELDS.find((f) => f.value === cond.field) ?? CONDITION_FIELDS[0];
+  // Store fields are only hidden from NEW choices; the one already selected stays.
+  const hiddenFields = new Set(STORE_AUTOMATION_CONDITIONS);
+  hiddenFields.delete(cond.field);
+  const fieldOptions = withoutStore(CONDITION_FIELDS, (f) => f.value, hiddenFields, storeOn);
   const w = (cls: string) => (stacked ? "h-9 w-full" : `h-9 w-full ${cls}`);
 
   function set(patch: Partial<Condition>) {
@@ -39,7 +46,7 @@ export function ConditionEditor({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {CONDITION_FIELDS.map((f) => (
+          {fieldOptions.map((f) => (
             <SelectItem key={f.value} value={f.value}>
               {f.label}
             </SelectItem>

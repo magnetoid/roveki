@@ -24,6 +24,7 @@ import {
   VariationChips,
 } from "./order-enriched";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PluginDisabled } from "@/components/plugin-disabled";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ function Row({ label, value, className }: { label: string; value: React.ReactNod
 }
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await isPluginEnabled("store"))) return <PluginDisabled title="Order" name="Online store" />;
   const viewer = await requirePageUser(); // read-only display of synced Woo data
   // Drafts are commerce-gated, so only offer "Reorder" to roles that can actually
   // open the draft it creates — otherwise the click makes an orphan draft and

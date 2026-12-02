@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RailCard } from "@/components/briefing/notices";
 import { Chip } from "@/components/briefing/chips";
 import type { Tone } from "@/components/briefing/tone";
+import { useStoreOn } from "@/components/plugins-provider";
 import { channelMeta as chan } from "@/lib/channels";
 import type { ConversationContext } from "@/lib/messaging/inbox";
 import { accountStanding, groundingCaption } from "@/lib/messaging/inbox-copy";
@@ -100,7 +101,9 @@ export function CopilotPane({
 
   const sent = insight ? SENTIMENT[insight.sentiment] : null;
   // Computed from SQL values, not from the model — so it renders with AI off.
-  const standing = context ? accountStanding(context) : null;
+  const storeOn = useStoreOn();
+  // Reorder standing and order grounding are store figures: absent while the store is off.
+  const standing = context && storeOn ? accountStanding(context) : null;
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -155,7 +158,7 @@ export function CopilotPane({
             ) : !aiConfigured ? (
               <p className="rounded-lg border border-dashed p-2.5 text-xs leading-[1.55] text-muted-foreground">
                 Turn on AI in <span className="font-medium text-foreground">Settings → AI APIs</span> to get a summary and
-                a drafted reply. The account facts below are computed from your order history either way.
+                a drafted reply. {storeOn ? "The account facts below are computed from your order history either way." : null}
               </p>
             ) : null}
 
@@ -175,16 +178,18 @@ export function CopilotPane({
         <RailCard
           eyebrow={<span className="text-chart-1">Suggested reply</span>}
           meta={
-            <span title="Paid orders in this customer's history">
-              {groundingCaption(context?.paidOrders ?? null, context?.lastOrderAt ?? null)}
-            </span>
+            storeOn ? (
+              <span title="Paid orders in this customer's history">
+                {groundingCaption(context?.paidOrders ?? null, context?.lastOrderAt ?? null)}
+              </span>
+            ) : undefined
           }
           tone="info"
         >
           {!insight ? (
             <div className="flex flex-col gap-2">
               <p className="text-xs leading-[1.55] text-muted-foreground">
-                Read the thread and draft a reply grounded in this account&apos;s order history.
+                Read the thread and draft a reply{storeOn ? " grounded in this account\u2019s order history" : ""}.
               </p>
               <Button size="sm" className="w-full" onClick={run} disabled={loading}>
                 {loading ? <LoaderCircleIcon className="size-4 animate-spin" /> : <WandSparklesIcon className="size-4" />}

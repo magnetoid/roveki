@@ -14,14 +14,14 @@ import { storeCurrency } from "@/lib/analytics/queries";
 import { listUsers } from "@/lib/auth/users";
 import { requirePageUser } from "@/lib/session";
 import { ROLE_SETS, atLeastRole } from "@/lib/roles";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 import { mailboxViewer } from "@/lib/email/accounts";
 import { audit } from "@/lib/audit";
 import { clinicPricing } from "@/lib/analytics/pricing";
 import { SetBreadcrumb } from "@/components/set-breadcrumb";
 import { ActionBrief } from "@/components/briefing/notices";
 import { TabBar } from "@/components/briefing/chips";
-import { TONE_TEXT } from "@/components/briefing/tone";
+import { TONE_TEXT, type Tone } from "@/components/briefing/tone";
 import { buildActionHistory, actorsOf, listPushSends } from "@/lib/crm/action-history";
 import { listDealsForCustomer } from "@/lib/crm/deals";
 import { storeEventsForCustomer } from "@/lib/woo/store-events";
@@ -88,7 +88,7 @@ export default async function CustomerProfilePage({
 }) {
   const customerKey = decodeURIComponent((await params).key);
   const sp = await searchParams;
-  const asked = typeof sp.tab === "string" ? sp.tab : "overview";
+  const asked = typeof sp.tab === "string" ? sp.tab : null;
 
   // Merged-away identity → land on the surviving contact (its banner explains).
   const aliasTarget = await resolveCustomerAlias(customerKey);
@@ -109,8 +109,15 @@ export default async function CustomerProfilePage({
   // forbidden tab falls back to Overview rather than 404ing a bookmark.
   const dealsOn = (await isPluginEnabled("deals")) && atLeastRole(currentUser.role, "sales");
   const companiesPluginOn = await isPluginEnabled("companies");
-  const wanted = (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : "overview";
-  const tab: TabKey = wanted === "deals" && !dealsOn ? "overview" : wanted;
+  // With the Online store switch off there are no orders or products to show:
+  // those tabs fall back to Overview like any other unavailable tab.
+  const storeOn = await isStoreOn();
+  // Overview is built entirely from orders, so with the store off it is not a
+  // tab and the first remaining one (Notes & tasks) is the landing tab.
+  const landing: TabKey = storeOn ? "overview" : "notes";
+  const wanted = asked && (TABS as readonly string[]).includes(asked) ? (asked as TabKey) : landing;
+  const storeOnlyTab = wanted === "overview" || wanted === "orders" || wanted === "products";
+  const tab: TabKey = (wanted === "deals" && !dealsOn) || (!storeOn && storeOnlyTab) ? landing : wanted;
 
   const canAssign = currentUser.role === "admin" || currentUser.role === "sales";
 
@@ -176,7 +183,7 @@ export default async function CustomerProfilePage({
     // Tab-scoped from here down.
     tab === "orders" || tab === "activity" ? listComplaints(customerKey) : Promise.resolve([]),
     tab === "products" ? clinicPricing(customerKey, { limit: 12 }) : Promise.resolve([]),
-    tab === "activity" ? storeEventsForCustomer(customerKey, 25) : Promise.resolve([]),
+    tab === "activity" && storeOn ? storeEventsForCustomer(customerKey, 25) : Promise.resolve([]),
     tab === "activity" ? listPushSends(customerKey) : Promise.resolve([]),
     tab === "notes" ? listSamples(customerKey) : Promise.resolve([]),
     tab === "notes" ? listTraining(customerKey) : Promise.resolve([]),
@@ -191,11 +198,11 @@ export default async function CustomerProfilePage({
   // Gated to the landing tab: this page is force-dynamic, so auditing every
   // render would write an audit row for each tab CLICK and bury the one fact the
   // log is for — that this person opened this customer's record.
-  if (tab === "overview") {
+  if (tab === landing) {
     await audit({ userId: currentUser.id, action: "customer.view", entity: "customer", entityId: customerKey });
   }
 
-  const opportunities = computeOpportunities(profile, tags, recentComplaints);
+  const opportunities = computeOpportunities(profile, tags, recentComplaints, storeOn);
   const { summary: s, contact, orders, products, brands, health, profitability, productMargins, crossSell, clinicMates, possibleDuplicates } = profile;
 
   const issues = orders.filter(
@@ -226,7 +233,7 @@ export default async function CustomerProfilePage({
   // commerce gate of its own (a crm or support seat can open it), so the order
   // actions must match what the order APIs actually allow — otherwise the button
   // is there and the request 403s.
-  const canOrder = (ROLE_SETS.commerceSalesUp as readonly string[]).includes(currentUser.role);
+  const canOrder = storeOn && (ROLE_SETS.commerceSalesUp as readonly string[]).includes(currentUser.role);
   const segmentIdByName = new Map(segments.map((segment) => [segment.name, segment.id] as const));
   const segmentIdBySlug = new Map(segments.map((segment) => [segment.slug, segment.id] as const));
   const lifecycleSegmentId = s.lifecycleStage ? segmentIdByName.get(s.lifecycleStage) ?? null : null;
@@ -328,6 +335,7 @@ export default async function CustomerProfilePage({
       : null,
     healthStatus: health.status,
     lifecycleStage: s.lifecycleStage,
+    storeOn,
     issueCount: recentIssues,
     complaintCount: recentComplaints,
     hasOwner: s.ownerUserId != null,
@@ -336,9 +344,13 @@ export default async function CustomerProfilePage({
   /* ---- tabs --------------------------------------------------------------- */
   const href = (t: TabKey) => `/contacts/${encodeURIComponent(customerKey)}?tab=${t}`;
   const tabs: { key: string; label: string; href: string; count?: number | null }[] = [
-    { key: "overview", label: "Overview", href: href("overview") },
-    { key: "orders", label: "Orders", href: href("orders"), count: orders.length },
-    { key: "products", label: "Products & cadence", href: href("products") },
+    ...(storeOn
+      ? [
+          { key: "overview", label: "Overview", href: href("overview") },
+          { key: "orders", label: "Orders", href: href("orders"), count: orders.length },
+          { key: "products", label: "Products & cadence", href: href("products") },
+        ]
+      : []),
     { key: "notes", label: "Notes & tasks", href: href("notes"), count: notes.length + tasks.length },
     { key: "activity", label: "Activity", href: href("activity") },
     { key: "marketing", label: "Marketing", href: href("marketing") },
@@ -350,7 +362,7 @@ export default async function CustomerProfilePage({
 
   const actionEvents =
     tab === "activity"
-      ? buildActionHistory({ orders, notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency })
+      ? buildActionHistory({ orders: storeOn ? orders : [], notes, tasks, messages, deals, webEvents: events, pushSends, complaints, currency })
       : [];
 
   return (
@@ -371,6 +383,7 @@ export default async function CustomerProfilePage({
         addressLine={addressLine}
         storeUrl={storeBaseUrl}
         aiOn={aiOn}
+        storeOn={storeOn}
       />
 
       {/* Identity alerts sit directly under the identity, on every tab — they
@@ -415,12 +428,16 @@ export default async function CustomerProfilePage({
                 `${lastContactDays} day${lastContactDays === 1 ? "" : "s"}`
               ),
           },
-          {
-            key: "health",
-            label: "Health",
-            value: health.status,
-            tone: health.status === "At risk" || health.status === "Churned" ? "risk" : health.status === "Needs attention" ? "warn" : "ok",
-          },
+          ...(storeOn
+            ? [
+              {
+                key: "health",
+                label: "Health",
+                value: health.status,
+                tone: (health.status === "At risk" || health.status === "Churned" ? "risk" : health.status === "Needs attention" ? "warn" : "ok") as Tone,
+              },
+              ]
+            : []),
         ]}
       />
 
@@ -439,11 +456,12 @@ export default async function CustomerProfilePage({
               orders={orders}
               clinicMates={clinicMates}
               canOrder={canOrder}
+              storeOn={storeOn}
               todayMs={startOfDay}
             />
           ) : null}
 
-          {tab === "orders" ? (
+          {tab === "orders" && storeOn ? (
             <div className="flex flex-col gap-4">
               {/* Where the goods actually go, which is not always the billing
                   address in the header — resolved from the latest order's own
@@ -468,7 +486,7 @@ export default async function CustomerProfilePage({
             </div>
           ) : null}
 
-          {tab === "products" ? (
+          {tab === "products" && storeOn ? (
             <div className="flex flex-col gap-4">
               <ReorderCadence cadence={cadence} cadenceSuggestions={cadenceSuggestions} />
               <ContactIntel topProducts={topProducts} topBrands={topBrands} currency={currency} />
@@ -505,7 +523,19 @@ export default async function CustomerProfilePage({
           {tab === "activity" ? (
             <div className="flex flex-col gap-4">
               <ActivityHistoryCard actionEvents={actionEvents} actionActors={actorsOf(actionEvents)} />
-              <StoreActivityCard events={storeActivity} />
+              {storeOn ? (
+                <StoreActivityCard events={storeActivity} />
+              ) : (
+                // The Orders tab (which held the complaint log) is hidden with
+                // the store; complaints are CRM data, so they live here instead.
+                <ComplaintsCard
+                  customerKey={customerKey}
+                  canAssign={canAssign}
+                  complaints={complaints}
+                  issues={[]}
+                  currency={currency}
+                />
+              )}
               <WebsiteActivitySection events={events} />
             </div>
           ) : null}
@@ -548,6 +578,7 @@ export default async function CustomerProfilePage({
           }
           aiOn={aiOn}
           startOfDayMs={startOfDay}
+          storeOn={storeOn}
         />
       </div>
 
@@ -565,8 +596,8 @@ export default async function CustomerProfilePage({
           emailConfigured={emailConfigured}
           aiConfigured={aiOn}
           canEdit={canAssign}
-          storeBaseUrl={storeBaseUrl}
-          topProduct={topProduct}
+          storeBaseUrl={storeOn ? storeBaseUrl : null}
+          topProduct={storeOn ? topProduct : null}
         />
       </div>
 

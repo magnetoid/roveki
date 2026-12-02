@@ -23,7 +23,8 @@ import {
   toNumber,
 } from "@/lib/format";
 import { FREQUENCY_BAND_SHORT, REORDER_LABELS, lifecycleBadgeClass } from "@/lib/ui/labels";
-import { CONTACT_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
+import { CONTACT_COLUMN_KEYS, DEFAULT_CONTACT_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
+import { visibleContactColumns } from "@/lib/store/visibility";
 import { callOutcomeLabel, callOutcomeClass } from "@/lib/crm/constants";
 import type { CustomerListRow } from "@/lib/analytics/queries";
 import {
@@ -296,16 +297,13 @@ export const ALL_KEYS = COLUMNS.map((c) => c.key);
 // not a requirement.
 export const MANDATORY = new Set(["name"]);
 export const OPTIONAL = COLUMNS.filter((c) => !MANDATORY.has(c.key));
-/** What a user sees before they have touched the Columns drawer: the eight the
- * design settled on, in its order. Showing all sixteen "so nothing is hidden"
- * hid everything — a row was too wide to read, and the columns that answer the
- * page's question (is this account due, and what is it worth) sat past the fold.
- * Everything else is one tick away in the drawer. */
-export const DEFAULT_KEYS = ["name", "lifecycle", "band", "spent", "orders", "recency", "nextOrder"];
+export { DEFAULT_CONTACT_COLUMN_KEYS as DEFAULT_KEYS };
 
 /** Sanitize a saved set of keys into a visible-set (always includes mandatory columns). */
-export function normalize(keys: string[] | undefined): Set<string> {
-  if (!keys) return new Set(DEFAULT_KEYS); // no preference yet → the designed set
+export function normalize(keys: string[] | undefined, storeOn = true): Set<string> {
+  // No preference yet → the designed set. A saved choice keeps its store keys
+  // even while the store is off (hidden at render, never rewritten).
+  if (!keys) return new Set(visibleContactColumns(undefined, storeOn));
   const valid = new Set(CONTACT_COLUMN_KEYS as readonly string[]);
   const next = new Set(keys.filter((k) => valid.has(k)));
   for (const k of MANDATORY) next.add(k);

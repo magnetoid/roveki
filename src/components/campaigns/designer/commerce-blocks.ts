@@ -46,12 +46,23 @@ export const PRIMARY_BLOCKS: { id: string; label: string }[] = [
   { id: "mj-raw", label: "HTML" },
 ];
 
+/** Blocks that only mean something with a store behind them. */
+export const PRODUCT_BLOCK_IDS: ReadonlySet<string> = new Set(["roveki-product-grid", "roveki-product", "roveki-discount"]);
+
+/** The rail's primary tiles; the product blocks drop out while the store is off. */
+export function primaryBlocks(productBlocks: boolean): { id: string; label: string }[] {
+  return productBlocks ? PRIMARY_BLOCKS : PRIMARY_BLOCKS.filter((b) => !PRODUCT_BLOCK_IDS.has(b.id));
+}
+
 /** SVG glyphs are inline strings because GrapesJS renders block media as raw
  * HTML inside its own view — a React icon component never gets a chance to. */
 const ICON = (paths: string) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6">${paths}</svg>`;
 
 export interface DesignerBlockOpts extends CommerceOpts {
+  /** Register the product grid, product card and discount blocks. False while
+   * the Online store switch is off: they read the store's catalogue. */
+  productBlocks: boolean;
   /** Brand name for the footer block's sender line. */
   brandName: string | null;
   /** Opens the product chooser for up to `max` products; `insert` replaces the
@@ -79,23 +90,25 @@ export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) 
   // Category "" keeps these flat in the rail: the rail supplies its own
   // headings, and a collapsible "COMMERCE" title above a single tile is chrome
   // arguing with chrome.
-  editor.BlockManager.add("roveki-product-grid", {
-    label: "Products",
-    category: "",
-    content: placeholder("multi", "Choosing products…"),
-    // The tinted tile. Marked with a data attribute rather than a class because
-    // GrapesJS applies `attributes` verbatim to the block element, and a `class`
-    // key there would replace `gjs-block` itself.
-    attributes: { title: "1–3 products from your store, side by side", "data-roveki-accent": "true" },
-    media: ICON(`<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>`),
-  });
-  editor.BlockManager.add("roveki-product", {
-    label: "Product card",
-    category: "",
-    content: placeholder("single", "Choosing a product…"),
-    attributes: { title: "One product card from your store" },
-    media: ICON(`<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>`),
-  });
+  if (opts.productBlocks) {
+    editor.BlockManager.add("roveki-product-grid", {
+      label: "Products",
+      category: "",
+      content: placeholder("multi", "Choosing products…"),
+      // The tinted tile. Marked with a data attribute rather than a class because
+      // GrapesJS applies `attributes` verbatim to the block element, and a `class`
+      // key there would replace `gjs-block` itself.
+      attributes: { title: "1–3 products from your store, side by side", "data-roveki-accent": "true" },
+      media: ICON(`<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>`),
+    });
+    editor.BlockManager.add("roveki-product", {
+      label: "Product card",
+      category: "",
+      content: placeholder("single", "Choosing a product…"),
+      attributes: { title: "One product card from your store" },
+      media: ICON(`<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>`),
+    });
+  }
   if (opts.booksBlock) {
     editor.BlockManager.add("roveki-books", {
       label: "Books for this reader",
@@ -108,13 +121,15 @@ export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) 
       media: ICON(`<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13Z"/>`),
     });
   }
-  editor.BlockManager.add("roveki-discount", {
-    label: "Discount code",
-    category: "",
-    content: discountMjml(opts),
-    attributes: { title: "A coupon block — type your existing code into it" },
-    media: ICON(`<path d="M4 9a2 2 0 0 0 0 6v3h16v-3a2 2 0 0 1 0-6V6H4Z"/><path d="M12 6v12" stroke-dasharray="2 3"/>`),
-  });
+  if (opts.productBlocks) {
+    editor.BlockManager.add("roveki-discount", {
+      label: "Discount code",
+      category: "",
+      content: discountMjml(opts),
+      attributes: { title: "A coupon block — type your existing code into it" },
+      media: ICON(`<path d="M4 9a2 2 0 0 0 0 6v3h16v-3a2 2 0 0 1 0-6V6H4Z"/><path d="M12 6v12" stroke-dasharray="2 3"/>`),
+    });
+  }
   editor.BlockManager.add("roveki-footer", {
     label: "Footer",
     category: "",
@@ -128,7 +143,7 @@ export function registerDesignerBlocks(editor: Editor, opts: DesignerBlockOpts) 
   // The rail reads block labels straight off the BlockManager, so the renames
   // happen here rather than in the rail: a label the palette shows and a label
   // the layer tree shows should not be two different strings.
-  for (const { id, label } of PRIMARY_BLOCKS) editor.BlockManager.get(id)?.set({ label });
+  for (const { id, label } of primaryBlocks(opts.productBlocks)) editor.BlockManager.get(id)?.set({ label });
 
   editor.on("component:add", (cmp: Component) => {
     const kind = cmp.getAttributes()["data-roveki-pick"] as string | undefined;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRightIcon, CircleAlertIcon } from "lucide-react";
 import { RailCard } from "@/components/briefing/notices";
 import { FactRows, type FactRow } from "@/components/briefing/rows";
+import { useStoreOn } from "@/components/plugins-provider";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ConversationContext } from "@/lib/messaging/inbox";
@@ -36,11 +37,12 @@ export function ContextRail({
    *  offering the row would advertise a page the reader can't open. */
   canSeeDrafts: boolean;
 }) {
+  const storeOn = useStoreOn();
   const doNotContact = context.tags.some((t) => /do not contact/i.test(t));
   const overdue = context.overdueTasks;
   const open = context.openTasks;
 
-  const rows: FactRow[] = [
+  const storeRows: FactRow[] = [
     {
       // Ex-VAT is stated because it has to be: customer spend in this codebase is
       // net, the Briefing's revenue is gross, and an unqualified "Lifetime" in the
@@ -53,12 +55,13 @@ export function ContextRail({
       value: context.aov == null ? "—" : formatCurrency(context.aov, currency, 0),
       hint: "Average paid order value.",
     },
-    {
+  ];
+  const taskRow: FactRow = {
       label: "Open tasks",
       value: overdue > 0 ? `${overdue} overdue` : open > 0 ? `${open} open` : "none",
       tone: overdue > 0 ? "risk" : undefined,
-    },
-    ...(canSeeDrafts
+  };
+  const draftRows: FactRow[] = storeOn && canSeeDrafts
       ? [
           {
             label: "Draft order",
@@ -69,8 +72,9 @@ export function ContextRail({
             href: context.draftOrder ? `/orders/drafts/${context.draftOrder.id}` : undefined,
           } satisfies FactRow,
         ]
-      : []),
-  ];
+      : [];
+  // Lifetime, usual basket and the draft order are store figures: dropped while the store is off.
+  const rows: FactRow[] = [...(storeOn ? storeRows : []), taskRow, ...draftRows];
 
   return (
     <RailCard eyebrow="Context">

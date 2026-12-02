@@ -78,6 +78,7 @@ export function IdentityHeader({
   addressLine,
   storeUrl,
   aiOn,
+  storeOn,
 }: {
   s: ProfileSummary;
   contact: ProfileContact | null;
@@ -93,6 +94,8 @@ export function IdentityHeader({
   storeUrl: string | null;
   /** An AI provider is configured — gates the menu's "Regenerate AI summary". */
   aiOn: boolean;
+  /** The Online store switch: off hides reorder, Woo # and ordering. */
+  storeOn: boolean;
 }) {
   const person = contactDisplayName(s, s.customerKey);
   // The clinic is the account; the person is who you speak to at it. When there
@@ -134,7 +137,7 @@ export function IdentityHeader({
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight text-heading">{heading}</h1>
             <ContactPresenceDot email={s.email ?? s.customerKey} />
-            {health.status === "VIP" ? (
+            {!storeOn ? null : health.status === "VIP" ? (
               <span className="inline-flex items-center rounded-md bg-heading px-2 py-[3px] text-xs font-semibold text-background">
                 VIP
               </span>
@@ -143,7 +146,7 @@ export function IdentityHeader({
                 {health.status}
               </Chip>
             )}
-            {s.lifecycleStage
+            {storeOn && s.lifecycleStage
               ? segLink(
                   lifecycleSegmentId,
                   <Chip tone={LIFECYCLE_TONE[s.lifecycleStage] ?? "neutral"} why="Lifecycle stage, from recency against this store's own cadence">
@@ -152,7 +155,7 @@ export function IdentityHeader({
                   "lifecycle",
                 )
               : null}
-            {reorder
+            {storeOn && reorder
               ? segLink(
                   reorderSegmentId,
                   <Chip tone={REORDER_TONE[reorder] ?? "neutral"} why="Predicted from this contact's own order cycle">
@@ -161,7 +164,7 @@ export function IdentityHeader({
                   "reorder",
                 )
               : null}
-            {s.rfmSegment
+            {storeOn && s.rfmSegment
               ? segLink(
                   rfmSegmentId,
                   <Chip why={`RFM score ${s.rfmScore ?? "—"}`}>
@@ -210,7 +213,7 @@ export function IdentityHeader({
                 </a>
               </>
             ) : null}
-            {s.wooCustomerId ? (
+            {!storeOn ? null : s.wooCustomerId ? (
               <>
                 <span aria-hidden>·</span>
                 {wooHref ? (
@@ -248,7 +251,7 @@ export function IdentityHeader({
           >
             Message
           </a>
-          {canOrder ? <NewOrderButton customerKey={s.customerKey} /> : null}
+          {storeOn && canOrder ? <NewOrderButton customerKey={s.customerKey} /> : null}
           <QuickActions
             customerKey={s.customerKey}
             email={s.email}

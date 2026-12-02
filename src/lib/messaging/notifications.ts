@@ -15,6 +15,7 @@ import { LOCAL_TOMORROW_START } from "@/lib/crm/time-sql";
  * was un-opt-out-able. Defaults to true when the key is absent (existing users).
  */
 const DIGEST_OPTED_IN = `coalesce((u.preferences->>'receiveDigest')::boolean, true)`;
+import { isStoreOn } from "@/lib/plugins";
 import { escapeHtml } from "@/lib/html";
 import { isEmailConfigured, sendEmail } from "@/lib/messaging";
 import { tryAcquireLock } from "@/lib/db-lock";
@@ -43,6 +44,8 @@ export function notificationsConfigured(): Promise<boolean> {
 /** Owners who have ≥1 due-today or overdue task, with their items + reorder count. */
 export async function buildDigests(): Promise<Digest[]> {
   const client = getClient();
+  // Reorder figures are store figures: with the store off the digest is tasks only.
+  const storeOn = await isStoreOn();
 
   const { rows: taskRows } = await client.query<{
     id: number;
@@ -66,7 +69,7 @@ export async function buildDigests(): Promise<Digest[]> {
 
   // Joins users (not just the ownership id) so a reorder-only owner can get a
   // digest of their own — see the second pass below.
-  const { rows: reorderRows } = await client.query<{
+  const { rows: reorderRows } = storeOn ? await client.query<{
     assigned_user_id: number;
     email: string;
     name: string | null;
@@ -80,7 +83,7 @@ export async function buildDigests(): Promise<Digest[]> {
       AND m.reorder_status IN ('overdue','due_soon')
       AND ${DIGEST_OPTED_IN}
     GROUP BY o.assigned_user_id, u.email, u.name
-  `);
+  `) : { rows: [] as { assigned_user_id: number; email: string; name: string | null; n: number }[] };
   const reorderByUser = new Map(reorderRows.map((r) => [r.assigned_user_id, r.n]));
 
   const byUser = new Map<number, Digest>();
@@ -133,6 +136,7 @@ export async function buildDigests(): Promise<Digest[]> {
  * mail poller is worth a line to the whole team, not only to admins.
  */
 export async function digestHealthNote(): Promise<string> {
+  const storeOn = await isStoreOn();
   try {
     const { derivedDataAgeMs, MAX_RECOMPUTE_GAP_MS } = await import("@/lib/analytics/recompute-queue");
     const { overdueJobs } = await import("@/lib/observability/heartbeat");
@@ -146,7 +150,7 @@ export async function digestHealthNote(): Promise<string> {
     return (
       `<p style="margin:0 0 12px;padding:10px 12px;border-left:3px solid #d97706;background:#fffbeb;color:#92400e">` +
       `<strong>These numbers may be out of date.</strong> ${escapeHtml(parts.join("; "))}. ` +
-      `Reorder counts below are rebuilt nightly, so treat them as a guide until this is fixed.</p>`
+      (storeOn ? `Reorder counts below are rebuilt nightly, so treat them as a guide until this is fixed.</p>` : `Treat them as a guide until this is fixed.</p>`)
     );
   } catch (err) {
     // Never let the health note stop the digest — but never fail silently

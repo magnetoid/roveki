@@ -7,7 +7,7 @@ import { getUserPreferences } from "@/lib/crm/preferences";
 import { listCompanies, companyCount, listCompanyCountries, type CompanyFilter } from "@/lib/crm/companies";
 import { storeCurrency } from "@/lib/analytics/queries";
 import { PluginDisabled } from "@/components/plugin-disabled";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -20,15 +20,19 @@ export default async function CompaniesPage({
   const me = await requirePageUser(); // deactivated users keep a valid cookie — don't render company PII
   const sp = await searchParams;
   const q = sp.q?.trim() || undefined;
+  // With no online store the order-based sorts and filters mean nothing: they
+  // are ignored (not rewritten) and the list falls back to contacts, then name.
+  const storeOn = await isStoreOn();
+  const sortParam = storeOn ? sp.sort : sp.sort === "name" ? "name" : "contacts";
   // Name sorts read most naturally A→Z; the value sorts default to highest-first.
-  const dir: "asc" | "desc" = sp.dir === "asc" ? "asc" : sp.dir === "desc" ? "desc" : sp.sort === "name" ? "asc" : "desc";
+  const dir: "asc" | "desc" = sp.dir === "asc" ? "asc" : sp.dir === "desc" ? "desc" : sortParam === "name" ? "asc" : "desc";
   const filter: CompanyFilter = {
     q,
-    from: sp.from?.trim() || undefined,
-    to: sp.to?.trim() || undefined,
+    from: storeOn ? sp.from?.trim() || undefined : undefined,
+    to: storeOn ? sp.to?.trim() || undefined : undefined,
     country: sp.country?.trim() || undefined,
-    hasOrders: sp.hasOrders,
-    sort: sp.sort,
+    hasOrders: storeOn ? sp.hasOrders : undefined,
+    sort: sortParam,
     dir,
   };
   const [companies, total, currency, countries, prefs] = await Promise.all([
@@ -44,7 +48,7 @@ export default async function CompaniesPage({
     <div>
       <PageHeader
         title="Companies"
-        description="Companies and clinics collected automatically from imported order billing — grouped from every customer’s company. Open one to see all its contacts and combined spend."
+        description={`Companies and clinics collected automatically from imported order billing — grouped from every customer’s company. Open one to see all its contacts${storeOn ? " and combined spend" : ""}.`}
       >
         <CompaniesSettingsButton />
       </PageHeader>

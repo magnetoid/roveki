@@ -11,6 +11,8 @@ import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 import { AUTOMATION_RECIPES } from "@/lib/automation/recipes";
 import { triggerSummary } from "@/lib/automation/types";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_AUTOMATION_RECIPES, withoutStore } from "@/lib/store/visibility";
 
 type Mode = "blank" | "template" | "ai";
 
@@ -18,6 +20,8 @@ type Mode = "blank" | "template" | "ai";
  * generate with AI — that always lands in the full-screen builder. */
 export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
+  const storeOn = useStoreOn();
+  const recipes = withoutStore(AUTOMATION_RECIPES, (r) => r.id, STORE_AUTOMATION_RECIPES, storeOn);
   const [mode, setMode] = useState<Mode>("template");
   const [busy, setBusy] = useState<string | null>(null);
   const [description, setDescription] = useState("");
@@ -127,7 +131,7 @@ export function NewAutomationDialog({ open, onClose }: { open: boolean; onClose:
               Battle-tested flows to start from. Each opens disabled and approval-first — review and enable when you&apos;re happy.
             </p>
             <div className="grid max-h-[46vh] gap-3 overflow-y-auto sm:grid-cols-2">
-              {AUTOMATION_RECIPES.map((r) => (
+              {recipes.map((r) => (
                 <div key={r.id} className="flex flex-col rounded-xl border bg-card p-3">
                   <div className="flex items-center gap-2">
                     <RouteIcon className="size-4 text-muted-foreground" />

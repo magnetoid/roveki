@@ -1,4 +1,6 @@
 import { requirePageUser } from "@/lib/session";
+import { isStoreOn } from "@/lib/plugins";
+import { PluginDisabled } from "@/components/plugin-disabled";
 import { getShippingPolicy, SHIPPING_POLICY_MAX, isStoreShippingQuotesEnabled } from "@/lib/settings";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { PageHeader } from "@/components/page-header";
@@ -16,6 +18,8 @@ export const dynamic = "force-dynamic";
  * charge, so the suggestion is something a person reads and clicks.
  */
 export default async function DeliverySettingsPage() {
+  // Delivery rules only feed the quote editor's suggested charge, so they go with the store.
+  if (!(await isStoreOn())) return <PluginDisabled title="Delivery" name="Online store" />;
   const me = await requirePageUser();
   if (me.role !== "admin") {
     return (

@@ -7,6 +7,8 @@ import { Building2Icon, ListChecksIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SettingsDrawer, DrawerCheckRow } from "@/components/ui/settings-drawer";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_COMPANY_COLUMNS } from "@/lib/store/visibility";
 import { COMPANY_COLUMN_KEYS } from "@/lib/crm/preferences-constants";
 import { formatCurrency, formatRelative } from "@/lib/format";
 import type { CompanyRow } from "@/lib/crm/companies";
@@ -92,8 +94,10 @@ export function CompaniesColumnsProvider({
 /** The page-settings trigger — right-hand slide-over with the column picker. */
 export function CompaniesSettingsButton() {
   const { visible, toggle, reset } = useColumns();
+  const storeOn = useStoreOn();
   const [open, setOpen] = useState(false);
-  const shownCount = OPTIONAL.filter((k) => visible.has(k)).length;
+  const optional = OPTIONAL.filter((k) => storeOn || !STORE_COMPANY_COLUMNS.has(k));
+  const shownCount = optional.filter((k) => visible.has(k)).length;
   return (
     <>
       <Button
@@ -106,7 +110,7 @@ export function CompaniesSettingsButton() {
         <ListChecksIcon className="size-4 text-muted-foreground" />
         Page settings
         <span className="text-xs text-muted-foreground">
-          {shownCount}/{OPTIONAL.length}
+          {shownCount}/{optional.length}
         </span>
       </Button>
       <SettingsDrawer open={open} onClose={() => setOpen(false)} title="Page settings">
@@ -117,7 +121,7 @@ export function CompaniesSettingsButton() {
           </Button>
         </div>
         <div className="my-1 h-px bg-border" />
-        {OPTIONAL.map((k) => (
+        {optional.map((k) => (
           <DrawerCheckRow key={k} label={LABELS[k]} checked={visible.has(k)} onToggle={() => toggle(k)} />
         ))}
       </SettingsDrawer>
@@ -128,7 +132,9 @@ export function CompaniesSettingsButton() {
 /** Companies list honouring the user's column choice. */
 export function CompaniesTable({ rows, currency }: { rows: CompanyRow[]; currency: string }) {
   const { visible } = useColumns();
-  const on = (k: string) => visible.has(k);
+  const storeOn = useStoreOn();
+  // Hidden, not unsaved: the stored choice comes back when the store is on again.
+  const on = (k: string) => visible.has(k) && (storeOn || !STORE_COMPANY_COLUMNS.has(k));
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">

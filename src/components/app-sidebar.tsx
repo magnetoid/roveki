@@ -37,7 +37,7 @@ const crm: NavItem[] = [
   { title: "Conversations", href: "/inbox", icon: InboxIcon },
   { title: "Contacts", href: "/contacts", icon: UsersIcon },
   { title: "Companies", href: "/companies", icon: Building2Icon, plugin: "companies" },
-  { title: "Orders", href: "/orders", icon: ShoppingBagIcon },
+  { title: "Orders", href: "/orders", icon: ShoppingBagIcon, plugin: "store" },
   // commerce-gated: a draft's whole purpose is to become a store order, and the
   // drafts APIs deny commerce-blind roles — advertising the page to them would
   // just lead to a redirect and a 403 on every button.
@@ -61,8 +61,8 @@ const analytics: NavItem[] = [
   // AI Insights — an AI-written overview of the store (reads revenue/AOV, so
   // it's commerce-gated).
   { title: "AI Insights", href: "/insights", icon: SparklesIcon, commerce: true, plugin: "ai-insights" },
-  { title: "Store Pulse", href: "/", icon: GaugeIcon },
-  { title: "Analytics", href: "/analytics", icon: ChartColumnIcon },
+  { title: "Store Pulse", href: "/", icon: GaugeIcon, plugin: "store" },
+  { title: "Analytics", href: "/analytics", icon: ChartColumnIcon, plugin: "store" },
   { title: "Sales analytics", href: "/analytics/sales", icon: ActivityIcon, min: "manager", plugin: "deals" },
   { title: "Website", href: "/analytics/website", icon: MousePointer2Icon, plugin: "tracking" },
   { title: "Live", href: "/live", icon: ActivityIcon, plugin: "tracking" },

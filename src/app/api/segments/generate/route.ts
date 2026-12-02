@@ -10,6 +10,7 @@ import { generateSegment } from "@/lib/segments/generate";
 import { previewCount } from "@/lib/segments/service";
 import { describeCriteria } from "@/lib/segments/describe";
 import { audit } from "@/lib/audit";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -28,6 +29,9 @@ export async function POST(req: Request) {
     // bare requireUser let the commerce-blind `support` role generate segments
     // (an AI-cost + customer-data operation) it must not reach (audit #29).
     const user = await requireRole(...ROLE_SETS.salesUp);
+    // Rules and strategies are built from store data: nothing to generate while the store is off.
+    const off = await guardPlugin("store");
+    if (off) return off;
     if (!(await aiConfigured())) {
       return NextResponse.json({ error: "AI isn't configured. Add a model in Settings → AI." }, { status: 503 });
     }

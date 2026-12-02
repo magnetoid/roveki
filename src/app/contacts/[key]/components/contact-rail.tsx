@@ -65,6 +65,7 @@ export function ContactRail({
   aiSummary,
   aiOn,
   startOfDayMs,
+  storeOn,
 }: {
   s: ProfileSummary;
   health: HealthScore;
@@ -79,13 +80,15 @@ export function ContactRail({
   aiSummary: AiInitial;
   aiOn: boolean;
   startOfDayMs: number;
+  /** The Online store switch — RFM is a store figure. */
+  storeOn: boolean;
 }) {
   const open = tasks.filter((t) => t.status === "open");
   const shownTasks = open.slice(0, 3);
 
   const attributeRows: FactRow[] = [
     { label: "Type", value: s.customerType ?? "Not set" },
-    ...(s.rfmSegment
+    ...(storeOn && s.rfmSegment
       ? [{ label: "RFM", value: `${s.rfmSegment} ${s.rfmScore ?? ""}`.trim(), hint: "Recency, frequency and spend, scored against the whole book." }]
       : []),
     // Omitted rather than defaulted: printing "Not engaging" for an account that
@@ -128,17 +131,19 @@ export function ContactRail({
         />
       </RailCard>
 
-      <RailCard eyebrow="Health" meta={health.status}>
-        <div className="flex items-center gap-3.5">
-          <ProgressCircle value={health.score} radius={28} strokeWidth={6} colorClass={HEALTH_RING[health.status] ?? "text-chart-1"}>
-            <span className="text-sm font-semibold tabular-nums">{health.score}</span>
-          </ProgressCircle>
-          <p className="min-w-0 flex-1 text-xs leading-[1.5] text-muted-foreground">
-            Out of 100, from RFM scores and reorder timing, adjusted for margin, refunds, product variety and email
-            engagement.
-          </p>
-        </div>
-      </RailCard>
+      {storeOn ? (
+        <RailCard eyebrow="Health" meta={health.status}>
+          <div className="flex items-center gap-3.5">
+            <ProgressCircle value={health.score} radius={28} strokeWidth={6} colorClass={HEALTH_RING[health.status] ?? "text-chart-1"}>
+              <span className="text-sm font-semibold tabular-nums">{health.score}</span>
+            </ProgressCircle>
+            <p className="min-w-0 flex-1 text-xs leading-[1.5] text-muted-foreground">
+              Out of 100, from RFM scores and reorder timing, adjusted for margin, refunds, product variety and email
+              engagement.
+            </p>
+          </div>
+        </RailCard>
+      ) : null}
 
       <RailCard eyebrow="Attributes">
         <div className="flex flex-col gap-3">
@@ -150,7 +155,7 @@ export function ContactRail({
             whatsapp={s.whatsapp}
             agreedPricing={s.agreedPricing}
             accountStatusOverride={s.accountStatusOverride}
-            computedStatus={s.lifecycleStage}
+            computedStatus={storeOn ? s.lifecycleStage : null}
             canEdit={canAssign}
             customTypes={customTypes}
           />

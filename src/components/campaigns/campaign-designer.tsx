@@ -25,13 +25,14 @@ import {
 import { movePick } from "@/lib/dynamic-newsletters/rail";
 import { lockBooksSection } from "@/lib/dynamic-newsletters/lock";
 import { MAX_BOOK_PICKS } from "@/lib/dynamic-newsletters/slots";
-import { registerDesignerBlocks, PRIMARY_BLOCKS } from "./designer/commerce-blocks";
+import { registerDesignerBlocks, primaryBlocks } from "./designer/commerce-blocks";
 import { ProductPicker } from "./designer/product-picker";
 import { BlocksRail } from "./designer/blocks-rail";
 import { Segmented, SettingsRail, type RailTab, type SelectedBlock } from "./designer/settings-rail";
 import "grapesjs/dist/css/grapes.min.css";
 import "../../styles/grapesjs-theme.css";
 import { appCurrency } from "@/lib/format";
+import { useStoreOn } from "@/components/plugins-provider";
 
 /** Placeholder shown in the mj-image block until a real image is chosen. */
 const PLACEHOLDER_IMG =
@@ -205,6 +206,9 @@ export function CampaignDesigner({
   const initialBooks = { picks: bookBlock?.picks ?? [], showPrices: bookBlock?.showPrices ?? true };
   const booksRef = useRef(initialBooks);
   const [books, setBooksState] = useState(initialBooks);
+  /** The Online store switch, read once when the editor is built. While it is
+   * off the product grid, product card and discount blocks are not offered. */
+  const storeOnRef = useRef(useStoreOn());
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -378,6 +382,7 @@ export function CampaignDesigner({
       // catalog — WooCommerce is never called from here.
       registerDesignerBlocks(editor, {
         ...commerceOpts(),
+        productBlocks: storeOnRef.current,
         brandName: brand?.name ?? null,
         requestProducts: (max, insert, cancel) => setPicker({ open: true, max, insert, cancel }),
         onProductsInserted: (componentId, products) =>
@@ -403,7 +408,7 @@ export function CampaignDesigner({
       // list does not name falls through to "More blocks", which means a block
       // added by a future plugin version appears there rather than vanishing.
       const primary: Block[] = [];
-      for (const { id: blockId } of PRIMARY_BLOCKS) {
+      for (const { id: blockId } of primaryBlocks(storeOnRef.current)) {
         const block = editor.BlockManager.get(blockId);
         if (block) primary.push(block);
       }

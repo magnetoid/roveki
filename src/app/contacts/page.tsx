@@ -22,7 +22,8 @@ import { ChipRow, type ChipGroup } from "@/components/briefing/chips";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getUserPreferences } from "@/lib/crm/preferences";
-import { isPluginEnabled } from "@/lib/plugins";
+import { isPluginEnabled, isStoreOn } from "@/lib/plugins";
+import { effectiveContactSort } from "@/lib/store/visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,10 @@ export default async function CustomersPage({
   const page = Math.max(1, Number(get("page") ?? "1") || 1);
   const segmentId = get("segmentId") ? Number(get("segmentId")) : undefined;
 
+  const storeOn = await isStoreOn();
+  // Off: the default and any store sort become last contact (see visibility.ts).
+  const eff = effectiveContactSort(get("sort"), get("dir"), storeOn);
+
   const filter: CustomerFilter = {
     search: get("search"),
     lifecycle: get("lifecycle"),
@@ -101,8 +106,8 @@ export default async function CustomersPage({
     from: get("from"),
     to: get("to"),
     contacted: get("contacted"),
-    sort: get("sort"),
-    dir: get("dir") === "asc" ? "asc" : "desc",
+    sort: eff.sort,
+    dir: eff.dir,
   };
 
   // Gate BEFORE fetching any PII: a deactivated user keeps a valid cookie for 30
@@ -160,6 +165,7 @@ export default async function CustomersPage({
     atRiskVip: counts.atRiskVip,
     reorderStake: compactMoney(counts.reorderStake, currency),
     atRiskStake: compactMoney(counts.atRiskStake, currency),
+    storeOn,
   });
 
   const health: HealthRow[] = [
@@ -196,13 +202,15 @@ export default async function CustomersPage({
   const savedViews = prefs.contactViews ?? [];
 
 
-  const groups: ChipGroup[] = [
+  const allGroups: ChipGroup[] = [
     {
       chips: [{ key: "all", label: "All", href: viewHref(null), count: counts.total, active: unfiltered }],
     },
     {
       label: "Needs attention",
-      chips: [
+      // Reorder timing and the at-risk VIP queue are store concepts (the band
+      // filter behind the second one is hidden too while the store is off).
+      chips: storeOn ? [
         {
           key: "reorder",
           label: "Due to reorder",
@@ -219,7 +227,7 @@ export default async function CustomersPage({
           tone: "risk",
           active: get("lifecycle") === "At-Risk" && get("band") === "frequent_vip",
         },
-      ],
+      ] : [],
     },
     {
       chips: [
@@ -250,9 +258,10 @@ export default async function CustomersPage({
       })),
     },
   ];
+  const groups = allGroups.filter((g) => g.chips.length > 0);
 
-  const sortLabel = get("sort") ?? "totalSpent";
-  const sortDir = get("dir") === "asc" ? "low to high" : "high to low";
+  const sortText = SORT_LABEL[eff.sort] ?? eff.sort;
+  const sortDir = eff.dir === "asc" ? "low to high" : "high to low";
 
   return (
     <ContactsColumnsProvider initialColumns={prefs.contactColumns}>
@@ -295,7 +304,7 @@ export default async function CustomersPage({
                 <span className="text-sm text-muted-foreground">
                   Sorted by{" "}
                   <span className="font-medium text-foreground">
-                    {SORT_LABEL[sortLabel] ?? sortLabel}, {sortDir}
+                    {sortText}, {sortDir}
                   </span>
                 </span>
               </div>
@@ -337,4 +346,6 @@ const SORT_LABEL: Record<string, string> = {
   firstOrderAt: "first order",
   aov: "average order value",
   email: "email",
+  last_contacted: "last contact",
 };
+

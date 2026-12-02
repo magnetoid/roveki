@@ -15,6 +15,7 @@ import {
   USER_DRAFT_STATUSES,
   type DraftStatus,
 } from "@/lib/crm/order-drafts";
+import { guardPlugin } from "@/lib/plugins";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,8 @@ function parseId(v: string): number | null {
 }
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     await requireRole(...ROLE_SETS.commerceSalesUp);
     const id = parseId((await ctx.params).id);
@@ -48,6 +51,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
  * on anything except 'sending', whose flag is the store write's idempotency claim.
  */
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const id = parseId((await ctx.params).id);
@@ -125,6 +130,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const off = await guardPlugin("store");
+  if (off) return off;
   try {
     const user = await requireRole(...ROLE_SETS.commerceSalesUp);
     const id = parseId((await ctx.params).id);

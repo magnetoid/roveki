@@ -15,7 +15,7 @@ import type { SearchGroup, SearchItem } from "@/app/api/search/route";
 // that would only say it has been switched off. plugin-gate-manifest.test.ts
 // fails if an entry under a plugin's pages is missing its marker.
 const PAGES: { label: string; href: string; plugin?: string }[] = [
-  { label: "Overview", href: "/" },
+  { label: "Overview", href: "/", plugin: "store" },
   { label: "My Day", href: "/dashboard" },
   { label: "Calendar", href: "/calendar" },
   { label: "Conversations", href: "/inbox" },
@@ -24,7 +24,7 @@ const PAGES: { label: string; href: string; plugin?: string }[] = [
   { label: "Lead Finder", href: "/leads", plugin: "leadfinder" },
   { label: "Deals", href: "/deals", plugin: "deals" },
   { label: "Pipeline", href: "/pipeline", plugin: "deals" },
-  { label: "Analytics", href: "/analytics" },
+  { label: "Analytics", href: "/analytics", plugin: "store" },
   { label: "Sales analytics", href: "/analytics/sales", plugin: "deals" },
   { label: "Segments", href: "/segments" },
   { label: "Products", href: "/products", plugin: "commerce" },

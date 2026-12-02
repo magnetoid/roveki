@@ -21,8 +21,15 @@ import {
 import { FREQUENCY_BAND_LABELS, REORDER_LABELS, labelize } from "@/lib/ui/labels";
 import { DateRangePicker } from "@/components/date-range-picker";
 import { cn } from "@/lib/utils";
+import { withoutStore } from "@/lib/store/visibility";
+import { useStoreOn } from "@/components/plugins-provider";
 
 const ALL = "__all__";
+
+/** Sort options that rank by store data. */
+const STORE_SORT_KEYS: ReadonlySet<string> = new Set([
+  "totalSpent", "predictedClv", "churnRisk", "ordersCount", "recencyDays", "daysUntilDue",
+]);
 
 /** The filters the design keeps in view, and the ones it folds away. Every one
  * of them stays live — the segment page renders this same component and links
@@ -38,6 +45,7 @@ export function CustomerFilters({
 }: {
   tags?: { tag: string; count: number }[];
 }) {
+  const storeOn = useStoreOn();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -118,13 +126,13 @@ export function CustomerFilters({
           </div>
         </form>
 
-        {filterSelect("lifecycle", "Lifecycle", LIFECYCLE_STAGES.map((s) => ({ value: s, label: s })))}
-        {filterSelect(
+        {storeOn ? filterSelect("lifecycle", "Lifecycle", LIFECYCLE_STAGES.map((s) => ({ value: s, label: s }))) : null}
+        {storeOn ? filterSelect(
           "band",
           "Band",
           FREQUENCY_BANDS.map((b) => ({ value: b, label: FREQUENCY_BAND_LABELS[b] })),
-        )}
-        {filterSelect("rfm", "RFM", RFM_SEGMENTS.map((s) => ({ value: s, label: s })))}
+        ) : null}
+        {storeOn ? filterSelect("rfm", "RFM", RFM_SEGMENTS.map((s) => ({ value: s, label: s }))) : null}
         {tags.length > 0
           ? filterSelect(
               "tag",
@@ -153,11 +161,13 @@ export function CustomerFilters({
 
       {more ? (
         <div className="flex flex-wrap items-center gap-2">
-          {filterSelect(
-            "reorder",
-            "Reorder",
-            REORDER_STATUSES.map((s) => ({ value: s, label: REORDER_LABELS[s] ?? labelize(s) })),
-          )}
+          {storeOn
+            ? filterSelect(
+                "reorder",
+                "Reorder",
+                REORDER_STATUSES.map((s) => ({ value: s, label: REORDER_LABELS[s] ?? labelize(s) })),
+              )
+            : null}
           {filterSelect("contacted", "Contacted", [
             { value: "7", label: "Not in 7 days" },
             { value: "14", label: "Not in 14 days" },
@@ -165,16 +175,25 @@ export function CustomerFilters({
             { value: "90", label: "Not in 90 days" },
             { value: "never", label: "Never" },
           ])}
-          {filterSelect("sort", "Sort", [
-            { value: "totalSpent", label: "Spend" },
-            { value: "predictedClv", label: "Predicted CLV" },
-            { value: "churnRisk", label: "Churn risk" },
-            { value: "ordersCount", label: "Orders" },
-            { value: "recencyDays", label: "Recency" },
-            { value: "daysUntilDue", label: "Reorder due" },
-            { value: "last_contacted", label: "Last contacted" },
-          ])}
-          <DateRangePicker label="Last order" />
+          {filterSelect(
+            "sort",
+            "Sort",
+            withoutStore(
+              [
+                { value: "totalSpent", label: "Spend" },
+                { value: "predictedClv", label: "Predicted CLV" },
+                { value: "churnRisk", label: "Churn risk" },
+                { value: "ordersCount", label: "Orders" },
+                { value: "recencyDays", label: "Recency" },
+                { value: "daysUntilDue", label: "Reorder due" },
+                { value: "last_contacted", label: "Last contacted" },
+              ],
+              (o) => o.value,
+              STORE_SORT_KEYS,
+              storeOn,
+            ),
+          )}
+          {storeOn ? <DateRangePicker label="Last order" /> : null}
         </div>
       ) : null}
     </div>

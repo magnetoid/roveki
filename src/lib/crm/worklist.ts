@@ -24,6 +24,7 @@
  */
 import { getClient } from "@/db";
 import { rankWork, type WorkRow, type WorkKind } from "./worklist-rank";
+import { isStoreOn } from "@/lib/plugins";
 import { appCurrency, appLocale, formatCurrency } from "@/lib/format";
 
 /** How long a deal sits untouched before it counts as stalled and earns a row.
@@ -81,6 +82,10 @@ function waited(hours: number): string {
 
 export async function getWorklist(userId: number, seeAll = false, currency: string = appCurrency()): Promise<Worklist> {
   const client = getClient();
+  // The reorder queue is a store figure (typical baskets, order cadence): with
+  // no online store it is not queried, not ranked and not counted. Replies and
+  // tasks stay, but without the basket or money-at-risk value behind them.
+  const storeOn = await isStoreOn();
   // Reps see their own book; admins and managers oversee everyone. Same rule the
   // old dashboard used, kept so the two pages never disagree about whose work
   // this is.
@@ -127,7 +132,7 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       ),
 
       // --- the overdue reorder queue, as one row ------------------------------
-      client.query<{ n: string; pence: string | null; names: string[] | null }>(
+      storeOn ? client.query<{ n: string; pence: string | null; names: string[] | null }>(
         `SELECT count(*)::text AS n,
                 (COALESCE(sum(m.aov), 0) * 100)::bigint::text AS pence,
                 (array_agg(
@@ -138,7 +143,7 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
            ${bookJoin}
           WHERE m.reorder_status = 'overdue'`,
         seeAll ? [] : [userId],
-      ),
+      ) : Promise.resolve({ rows: [] as { n: string; pence: string | null; names: string[] | null }[] }),
 
       // --- my open tasks ------------------------------------------------------
       client.query<{ id: number; title: string; score: string | null; due_at: string | null; customer_key: string | null; name: string | null; aov: string | null }>(
@@ -192,8 +197,8 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       kind: "reply",
       title: known ? `Reply to ${r.name ?? "this customer"}` : "Reply to a new enquiry",
       // An unrecognised sender has no basket history. Null, not zero — see the
-      // module comment.
-      valuePence: known ? asPence(r.aov) : null,
+      // module comment. The basket is a store figure, so it goes with the store.
+      valuePence: known && storeOn ? asPence(r.aov) : null,
       overdueDays: Math.floor(hrs / 24),
       badge: `reply · ${waited(hrs)}`,
       detail: `${r.channel} · ${r.body.replace(/\s+/g, " ").slice(0, 120)}${r.body.length > 120 ? "…" : ""}`,
@@ -237,7 +242,8 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       title: t.title,
       // tasks.score is money at risk and is the better figure where the
       // reconciler has set one; the linked customer's basket is the fallback.
-      valuePence: asPence(t.score) ?? asPence(t.aov),
+      // Both are store figures (predicted value × churn risk, typical basket).
+      valuePence: storeOn ? (asPence(t.score) ?? asPence(t.aov)) : null,
       overdueDays,
       badge: overdueDays > 0 ? `overdue ${overdueDays}d` : "task",
       detail: t.name ? `${t.name} · ${t.customer_key ? "linked account" : "no account"}.` : "No account linked.",

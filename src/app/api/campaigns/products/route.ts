@@ -14,6 +14,8 @@ export async function GET(req: Request) {
     await requireRole(...ROLE_SETS.salesUp);
     const pluginOff = await guardPlugin("campaigns");
     if (pluginOff) return pluginOff;
+    const storeOff = await guardPlugin("store");
+    if (storeOff) return storeOff;
     const url = new URL(req.url);
     const q = url.searchParams.get("q") ?? "";
     const limit = Number(url.searchParams.get("limit")) || 20;

@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EVENT_OPTIONS, LIFECYCLE_STAGES } from "./defaults";
+import { useStoreOn } from "@/components/plugins-provider";
+import { STORE_AUTOMATION_EVENTS, withoutStore } from "@/lib/store/visibility";
 import type { AutomationTrigger, AutomationEvent } from "@/lib/automation/types";
 
 export function TriggerPicker({
@@ -16,6 +18,12 @@ export function TriggerPicker({
   onChange: (t: AutomationTrigger) => void;
   segments: { id: number; name: string; mode?: string | null }[];
 }) {
+  const storeOn = useStoreOn();
+  // Store events are only hidden from NEW choices: an automation that already
+  // uses one keeps seeing it, so opening it never blanks or changes the trigger.
+  const hiddenEvents = new Set(STORE_AUTOMATION_EVENTS);
+  if (value.type === "event") hiddenEvents.delete(value.event);
+  const eventOptions = withoutStore(EVENT_OPTIONS, (e) => e.value, hiddenEvents, storeOn);
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -24,7 +32,7 @@ export function TriggerPicker({
           value={value.type}
           onValueChange={(v) => {
             if (v === "segment") onChange({ type: "segment", segmentId: segments[0]?.id });
-            else if (v === "event") onChange({ type: "event", event: "reorder_due" });
+            else if (v === "event") onChange({ type: "event", event: storeOn ? "reorder_due" : "tag_added" });
             else if (v === "date") onChange({ type: "date", date: "first_order_anniversary", daysBefore: 0, reEnter: true });
             else onChange({ type: "manual" });
           }}
@@ -35,7 +43,9 @@ export function TriggerPicker({
           <SelectContent>
             <SelectItem value="segment">Customer matches a segment</SelectItem>
             <SelectItem value="event">A customer event happens</SelectItem>
-            <SelectItem value="date">First-order anniversary arrives</SelectItem>
+            {storeOn || value.type === "date" ? (
+              <SelectItem value="date">First-order anniversary arrives</SelectItem>
+            ) : null}
             <SelectItem value="manual">Manual / on-demand enrollment</SelectItem>
           </SelectContent>
         </Select>
@@ -82,7 +92,7 @@ export function TriggerPicker({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {EVENT_OPTIONS.map((e) => (
+              {eventOptions.map((e) => (
                 <SelectItem key={e.value} value={e.value}>
                   {e.label}
                 </SelectItem>

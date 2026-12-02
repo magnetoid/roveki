@@ -50,6 +50,16 @@ export const TOOLS: AnyTool[] = [
   deleteTask,
 ];
 
+/** Tools that read orders, spend, lifecycle or reorder figures: they exist only
+ * because of a store. */
+const STORE_TOOLS = new Set<AnyTool>([listOrdersTool, listLapsedCustomers, listAtRiskVips, overviewStats]);
+
+/** What Janus is offered. The store tools are left out while the store is off. TOOLS stays whole: the approvals queue and
+ * the admin screen still resolve every name. */
+export function janusTools(storeOn: boolean): AnyTool[] {
+  return storeOn ? TOOLS : TOOLS.filter((t) => !STORE_TOOLS.has(t));
+}
+
 const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
 
 export function findTool(name: string): AnyTool | undefined {

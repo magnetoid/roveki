@@ -320,8 +320,8 @@ export interface Stat {
  * separate cards. The shared border is the point — these numbers describe one
  * period, so they read as a single object.
  */
-export function StatStrip({ stats, cols = 4 }: { stats: Stat[]; cols?: 3 | 4 | 6 }) {
-  const wide = { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 6: "lg:grid-cols-6" }[cols];
+export function StatStrip({ stats, cols = 4 }: { stats: Stat[]; cols?: 2 | 3 | 4 | 6 }) {
+  const wide = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 6: "lg:grid-cols-6" }[cols];
   return (
     <div className={cn("grid grid-cols-1 overflow-hidden rounded-xl border bg-card sm:grid-cols-2", wide)}>
       {stats.map((s, i) => {

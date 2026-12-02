@@ -13,6 +13,8 @@ export interface McpToolInfo {
   title: string;
   description: string;
   write: boolean;
+  /** Registered only while the Online store plugin is on. */
+  store?: boolean;
 }
 
 export const MCP_TOOLS: McpToolInfo[] = [
@@ -33,24 +35,28 @@ export const MCP_TOOLS: McpToolInfo[] = [
     title: "List at-risk VIPs",
     description: "At-risk VIP customers ranked by value — the retention hit-list.",
     write: false,
+    store: true,
   },
   {
     name: "overview_stats",
     title: "CRM overview stats",
     description: "Headline totals: customers, at-risk, overdue reorders, VIPs, revenue.",
     write: false,
+    store: true,
   },
   {
     name: "search_products",
     title: "Search products",
     description: "Products by name or brand with units, revenue and buyer counts.",
     write: false,
+    store: true,
   },
   {
     name: "list_lapsed",
     title: "List lapsed customers",
     description: "Churned/at-risk high-value customers for win-back, by lifetime spend.",
     write: false,
+    store: true,
   },
   {
     name: "create_note",
