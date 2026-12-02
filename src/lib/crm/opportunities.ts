@@ -18,10 +18,16 @@ export interface Opportunity {
 // is "Loyal Customers", not "Loyal", so the short form never matched.
 const VIP_SEGMENTS = ["Champions", "Loyal Customers", "Can't Lose Them"];
 
+/**
+ * With the online store off, every prompt drawn from order data (reorder
+ * timing, lifecycle, spend, refunds, margin) is left out; the ones that come
+ * from tags, logged complaints and ownership remain.
+ */
 export function computeOpportunities(
   p: CustomerProfile,
   tags: string[],
   complaintCount = 0,
+  storeOn = true,
 ): Opportunity[] {
   const s = p.summary;
   const out: Opportunity[] = [];
@@ -44,14 +50,14 @@ export function computeOpportunities(
   }
 
   // Reorder timing
-  if (s.reorderStatus === "overdue" && !doNotContact) {
+  if (storeOn && s.reorderStatus === "overdue" && !doNotContact) {
     const prod = overdueProducts.length ? ` (overdue on ${overdueProducts.join(", ")})` : "";
     out.push({
       level: "high",
       title: "Reorder overdue",
       action: `Usually reorders every ${formatDays(s.medianInterpurchaseDays)}; last order ${formatDays(s.recencyDays)} ago${prod}. Send a reorder reminder or call.`,
     });
-  } else if (s.reorderStatus === "due_soon" && !doNotContact) {
+  } else if (storeOn && s.reorderStatus === "due_soon" && !doNotContact) {
     out.push({
       level: "medium",
       title: "Reorder due soon",
@@ -60,7 +66,7 @@ export function computeOpportunities(
   }
 
   // High-value at risk
-  if (isVip && (s.lifecycleStage === "At-Risk") && !doNotContact) {
+  if (storeOn && isVip && (s.lifecycleStage === "At-Risk") && !doNotContact) {
     out.push({
       level: "high",
       title: "High-value customer at risk",
@@ -69,7 +75,7 @@ export function computeOpportunities(
   }
 
   // Lapsed / churned win-back
-  if ((s.lifecycleStage === "Lapsed" || s.lifecycleStage === "Churned") && !doNotContact) {
+  if (storeOn && lapsedOrChurned && !doNotContact) {
     out.push({
       level: isVip ? "high" : "medium",
       title: isVip ? "Lapsed VIP — win back" : "Lapsed — win back",
@@ -78,7 +84,7 @@ export function computeOpportunities(
   }
 
   // One-time buyer — convert to repeat
-  if (s.frequencyBand === "one_time" && (toNumber(s.paidOrdersCount) ?? 0) >= 1 && !doNotContact) {
+  if (storeOn && s.frequencyBand === "one_time" && (toNumber(s.paidOrdersCount) ?? 0) >= 1 && !doNotContact) {
     out.push({
       level: "info",
       title: "One-time buyer",
@@ -114,7 +120,7 @@ export function computeOpportunities(
 
   // VIP gone quiet (§23) — explicit "VIP hasn't ordered in 45+ days", earlier
   // than the lifecycle-based at-risk/lapsed prompts above.
-  if (isVip && recencyDays >= 45 && !["At-Risk", "Lapsed", "Churned"].includes(s.lifecycleStage ?? "") && !doNotContact) {
+  if (storeOn && isVip && recencyDays >= 45 && !["At-Risk", "Lapsed", "Churned"].includes(s.lifecycleStage ?? "") && !doNotContact) {
     out.push({
       level: "high",
       title: "VIP quiet 45+ days",
@@ -124,7 +130,7 @@ export function computeOpportunities(
 
   // High spend, low recent activity (§11) — a valuable account going quiet that
   // isn't already flagged lapsed/churned.
-  if (mScore >= 4 && recencyDays >= 60 && !lapsedOrChurned && !isVip && !doNotContact) {
+  if (storeOn && mScore >= 4 && recencyDays >= 60 && !lapsedOrChurned && !isVip && !doNotContact) {
     out.push({
       level: "medium",
       title: "High spend, low recent activity",
@@ -138,7 +144,7 @@ export function computeOpportunities(
 
   // Repeated complaints/issues (§15) — refunded/cancelled/failed in the last 180 days.
   const since = Date.now() - 180 * 86_400_000;
-  const issues = p.orders.filter((o) => {
+  const issues = !storeOn ? 0 : p.orders.filter((o) => {
     const recent = o.dateCreated ? new Date(o.dateCreated).getTime() >= since : false;
     const isIssue =
       o.status === "refunded" ||
@@ -172,7 +178,7 @@ export function computeOpportunities(
   }
 
   // Margin warning (§16) — spends but on low-margin/discounted stock.
-  if (p.profitability && p.profitability.marginPct != null && p.profitability.marginPct < 15) {
+  if (storeOn && p.profitability && p.profitability.marginPct != null && p.profitability.marginPct < 15) {
     out.push({
       level: "medium",
       title: "Low margin",

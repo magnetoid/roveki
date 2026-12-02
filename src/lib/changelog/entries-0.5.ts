@@ -4,6 +4,15 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.315",
+    date: "2026-12-01",
+    title: "Without a store, My Day and contacts drop the last store figures",
+    changes: [
+      "**With the Online store switched off, My Day no longer values replies and tasks by store data.** They used to carry the customer's typical basket or the money at risk worked out from their orders, which also decided their order in the list. They now carry no value, and deals keep theirs.",
+      "**With the store off, a contact's Opportunities card leaves out every prompt drawn from orders**, such as reorder reminders, win-back, one-time buyer, refunds and low margin. Prompts from tags, logged complaints and a missing account manager stay.",
+    ],
+  },
+  {
     version: "0.5.314",
     date: "2026-12-01",
     title: "Roveki without an online store",

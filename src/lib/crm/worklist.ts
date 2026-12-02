@@ -83,7 +83,8 @@ function waited(hours: number): string {
 export async function getWorklist(userId: number, seeAll = false, currency: string = appCurrency()): Promise<Worklist> {
   const client = getClient();
   // The reorder queue is a store figure (typical baskets, order cadence): with
-  // no online store it is not queried, not ranked and not counted.
+  // no online store it is not queried, not ranked and not counted. Replies and
+  // tasks stay, but without the basket or money-at-risk value behind them.
   const storeOn = await isStoreOn();
   // Reps see their own book; admins and managers oversee everyone. Same rule the
   // old dashboard used, kept so the two pages never disagree about whose work
@@ -196,8 +197,8 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       kind: "reply",
       title: known ? `Reply to ${r.name ?? "this customer"}` : "Reply to a new enquiry",
       // An unrecognised sender has no basket history. Null, not zero — see the
-      // module comment.
-      valuePence: known ? asPence(r.aov) : null,
+      // module comment. The basket is a store figure, so it goes with the store.
+      valuePence: known && storeOn ? asPence(r.aov) : null,
       overdueDays: Math.floor(hrs / 24),
       badge: `reply · ${waited(hrs)}`,
       detail: `${r.channel} · ${r.body.replace(/\s+/g, " ").slice(0, 120)}${r.body.length > 120 ? "…" : ""}`,
@@ -241,7 +242,8 @@ export async function getWorklist(userId: number, seeAll = false, currency: stri
       title: t.title,
       // tasks.score is money at risk and is the better figure where the
       // reconciler has set one; the linked customer's basket is the fallback.
-      valuePence: asPence(t.score) ?? asPence(t.aov),
+      // Both are store figures (predicted value × churn risk, typical basket).
+      valuePence: storeOn ? (asPence(t.score) ?? asPence(t.aov)) : null,
       overdueDays,
       badge: overdueDays > 0 ? `overdue ${overdueDays}d` : "task",
       detail: t.name ? `${t.name} · ${t.customer_key ? "linked account" : "no account"}.` : "No account linked.",

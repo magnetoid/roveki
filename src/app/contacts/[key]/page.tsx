@@ -202,7 +202,7 @@ export default async function CustomerProfilePage({
     await audit({ userId: currentUser.id, action: "customer.view", entity: "customer", entityId: customerKey });
   }
 
-  const opportunities = computeOpportunities(profile, tags, recentComplaints);
+  const opportunities = computeOpportunities(profile, tags, recentComplaints, storeOn);
   const { summary: s, contact, orders, products, brands, health, profitability, productMargins, crossSell, clinicMates, possibleDuplicates } = profile;
 
   const issues = orders.filter(
