@@ -8,6 +8,7 @@ import { listProducts } from "@/lib/analytics/queries";
 import { aiConfigured } from "@/lib/crm/ai-summary";
 import { PageHeader } from "@/components/page-header";
 import { isStoreOn } from "@/lib/plugins";
+import { segmentsEmptyDescription } from "@/lib/segments/empty-state";
 import { AiSegmentGenerator } from "@/components/segments/ai-segment-generator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -130,7 +131,7 @@ export default async function SegmentsPage() {
         <EmptyState
           icon={UsersIcon}
           title="No segments yet"
-          description="Install the prebuilt RFM, lifecycle, frequency, replenishment and per-product segments, generate one with AI, or build a custom segment or hand-picked list."
+          description={segmentsEmptyDescription(storeOn)}
         />
       ) : (
         <div className="space-y-8">

@@ -3,7 +3,8 @@
 import { useState, type RefObject } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { Eyebrow } from "@/components/briefing/primitives";
-import { MERGE_FIELDS, MERGE_FIELD_CAPTION } from "@/lib/campaigns/merge-fields";
+import { MERGE_FIELD_CAPTION, mergeFieldsFor } from "@/lib/campaigns/merge-fields";
+import { useStoreOn } from "@/components/plugins-provider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,6 +35,7 @@ export function BlocksRail({
   disabled: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const fields = mergeFieldsFor(useStoreOn());
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -57,7 +59,7 @@ export function BlocksRail({
       <div className="border-t pt-3">
         <Eyebrow>Fields</Eyebrow>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {MERGE_FIELDS.map((f) => (
+          {fields.map((f) => (
             <button
               key={f.token}
               type="button"
