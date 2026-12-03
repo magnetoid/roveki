@@ -4,6 +4,16 @@ import type { ChangelogEntry } from "./types";
  * current-minor file (ADR 0018 — one release, one entry). */
 export const ENTRIES_0_5: ChangelogEntry[] = [
   {
+    version: "0.5.316",
+    date: "2026-12-02",
+    title: "Three more store figures go when the store is off",
+    changes: [
+      "**With the Online store switched off, My Day's “This week” box leaves out Revenue influenced**, which counts store orders placed after a CRM click. Average reply time and tasks cleared stay.",
+      "**The empty Segments page no longer offers prebuilt RFM, lifecycle and per-product segments or AI while the store is off**, since neither is available then. It points to New segment and New list instead.",
+      "**The email designer no longer offers the “Days since last order” field while the store is off.** A design that already uses it keeps it, and it is still filled in when the email goes out.",
+    ],
+  },
+  {
     version: "0.5.315",
     date: "2026-12-01",
     title: "Without a store, My Day and contacts drop the last store figures",

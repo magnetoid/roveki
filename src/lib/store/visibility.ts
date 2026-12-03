@@ -24,6 +24,9 @@ export const STORE_SEGMENT_FIELDS: ReadonlySet<string> = new Set([
   "predictedClv", "healthScore", "boughtProduct", "notBoughtProduct", "timesBoughtProduct", "spentInLastDays",
 ]);
 
+/** Email personalisation tokens drawn from order data. */
+export const STORE_MERGE_FIELDS: ReadonlySet<string> = new Set(["days_since_order"]);
+
 export const STORE_AUTOMATION_EVENTS: ReadonlySet<string> = new Set(["reorder_due", "lifecycle_change"]);
 
 export const STORE_AUTOMATION_CONDITIONS: ReadonlySet<string> = new Set([

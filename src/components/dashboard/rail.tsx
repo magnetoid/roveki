@@ -73,8 +73,17 @@ export function TodaySchedule({ events }: { events: CalendarEvent[] }) {
  * because a bare "£6,240" invites the question this rail exists to answer
  * first: influenced by what, counted how (ADR 0011).
  */
-export function WeekScore({ score, money }: { score: WeekScore; money: (pence: number) => string }) {
-  const rows: { key: string; label: string; value: string; note?: string }[] = [
+export function WeekScore({
+  score,
+  money,
+  storeOn = true,
+}: {
+  score: WeekScore;
+  money: (pence: number) => string;
+  /** Revenue influenced counts store orders, so it goes with the store. */
+  storeOn?: boolean;
+}) {
+  const all: { key: string; label: string; value: string; note?: string }[] = [
     {
       key: "revenue",
       label: "Revenue influenced",
@@ -94,6 +103,7 @@ export function WeekScore({ score, money }: { score: WeekScore; money: (pence: n
       note: "due this week, including those already done",
     },
   ];
+  const rows = storeOn ? all : all.filter((r) => r.key !== "revenue");
   return (
     <RailCard eyebrow="This week" meta={<span className="text-xs text-muted-foreground">since {score.weekStartLabel}</span>}>
       <dl className="flex flex-col gap-2.5">

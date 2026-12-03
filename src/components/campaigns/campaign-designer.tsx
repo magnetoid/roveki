@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { renderTemplate } from "@/lib/messaging/templates";
 import { starterMjml, type EmailBrand } from "@/lib/campaigns/email-theme";
 import { productGridMjml, KIND_ATTR, type CampaignProduct, type CommerceOpts } from "@/lib/campaigns/commerce-mjml";
-import { MERGE_FIELDS, SAMPLE_MERGE_VARS } from "@/lib/campaigns/merge-fields";
+import { SAMPLE_MERGE_VARS, mergeFieldsFor } from "@/lib/campaigns/merge-fields";
 import { sendReadiness } from "@/lib/campaigns/designer-copy";
 import {
   booksSectionMjml,
@@ -426,7 +426,7 @@ export function CampaignDesigner({
       editor.RichTextEditor.add("merge-field", {
         icon: `<select class="gjs-field roveki-merge-select" style="min-width:118px;max-width:150px">
             <option value="">Insert field…</option>
-            ${MERGE_FIELDS.map((t) => `<option value="{${t.token}}">${t.label}</option>`).join("")}
+            ${mergeFieldsFor(storeOnRef.current).map((t) => `<option value="{${t.token}}">${t.label}</option>`).join("")}
           </select>`,
         event: "change",
         result: (rte, action) => {

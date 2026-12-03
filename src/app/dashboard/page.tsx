@@ -340,7 +340,7 @@ export default async function DashboardPage({
         <aside className="flex flex-col gap-4">
           <TodaySchedule events={schedule} />
           <DailyPlanCard />
-          <WeekScore score={week} money={gbp} />
+          <WeekScore score={week} money={gbp} storeOn={storeOn} />
         </aside>
       </div>
 

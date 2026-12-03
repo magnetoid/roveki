@@ -12,6 +12,7 @@
  * imports. The real values are filled per recipient at send time by
  * buildTemplateVars(); `sample` is what the Preview resolves against.
  */
+import { STORE_MERGE_FIELDS, withoutStore } from "@/lib/store/visibility";
 
 export interface MergeField {
   /** Bare token name. The pill renders it as `{token}`. */
@@ -45,6 +46,13 @@ export const MERGE_FIELDS: MergeField[] = [
   // "{days_since_order|a while}".
   { token: "days_since_order", label: "Days since last order", sample: "43" },
 ];
+
+/** The fields the designer offers: all of them with the online store on, and
+ * none drawn from order data with it off. A design that already uses one keeps
+ * it, and it is still filled at send time. */
+export function mergeFieldsFor(storeOn: boolean): MergeField[] {
+  return withoutStore(MERGE_FIELDS, (f) => f.token, STORE_MERGE_FIELDS, storeOn);
+}
 
 /** What the rail says under the pills. It names BOTH insertion paths because
  * the RTE dropdown is the only caret-accurate one — clicking a pill appends to
